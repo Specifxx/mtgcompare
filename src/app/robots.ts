@@ -15,6 +15,15 @@ const BLOCKED_BOTS = [
   "AhrefsBot", "SemrushBot", "CCBot", "Diffbot", "omgili",
 ];
 
+// AI TRAINING CRAWLERS STAY OFF THE CARD PAGES (2026-11-29, Vercel spend ~US$9/day vs the US$5-6 cap; MTG the largest grower at
+// ~US$2.10/day). /card-prices/<set>/<card> took ~32K requests in 12 h, about 10K from self-identified AI crawlers, at 0.1% CDN hits:
+// ~100K long-tail URLs are each fetched about once a day, so every hit is a billed render. Only the TRAINING crawlers lose the card
+// pages; the rest of the site stays open to them, and the AI search and user-fetch agents (OAI-SearchBot, ChatGPT-User,
+// Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) and every search engine keep the cards (2026-11-09 still holds there).
+// A crawler that matches its own group ignores "*", so the group repeats the "*" rules.
+export const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "Amazonbot", "cohere-ai", "AI2Bot", "Ai2Bot-Dolma"];
+export const CARD_PAGES = "/card-prices/*/*";
+
 // QUERY-STRING URLS ARE NOT CRAWLED (2026-10-16). No page reads a query string
 // and no sitemap URL carries one, so a ?utm_ / ?ref= variant is the same page
 // fetched again. The Allows keep what a crawler needs that does carry a query:
@@ -28,6 +37,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/out/", "/*?"] },
+      { userAgent: TRAINING_BOTS, allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/out/", "/*?", CARD_PAGES] },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
