@@ -124,7 +124,16 @@ export default function CardPricePage({ params }: { params: { set: string; card:
             <li className="card flex items-center justify-between gap-3 px-4 py-3">
               <span className="min-w-0">
                 <span className="block font-semibold">eBay</span>
-                <span className="text-xs text-muted">Search listings for this card</span>
+                <span className="text-xs text-muted">
+                  {value != null ? (
+                    // Our labelled estimate (owner, 2026-11-29: no blank price rows): TCGplayer's market price, never eBay's own price.
+                    <span data-estimate title="Our estimate from TCGplayer's market price (recent sales). Not eBay's price; check theirs before you buy.">
+                      <i>≈ {usd(value)}</i> · Estimate, not eBay&apos;s price
+                    </span>
+                  ) : (
+                    "Search listings for this card"
+                  )}
+                </span>
               </span>
               <OutboundLink href={ebay} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay" className="btn-primary min-h-11 shrink-0">
                 Check on eBay <span aria-hidden="true">↗</span>
