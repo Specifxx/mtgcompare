@@ -3255,3 +3255,14 @@ answered only by accident, each now a guide built on the site's own data:
 
 Read around 13 Dec: impressions and position for those queries, and that no older guide lost the same queries to the new ones.
 
+## 2026-11-29 — Foundations "Starter Commander Deck" is the Foundations Commander Deck (Job B)
+
+Stores file the five Foundations decks (Calling All Angels, Keen Engineering, Reign of Dragons, Tramplesaurus Rex, Wretched
+Ranks) as "Commander Deck" or as "Starter Commander Deck". The second wording made a Deck-type page beside each deck's page
+(Keen Engineering 12 offers, Wretched Ranks 11 in fdn, plus one-store pages in Reality Fracture). Same decks, same US$30-40
+prices, and TCGplayer and Wizards' own list name them Foundations Commander Decks, so `classify` reads "Foundations ... Starter
+Commander" as a Commander Deck and the key drops the word "starter" (and elemental's "Keep Engineering"). A "5 Deck Set" title
+is the set of five. Every other set's Starter Commander Deck (First Flight, Grave Danger) stays a Deck. Replayed on the 29 Nov
+export: 31 offers rekey, all onto existing pages or the set page, nothing else moves. Reality Fracture keeps its own deck
+pages (stores title that packaging separately); this only joins the spellings inside each set.
+

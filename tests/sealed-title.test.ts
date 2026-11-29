@@ -687,3 +687,25 @@ test("a discovered set's short names file the titles stores shorten it to, and n
   assert.equal(key("Marvel Play Booster Box"), "REJECT:no-set");
   assert.equal(key("Magic the Gathering Marvel Super Heroes Play Booster Box"), "msh|play-booster-box");
 });
+
+test("Foundations Starter Commander Deck is the Foundations Commander Deck (2026-11-29 audit)", () => {
+  assert.equal(key("MtG: Foundations - starter commander deck : Keen Engineering"), key("Foundations Commander Deck - Keen Engineering"));
+  assert.equal(key("Magic: The Gathering Foundations Starter Commander Deck Wretched Ranks"), key("Foundations: Commander - Commander Deck - Wretched Ranks"));
+  assert.equal(
+    key("Magic The Gathering: Reality Fracture Foundations Starter Commander Deck - Tramplesaurus Rex"),
+    key("Reality Fracture - Foundations Commander Deck - Tramplesaurus Rex"),
+  );
+  assert.equal(
+    key("Magic The Gathering: Reality Fracture Foundations Starter Commander Deck - Keep Engineering"),
+    key("Reality Fracture - Foundations Commander Deck - Keen Engineering"),
+  );
+  assert.equal(key("Magic: The Gathering – Reality Fracture Foundations Starter Commander Deck – 5 Deck Set"), "fra|commander-deck-set");
+  // Other sets' Starter Commander decks stay Decks, apart from each other.
+  assert.equal(key("Starter Commander Deck - First Flight"), "deck|-|first-flight-starter");
+});
+
+test("Foundations Starter Commander Deck: word order, FDN code, and what it must not catch", () => {
+  assert.equal(key("Magic: The Gathering Starter Commander Deck Foundations Keen Engineering"), key("Foundations Commander Deck - Keen Engineering"));
+  assert.equal(key("Commander Deck Display 2 Deck Set"), key("Commander Deck Display 2 Deck Set"));
+  assert.notEqual(key("Commander Deck - 2 Deck Set"), "fdn|commander-deck-set");
+});
