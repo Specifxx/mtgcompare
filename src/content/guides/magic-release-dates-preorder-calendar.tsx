@@ -54,6 +54,7 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
               links={[
                 ...upcoming.filter((s) => pre.has(s.code)).map((s) => ({ href: `/${r.region}/preorders/${s.slug}`, label: `${s.name} pre-orders`, icon: "calendar" as const })),
                 { href: `/${r.region}/releases`, label: "The full release calendar", icon: "calendar" as const },
+                { href: guideHref(r, "magic-the-gathering-set-timeline"), label: "Every Magic set since 2018, in order", icon: "calendar" as const },
               ]}
             />
           </>

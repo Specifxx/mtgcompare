@@ -3236,3 +3236,22 @@ the site, including the card hub and set pages. Search engines and the AI search
 ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) keep everything, so the 2026-11-09 rule
 (be found in AI answers) still holds. A crawler that ignores robots.txt needs the Vercel Firewall, which is the owner's.
 `tests/robots.test.ts` pins it.
+
+## 2026-11-29 — Three guides for searches with no page of their own (Search Recovery)
+
+Bill asked for more guides and SEO posts. Search Console (90 days to 25 Nov) showed three groups of searches that MTG Compare
+answered only by accident, each now a guide built on the site's own data:
+
+- **`/guides/foundations-mtg-sealed-prices`**: "mtg foundations price list" and "magic the gathering foundations set price list"
+  (68 impressions, position ~20, no Foundations page). The shared set guide (`set-sealed-prices.tsx`), set `fdn`. Its prose says
+  that stores file some Foundations Jumpstart products with Foundations, so the table can show Jumpstart rows.
+- **`/guides/magic-the-gathering-set-timeline`**: "magic the gathering timeline" (position 5), "mtg sets", "mtg set release dates"
+  and "mtg release schedule". Every set in `sets.ts`, by year, with its booster lines. The booster history (Collector from Throne of
+  Eldraine, Set from Zendikar Rising, Play from Murders at Karlov Manor) is worked out from those lines (`firstWith`), not typed in.
+  The pre-order calendar links it; the calendar keeps the last twelve months and the pre-orders.
+- **`/guides/best-magic-sets-to-buy`**: "best magic sets to buy" (rising, position 6, answered by the beginners' guide). The four
+  newest sets of each series side by side with today's cheapest Play Booster box, Collector box and Bundle. It names no best set
+  and makes no value claim: it says which kind of set suits which buyer and shows the prices.
+
+Read around 13 Dec: impressions and position for those queries, and that no older guide lost the same queries to the new ones.
+

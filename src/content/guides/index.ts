@@ -47,7 +47,10 @@ export type GuideSlug =
   | "star-trek-mtg-which-product-to-buy"
   | "nauctis-mtg-which-product-to-buy"
   | "marvel-darkhold-destiny-mtg-which-product-to-buy"
-  | "how-to-identify-rare-magic-cards";
+  | "how-to-identify-rare-magic-cards"
+  | "foundations-mtg-sealed-prices"
+  | "magic-the-gathering-set-timeline"
+  | "best-magic-sets-to-buy";
 
 export interface Guide {
   slug: GuideSlug;
@@ -86,6 +89,8 @@ const D6 = "2026-11-10";
 /** The set sealed price guides (set-sealed-prices.tsx). */
 const D5 = "2026-11-05";
 const D7 = "2026-11-21";
+/** Search Recovery's batch (2026-11-29): guides for searches Search Console shows with no page of their own. */
+const D8 = "2026-11-29";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
@@ -443,6 +448,40 @@ export const GUIDES: readonly Guide[] = [
     regions: "all",
     topic: {},
     ebay: { heading: "Rare Magic cards on eBay", query: "MTG mythic rare card" },
+  },
+  {
+    slug: "foundations-mtg-sealed-prices",
+    title: "MTG Foundations price list: sealed prices today",
+    titleIn: "MTG Foundations sealed prices in {in}",
+    description: "What Magic: The Gathering Foundations sealed product costs today: Play and Collector Booster boxes, Bundles, Starter Kits and more, cheapest first.",
+    kicker: "Foundations",
+    published: D8,
+    updated: D8,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "starter"] },
+    ebay: { heading: "Foundations sealed on eBay", query: "MTG Foundations sealed" },
+  },
+  {
+    slug: "magic-the-gathering-set-timeline",
+    title: "Magic: The Gathering set timeline: every set in order",
+    description: "Every Magic: The Gathering set with sealed product since 2018, in release order by year, with its booster lines and what stores have open today.",
+    kicker: "Every set",
+    published: D8,
+    updated: D8,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: SEALED_EBAY,
+  },
+  {
+    slug: "best-magic-sets-to-buy",
+    title: "Best Magic sets to buy: recent sets compared",
+    description: "Which Magic set to buy: the newest Standard, Universes Beyond and Masters sets side by side, with each one's cheapest booster box and Bundle today.",
+    kicker: "Which set",
+    published: D8,
+    updated: D8,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },
   },
 ];
 

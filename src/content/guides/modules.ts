@@ -33,6 +33,9 @@ import * as trkWhich from "./star-trek-mtg-which-product-to-buy";
 import * as nauWhich from "./nauctis-mtg-which-product-to-buy";
 import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
+import * as fdnPrices from "./foundations-mtg-sealed-prices";
+import * as timeline from "./magic-the-gathering-set-timeline";
+import * as bestSets from "./best-magic-sets-to-buy";
 
 export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "play-booster-vs-collector-booster-vs-bundle": compare,
@@ -66,4 +69,7 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "nauctis-mtg-which-product-to-buy": nauWhich,
   "marvel-darkhold-destiny-mtg-which-product-to-buy": mddWhich,
   "how-to-identify-rare-magic-cards": identifyRare,
+  "foundations-mtg-sealed-prices": fdnPrices,
+  "magic-the-gathering-set-timeline": timeline,
+  "best-magic-sets-to-buy": bestSets,
 };
