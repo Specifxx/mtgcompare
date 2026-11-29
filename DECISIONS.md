@@ -3197,3 +3197,11 @@ shipping on Direct orders over $50, help.tcgplayer.com "Buying from TCGplayer Di
 code, credit or countdown (`tests/offer-calendar.test.ts`). The card keeps its rules: once a visit, the visit's one prompt slot,
 never while typing; after the sale its ✕ keeps it away for 7 days instead of for good. Both re-read the clock in the browser, so the
 switch needs no build. Change a partner line only after reading its page again.
+
+## 2026-11-29: a labelled estimate on the singles eBay row
+
+The owner asked for a number on every price row that had none. The singles page's eBay row was a search with no price; it
+now shows OUR estimate, the TCGplayer market price of the card's CHEAPEST priced printing (the eBay search names no printing),
+as "≈ $X ungraded (Normal) · Estimate, not eBay's price". The graded PSA 10 row stays without a figure on purpose.
+No market price: the old "Search listings" text. It is never eBay's price, never a sort, best price, deal, JSON-LD or data.
+Amazon rows never carry a number that is not Amazon's own API price (owner's decision card, 2026-11-29; Associates policy 2(b)).
