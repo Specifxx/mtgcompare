@@ -703,3 +703,9 @@ test("Foundations Starter Commander Deck is the Foundations Commander Deck (2026
   // Other sets' Starter Commander decks stay Decks, apart from each other.
   assert.equal(key("Starter Commander Deck - First Flight"), "deck|-|first-flight-starter");
 });
+
+test("Foundations Starter Commander Deck: word order, FDN code, and what it must not catch", () => {
+  assert.equal(key("Magic: The Gathering Starter Commander Deck Foundations Keen Engineering"), key("Foundations Commander Deck - Keen Engineering"));
+  assert.equal(key("Commander Deck Display 2 Deck Set"), key("Commander Deck Display 2 Deck Set"));
+  assert.notEqual(key("Commander Deck - 2 Deck Set"), "fdn|commander-deck-set");
+});
