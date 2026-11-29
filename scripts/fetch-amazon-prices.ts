@@ -51,7 +51,7 @@ async function region(r: Region) {
       const cents = Math.round(pick.amount * 100);
       const ref = median(x.prices);
       if (ref && (cents < ref * 0.6 || cents > ref * 1.6)) continue;
-      prices[x.p.slug] = { asin, cents };
+      prices[x.p.slug] = { asin, ...(it?.detailPageURL ? { u: it.detailPageURL } : {}), cents };
     }
   }
   if (!Object.keys(prices).length) return console.log(`Amazon prices ${r}: none (${api.calls()} calls).`);
