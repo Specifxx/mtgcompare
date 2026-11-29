@@ -3222,3 +3222,17 @@ links it exactly as returned (`amazonVendedUrl` in `lib/amazon.ts`): https, the 
 Amazon, this ASIN, our own tag, or our usual tagged /dp/ link stands in. Nothing is appended, so those clicks lose
 `ascsubtag`; the earnings reader groups by tracking ID, never by sub-tag, so no report changes. Unpriced Amazon links
 (search links, the ad block's tiles, "Check Amazon") are not API-vended and keep their sub-tags.
+
+## 2026-11-29: AI training crawlers lose the card pages (robots.txt)
+
+Vercel spend reached about US$9 a day against the owner's US$5-6 cap, and MTG Compare was the largest grower at about
+US$2.10 a day. `/card-prices/[set]/[card]` took about 32,000 requests in 12 hours with 0.1% served from the CDN, about
+10,000 of them from self-identified AI crawlers. A longer cache cannot fix this: the ~100,000 card URLs are each fetched
+about once, so nearly every hit is a fresh render whatever the TTL (already a day, and each release empties the CDN).
+
+So `src/app/robots.ts` gives the TRAINING crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, Applebot-Extended,
+Amazonbot, cohere-ai, AI2Bot) their own group: every `*` rule plus `Disallow: /card-prices/*/*`. They keep the rest of
+the site, including the card hub and set pages. Search engines and the AI search and user-fetch agents (OAI-SearchBot,
+ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) keep everything, so the 2026-11-09 rule
+(be found in AI answers) still holds. A crawler that ignores robots.txt needs the Vercel Firewall, which is the owner's.
+`tests/robots.test.ts` pins it.
