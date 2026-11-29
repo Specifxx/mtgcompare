@@ -7,12 +7,12 @@
 // (components/AmazonPrice.tsx).
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { amazonFor, amazonUrl } from "./amazon";
+import { amazonFor, amazonUrl, amazonVendedUrl } from "./amazon";
 import type { Region } from "./regions";
 
 export interface AmazonLive {
   asin: string;
-  /** the item's own tagged /dp/ link */
+  /** the item's link: Amazon's own vended URL, unchanged, while this build priced it (amazonVendedUrl), else our tagged /dp/ link */
   url: string;
   /** new, in stock, in the region's currency, cents; absent when this build fetched none */
   cents?: number;
@@ -20,7 +20,7 @@ export interface AmazonLive {
   at?: string;
 }
 export type AsinFile = Record<string, { asin: string | null; checked: string }>;
-export type LiveFile = { fetchedAt: string; prices: Record<string, { asin: string; cents: number }> };
+export type LiveFile = { fetchedAt: string; prices: Record<string, { asin: string; u?: string; cents: number }> };
 
 export const asinFile = (region: Region) => path.join(process.cwd(), "data", "amazon", `asins-${region}.json`);
 export const liveFile = (region: Region) => path.join(process.cwd(), "data", "amazon-live", `${region}.json`);
@@ -65,5 +65,5 @@ export function amazonLiveFor(slug: string, region: Region, now = Date.now()): A
   if (!asin) return null;
   const url = amazonUrl(slug, { region, placement: "amazon-table", asin });
   const l = live && isFreshAmazonPrice(live.fetchedAt, now) ? live.prices[slug] : undefined;
-  return l && l.asin === asin ? { asin, url, cents: l.cents, at: live!.fetchedAt } : { asin, url };
+  return l && l.asin === asin ? { asin, url: amazonVendedUrl(region, asin, l.u) ?? url, cents: l.cents, at: live!.fetchedAt } : { asin, url };
 }

@@ -3205,3 +3205,20 @@ now shows OUR estimate, the TCGplayer market price of the card's CHEAPEST priced
 as "≈ $X ungraded (Normal) · Estimate, not eBay's price". The graded PSA 10 row stays without a figure on purpose.
 No market price: the old "Search listings" text. It is never eBay's price, never a sort, best price, deal, JSON-LD or data.
 Amazon rows never carry a number that is not Amazon's own API price (owner's decision card, 2026-11-29; Associates policy 2(b)).
+
+## 2026-11-29: Amazon-priced rows link Amazon's own vended URL, unchanged
+
+The owner asked Amazon for a higher Creators API limit. Amazon's "API rates" page sets it by formula: 8,640 requests a
+day for a credential's first 30 days (the US one ends about 8 December), then one a day per US$0.05 of shipped revenue
+"from orders resulting from clicks through links you created using Creators API", provided we "retain all the URL
+parameters that the API returns" and "do not edit any of the URL parameters" (best practices: "alterations of any kind
+to vended links will lead to missing attribution"). Our priced rows linked a /dp/ URL we built ourselves (tag and
+ascsubtag, no `linkCode=ogi`), so those sales most likely never counted, and the limit after 8 December could fall far
+below the ~120 US calls MTG Compare uses.
+
+So `fetch-amazon-prices.ts` keeps each item's `detailPageURL` beside its price (`u`, git-ignored with it), and every
+row that shows an Amazon price (the product page's pinned Amazon row, through `amazonLiveFor`)
+links it exactly as returned (`amazonVendedUrl` in `lib/amazon.ts`): https, the region's own
+Amazon, this ASIN, our own tag, or our usual tagged /dp/ link stands in. Nothing is appended, so those clicks lose
+`ascsubtag`; the earnings reader groups by tracking ID, never by sub-tag, so no report changes. Unpriced Amazon links
+(search links, the ad block's tiles, "Check Amazon") are not API-vended and keep their sub-tags.

@@ -89,3 +89,15 @@ test("Amazon's row only for types Amazon carries (owner, 2026-11-12)", async () 
   for (const t of ["prerelease-pack", "secret-lair", "bundle-case", "draft-night", null]) assert.equal(amazonCarries(t), false, String(t));
   assert.equal(amazonCarries("prerelease-pack", true), true, "a real ASIN wins");
 });
+
+test("a priced Amazon row links Amazon's vended URL unchanged, so the sale counts toward the API limit", async () => {
+  const { amazonFor, amazonVendedUrl } = await import("../src/lib/amazon");
+  const a = amazonFor("us")!;
+  const vended = `https://${a.host}/dp/B0199980K4?tag=${a.tag}&linkCode=ogi&language=en_US&th=1&psc=1`;
+  assert.equal(amazonVendedUrl("us", "B0199980K4", vended), vended);
+  assert.equal(amazonVendedUrl("us", "B0199980K4", vended.replace(a.tag, "someone-20")), null);
+  assert.equal(amazonVendedUrl("us", "B000000000", vended), null);
+  assert.equal(amazonVendedUrl("au", "B0199980K4", vended), null);
+  assert.equal(amazonVendedUrl("us", "B0199980K4", vended.replace("https:", "http:")), null);
+  assert.equal(amazonVendedUrl("us", "B0199980K4", undefined), null);
+});

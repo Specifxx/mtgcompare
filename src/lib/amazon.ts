@@ -77,6 +77,26 @@ export function asinFor(slug: string | null | undefined, map: Record<string, str
 const MTG_WORD = /\bmtg\b|\bmagic\b/i;
 
 /**
+ * Amazon's own vended link to an item whose price the Creators API gave this build (its detailPageURL), EXACTLY as
+ * returned (owner, 2026-11-29). Amazon counts only clicks on vended links ("retain all the URL parameters", "do not
+ * edit"; linkCode=ogi marks them) toward the shipped revenue that sets our daily API limit after the first 30 days, so
+ * nothing is added, not even ascsubtag. Kept only when it is https, on the region's own Amazon, for this ASIN and carries
+ * our own tag; otherwise null and the caller keeps our tagged /dp/ link.
+ */
+export function amazonVendedUrl(region: Region, asin: string, url: string | undefined): string | null {
+  const a = amazonFor(region);
+  if (!a || !url || !/^[A-Z0-9]{10}$/.test(asin)) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.host !== a.host || !u.pathname.includes(`/dp/${asin}`) || u.searchParams.get("tag") !== a.tag) return null;
+  return url;
+}
+
+/**
  * The region's Amazon link (Amazon AU unless `region` says otherwise): the product page (/dp/<ASIN>) when the ASIN is known, else a
  * search for the cleaned name, with ascsubtag=mtg-<region>-<placement> when a placement is given. Direct, no redirect. Only call it
  * for a region amazonRegion() accepts; elsewhere it falls back to Amazon Australia.
