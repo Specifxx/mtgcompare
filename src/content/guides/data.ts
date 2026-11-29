@@ -93,6 +93,9 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "nauctis-mtg-which-product-to-buy": [],
   "marvel-darkhold-destiny-mtg-which-product-to-buy": [],
   "how-to-identify-rare-magic-cards": [],
+  "foundations-mtg-sealed-prices": [],
+  "magic-the-gathering-set-timeline": [],
+  "best-magic-sets-to-buy": [],
   "magic-black-friday-2026": [["play-box", 4], ["collector-box", 3], ["bundle", 3], ["commander", 3]],
 };
 
@@ -160,6 +163,12 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("nau");
     case "marvel-darkhold-destiny-mtg-which-product-to-buy":
       return setOf("mdd");
+    case "foundations-mtg-sealed-prices":
+      return setOf("fdn");
+    case "magic-the-gathering-set-timeline":
+      return { sets: await setCountsOf(market, SETS.map((x) => x.code)) };
+    case "best-magic-sets-to-buy":
+      return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200) };
     default:
       return {};
   }
