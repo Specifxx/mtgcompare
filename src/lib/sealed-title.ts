@@ -366,7 +366,7 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
   if (/\bcommander\s*decks?\b|\bcommander\s*20\d\d\s*decks?\b|\bcommander\s*(?:-\s*)?(?:precon|pre-?constructed)\b/.test(t)) {
     // The set's decks together, however a store says it: "Set of 4", "Display of 4", "(1 of each)", a distributor's "Carton",
     // "Commander Deck Set" (a bare "Carton" is refused below). Read before the display refusal: a "display of 4" Commander decks is the four decks.
-    const together = /\b(?:display|set)\s*of\s*(?:[2-9]|two|three|four|five)\b|\b(?:1|one)\s*of\s*each\b|\bset\s*of\s*all\b|\bcommander\s*decks?\s*set\b/.test(t);
+    const together = /\b(?:display|set)\s*of\s*(?:[2-9]|two|three|four|five)\b|\b(?:1|one)\s*of\s*each\b|\bset\s*of\s*all\b|\bcommander\s*decks?\s*set\b|\b(?:[2-9]|two|three|four|five)[\s-]*decks?\s*set\b/.test(t);
     if (caseWord || (/\bdisplay\b/.test(t) && !together)) return null;
     // A bare "Carton" is not read as the four decks: one store's "Star Trek Commander Deck Carton" is priced as a single deck
     // ($69.99, 2026-10-26), so it may be one deck picked from a carton. Only "1 of each" / "set of" says it is the set.
@@ -376,7 +376,9 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
       // regular decks (2026-11-21: retrogamerbros's "Premium Commander Deck - Set of 4", GBP318.95, sat on the GBP159 set's page).
       return /\bcollector'?s?\s*edition\b|\bpremium\b/.test(t) ? null : "commander-deck-set";
     }
-    return /\bstarter\s*commander\b/.test(t) ? "deck" : "commander-deck";
+    // "Foundations Starter Commander Deck" is how some stores write the Foundations Commander Deck (same five decks, same US$30;
+    // Miniature Market, Alpha Omega, elemental; 2026-11-29 audit). Every other set's Starter Commander Deck stays a Deck.
+    return /\bstarter\s*commander\b/.test(t) && !/\bfoundations\b/.test(t) ? "deck" : "commander-deck";
   }
 
   // Bundles. The Fat Pack is the Bundle's old name. "Gift Bundle" is its own product; a bundle with a name of its own (Codex,
@@ -535,6 +537,9 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     t = t
       .replace(/\b(?:white|blue|black|red|green)(?:\s*[-/]\s*(?:white|blue|black|red|green)){1,4}\b/g, " ")
       .replace(/[(\[]\s*single\s*pack\s*[)\]]/g, " ")
+      // 2026-11-29: "Foundations Starter Commander Deck" is the Foundations Commander Deck; "Keep Engineering" is elemental's typo.
+      .replace(/\bfoundations\b([^|]*?)\bstarter\s*commander\b/g, "foundations$1commander")
+      .replace(/\bkeep\s*engineering\b/g, "keen engineering")
       .replace(/\bkilngon\b/g, "klingon")
       .replace(/\bthe\s*borgs\b/g, "the borg")
       .replace(/\bterror\s*of\s*the\s*abyss?\b/g, "terrors of the abyss")
