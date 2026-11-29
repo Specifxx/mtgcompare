@@ -3201,6 +3201,7 @@ switch needs no build. Change a partner line only after reading its page again.
 ## 2026-11-29: a labelled estimate on the singles eBay row
 
 The owner asked for a number on every price row that had none. The singles page's eBay row was a search with no price; it
-now shows OUR estimate, TCGplayer's market price for the card (recent sales, US$), as "≈ $X · Estimate, not eBay's price".
+now shows OUR estimate, the TCGplayer market price of the card's CHEAPEST priced printing (the eBay search names no printing),
+as "≈ $X ungraded (Normal) · Estimate, not eBay's price". The graded PSA 10 row stays without a figure on purpose.
 No market price: the old "Search listings" text. It is never eBay's price, never a sort, best price, deal, JSON-LD or data.
 Amazon rows never carry a number that is not Amazon's own API price (owner's decision card, 2026-11-29; Associates policy 2(b)).

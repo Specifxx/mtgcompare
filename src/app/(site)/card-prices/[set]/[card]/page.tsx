@@ -76,6 +76,9 @@ export default function CardPricePage({ params }: { params: { set: string; card:
     ["Foil", c.p[1]],
     ["Etched foil", c.p[2]],
   ];
+  // The eBay row's labelled estimate: the cheapest priced finish, named when the card has more than one.
+  const priced = finishes.filter((e): e is [string, number] => typeof e[1] === "number" && e[1] > 0).sort((a, b) => a[1] - b[1]);
+  const ebayEst: [string, number, boolean] | null = priced.length ? [priced[0][0], priced[0][1], priced.length > 1] : null;
   const headlineFinish = value == null ? null : finishes.find(([, v]) => v === value)?.[0];
   return (
     <div className="page py-8">
@@ -125,10 +128,11 @@ export default function CardPricePage({ params }: { params: { set: string; card:
               <span className="min-w-0">
                 <span className="block font-semibold">eBay</span>
                 <span className="text-xs text-muted">
-                  {value != null ? (
-                    // Our labelled estimate (owner, 2026-11-29: no blank price rows): TCGplayer's market price, never eBay's own price.
-                    <span data-estimate title="Our estimate from TCGplayer's market price (recent sales). Not eBay's price; check theirs before you buy.">
-                      <i>≈ {usd(value)}</i> · Estimate, not eBay&apos;s price
+                  {ebayEst ? (
+                    // Our labelled estimate (owner, 2026-11-29: no blank price rows): the CHEAPEST printing's TCGplayer market price
+                    // (the eBay search names no printing, so most of its listings are the cheap one), never eBay's own price.
+                    <span data-estimate title="Our estimate from TCGplayer's market price (recent sales, ungraded). Not eBay's price; check theirs before you buy.">
+                      <i>≈ {usd(ebayEst[1])}</i> ungraded{ebayEst[2] ? ` (${ebayEst[0]})` : ""} · Estimate, not eBay&apos;s price
                     </span>
                   ) : (
                     "Search listings for this card"
