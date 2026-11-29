@@ -43,3 +43,8 @@ test("the product page carries the strip under the price table, after the commun
   assert.ok(pulse > 0 && gw > pulse, "strip sits after the collector pulse");
   assert.equal((page.match(/<GiveawayStrip/g) ?? []).length, 1);
 });
+
+test("an entered account can still reach the full /giveaway page: clickable title and a View giveaway link", () => {
+  assert.match(strip, /View giveaway/);
+  assert.match(strip, /<a href=\{`\/giveaway\?\$\{utm\}`\} className="hover:underline">/);
+});

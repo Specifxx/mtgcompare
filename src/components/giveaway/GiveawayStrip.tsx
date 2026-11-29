@@ -135,7 +135,11 @@ export function GiveawayStrip({ surface, fallback = null, className = "" }: { su
         {art}
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-strong">Free giveaway · worldwide · closes 14 Dec</p>
-          <p className="font-display text-lg font-bold leading-snug">{G.title}</p>
+          <p className="font-display text-lg font-bold leading-snug">
+            <a href={`/giveaway?${utm}`} className="hover:underline">
+              {G.title}
+            </a>
+          </p>
           {entered ? (
             <p className="mt-0.5 text-sm text-muted">
               You have <b className="text-ink tabular-nums">{(me?.points ?? 0).toLocaleString("en-AU")}</b> points, one ticket each.{" "}
@@ -176,6 +180,9 @@ export function GiveawayStrip({ surface, fallback = null, className = "" }: { su
               </button>
             </div>
           )}
+          <a href={`/giveaway?${utm}`} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line px-4 text-sm font-semibold hover:bg-raised sm:ml-auto sm:w-auto">
+            View giveaway →
+          </a>
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
