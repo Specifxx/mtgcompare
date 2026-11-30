@@ -45,6 +45,10 @@ export type GuideSlug =
   | "avatar-last-airbender-mtg-sealed-prices"
   | "magic-black-friday-2026"
   | "star-trek-mtg-which-product-to-buy"
+  | "spider-man-mtg-which-product-to-buy"
+  | "teenage-mutant-ninja-turtles-mtg-which-product-to-buy"
+  | "the-hobbit-mtg-which-product-to-buy"
+  | "marvel-super-heroes-mtg-which-product-to-buy"
   | "nauctis-mtg-which-product-to-buy"
   | "marvel-darkhold-destiny-mtg-which-product-to-buy"
   | "how-to-identify-rare-magic-cards"
@@ -91,6 +95,7 @@ const D5 = "2026-11-05";
 const D7 = "2026-11-21";
 /** Search Recovery's batch (2026-11-29): guides for searches Search Console shows with no page of their own. */
 const D8 = "2026-11-29";
+const D9 = "2026-11-30";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
@@ -413,6 +418,54 @@ export const GUIDES: readonly Guide[] = [
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
     ebay: { heading: "Star Trek MTG sealed on eBay", query: "MTG Star Trek sealed" },
+  },
+  {
+    slug: "marvel-super-heroes-mtg-which-product-to-buy",
+    title: "Marvel Super Heroes MTG: which product should you buy?",
+    titleIn: "Marvel Super Heroes MTG: which product to buy in {in}",
+    description: "Play Booster box, Collector Booster box, Bundle or something else? What each Marvel Super Heroes product is for, with today's cheapest store price for each.",
+    kicker: "Marvel Super Heroes",
+    published: D9,
+    updated: D9,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "Marvel Super Heroes MTG on eBay", query: "MTG Marvel Super Heroes sealed" },
+  },
+  {
+    slug: "the-hobbit-mtg-which-product-to-buy",
+    title: "The Hobbit MTG: which product should you buy?",
+    titleIn: "The Hobbit MTG: which product to buy in {in}",
+    description: "Play Booster box, Collector Booster box, Bundle or something else? What each The Hobbit product is for, with today's cheapest store price for each.",
+    kicker: "The Hobbit",
+    published: D9,
+    updated: D9,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "The Hobbit MTG sealed on eBay", query: "MTG The Hobbit sealed" },
+  },
+  {
+    slug: "teenage-mutant-ninja-turtles-mtg-which-product-to-buy",
+    title: "TMNT MTG: which product should you buy?",
+    titleIn: "TMNT MTG: which product to buy in {in}",
+    description: "Play Booster box, Collector Booster box, Bundle or something else? What each TMNT product is for, with today's cheapest store price for each.",
+    kicker: "TMNT",
+    published: D9,
+    updated: D9,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "TMNT MTG sealed on eBay", query: "MTG TMNT sealed" },
+  },
+  {
+    slug: "spider-man-mtg-which-product-to-buy",
+    title: "Spider-Man MTG: which product should you buy?",
+    titleIn: "Spider-Man MTG: which product to buy in {in}",
+    description: "Play Booster box, Collector Booster box, Bundle or something else? What each Spider-Man product is for, with today's cheapest store price for each.",
+    kicker: "Spider-Man",
+    published: D9,
+    updated: D9,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "Spider-Man MTG sealed on eBay", query: "MTG Spider-Man sealed" },
   },
   {
     slug: "nauctis-mtg-which-product-to-buy",

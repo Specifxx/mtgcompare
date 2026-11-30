@@ -30,6 +30,10 @@ import * as finPrices from "./final-fantasy-mtg-sealed-prices";
 import * as ltrPrices from "./lord-of-the-rings-mtg-sealed-prices";
 import * as tlaPrices from "./avatar-last-airbender-mtg-sealed-prices";
 import * as trkWhich from "./star-trek-mtg-which-product-to-buy";
+import * as spmWhich from "./spider-man-mtg-which-product-to-buy";
+import * as tmtWhich from "./teenage-mutant-ninja-turtles-mtg-which-product-to-buy";
+import * as hobWhich from "./the-hobbit-mtg-which-product-to-buy";
+import * as mshWhich from "./marvel-super-heroes-mtg-which-product-to-buy";
 import * as nauWhich from "./nauctis-mtg-which-product-to-buy";
 import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
@@ -66,6 +70,10 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "lord-of-the-rings-mtg-sealed-prices": ltrPrices,
   "avatar-last-airbender-mtg-sealed-prices": tlaPrices,
   "star-trek-mtg-which-product-to-buy": trkWhich,
+  "spider-man-mtg-which-product-to-buy": spmWhich,
+  "teenage-mutant-ninja-turtles-mtg-which-product-to-buy": tmtWhich,
+  "the-hobbit-mtg-which-product-to-buy": hobWhich,
+  "marvel-super-heroes-mtg-which-product-to-buy": mshWhich,
   "nauctis-mtg-which-product-to-buy": nauWhich,
   "marvel-darkhold-destiny-mtg-which-product-to-buy": mddWhich,
   "how-to-identify-rare-magic-cards": identifyRare,
