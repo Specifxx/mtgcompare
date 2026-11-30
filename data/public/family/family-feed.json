@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-11-29T17:23:02.722Z",
+ "generatedAt": "2026-11-30T02:27:22.129Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -92,7 +92,7 @@
    "currency": "AUD",
    "store": "Pro Gamers",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 23999,
+   "refCents": 24000,
    "refLabel": "median store price",
    "savingPct": 44
   },
@@ -128,48 +128,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "NZ",
-   "title": "Avatar: The Last Airbender Jumpstart Booster Box",
-   "url": "https://mtgcompare.app/nz/p/avatar-the-last-airbender-jumpstart-booster-box",
-   "cents": 19900,
-   "currency": "NZD",
-   "store": "Card Masters",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648679_in_1000x1000.jpg",
-   "refCents": 32999,
-   "refLabel": "median store price",
-   "savingPct": 40
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "NZ",
-   "title": "Marvel Super Heroes Play Booster Pack",
-   "url": "https://mtgcompare.app/nz/p/marvel-super-heroes-play-booster-pack",
-   "cents": 900,
-   "currency": "NZD",
-   "store": "Card Masters",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675602_in_1000x1000.jpg",
-   "refCents": 1400,
-   "refLabel": "median store price",
-   "savingPct": 36
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "NZ",
-   "title": "Teenage Mutant Ninja Turtles Draft Night",
-   "url": "https://mtgcompare.app/nz/p/teenage-mutant-ninja-turtles-draft-night",
-   "cents": 16000,
-   "currency": "NZD",
-   "store": "Card Masters",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
-   "refCents": 24900,
-   "refLabel": "median store price",
-   "savingPct": 36
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "NZ",
    "title": "Avatar: The Last Airbender Play Booster Box",
    "url": "https://mtgcompare.app/nz/p/avatar-the-last-airbender-play-booster-box",
    "cents": 26000,
@@ -186,13 +144,55 @@
    "region": "NZ",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/nz/p/marvel-super-heroes-play-booster-box",
-   "cents": 27000,
+   "cents": 28900,
    "currency": "NZD",
-   "store": "Card Masters",
+   "store": "Collectors Guild",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 39900,
    "refLabel": "median store price",
-   "savingPct": 32
+   "savingPct": 28
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "NZ",
+   "title": "Marvel's Spider-Man Play Booster Box",
+   "url": "https://mtgcompare.app/nz/p/marvels-spider-man-play-booster-box",
+   "cents": 25000,
+   "currency": "NZD",
+   "store": "Collectors Guild",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/621107_in_1000x1000.jpg",
+   "refCents": 34450,
+   "refLabel": "median store price",
+   "savingPct": 27
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "NZ",
+   "title": "Avatar: The Last Airbender Collector Booster Box",
+   "url": "https://mtgcompare.app/nz/p/avatar-the-last-airbender-collector-booster-box",
+   "cents": 64500,
+   "currency": "NZD",
+   "store": "Collectors Guild",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648650_in_1000x1000.jpg",
+   "refCents": 86250,
+   "refLabel": "median store price",
+   "savingPct": 25
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "NZ",
+   "title": "Teenage Mutant Ninja Turtles Play Booster Pack",
+   "url": "https://mtgcompare.app/nz/p/teenage-mutant-ninja-turtles-play-booster-pack",
+   "cents": 1000,
+   "currency": "NZD",
+   "store": "TCG Collector NZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657848_in_1000x1000.jpg",
+   "refCents": 1300,
+   "refLabel": "median store price",
+   "savingPct": 23
   },
   {
    "kind": "deal",
@@ -254,6 +254,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
+   "cents": 7500,
+   "currency": "USD",
+   "store": "Littleroot Games - Dublin",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
+   "refCents": 13500,
+   "refLabel": "median store price",
+   "savingPct": 44
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Core Set 2019 Draft Booster Pack",
    "url": "https://mtgcompare.app/us/p/core-set-2019-draft-booster-pack",
    "cents": 799,
@@ -263,20 +277,6 @@
    "refCents": 1000,
    "refLabel": "median store price",
    "savingPct": 20
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Modern Horizons 3 Commander Deck - Creative Energy (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/modern-horizons-3-commander-deck-creative-energy-collectors-edition",
-   "cents": 14999,
-   "currency": "USD",
-   "store": "The Warp Gate",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/541199_in_1000x1000.jpg",
-   "refCents": 17999,
-   "refLabel": "median store price",
-   "savingPct": 17
   },
   {
    "kind": "deal",
@@ -316,9 +316,9 @@
    "currency": "GBP",
    "store": "Gathering Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675629_in_1000x1000.jpg",
-   "refCents": 13495,
+   "refCents": 12997,
    "refLabel": "median store price",
-   "savingPct": 48
+   "savingPct": 46
   },
   {
    "kind": "deal",
@@ -344,7 +344,7 @@
    "currency": "GBP",
    "store": "Mox in the Hole",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
-   "refCents": 3495,
+   "refCents": 3498,
    "refLabel": "median store price",
    "savingPct": 43
   },
@@ -422,15 +422,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Avatar: The Last Airbender - Beginner Box",
-   "url": "https://mtgcompare.app/ca/p/avatar-the-last-airbender-beginner-box",
-   "cents": 2212,
+   "title": "The Hobbit Gift Bundle",
+   "url": "https://mtgcompare.app/ca/p/the-hobbit-gift-bundle",
+   "cents": 9499,
    "currency": "CAD",
-   "store": "Dungeon Comics & Cards",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648682_in_1000x1000.jpg",
-   "refCents": 3999,
+   "store": "Toy Snowman",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692971_in_1000x1000.jpg",
+   "refCents": 17995,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 47
   },
   {
    "kind": "deal",
