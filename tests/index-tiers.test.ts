@@ -147,6 +147,22 @@ test("product FAQ: answers from the page's data only, none without data, nothing
   }
 });
 
+test("product FAQ: the buyer's next questions (good time to buy, best value), facts only", () => {
+  const days = Array.from({ length: 10 }, (_, i) => ({ day: 20380 + i, cents: 9000 + i * 10, stores: 3 }));
+  const faq = productFaq({ ...base, history: days, setName: "Test Set", value: { text: "At A$8.88 a pack this is the cheapest way to buy Test Set packs in Australia today (booster box A$9.10 a pack)" } });
+  const good = faq.find((f) => /good time to buy/.test(f.q))!;
+  assert.match(good.a, /A\$79\.95 at Shop A, is 12% below the median of our daily snapshots over the last 10 days \(A\$90\.45\) and the lowest price in those snapshots\./);
+  assert.match(good.a, /do not predict the next price/);
+  const val = faq.find((f) => /best value/.test(f.q))!;
+  assert.equal(val.q, "Is Magic: The Gathering Test Play Booster Box the best value way to buy Test Set packs?");
+  assert.match(val.a, /^Yes, today: at A\$8\.88 a pack/);
+  const not = productFaq({ ...base, setName: "Test Set", value: { text: "The booster box is cheaper per pack today: A$7.00 a pack", href: "/au/p/x" } });
+  assert.match(not.find((f) => /best value/.test(f.q))!.a, /^Not today: the booster box is cheaper/);
+  assert.equal(productFaq({ ...base, history: days, cheapest: { ...base.cheapest!, marketplace: true } }).some((f) => /good time/.test(f.q)), false, "never on a marketplace price");
+  assert.equal(productFaq({ ...base }).some((f) => /good time/.test(f.q)), false, "never without MIN_DAYS of snapshots");
+  for (const f of faq) assert.equal(findBannedCopy(`${f.q} ${f.a}`), null, f.a);
+});
+
 test("internal links: every listed set from the region home, set-less strong products from their type page", () => {
   const home = src("app/[region]/page.tsx");
   assert.match(home, /<SetIndex r=\{r\} counts=\{setCounts\} types=\{listedTypes\} \/>/);

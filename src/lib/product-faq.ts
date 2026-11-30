@@ -27,6 +27,10 @@ export interface FaqInput {
   history: readonly DayValue[];
   /** The other regions with a stats row for the product, in REGION_LIST order. */
   elsewhere: readonly { name: string; market: string; inStockStores: number; marketplaceOpen: boolean; lowestPriceCents: number | null }[];
+  /** The set's name and the page's value check (lib/product-copy.ts valueCheck): its price per pack against the set's other formats
+   *  today. Optional: without them the value question is left out. */
+  setName?: string | null;
+  value?: { text: string; href?: string } | null;
 }
 
 /** The window the history answer covers (the chart may show up to 90 days). */
@@ -57,6 +61,34 @@ export function productFaq(o: FaqInput): FaqItem[] {
       a = listed ? `Not at our latest check: all ${store(listed)} that list it are sold out. The price table keeps each store's last price.` : `No store we track has it right now.`;
     }
     out.push({ q: `Is ${o.heading} ${o.preorder ? "available to pre-order" : "in stock"} in ${o.inName}?`, a: `${a} Stores are read about twice a day.` });
+  }
+
+  // The next question a buyer has (owner, 2026-11-30: "answer the next question someone has"): is today's price a good one? Answered
+  // only from the page's own daily snapshots, as a position against their median and range, never a forecast.
+  const recent30 = o.history.slice(-FAQ_HISTORY_DAYS);
+  const priced30 = recent30.filter((d): d is DayValue & { cents: number } => d.cents != null);
+  if (o.cheapest && !o.cheapest.marketplace && priced30.length >= MIN_DAYS) {
+    const now = o.cheapest.cents;
+    const med = median(priced30.map((d) => d.cents));
+    const lo = Math.min(...priced30.map((d) => d.cents));
+    const pct = Math.round((Math.abs(now - med) / med) * 100);
+    const where =
+      pct < 3
+        ? `about the same as the median of our daily snapshots over the last ${plural(recent30.length, "day")} (${m(med)})`
+        : `${pct}% ${now < med ? "below" : "above"} the median of our daily snapshots over the last ${plural(recent30.length, "day")} (${m(med)})`;
+    const floor = now <= lo ? " and the lowest price in those snapshots" : `; the lowest those snapshots show is ${m(lo)}`;
+    out.push({
+      q: `Is now a good time to buy ${o.heading} in ${o.inName}?`,
+      a: `Today's cheapest store price in ${o.inName}, ${m(now)} at ${o.cheapest.storeName}, is ${where}${floor}. Snapshots record what stores asked on those days; they do not predict the next price.`,
+    });
+  }
+
+  // Which way to buy the set's packs is cheapest today (the value check the page already shows in its quick facts).
+  if (o.value && o.setName) {
+    out.push({
+      q: `Is ${o.heading} the best value way to buy ${o.setName} packs?`,
+      a: `${o.value.href ? "Not today" : "Yes, today"}: ${o.value.text.charAt(0).toLowerCase()}${o.value.text.slice(1)}. Per-pack prices use each product's cheapest in-stock price and its pack count, before shipping.`,
+    });
   }
 
   // Per pack.

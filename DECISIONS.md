@@ -3301,3 +3301,11 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 ## 2026-11-30 — The TCGplayer sale card never covers a bar at the foot of the screen
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
+
+## 2026-11-30: product pages answer the buyer's next question (ported from DexCompare)
+
+The owner, after the November core update: headings name the choice and each page answers the next question. As DexCompare
+(#421): the price table's heading reads "Where to buy it now: N stores in <region>" ("Where to pre-order it now" for a
+pre-order) while anything is open, "Prices at N stores" when sold out; the FAQ adds "Is now a good time to buy …?" (today's
+cheapest store price against the median and low of the page's own 30-day snapshots, only with MIN_DAYS of them, never a
+TCGplayer price, never a forecast) and "Is … the best value way to buy <set> packs?" (the quick facts' value check).

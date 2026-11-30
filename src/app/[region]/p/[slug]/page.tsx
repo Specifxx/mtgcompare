@@ -240,11 +240,13 @@ export default async function ProductPage({ params }: { params: { region: string
   const newestCheck = p.offers.reduce<string | null>((m, o) => (m == null || o.lastSeen > m ? o.lastSeen : m), null);
   const openStores = open.filter((o) => !o.marketplace).length;
   const tcgOpen = open.some((o) => o.marketplace);
+  // Headings name the buyer's choice (owner, 2026-11-30): "Where to buy it now" while something is open, the plain count when all is sold out.
+  const lead = open.length ? (pre ? "Where to pre-order it now: " : "Where to buy it now: ") : "Prices at ";
   const tableTitle = !p.offers.length
     ? `Not listed in ${r.name} yet`
     : stores.length
-      ? `Prices at ${plural(stores.length, "store")}${stores.length < p.offers.length ? " + TCGplayer" : ""} in ${r.name}`
-      : `Prices on TCGplayer in ${r.name}`;
+      ? `${lead}${plural(stores.length, "store")}${stores.length < p.offers.length ? " + TCGplayer" : ""} in ${r.name}`
+      : `${lead.replace(/at $/, "on ")}TCGplayer in ${r.name}`;
   // TCGplayer: in the US one of the offers; elsewhere the separate US$ offer.
   const tcgplayer = p.offers.find((o) => o.marketplace) ?? p.usMarketplace;
   // TCGplayer's id and barcode for this product (lib/barcodes.ts): Quick facts and the Product markup.
@@ -403,6 +405,8 @@ export default async function ProductPage({ params }: { params: { region: string
     packs,
     history: historyDays,
     elsewhere: elsewhere.map(({ x, s }) => ({ name: x.name, market: x.market, inStockStores: s!.inStockStores, marketplaceOpen: s!.marketplaceOpen, lowestPriceCents: s!.lowestPriceCents })),
+    setName: set?.name ?? null,
+    value,
   });
   const riftHref = riftHistoryHref({ imageUrl: p.imageUrl, setReleaseDate: set?.releaseDate, productType: p.productType, name: p.name });
   const typeLink = type ? { href: `/${r.region}/type/${type.slug}`, label: `See ${type.plural} in stock in ${r.inName}` } : { href: `/${r.region}/sealed`, label: `See sealed products in stock in ${r.inName}` };
