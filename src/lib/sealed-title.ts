@@ -138,6 +138,8 @@ export function normalizeTitle(title: string): string {
   return decodeEntities(title)
     .replace(/Æ/g, "Ae")
     .replace(/æ/g, "ae")
+    // Trademark marks go BEFORE NFKD, which turns "™" into the letters "TM" glued to the word ("Trek™" -> "TrekTM", no set).
+    .replace(/[™℠®©]/g, "")
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[‐-―]/g, " - ")

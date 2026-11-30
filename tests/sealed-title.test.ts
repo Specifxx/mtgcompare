@@ -709,3 +709,18 @@ test("Foundations Starter Commander Deck: word order, FDN code, and what it must
   assert.equal(key("Commander Deck Display 2 Deck Set"), key("Commander Deck Display 2 Deck Set"));
   assert.notEqual(key("Commander Deck - 2 Deck Set"), "fdn|commander-deck-set");
 });
+
+// 2026-11-30: NFKD turned "™" into the letters "TM" glued to the word ("Trek™" -> "TrekTM"), so no set was found and 22 pre-order
+// offers (Star Trek, Nauctis) were left out as "no-set". Marks are stripped first; unpluggedgames also drops "Realm".
+test("trademark marks do not hide the set; 'Nauctis: The Sunken' (no Realm) is Nauctis", () => {
+  const same: Array<[string, string]> = [
+    ["Magic: The Gathering® | Star Trek™ Draft Night  (PRE-ORDER)", "Star Trek Draft Night"],
+    ["MTG Star Trek™ Beam Me Up Bundle (EN) (PRE ORDER)", "Star Trek Beam Me Up Bundle"],
+    ["Magic: The Gathering® Star Trek™ Scene Boxes Enterprise-Q (Pre-Order)", "Star Trek Scene Box Enterprise-Q"],
+    ["Magic: the Gathering Nauctis™: The Sunken Commander Deck - Seal the Deal - PRE ORDER", "Nauctis: The Sunken Realm - Commander Deck - Seal the Deal"],
+    ["Magic: the Gathering Nauctis™: The Sunken PREMIUM Commander Deck - Merfolk Regiment", "Nauctis: The Sunken Realm - Premium Edition Commander Deck - Merfolk Regiment"],
+  ];
+  for (const [a, b] of same) assert.equal(key(a), key(b), a);
+  assert.equal(detectSet("Star Trek™ Collector Booster")?.code, "trk");
+  assert.notEqual(key("Magic: the Gathering Nauctis™: The Sunken PREMIUM Commander Deck - Seal the Deal"), key("Magic: the Gathering Nauctis™: The Sunken Commander Deck - Seal the Deal"));
+});
