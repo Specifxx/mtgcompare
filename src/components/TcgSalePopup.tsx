@@ -18,6 +18,14 @@ import { BF_MODE, BF_PHASE_LABEL, bfHref, bfPhase, formatCountdown, lastChanceOn
 import { OFFER_CLOSE_DAYS, OFFER_PHASE_SHORT, TCG_OFFER_COPY, offerCalendarOn, offerPhase, type OfferPhase } from "@/lib/offer-calendar";
 import { tcgSaleOn } from "@/components/TcgSaleChip";
 
+/** Phones only: the product page's best-price block (`#best`, the store's own "Buy at" button) is in the bottom 320 px of the
+ *  screen, where the card's sheet sits. */
+function bestInView(): boolean {
+  if (typeof window === "undefined" || window.innerWidth >= 1024) return false;
+  const r = document.getElementById("best")?.getBoundingClientRect();
+  return !!r && r.height > 0 && r.bottom > window.innerHeight - 320 && r.top < window.innerHeight;
+}
+
 export const OPEN_AFTER_MS = 9000;
 export const QUIET_MS = 5000;
 /** LAST CHANCE opens sooner: the sale is nearly over (owner, 2026-11-30). Still never while typing. */
@@ -96,6 +104,12 @@ export function TcgSalePopup({
         timer = window.setTimeout(tryOpen, 2000);
         return;
       }
+      // Phones: never open over the product page's own best-price buy button (#best) while it is on screen. The card is a sheet
+      // along the bottom, and on MTG Compare it opened over "Buy at <store>" five seconds into every product visit (30 Nov).
+      if (bestInView()) {
+        timer = window.setTimeout(tryOpen, 2000);
+        return;
+      }
       const sale = tcgSaleOn(now);
       const isLast = sale && lastChanceOn(now);
       if (!claimSlot(slotKey, sale, isLast)) return;
@@ -155,6 +169,9 @@ export function TcgSalePopup({
         const inset = Math.max(0, Math.round(h - top));
         const want = inset > 0 ? `${inset + 12}px` : BASE;
         if (card.style.bottom !== want) card.style.bottom = want;
+        // And it steps aside (hidden, not closed) while the best-price buy button is back on screen.
+        const hide = bestInView() ? "hidden" : "";
+        if (card.style.visibility !== hide) card.style.visibility = hide;
       });
     };
     lift();
