@@ -1,5 +1,6 @@
 // The product page of the growth release (src/app/[region]/p/[slug]/page.tsx): phone-first buying, the collapsed price table, the
 // sold-out page's eBay box and in-stock alternatives, the phone buy bar, the ad plans, and the page's generated words.
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,7 +26,7 @@ function render(el: React.ReactElement): string {
   const err = console.error;
   console.error = () => {};
   try {
-    return renderToStaticMarkup(el);
+    return plainOut(renderToStaticMarkup(el));
   } finally {
     console.error = err;
   }

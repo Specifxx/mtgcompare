@@ -1,4 +1,5 @@
 // The best-price card's "Also on eBay" line (components/BestPriceCard.tsx EbayAltLine): the listing's own price or a search, labelled Ad.
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,9 +11,9 @@ import { PLACEMENTS } from "../src/lib/affiliate";
 (globalThis as unknown as { React: typeof React }).React = React;
 
 test("EbayAltLine: a listing shows its own price and nothing derived from it, labelled Ad", () => {
-  const html = renderToStaticMarkup(
+  const html = plainOut(renderToStaticMarkup(
     React.createElement(EbayAltLine, { alt: { kind: "listing", href: "https://www.ebay.com.au/itm/1", cents: 31999, title: "Box" }, market: "AU", region: "au" }),
-  );
+  ));
   assert.match(html, /data-ebay-alt="listing"/);
   assert.match(html, /Also on eBay: /);
   assert.match(html, /A\$319\.99/);
@@ -22,9 +23,9 @@ test("EbayAltLine: a listing shows its own price and nothing derived from it, la
 });
 
 test("EbayAltLine: with no listing, a labelled search", () => {
-  const html = renderToStaticMarkup(
+  const html = plainOut(renderToStaticMarkup(
     React.createElement(EbayAltLine, { alt: { kind: "search", href: "https://www.ebay.com.au/sch/i.html?_nkw=x" }, market: "AU", region: "au" }),
-  );
+  ));
   assert.match(html, /data-ebay-alt="search"/);
   assert.match(html, /Compare listings on eBay/);
   assert.doesNotMatch(html, /A\$/, "a search never shows a price");

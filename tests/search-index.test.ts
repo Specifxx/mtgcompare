@@ -1,5 +1,6 @@
 // Search & browse: the browse index (lib/search-index.ts), the typeahead's ranking, the browse order shared by SQL and the
 // browser, the recently-viewed list (components/Recent.tsx) and the query's marketplace box (components/QueryEbayBox.tsx).
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -365,7 +366,7 @@ test("recentCards: the remembered products the index still lists, in visit order
 // ─── The query's marketplace box and the grid's server HTML ──────────────────
 
 test("QueryEbayBox: one labelled browse-search unit, eBay for the words typed, TCGplayer in the US only, sponsored rel", () => {
-  const us = renderToStaticMarkup(React.createElement(QueryEbayBox, { region: "us", q: "  tarkir   cbb " }));
+  const us = plainOut(renderToStaticMarkup(React.createElement(QueryEbayBox, { region: "us", q: "  tarkir   cbb " })));
   assert.match(us, /^<div data-ad="browse-search" role="group" aria-label="Sponsored: marketplace searches"/);
   assert.match(us, /class="ad-pill ">Ad<\/span>/);
   assert.ok(us.includes(AFFILIATE_NOTE));

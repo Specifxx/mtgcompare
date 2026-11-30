@@ -477,6 +477,39 @@ export function tcgplayerSearchUrl(name: string, region: Region, placement: Plac
 // ─── One answer for every offer link ───────────────────────────────────────────
 
 /** rel for paid links. A visible disclosure sits next to each group of them. */
+/** Our own redirect for an eBay, Amazon or Awin link (src/app/out/link/route.ts). */
+export const OUT_LINK_PATH = "/out/link";
+
+/** A host the /out/link redirect may send on: eBay, Amazon or Awin's tracking host, nothing else. */
+export function isNetworkHost(host: string): boolean {
+  return isEbayHost(host) || /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(host) || /(?:^|\.)awin1\.com$/i.test(host);
+}
+
+/**
+ * What a page renders for an outbound link (owner, 2026-11-30: no raw affiliate URL in the HTML): an eBay, Amazon or Awin URL becomes
+ * /out/link?u=<it>, which sends a person on tagged and a bot on untagged. Any other href (a store, TCGplayer's /out/tcgplayer, a path) comes back as it is.
+ */
+export function networkOutHref(href: string): string {
+  try {
+    const u = new URL(href);
+    if (u.protocol === "https:" && isNetworkHost(u.hostname)) return `${OUT_LINK_PATH}?u=${encodeURIComponent(href)}`;
+  } catch {
+    /* a path or something that is not a URL */
+  }
+  return href;
+}
+
+/** The plain destination inside one of our /out/link hrefs; any other href as it is. For code and tests that read a link's real URL. */
+export function unwrapOutLink(href: string): string {
+  try {
+    const u = new URL(href, SITE_URL);
+    if (u.pathname === OUT_LINK_PATH) return u.searchParams.get("u") ?? href;
+  } catch {
+    /* not a URL */
+  }
+  return href;
+}
+
 export const REL_SPONSORED = "sponsored nofollow noopener noreferrer";
 /** rel for plain store links: we don't vouch for them, and don't pass PageRank. */
 export const REL_STORE = "nofollow noopener";
