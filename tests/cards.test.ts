@@ -1,3 +1,4 @@
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -244,7 +245,7 @@ function render(el: React.ReactElement): string {
   const err = console.error;
   console.error = () => {};
   try {
-    return renderToStaticMarkup(React.createElement(AppRouterContext.Provider, { value: router as never }, el));
+    return plainOut(renderToStaticMarkup(React.createElement(AppRouterContext.Provider, { value: router as never }, el)));
   } finally {
     console.error = err;
   }

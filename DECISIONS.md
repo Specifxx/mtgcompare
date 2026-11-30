@@ -3335,5 +3335,6 @@ Accept-Language** (`untagReason`), and the crawler list gained `anthropic`, `scr
 Never a 403: a person this misjudges still reaches the shop and costs us only the commission, which is the safe side of the trade (it reverses the
 2026-11-22 line that a missing Accept-Language stays tagged; that line protected the sale, this one protects the network's click count, and the
 owner chose it). Still tagged, on purpose: a missing Sec-Fetch-* (iOS before 16.4, in-app browsers) and a Sec-Fetch-Site of `none` or `cross-site`
-(a pasted link, Discord, an email). Not done here: eBay, Amazon and Awin links that sit directly in a page's HTML on sites without a redirect for them
-(see the pull request).
+(a pasted link, Discord, an email). Not done in the first step; done in the second (below).
+
+Second step, same day (owner: no raw affiliate URL left in the HTML): `OutboundLink` renders an eBay, Amazon or Awin href as `/out/link?u=<the tagged URL>` (`networkOutHref`); the route `src/app/out/link/route.ts` sends a person on to `u` as it is and a bot to the same page with every affiliate parameter stripped. It only accepts https and eBay, Amazon or Awin hosts (`isNetworkHost`), so it is not an open redirect, and `/out/` is already disallowed in robots.txt. Still raw on purpose: emails, the public JSON and alert feeds, and a bot that sends full browser headers from our own pages (a Vercel Firewall rate limit is the next layer).

@@ -1,4 +1,5 @@
 // The highlighted eBay button of a popular product or set (lib/popular.ts, components/Ebay.tsx, EbayStrip `highlight`).
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -24,7 +25,7 @@ function render(el: React.ReactElement): string {
   const err = console.error;
   console.error = () => {};
   try {
-    return renderToStaticMarkup(el);
+    return plainOut(renderToStaticMarkup(el));
   } finally {
     console.error = err;
   }

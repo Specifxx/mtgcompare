@@ -2,6 +2,7 @@
 // owner's call (2026-10-11) that eBay is one of the websites compared, so its cheapest listing of the product is a row of the store
 // table, ranked by price, tinted, labelled "Ad", with eBay's blue button; and (a later call the same day) when it is cheaper than every
 // store you can buy from it is the best price: its badge, and the product page's best-price card (BestPriceCard.tsx). Never counted.
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,7 +21,7 @@ function render(el: React.ReactElement): string {
   const err = console.error;
   console.error = () => {};
   try {
-    return renderToStaticMarkup(el);
+    return plainOut(renderToStaticMarkup(el));
   } finally {
     console.error = err;
   }

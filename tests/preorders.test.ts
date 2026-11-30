@@ -1,3 +1,4 @@
+import { plainOut } from "./helpers/plain-out";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs, { readFileSync } from "node:fs";
@@ -217,7 +218,7 @@ const quiet = (el: React.ReactElement) => {
   const err = console.error;
   console.error = () => {};
   try {
-    return renderToStaticMarkup(el);
+    return plainOut(renderToStaticMarkup(el));
   } finally {
     console.error = err;
   }

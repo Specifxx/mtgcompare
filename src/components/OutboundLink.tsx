@@ -8,12 +8,11 @@ import { isCheckoutLink } from "@/lib/checkout-link";
 import { gaEvent } from "@/lib/gtag";
 import { readCampaign } from "@/lib/campaign";
 import type { ReactNode } from "react";
-import type { Placement } from "@/lib/affiliate";
+import { networkOutHref, type Placement } from "@/lib/affiliate";
 
 // Every outbound buy link — to a store, TCGplayer or eBay — is one of these. A
-// plain <a target="_blank">: no redirect hop and no JS navigation, so a click
-// lands exactly where the href says and the affiliate networks see it untouched
-// (the same design as Rift Compare's OutboundLink).
+// plain <a target="_blank">: no JS navigation. An eBay, Amazon or Awin href is rendered as our /out/link?u=… redirect (2026-11-30: a bot
+// that follows it is sent on untagged, and no raw affiliate URL sits in the HTML); every other href is the link itself.
 //
 // It records one Vercel Web Analytics event per click:
 //   buy_click { retailer: "Pokebox (AU)" | "TCGplayer" | "eBay (ebay.com.au)", placement }
@@ -122,7 +121,7 @@ export function OutboundLink({
   }
   return (
     <a
-      href={href}
+      href={networkOutHref(href)}
       target="_blank"
       rel={rel}
       className={className}

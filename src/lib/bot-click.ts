@@ -70,6 +70,9 @@ export function stripAffiliateParams(dest: string): string {
   try {
     const u = new URL(dest);
     const host = u.hostname.toLowerCase();
+    // eBay's rover redirect carries the plain page in mpre; an Awin deep link carries it in ued.
+    const inner = /^rover\.ebay\./.test(host) ? u.searchParams.get("mpre") : /(?:^|\.)awin1\.com$/.test(host) ? u.searchParams.get("ued") : null;
+    if (inner && /^https:\/\//i.test(inner)) return stripAffiliateParams(inner);
     const drop = /(?:^|\.)ebay\./.test(host) ? EPN_PARAMS : /(?:^|\.)amazon\./.test(host) ? AMAZON_PARAMS.filter((p) => p !== "psc") : [];
     for (const p of drop) u.searchParams.delete(p);
     return u.toString();
