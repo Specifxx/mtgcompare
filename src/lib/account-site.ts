@@ -12,6 +12,8 @@ export const ACCOUNT_SITE = {
   quietPaths: [/^\/account/, /^\/premium/, /^\/watches/, /^\/collection/, /^\/giveaway/],
   /** Product pages: a phone there has the sticky buy bar, so the corner slide shows on them from 1024px only. */
   productPath: /\/p\//,
+  /** Where "Set your first price alert" sends a new member to find a product. */
+  browse: "/" as string | null,
   discord: GIVEAWAY_DISCORD as string | null,
   giveaway: {
     title: GIVEAWAY.title,
