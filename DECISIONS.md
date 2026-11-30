@@ -3309,3 +3309,12 @@ The owner, after the November core update: headings name the choice and each pag
 pre-order) while anything is open, "Prices at N stores" when sold out; the FAQ adds "Is now a good time to buy …?" (today's
 cheapest store price against the median and low of the page's own 30-day snapshots, only with MIN_DAYS of them, never a
 TCGplayer price, never a forecast) and "Is … the best value way to buy <set> packs?" (the quick facts' value check).
+
+## 2026-11-30: four "which product to buy" guides for released Universes Beyond sets
+
+The owner: "useful guides to get our seo up". The sets with the most store listings and no guide of their own get the shared set
+guide with its "which" section: Marvel Super Heroes (162 in-stock listings across regions), The Hobbit (79), Teenage Mutant Ninja
+Turtles (72) and Marvel's Spider-Man (65). Each answers the buyer's choice (Play Booster box, Collector Booster box, Bundle,
+Commander deck or a pack) with today's cheapest of each, then the full table. The about paragraph states only the set's name,
+release date and the kinds of product stores list it as (read from today's data). Released sets stay out of SET_BUYING_GUIDES,
+which is for pre-order pages. Rendered against today's files in the US and Australia (6.3k to 9.6k characters, BANNED_COPY clean).

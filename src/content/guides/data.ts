@@ -90,6 +90,10 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "lord-of-the-rings-mtg-sealed-prices": [],
   "avatar-last-airbender-mtg-sealed-prices": [],
   "star-trek-mtg-which-product-to-buy": [],
+  "spider-man-mtg-which-product-to-buy": [],
+  "teenage-mutant-ninja-turtles-mtg-which-product-to-buy": [],
+  "the-hobbit-mtg-which-product-to-buy": [],
+  "marvel-super-heroes-mtg-which-product-to-buy": [],
   "nauctis-mtg-which-product-to-buy": [],
   "marvel-darkhold-destiny-mtg-which-product-to-buy": [],
   "how-to-identify-rare-magic-cards": [],
@@ -159,6 +163,14 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("tla");
     case "star-trek-mtg-which-product-to-buy":
       return setOf("trk");
+    case "spider-man-mtg-which-product-to-buy":
+      return setOf("spm");
+    case "teenage-mutant-ninja-turtles-mtg-which-product-to-buy":
+      return setOf("tmt");
+    case "the-hobbit-mtg-which-product-to-buy":
+      return setOf("hob");
+    case "marvel-super-heroes-mtg-which-product-to-buy":
+      return setOf("msh");
     case "nauctis-mtg-which-product-to-buy":
       return setOf("nau");
     case "marvel-darkhold-destiny-mtg-which-product-to-buy":
