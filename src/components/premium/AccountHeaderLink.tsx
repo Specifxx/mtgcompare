@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePremium } from "./usePremium";
+import { Avatar, readAvatarCache, type AvatarCache } from "@/components/account/avatars";
 
 // The header's account entry (owner, 2026-11-19: "a login or sign up button, very visible for new … or non-logged in users": signed
 // out, it is a filled button in the site's own colour with "Sign in" from 340px wide) (2026-11-18; owner 2026-11-19: "the login/signup button should be visible for all sites", phones too):
@@ -10,6 +12,17 @@ import { usePremium } from "./usePremium";
 export function AccountHeaderLink({ className = "" }: { className?: string }) {
   const v = usePremium();
   const signedIn = v.status === "member" || v.status === "free";
+  // Signed in, the member's own picture (owner, 2026-11-30), once the profile page has read it into this browser.
+  const who = signedIn ? v.info.who : null;
+  const [pic, setPic] = useState<AvatarCache | null>(null);
+  useEffect(() => {
+    if (who === null) return setPic(null);
+    const read = () => setPic(readAvatarCache(who));
+    read();
+    window.addEventListener("acct-avatar", read);
+    return () => window.removeEventListener("acct-avatar", read);
+  }, [who]);
+  const showPic = !!pic && (!!pic.pick || !!pic.photo);
   return (
     <a
       href="/account"
@@ -17,7 +30,7 @@ export function AccountHeaderLink({ className = "" }: { className?: string }) {
       data-account-link
       className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold transition sm:px-3.5 ${signedIn ? "border border-line bg-surface text-ink hover:border-ink/30" : "bg-brand text-brand-ink shadow-sm hover:brightness-110"} ${className}`}
     >
-      <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.7"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.1 3.2-4.8 6.2-4.8s5.4 1.7 6.2 4.8" strokeLinecap="round" /></svg>
+{showPic ? <Avatar pick={pic!.pick} photo={pic!.photo} who={pic!.handle || pic!.who} size={22} className="-ml-1" /> : <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.7"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.1 3.2-4.8 6.2-4.8s5.4 1.7 6.2 4.8" strokeLinecap="round" /></svg>}
       {signedIn ? <span className="hidden xl:inline">Account</span> : <span className="hidden whitespace-nowrap min-[340px]:inline">Sign in</span>}
       {v.status === "member" && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-bg" />}
     </a>
