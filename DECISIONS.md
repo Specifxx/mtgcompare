@@ -3318,3 +3318,22 @@ Turtles (72) and Marvel's Spider-Man (65). Each answers the buyer's choice (Play
 Commander deck or a pack) with today's cheapest of each, then the full table. The about paragraph states only the set's name,
 release date and the kinds of product stores list it as (read from today's data). Released sets stay out of SET_BUYING_GUIDES,
 which is for pre-order pages. Rendered against today's files in the US and Australia (6.3k to 9.6k characters, BANNED_COPY clean).
+
+## 2026-11-30: Bot clicks stop at the redirect: HEAD, no Accept-Language and more crawler names go out untagged (owner)
+
+Owner (2026-11-30): the affiliate dashboards (Impact, EPN, Awin, Amazon) showed outbound clicks peaking near 45K a day over about two weeks with
+conversions flat (0.32%), so bots and crawlers were following links. Every outbound link already went through a redirect here (`/go` or
+`/out/tcgplayer`) with `lib/bot-click.ts`, which untagged only a declared crawler or an empty User-Agent. A crawler that came back with full
+browser headers (14 Nov) reached the networks tagged, by design (2026-11-22).
+
+Changed: the redirect now also sends a request to the merchant's own page, with no affiliate parameter, when it is a **HEAD** probe or has **no
+Accept-Language** (`untagReason`), and the crawler list gained `anthropic`, `scrap`, `whatsapp`, `discordbot`, `slackbot`, `twitterbot`
+(`bot\b` already covered Googlebot, Bingbot, Yandexbot and the rest). A listing URL that already carries our EPN or Amazon tag (eBay's
+`itemAffiliateWebUrl`) is stripped before it is sent (`stripAffiliateParams`), so an untagged click really is untagged. Every click logs one line,
+`{"evt":"bot_filter","route":…,"verdict":"allowed"|"untagged","reason":…,"allowed":n,"untagged":n}`, with the instance's running counts.
+
+Never a 403: a person this misjudges still reaches the shop and costs us only the commission, which is the safe side of the trade (it reverses the
+2026-11-22 line that a missing Accept-Language stays tagged; that line protected the sale, this one protects the network's click count, and the
+owner chose it). Still tagged, on purpose: a missing Sec-Fetch-* (iOS before 16.4, in-app browsers) and a Sec-Fetch-Site of `none` or `cross-site`
+(a pasted link, Discord, an email). Not done here: eBay, Amazon and Awin links that sit directly in a page's HTML on sites without a redirect for them
+(see the pull request).
