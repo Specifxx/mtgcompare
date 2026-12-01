@@ -69,7 +69,12 @@ export function HolidayStrip({ region, today = new Date().toISOString().slice(0,
       {strip}
     </BfModeBar>
     {/* TCGplayer's sale card (owner, 2026-11-27): once a visit, never while typing, closes for good (TcgSalePopup.tsx). */}
-    <TcgSalePopup slotKey="ce_prompt_slot" dealsHref={sectionHref(region, "blackFriday")} offerHref={sectionHref(region, "deals")}>
+    <TcgSalePopup slotKey="ce_prompt_slot" dealsHref={sectionHref(region, "blackFriday")} offerHref={sectionHref(region, "deals")} gifts={<>
+        <OutboundLink href={tcgplayerSearchUrl("collector booster", region, "tcgplayer-gift-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-gift-popup"><b>Stocking stuffers</b><span>Collector boosters</span></OutboundLink>
+        <OutboundLink href={tcgplayerSearchUrl("booster box", region, "tcgplayer-gift-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-gift-popup"><b>The big gift</b><span>A booster box</span></OutboundLink>
+        <OutboundLink href={tcgplayerSearchUrl("commander deck", region, "tcgplayer-gift-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-gift-popup"><b>For a new player</b><span>Commander decks</span></OutboundLink>
+        <OutboundLink href={tcgplayerSearchUrl("bundle", region, "tcgplayer-gift-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-gift-popup"><b>Under the tree</b><span>Bundles</span></OutboundLink>
+      </>}>
       <OutboundLink href={tcgplayerSearchUrl("booster box", region, "tcgplayer-sale-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-sale-popup">Booster boxes</OutboundLink>
       <OutboundLink href={tcgplayerSearchUrl("bundle", region, "tcgplayer-sale-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-sale-popup">Bundles</OutboundLink>
       <OutboundLink href={tcgplayerSearchUrl("", region, "tcgplayer-sale-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-sale-popup">All sealed</OutboundLink>
