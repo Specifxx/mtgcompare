@@ -1345,6 +1345,17 @@
     ]
   },
   {
+    "key": "cardboardherofredericton",
+    "name": "Cardboard Hero Fredericton",
+    "base": "https://www.cardboardherofredericton.com",
+    "market": "CA",
+    "platform": "shopify",
+    "country": "CA",
+    "collections": [
+      "mtg-sealed"
+    ]
+  },
+  {
     "key": "cardboardmemories",
     "name": "Cardboard Memories Inc.",
     "base": "https://cardboardmemories.ca",
