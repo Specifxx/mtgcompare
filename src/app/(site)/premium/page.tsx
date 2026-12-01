@@ -7,7 +7,7 @@ import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
 // MTG Compare Premium (owner, 2026-11-10: a RiftCompare Premium account works here; 2026-11-19: collector-first, "very easy to get",
 // as attractive as RiftCompare's). Static; the browser asks RiftCompare. Freemium: every price, the cheapest row, the collection
 // and the rising cards stay free. Premium never hides a price row or a buy button. Only what really ships is listed here.
-const DESCRIPTION = `Premium for ${SITE_NAME}: a year of collection value history and a spreadsheet export, up to 200 price alerts, a watch list and no banner ads. ${PREMIUM_PRICE_LINE}. Prices, your collection and rising cards stay free.`;
+const DESCRIPTION = `Premium for ${SITE_NAME}: a year of collection value history and a spreadsheet export, up to 200 price alerts, a watch list. ${PREMIUM_PRICE_LINE}. Prices, your collection and rising cards stay free.`;
 export const metadata: Metadata = {
   title: `${SITE_NAME} Premium: 14 days free`,
   description: DESCRIPTION,
@@ -18,7 +18,6 @@ const TILES: { icon: string; title: string; body: string; free?: boolean }[] = [
   { icon: "▦", title: "Your collection, valued daily", body: "Tap I own this on any card (normal, foil or etched) or sealed product. Premium keeps a year of value history and exports it to a spreadsheet.", free: false },
   { icon: "🔔", title: "200 price alerts", body: "An email when a box drops to your price or a sold-out product is back. Free accounts get 25; Premium gets 200 and sets each with one tap." },
   { icon: "👁", title: "A watch list", body: "Every alert you've set in one place, with today's lowest in-stock price beside it and a button to stop each." },
-  { icon: "✦", title: "A calmer site", body: "No sponsored banners or phone ad dock while you're signed in. Price tables, the stores in them and their order never change." },
   { icon: "⇄", title: "One account, all our sites", body: "The same sign-in and membership work across all our price comparison sites." },
   { icon: "↗", title: "Rising and falling cards", body: "The cards whose TCGplayer price moved most today and this week. Free for everyone, members included.", free: true },
 ];
@@ -33,7 +32,6 @@ const ROWS: [string, string, string][] = [
   ["Collection value history", "Since your last look", "A year, with a chart"],
   ["Collection spreadsheet export", "—", "✓"],
   ["Watch list", "—", "✓"],
-  ["Banner ads", "Shown below content", "None"],
 ];
 
 const FAQ: [string, string][] = [
