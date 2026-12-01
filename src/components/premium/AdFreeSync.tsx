@@ -9,8 +9,8 @@ export function AdFreeSync() {
   useEffect(() => {
     if (v.status === "loading") return;
     const el = document.documentElement;
-    if (v.status === "member") el.setAttribute("data-adfree", "");
-    else el.removeAttribute("data-adfree");
+    // Premium members keep the ads (owner, 2026-12-01): the flag is never set, and any left by an older build is cleared.
+    el.removeAttribute("data-adfree");
   }, [v.status]);
   return null;
 }
