@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-01T09:50:55.704Z",
+ "generatedAt": "2026-12-02T06:22:05.137Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -92,9 +92,9 @@
    "currency": "AUD",
    "store": "Pro Gamers",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 24000,
+   "refCents": 24450,
    "refLabel": "median store price",
-   "savingPct": 44
+   "savingPct": 45
   },
   {
    "kind": "deal",
@@ -212,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
+   "cents": 3499,
+   "currency": "USD",
+   "store": "Blue Mist",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6995,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Phyrexia: All Will Be One Jumpstart Booster Box",
    "url": "https://mtgcompare.app/us/p/phyrexia-all-will-be-one-jumpstart-booster-box",
    "cents": 10000,
@@ -240,57 +254,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
-   "cents": 7500,
+   "title": "War of the Spark Draft Booster Pack",
+   "url": "https://mtgcompare.app/us/p/war-of-the-spark-draft-booster-pack",
+   "cents": 499,
    "currency": "USD",
-   "store": "Littleroot Games - Dublin",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
-   "refCents": 13999,
+   "store": "PunkOuter Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/185677_in_1000x1000.jpg",
+   "refCents": 949,
    "refLabel": "median store price",
-   "savingPct": 46
+   "savingPct": 47
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Secret Lair x Chaos Vault Drop: Featuring: Deathburger (Galaxy Foil)",
-   "url": "https://mtgcompare.app/us/p/secret-lair-x-chaos-vault-drop-featuring-deathburger-galaxy-foil",
-   "cents": 4375,
+   "title": "Lorwyn Eclipsed 60-Card Theme Deck - Pirates",
+   "url": "https://mtgcompare.app/us/p/lorwyn-eclipsed-60-card-theme-deck-pirates",
+   "cents": 1355,
    "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/646799_in_1000x1000.jpg",
-   "refCents": 5999,
+   "store": "Gamelandia",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/656330_in_1000x1000.jpg",
+   "refCents": 2300,
    "refLabel": "median store price",
-   "savingPct": 27
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Secret Lair Drop: Secret Lair x Masters of the Universe: Allies and Enemies of Eternia - Non-Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-masters-of-the-universe-allies-and-enemies-of-eternia-non-f",
-   "cents": 5312,
-   "currency": "USD",
-   "store": "Black Vault Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/715717_in_1000x1000.jpg",
-   "refCents": 6997,
-   "refLabel": "median store price",
-   "savingPct": 24
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
-   "title": "Marvel's Spider-Man - Prerelease Pack",
-   "url": "https://mtgcompare.app/uk/p/marvels-spider-man-prerelease-pack",
-   "cents": 1895,
-   "currency": "GBP",
-   "store": "Axion Now",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/621112_in_1000x1000.jpg",
-   "refCents": 3748,
-   "refLabel": "median store price",
-   "savingPct": 49
+   "savingPct": 41
   },
   {
    "kind": "deal",
@@ -331,6 +317,20 @@
    "store": "Eterna Cards",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
    "refCents": 13997,
+   "refLabel": "median store price",
+   "savingPct": 43
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
+   "title": "Marvel Super Heroes Commander Deck - Doom Prevails (Collector's Edition)",
+   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-doom-prevails-collectors-edition",
+   "cents": 8000,
+   "currency": "GBP",
+   "store": "Mox in the Hole",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675630_in_1000x1000.jpg",
+   "refCents": 13995,
    "refLabel": "median store price",
    "savingPct": 43
   },
@@ -394,20 +394,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "The Hobbit Scene Box - Crack the Plates",
-   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-crack-the-plates",
-   "cents": 4056,
-   "currency": "CAD",
-   "store": "L'Atelier TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692968_in_1000x1000.jpg",
-   "refCents": 7499,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
    "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
    "url": "https://mtgcompare.app/ca/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
    "cents": 3543,
@@ -431,6 +417,20 @@
    "refCents": 52711,
    "refLabel": "median store price",
    "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "The Hobbit Scene Box - Treasures of Smaug",
+   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-treasures-of-smaug",
+   "cents": 5999,
+   "currency": "CAD",
+   "store": "Danireon Cards & Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692969_in_1000x1000.jpg",
+   "refCents": 10750,
+   "refLabel": "median store price",
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -526,9 +526,9 @@
    "currency": "EUR",
    "store": "Gamers Academy",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
-   "refCents": 16495,
+   "refCents": 16143,
    "refLabel": "median store price",
-   "savingPct": 48
+   "savingPct": 47
   },
   {
    "kind": "deal",
@@ -543,34 +543,6 @@
    "refCents": 19450,
    "refLabel": "median store price",
    "savingPct": 38
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "SG",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/sg/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 12500,
-   "currency": "SGD",
-   "store": "Flagship Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 20000,
-   "refLabel": "median store price",
-   "savingPct": 38
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "SG",
-   "title": "Star Trek Commander Deck - Landing Party (Collector's Edition)",
-   "url": "https://mtgcompare.app/sg/p/star-trek-commander-deck-landing-party-collectors-edition",
-   "cents": 16500,
-   "currency": "SGD",
-   "store": "Flagship Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706175_in_1000x1000.jpg",
-   "refCents": 26000,
-   "refLabel": "median store price",
-   "savingPct": 37
   },
   {
    "kind": "deal",
@@ -604,15 +576,43 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "SG",
-   "title": "Marvel Super Heroes Commander Deck - Avengers Assemble",
-   "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-commander-deck-avengers-assemble",
-   "cents": 5650,
+   "title": "Marvel Super Heroes - Heroes United Scene Box",
+   "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-heroes-united-scene-box",
+   "cents": 4800,
    "currency": "SGD",
-   "store": "Tefuda Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675634_in_1000x1000.jpg",
-   "refCents": 7700,
+   "store": "Daimonji TCG",
+   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-heroes-united-magic-the-gathering.jpg?v=1769587671",
+   "refCents": 6500,
    "refLabel": "median store price",
-   "savingPct": 27
+   "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "SG",
+   "title": "Marvel Super Heroes - Scene Box [Villains Unleashed] - Marvel Super Heroes",
+   "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-scene-box-villains-unleashed-marvel-super-heroes",
+   "cents": 4800,
+   "currency": "SGD",
+   "store": "Daimonji TCG",
+   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-villains-unleashed-magic-the-gathering.jpg?v=1769587641",
+   "refCents": 6250,
+   "refLabel": "median store price",
+   "savingPct": 23
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "SG",
+   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever",
+   "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-commander-deck-wakanda-forever",
+   "cents": 6900,
+   "currency": "SGD",
+   "store": "Daimonji TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675633_in_1000x1000.jpg",
+   "refCents": 9000,
+   "refLabel": "median store price",
+   "savingPct": 23
   }
  ]
 }
