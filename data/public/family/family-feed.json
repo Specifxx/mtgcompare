@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-02T06:22:05.137Z",
+ "generatedAt": "2026-12-02T16:41:25.114Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -260,9 +260,9 @@
    "currency": "USD",
    "store": "PunkOuter Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/185677_in_1000x1000.jpg",
-   "refCents": 949,
+   "refCents": 974,
    "refLabel": "median store price",
-   "savingPct": 47
+   "savingPct": 49
   },
   {
    "kind": "deal",
@@ -270,13 +270,13 @@
    "region": "US",
    "title": "Lorwyn Eclipsed 60-Card Theme Deck - Pirates",
    "url": "https://mtgcompare.app/us/p/lorwyn-eclipsed-60-card-theme-deck-pirates",
-   "cents": 1355,
+   "cents": 1405,
    "currency": "USD",
    "store": "Gamelandia",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656330_in_1000x1000.jpg",
    "refCents": 2300,
    "refLabel": "median store price",
-   "savingPct": 41
+   "savingPct": 39
   },
   {
    "kind": "deal",
@@ -456,7 +456,7 @@
    "currency": "EUR",
    "store": "CardyX",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675602_in_1000x1000.jpg",
-   "refCents": 595,
+   "refCents": 597,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -492,6 +492,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-klingon-fury",
+   "cents": 3304,
+   "currency": "EUR",
+   "store": "Mana Market EU",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 6499,
+   "refLabel": "median store price",
+   "savingPct": 49
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
    "title": "Marvel Super Heroes Commander Deck - Avengers Assemble (Collector's Edition)",
    "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-commander-deck-avengers-assemble-collectors-edition",
    "cents": 8499,
@@ -519,20 +533,6 @@
   {
    "kind": "deal",
    "cluster": "cards",
-   "region": "EU",
-   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
-   "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
-   "cents": 8499,
-   "currency": "EUR",
-   "store": "Gamers Academy",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
-   "refCents": 16143,
-   "refLabel": "median store price",
-   "savingPct": 47
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
    "region": "SG",
    "title": "The Hobbit Gift Bundle",
    "url": "https://mtgcompare.app/sg/p/the-hobbit-gift-bundle",
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13550,
+   "cents": 13500,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 35
+   "savingPct": 36
   },
   {
    "kind": "deal",
