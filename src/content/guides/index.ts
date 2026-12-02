@@ -46,6 +46,10 @@ export type GuideSlug =
   | "magic-black-friday-2026"
   | "star-trek-mtg-which-product-to-buy"
   | "spider-man-mtg-which-product-to-buy"
+  | "reality-fracture-mtg-which-product-to-buy"
+  | "secrets-of-strixhaven-mtg-which-product-to-buy"
+  | "lorwyn-eclipsed-mtg-which-product-to-buy"
+  | "aetherdrift-mtg-which-product-to-buy"
   | "teenage-mutant-ninja-turtles-mtg-which-product-to-buy"
   | "the-hobbit-mtg-which-product-to-buy"
   | "marvel-super-heroes-mtg-which-product-to-buy"
@@ -96,6 +100,8 @@ const D7 = "2026-11-21";
 /** Search Recovery's batch (2026-11-29): guides for searches Search Console shows with no page of their own. */
 const D8 = "2026-11-29";
 const D9 = "2026-11-30";
+/** Search Recovery's weekly guide batch (2026-12-02). */
+const D12 = "2026-12-02";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
@@ -466,6 +472,54 @@ export const GUIDES: readonly Guide[] = [
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: { heading: "Spider-Man MTG sealed on eBay", query: "MTG Spider-Man sealed" },
+  },
+  {
+    slug: "reality-fracture-mtg-which-product-to-buy",
+    title: "Reality Fracture MTG: which product should you buy?",
+    titleIn: "Reality Fracture MTG: which product to buy in {in}",
+    description: "Reality Fracture: Play Booster box, Collector Booster box, Bundle or Commander deck? What each is for, with today's cheapest store price for each.",
+    kicker: "Reality Fracture",
+    published: D12,
+    updated: D12,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: { heading: "Reality Fracture sealed on eBay", query: "MTG Reality Fracture sealed" },
+  },
+  {
+    slug: "secrets-of-strixhaven-mtg-which-product-to-buy",
+    title: "Secrets of Strixhaven MTG: which product should you buy?",
+    titleIn: "Strixhaven MTG: which product to buy in {in}",
+    description: "Secrets of Strixhaven: Play Booster box, Collector Booster box, Bundle or Commander deck? What each is for, with today's cheapest store price for each.",
+    kicker: "Strixhaven",
+    published: D12,
+    updated: D12,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: { heading: "Strixhaven sealed on eBay", query: "MTG Secrets of Strixhaven sealed" },
+  },
+  {
+    slug: "lorwyn-eclipsed-mtg-which-product-to-buy",
+    title: "Lorwyn Eclipsed MTG: which product should you buy?",
+    titleIn: "Lorwyn Eclipsed MTG: which product to buy in {in}",
+    description: "Lorwyn Eclipsed: Play Booster box, Collector Booster box, Bundle or Commander deck? What each is for, with today's cheapest store price for each.",
+    kicker: "Lorwyn Eclipsed",
+    published: D12,
+    updated: D12,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: { heading: "Lorwyn Eclipsed sealed on eBay", query: "MTG Lorwyn Eclipsed sealed" },
+  },
+  {
+    slug: "aetherdrift-mtg-which-product-to-buy",
+    title: "Aetherdrift MTG: which product should you buy?",
+    titleIn: "Aetherdrift MTG: which product to buy in {in}",
+    description: "Aetherdrift: Play Booster box, Collector Booster box, Bundle or Commander deck? What each is for, with today's cheapest store price for each.",
+    kicker: "Aetherdrift",
+    published: D12,
+    updated: D12,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: { heading: "Aetherdrift sealed on eBay", query: "MTG Aetherdrift sealed" },
   },
   {
     slug: "nauctis-mtg-which-product-to-buy",

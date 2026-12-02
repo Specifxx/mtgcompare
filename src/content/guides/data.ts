@@ -91,6 +91,10 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "avatar-last-airbender-mtg-sealed-prices": [],
   "star-trek-mtg-which-product-to-buy": [],
   "spider-man-mtg-which-product-to-buy": [],
+  "reality-fracture-mtg-which-product-to-buy": [],
+  "secrets-of-strixhaven-mtg-which-product-to-buy": [],
+  "lorwyn-eclipsed-mtg-which-product-to-buy": [],
+  "aetherdrift-mtg-which-product-to-buy": [],
   "teenage-mutant-ninja-turtles-mtg-which-product-to-buy": [],
   "the-hobbit-mtg-which-product-to-buy": [],
   "marvel-super-heroes-mtg-which-product-to-buy": [],
@@ -165,6 +169,14 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("trk");
     case "spider-man-mtg-which-product-to-buy":
       return setOf("spm");
+    case "reality-fracture-mtg-which-product-to-buy":
+      return setOf("fra");
+    case "secrets-of-strixhaven-mtg-which-product-to-buy":
+      return setOf("sos");
+    case "lorwyn-eclipsed-mtg-which-product-to-buy":
+      return setOf("ecl");
+    case "aetherdrift-mtg-which-product-to-buy":
+      return setOf("dft");
     case "teenage-mutant-ninja-turtles-mtg-which-product-to-buy":
       return setOf("tmt");
     case "the-hobbit-mtg-which-product-to-buy":

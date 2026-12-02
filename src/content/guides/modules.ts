@@ -31,6 +31,10 @@ import * as ltrPrices from "./lord-of-the-rings-mtg-sealed-prices";
 import * as tlaPrices from "./avatar-last-airbender-mtg-sealed-prices";
 import * as trkWhich from "./star-trek-mtg-which-product-to-buy";
 import * as spmWhich from "./spider-man-mtg-which-product-to-buy";
+import * as rfWhich from "./reality-fracture-mtg-which-product-to-buy";
+import * as sosWhich from "./secrets-of-strixhaven-mtg-which-product-to-buy";
+import * as eclWhich from "./lorwyn-eclipsed-mtg-which-product-to-buy";
+import * as dftWhich from "./aetherdrift-mtg-which-product-to-buy";
 import * as tmtWhich from "./teenage-mutant-ninja-turtles-mtg-which-product-to-buy";
 import * as hobWhich from "./the-hobbit-mtg-which-product-to-buy";
 import * as mshWhich from "./marvel-super-heroes-mtg-which-product-to-buy";
@@ -71,6 +75,10 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "avatar-last-airbender-mtg-sealed-prices": tlaPrices,
   "star-trek-mtg-which-product-to-buy": trkWhich,
   "spider-man-mtg-which-product-to-buy": spmWhich,
+  "reality-fracture-mtg-which-product-to-buy": rfWhich,
+  "secrets-of-strixhaven-mtg-which-product-to-buy": sosWhich,
+  "lorwyn-eclipsed-mtg-which-product-to-buy": eclWhich,
+  "aetherdrift-mtg-which-product-to-buy": dftWhich,
   "teenage-mutant-ninja-turtles-mtg-which-product-to-buy": tmtWhich,
   "the-hobbit-mtg-which-product-to-buy": hobWhich,
   "marvel-super-heroes-mtg-which-product-to-buy": mshWhich,
