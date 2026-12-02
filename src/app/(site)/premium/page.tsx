@@ -106,11 +106,13 @@ export default function PremiumPage() {
           checkout. You are not charged until day 15. {PREMIUM_PRICE_LINE}.
         </p>
         <h2>Questions</h2>
+        {/* Folded (owner, 2026-11-24: "I hate text heavy pages"): each answer is
+            in the server HTML, closed until tapped. */}
         {FAQ.map(([q, a]) => (
-          <div key={q}>
-            <h3>{q}</h3>
-            <p>{a}</p>
-          </div>
+          <details key={q} className="border-b border-line py-1">
+            <summary className="cursor-pointer py-2 font-semibold">{q}</summary>
+            <p className="mt-0">{a}</p>
+          </details>
         ))}
         <p className="text-sm text-muted">
           Prices are the lowest in-stock store price before postage, and card prices are TCGplayer&rsquo;s market price. Alerts use the same store feeds as the
