@@ -3375,3 +3375,15 @@ now also reads this site's `data/public/ebay-listings.json` and goes red when to
 ## 2026-12-02: "Share this deal" button retired
 
 The group-chat share button under the best price (DropShare, 23 Nov) logged 2 shares and 0 visits from its links across all nine card sites from 23 Nov to 2 Dec, including Black Friday and Cyber Weekend. Product & UX rule (24 Nov handover): near zero after Cyber Weekend means remove it to cut clutter (UX guard, Bill 23 Nov). The component and its mount are gone; the text helpers in lib stay (tested, cheap) in case a share idea comes back as a test. The regular Share button is unchanged.
+
+## 2026-12-03: eBay, TCGplayer and Amazon are the first rows of the one price table again (owner)
+
+Owner, 2 Dec, on a Marvel's Spider-Man Collector Booster Box page: "why are eBay and TCGplayer not in the actual page price rows? … They
+should behave exactly like the other store prices on our website except they have an extra best price tag (if they are), are always shown on
+top, and have coloured buttons." This reverses the 2026-11-23 and 2026-12-02 "Marketplaces block below the stores" (`marketplacesBelow`),
+which had left eBay winning the price box above the table while no row in the table carried it. The product page's table now draws eBay,
+TCGplayer and Amazon (Amazon stays the API-only row: a live price from Amazon's own API, else a search, never a non-API number) as its first
+rows, then every store cheapest first, in the same row layout, with the same cart button, shipping line, freshness and thumbs; only the
+button colour and the "Ad" label differ, and "Best price" goes on whichever row is truly cheapest, marketplaces included. The page still
+lists every row in the server HTML (no folded group); the quick view is unchanged (10 rows, marketplaces first). Links, tags and
+`rel="sponsored"` are untouched.
