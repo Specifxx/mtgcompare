@@ -26,6 +26,13 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         New to Magic: The Gathering, or buying for someone who is? Skip the booster boxes. The best first purchase is a product made to be played straight out of the box: a{" "}
         <strong>Starter Kit</strong> for two people learning together, or a <strong>Commander deck</strong> for someone joining friends who already play. {storesPhrase(r)} have{" "}
         {plural(nKits, "Starter Kit")} and {plural(nDecks, "Commander deck")} open today.
+        {kits[0] || decks[0] ? (
+          <>
+            {" "}Cheapest today:{kits[0] ? <> {kits[0].name} at <strong>{money(kits[0].lowestPriceCents, r.market)}</strong></> : null}
+            {kits[0] && decks[0] ? <>, </> : null}
+            {decks[0] ? <> {decks[0].name} at <strong>{money(decks[0].lowestPriceCents, r.market)}</strong></> : null}.
+          </>
+        ) : null}
       </Lede>
     ),
     sections: [

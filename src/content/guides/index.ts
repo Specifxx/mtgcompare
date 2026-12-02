@@ -107,11 +107,11 @@ const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gatheri
 export const GUIDES: readonly Guide[] = [
   {
     slug: "best-magic-product-for-beginners",
-    title: "Best Magic: The Gathering product for beginners",
-    description: "The best first Magic: The Gathering product for a new player: Starter Kit, Beginner Box, Commander deck or packs, what each is for, and its price today.",
+    title: "Best Magic product for beginners: prices today",
+    description: "What to buy first in Magic: The Gathering: Starter Kit, Beginner Box, Commander deck or packs, which suits you, and the cheapest of each today.",
     kicker: "Getting started",
     published: "2026-11-01",
-    updated: "2026-11-01",
+    updated: "2026-12-02",
     regions: "all",
     topic: { types: ["starter", "commander-deck", "play-booster"] },
     ebay: { heading: "Magic Starter Kits on eBay", query: "MTG starter kit" },
