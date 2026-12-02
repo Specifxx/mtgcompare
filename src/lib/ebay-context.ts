@@ -150,11 +150,13 @@ export function parseMaxAgeHours(raw: string | undefined | null): number {
 export const hoursToMs = (h: number) => Math.round(h * 3600_000);
 
 /**
- * When stored listings are deleted: the age bound plus PURGE_GRACE_HOURS. ONE helper for every job that purges (the eBay import and the
+ * When stored listings are deleted: the stale horizon (HARD_MAX_AGE_HOURS) plus PURGE_GRACE_HOURS, never sooner than the age bound
+ * plus the grace. Rows must live long enough to be shown stale (the product page's row keeps the last price to 72 h, owner
+ * 2026-12-02), so a purge at bound + 4 h (30 h by default) emptied the stale fallback the day after it shipped. ONE helper for every job that purges (the eBay import and the
  * store import both call it with EBAY_LISTING_MAX_AGE_HOURS), so the two can never disagree about how long a row may live.
  */
 export function purgeCutoff(nowMs: number, rawMaxAgeHours: string | undefined | null): Date {
-  return new Date(nowMs - hoursToMs(parseMaxAgeHours(rawMaxAgeHours) + PURGE_GRACE_HOURS));
+  return new Date(nowMs - hoursToMs(Math.max(parseMaxAgeHours(rawMaxAgeHours), HARD_MAX_AGE_HOURS) + PURGE_GRACE_HOURS));
 }
 
 /** How often the listings are imported, in words, read from the age bound the route reports (the cron and the bound are switched together: DEPLOY.md). */

@@ -462,8 +462,8 @@ test("caps: daily 2500 (clamped 0..2500), run 2500, sweep 2100, and the run's al
   assert.equal(runCap({ daily: 2400, run: 2000 }, 0, 5000), 2000);
   assert.equal(retryAllowance(2000), 105);
   assert.equal(retryAllowance(2500), 130);
-  assert.equal(hoursToMs(30), purgeCutoff(NOW, {}).getTime() === NOW - hoursToMs(30) ? hoursToMs(30) : -1, "purge: 26 h bound + 4 h");
-  assert.equal(purgeCutoff(NOW, { EBAY_LISTING_MAX_AGE_HOURS: "5.5" }).getTime(), NOW - hoursToMs(9.5));
+  assert.equal(purgeCutoff(NOW, {}).getTime(), NOW - hoursToMs(76), "purge: the 72 h stale horizon + 4 h");
+  assert.equal(purgeCutoff(NOW, { EBAY_LISTING_MAX_AGE_HOURS: "5.5" }).getTime(), NOW - hoursToMs(76));
 });
 
 // ─── the run ────────────────────────────────────────────────────────────────────
@@ -995,21 +995,21 @@ test("run: a feed's rows are REPLACED (never appended); an empty or failed refre
   assert.equal(s3.buckets.items.failed, 1);
 });
 
-test("run: the purge deletes rows older than the bound + 4 h (26 + 4 by default, 5.5 + 4 in compliant mode), at the start and the end", async () => {
+test("run: the purge deletes rows older than the 72 h stale horizon + 4 h (in every mode), at the start and the end", async () => {
   const mk = (ageH: number) => ({ items: [{ id: "x", title: "x", imageUrl: "https://i.ebayimg.com/x", price: { value: "1.00", currency: "USD" }, url: "https://www.ebay.com/itm/1" }], fetchedAt: new Date(NOW - ageH * 3600_000) });
   const db = fakeDb([]);
-  db.feeds.set("old", mk(31));
-  db.feeds.set("edge", mk(29));
+  db.feeds.set("old", mk(77));
+  db.feeds.set("edge", mk(75));
   db.feeds.set("fresh", mk(2));
   const s = await runImport(deps(db, harness(ebay().handler)), { dryRun: false, only: ["chase"], maxCalls: 0 });
   assert.ok(!db.feeds.has("old") && db.feeds.has("edge") && db.feeds.has("fresh"));
   assert.equal(s.purged, 1);
   const strict = fakeDb([]);
-  strict.feeds.set("a", mk(10));
-  strict.feeds.set("b", mk(9));
+  strict.feeds.set("a", mk(77));
+  strict.feeds.set("b", mk(30));
   await runImport(deps(strict, harness(ebay().handler), { EBAY_LISTING_MAX_AGE_HOURS: "5.5" }), { maxCalls: 0 });
-  assert.ok(!strict.feeds.has("a") && strict.feeds.has("b"));
-  assert.ok(strict.purges.every((c) => c.getTime() === NOW - hoursToMs(9.5)));
+  assert.ok(!strict.feeds.has("a") && strict.feeds.has("b"), "compliant mode keeps rows to the stale horizon too");
+  assert.ok(strict.purges.every((c) => c.getTime() === NOW - hoursToMs(76)));
 });
 
 test("run: a dry run makes no call and writes nothing", async () => {
@@ -1064,7 +1064,7 @@ test("run: hot sets first: each marketplace's sweep starts with the hot pass; th
   const db = fakeDb(rows);
   const old = (ageH: number) => ({ items: [{ id: "o", title: "old", imageUrl: "https://i.ebayimg.com/x", price: { value: "1.00", currency: "USD" }, url: "https://www.ebay.com/itm/1" }], fetchedAt: new Date(NOW - ageH * 3600_000) });
   db.feeds.set("EBAY_US|item:fra-cmd", old(5)); // stale for the skip-fresh rule, still shown: counts as a feed after the run
-  db.feeds.set("EBAY_US|item:fra-pack", old(29.5)); // still there at the start; the run takes over 30 minutes, so the end purge removes it
+  db.feeds.set("EBAY_US|item:fra-pack", old(77)); // past the 72 h stale horizon + 4 h: the purge removes it
   let n = 0;
   const h = harness((url, init) => {
     if (url.includes("/oauth2/token")) return okToken(n);
@@ -1125,7 +1125,7 @@ test("run: hot sets first: each marketplace's sweep starts with the hot pass; th
   // every call reserved, and the bucket counts add up
   assert.equal(db.days.get(s.day), h.searches().length);
   assert.equal(s.buckets.sweep.calls + s.buckets.items.calls, h.searches().length);
-  // the Hot sets table: products with an item feed after the run / products listed (the 29.5-hour-old feed was purged at the end)
+  // the Hot sets table: products with an item feed after the run / products listed (the 77-hour-old feed was purged)
   assert.ok(!db.feeds.has("EBAY_US|item:fra-pack"));
   const fra = s.hot.find((c) => c.set === "fra" && c.marketplace === "EBAY_US")!;
   assert.deepEqual([fra.withFeed, fra.products], [2, 4], "the swept Bundle and the 5-hour-old Commander deck");
