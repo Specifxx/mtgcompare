@@ -118,7 +118,7 @@ body {
     content: "";
   }
   .sp-sm {
-    @apply gap-1 text-[11px] leading-4;
+    @apply gap-1 text-xs leading-4;
   }
   /* Calm palette (2026-11-12): the words are grey, only the 6px dot carries the state's colour, and nothing pulses. A grid of
      sixteen cards or an 80-row table was sixteen or eighty green pills. */
@@ -209,14 +209,14 @@ body {
     @apply min-w-[4.5rem] max-w-full truncate text-[15px] font-semibold sm:text-base;
   }
   .or-badge {
-    @apply shrink-0 rounded-full bg-open px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-surface;
+    @apply shrink-0 rounded-full bg-open px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-surface;
   }
   /* A plain store's "Best price" (owner, 2026-11-18): a small neutral chip, no fill, so a store that pays us nothing is not the loudest row. */
   .or-tag {
-    @apply shrink-0 rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase leading-3 tracking-wide text-muted;
+    @apply shrink-0 rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold uppercase leading-3 tracking-wide text-muted;
   }
   .or-host {
-    @apply truncate text-[11px] leading-4 text-faint sm:text-xs;
+    @apply truncate text-xs leading-4 text-faint sm:text-xs;
   }
   .or-stock {
     @apply flex h-5 items-center justify-self-end [grid-area:1/2] sm:[grid-area:1/2/3];
@@ -228,7 +228,7 @@ body {
     @apply tabular-nums font-display text-lg font-bold leading-6;
   }
   .or-sub {
-    @apply truncate text-[11px] leading-4 tabular-nums sm:block sm:text-xs;
+    @apply truncate text-xs leading-4 tabular-nums sm:block;
   }
   .or-act {
     @apply flex items-center gap-2 justify-self-end [grid-area:2/2/4] sm:[grid-area:1/4/3];
@@ -266,6 +266,12 @@ body {
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-ink/30 active:scale-[0.97];
   }
+  /* On a touch screen a chip is a 44px target (mobile test report, 2026-12-02, BUG-07). A mouse keeps the compact row. */
+  @media (pointer: coarse) {
+    .chip {
+      min-height: 2.75rem;
+    }
+  }
   .chip-on {
     @apply border-ink bg-ink text-surface hover:border-ink;
   }
@@ -297,7 +303,7 @@ body {
   }
   /* Premium members keep the ads (owner, 2026-12-02): no hiding rule for members anywhere on this site. */
   .ad-pill {
-    @apply inline-flex shrink-0 items-center rounded border border-ad-line px-1.5 text-[11px] font-bold leading-[18px] text-muted;
+    @apply inline-flex shrink-0 items-center rounded border border-ad-line px-2 text-xs font-bold leading-[18px] text-muted;
   }
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted;
@@ -369,6 +375,29 @@ body {
     display: none;
   }
 }
+/* The header's search on a phone (mobile test report, 2026-12-02, BUG-03): the row's buttons squeezed the box so the typed
+   words were cut off. While the box has focus the header's other controls step aside, so the box takes the whole row and the
+   whole query is visible. Below lg only; the desktop row has room. */
+@media (max-width: 1023.98px) {
+  .hdr:has(.hdr-search:focus-within) .page > :not(.hdr-search) {
+    display: none;
+  }
+  .hdr:has(.hdr-search:focus-within) .hdr-search {
+    max-width: none;
+  }
+}
+
+/* A search on the browse page (mobile test report, 2026-12-02, BUG-04): with a query active the intro (lede + checked line)
+   hides and the title shrinks, so the first products reach the first screen. BrowseGrid sets data-browse-search on <html>
+   while a query is active; the server HTML keeps the full header, so crawlers see it unchanged. */
+html[data-browse-search] .browse-intro {
+  display: none;
+}
+html[data-browse-search] .browse-h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
 @media (min-width: 1024px) {
   .hdr-search form[role="search"] {
     min-height: 2.5rem;

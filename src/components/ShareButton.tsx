@@ -76,7 +76,7 @@ export function ShareButton({ title, path, kind, text, deal, className = "" }: {
       <button
         type="button"
         onClick={share}
-        className={`inline-flex h-11 ${reward ? "gap-1.5 px-3.5 text-xs font-semibold" : "w-11"} items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-ink/30 hover:text-ink`}
+        className={`inline-flex h-11 ${reward ? "gap-1.5 px-3.5 text-sm font-semibold" : "w-11"} items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-ink/30 hover:text-ink`}
         aria-label={`Share ${kind === "set" ? "this set" : kind === "list" ? "this list" : "this product"}`}
         title="Share"
       >

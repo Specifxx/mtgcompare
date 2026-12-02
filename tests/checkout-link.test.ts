@@ -5,7 +5,8 @@ import { isCheckoutLink, listingKeyUrl, shopifyCartUrl, withShopifyVariant } fro
 import { offerLink, TCGPLAYER_KEY } from "../src/lib/affiliate";
 import { offerRef, priceOf } from "../src/lib/importer";
 
-// Straight to checkout, as RiftCompare (#340) and OP Compare (#99). DECISIONS.md, 2026-11-06.
+// Straight to checkout RETIRED 2026-12-02 (mobile test report, BUG-01; DECISIONS.md): offerLink returns the store's product page
+// now. shopifyCartUrl stays, for the cart drawer only. (It was as RiftCompare (#340) and OP Compare (#99), DECISIONS.md 2026-11-06.)
 const PRODUCT = "https://www.cherrycollectables.com.au/products/foundations-play-booster-box";
 const ID = 44123456789012;
 
@@ -17,22 +18,20 @@ test("the import's variant pick is still the product page, and only for a real v
   assert.equal(offerRef("cherry", `${PRODUCT}?variant=${ID}`), offerRef("cherry", PRODUCT), "the variant is not a listing's identity");
 });
 
-test("the cart permalink, and the offer link that uses it", () => {
+test("the cart permalink (cart drawer only), and the offer link that no longer uses it", () => {
   assert.equal(shopifyCartUrl(`${PRODUCT}?variant=${ID}`), `https://www.cherrycollectables.com.au/cart/${ID}:1`);
+  // Straight to checkout retired 2026-12-02 (mobile test report, BUG-01): the buy link is the product page, variant kept.
   const link = offerLink("cherry", `${PRODUCT}?variant=${ID}`, "au", "product-best");
-  const u = new URL(link.href);
-  assert.equal(u.pathname, `/cart/${ID}:1`);
-  assert.equal(u.searchParams.get("utm_source"), "mtgcompare");
-  assert.equal(u.searchParams.get("utm_content"), "checkout");
-  assert.ok(isCheckoutLink(link.href));
+  assert.equal(link.href, `${PRODUCT}?variant=${ID}`);
+  assert.ok(!isCheckoutLink(link.href));
   assert.equal(offerLink("cherry", PRODUCT, "au", "product-best").href, PRODUCT, "no variant → product page, untouched");
   assert.ok(!isCheckoutLink(offerLink(TCGPLAYER_KEY, "https://www.tcgplayer.com/product/1", "us", "product-best").href));
 });
 
-test("Awin wins over checkout", () => {
+test("Awin still wins over the plain product link", () => {
   const src = readFileSync(new URL("../src/lib/affiliate.ts", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("export function offerLink("));
-  assert.ok(body.indexOf("if (awin) return") > 0 && body.indexOf("shopifyCartUrl(") > body.indexOf("if (awin) return"));
+  assert.ok(body.indexOf("if (awin) return") > 0 && !body.includes("shopifyCartUrl("), "Awin first, and no checkout rewrite in offerLink any more");
 });
 
 test("priceOf names the in-stock variant it priced", () => {

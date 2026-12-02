@@ -235,6 +235,9 @@ export default async function ProductPage({ params }: { params: { region: string
   )[0];
   const totalBest = byTotal?.ship ? byTotal : null;
   const totalLink = totalBest ? offerLink(totalBest.o.store, totalBest.o.url, r.region, "product-best") : null;
+  // The cheapest store's measured shipping, for the best-price card's own shipping line (BUG-06: the stacked tops must
+  // carry the same lines, or the cell keeps the taller one's height as blank space under the shorter one's button).
+  const bestShip = best && !best.marketplace ? shippingCell(best.store, r.market, best.priceCents, (c) => money(c, r.market)) : null;
   const stores = p.offers.filter((o) => !o.marketplace);
   // When the newest listing on this page was read (the page's "Prices checked" line).
   const newestCheck = p.offers.reduce<string | null>((m, o) => (m == null || o.lastSeen > m ? o.lastSeen : m), null);
@@ -625,6 +628,7 @@ export default async function ProductPage({ params }: { params: { region: string
                   openCount={open.length}
                   highestOpenCents={open[open.length - 1].priceCents}
                   ebay={ebayBest ? { slug: p.slug, floor: ebayFloor, packs: rowPacks(type?.key, packs), query: ebayQ } : null}
+                  ship={bestShip ? { text: bestShip.text, title: bestShip.title } : null}
                   total={
                     totalBest && totalLink
                       ? {
@@ -637,6 +641,7 @@ export default async function ProductPage({ params }: { params: { region: string
                             sponsored: totalLink.sponsored,
                             retailer: offerRetailer(totalBest.o.store, totalBest.o.storeName, r.market),
                             button: `Buy at ${totalBest.o.storeName}`,
+                            checked: totalBest.o.lastSeen,
                           },
                           shipCents: totalBest.ship!.min,
                           shipText: totalBest.ship!.text,

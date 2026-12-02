@@ -353,7 +353,7 @@ export function EbayCta({ region, placement, search, highlight, site, reserveNot
       <div className={`flex items-center gap-x-3 ${highlight ? "flex-wrap gap-y-2" : ""}`}>
         <span className="flex shrink-0 items-center gap-2">
           <EbayMark className="text-lg" />
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad{site ? ` · ${site}` : ""}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted">Ad{site ? ` · ${site}` : ""}</span>
         </span>
         {highlight ? (
           <HotLink region={region} highlight={highlight} placement={placement} className="w-full sm:ml-auto sm:w-auto" />
@@ -363,7 +363,7 @@ export function EbayCta({ region, placement, search, highlight, site, reserveNot
           </OutboundLink>
         )}
       </div>
-      <p className={`mt-1.5 text-[11px] leading-4 text-muted ${reserveNote ? "min-h-8 sm:min-h-4" : ""}`}>{AFFILIATE_NOTE_SHORT} Goes to {ebayLabel(region)}.</p>
+      <p className={`mt-1.5 text-xs leading-4 text-muted ${reserveNote ? "min-h-8 sm:min-h-4" : ""}`}>{AFFILIATE_NOTE_SHORT} Goes to {ebayLabel(region)}.</p>
     </div>
   );
 }
@@ -387,7 +387,7 @@ const DISCLOSURE = "Affiliate link: as an eBay Partner Network affiliate, MTG Co
 /** The disclosure under every strip: the affiliate note, and how old the data is (eBay's API licence asks for exactly that). */
 function Disclosure({ age, maxAgeMs, region, regionNote }: { age: string; maxAgeMs: number; region: Region; regionNote: boolean }) {
   return (
-    <p className="mt-3 text-[11px] leading-4 text-muted sm:text-xs sm:leading-5">
+    <p className="mt-3 text-xs leading-4 text-muted sm:leading-5">
       {DISCLOSURE} Listings are imported from eBay {importCadence(maxAgeMs)} (updated {age}), so price and availability may have changed; check eBay.
       {regionNote && SHARED_FEED_NOTE[region] ? ` ${SHARED_FEED_NOTE[region]}` : ""}
     </p>
@@ -438,7 +438,7 @@ function Tile({ item, region, placement, variant, portrait, onBroken }: { item: 
           className="absolute inset-0 h-full w-full object-contain"
         />
         {/* Graded / Ungraded is the fact a card's price turns on, and the shipping line is too narrow on a phone to carry it. */}
-        {cond && <span className="absolute bottom-1 left-1 max-w-[calc(100%-0.5rem)] truncate rounded bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold leading-3 text-ink shadow-card">{cond}</span>}
+        {cond && <span className="absolute bottom-1 left-1 max-w-[calc(100%-0.5rem)] truncate rounded bg-surface/90 px-1.5 py-0.5 text-[11px] font-semibold leading-3 text-ink shadow-card">{cond}</span>}
       </span>
       <span className="mt-2 line-clamp-2 h-9 text-xs font-semibold leading-[18px] group-hover:text-brand">{item.title}</span>
       <span className="mt-1 flex h-5 items-baseline gap-1 leading-5">
@@ -447,7 +447,7 @@ function Tile({ item, region, placement, variant, portrait, onBroken }: { item: 
           <Arrow />
         </span>
       </span>
-      <span className={`block h-4 truncate text-[11px] leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>
+      <span className={`block h-4 truncate text-xs leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>
         {ship.text}
       </span>
       <span className="sr-only">{cond ? ` ${cond}.` : ""} View on eBay (opens in a new tab)</span>
@@ -494,13 +494,13 @@ function TopLine({ site, heading, age, twoLine, narrow, hot }: { site: string; h
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <div className="order-1 flex min-w-0 items-center gap-2">
         <EbayMark className="text-lg" />
-        <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · Live listings on eBay{site}</span>
+        <span className="truncate text-xs font-semibold uppercase tracking-wide text-muted">Ad · Live listings on eBay{site}</span>
       </div>
       {/* A long product name wraps to two lines (the whole name, not "Ascended Heroes - Focused Fighters Premi…"); the height is reserved either way. */}
       <p title={heading} className={`order-3 w-full min-w-0 font-display text-base font-bold leading-6 tracking-tight ${narrow ? "" : "sm:order-2 sm:w-auto sm:flex-1 sm:text-lg"} ${twoLine ? "line-clamp-2 h-12" : "h-6 truncate"}`}>
         {heading}
       </p>
-      <span className={`order-2 ml-auto shrink-0 text-[11px] text-muted ${narrow ? "" : "sm:order-3 sm:text-xs"}`}>Updated {age}</span>
+      <span className={`order-2 ml-auto shrink-0 text-xs text-muted ${narrow ? "" : "sm:order-3"}`}>Updated {age}</span>
       {hot && <div className={`order-4 flex w-full pt-1 ${narrow ? "" : "lg:w-auto lg:pt-0"}`}>{hot}</div>}
     </div>
   );
@@ -655,7 +655,7 @@ export function EbayFeedTile({ region, nth, placement, className = "" }: { regio
         <div className="flex h-5 shrink-0 items-center gap-1.5">
           <EbayMark className="text-[15px]" />
           <span className="ad-pill">Ad</span>
-          <span className="ml-auto flex min-w-0 items-center gap-1 text-[11px] leading-4 text-muted">
+          <span className="ml-auto flex min-w-0 items-center gap-1 text-xs leading-4 text-muted">
             <Icon name="clock" size={12} className="shrink-0" />
             <span className="truncate">
               <span className="sr-only sm:not-sr-only">Updated </span>
@@ -667,7 +667,7 @@ export function EbayFeedTile({ region, nth, placement, className = "" }: { regio
           {/* eBay's own picture, as eBay serves it (never proxied or resized by us); a failed one removes the tile. its alt is
               the listing title (SEO audit, 2026-11-03). */}
           <img src={item.imageUrl} alt={item.title} width={500} height={500} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-contain p-2" />
-          {cond && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold leading-3 text-ink shadow-card">{cond}</span>}
+          {cond && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded bg-surface/90 px-1.5 py-0.5 text-[11px] font-semibold leading-3 text-ink shadow-card">{cond}</span>}
         </span>
         <OutboundLink
           href={item.href}
@@ -678,13 +678,13 @@ export function EbayFeedTile({ region, nth, placement, className = "" }: { regio
         >
           <span className="line-clamp-2 h-9 text-[13px] font-semibold leading-[18px] group-hover:text-brand sm:text-sm sm:leading-[18px]">{item.title}</span>
           <span className="tabular mt-1 block truncate font-display text-lg font-bold leading-6">{formatPrice(item.price)}</span>
-          <span className={`block h-4 truncate text-[11px] leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>{ship.text}</span>
+          <span className={`block h-4 truncate text-xs leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>{ship.text}</span>
           <span className="sr-only"> View on eBay (opens in a new tab)</span>
         </OutboundLink>
         <span aria-hidden="true" className="btn-ad mt-2 h-8 w-full shrink-0 whitespace-nowrap px-2 py-0 text-xs group-hover:bg-ink/85">
           View on eBay <Arrow />
         </span>
-        <p className="mt-1.5 shrink-0 text-[10.5px] leading-[14px] text-muted">
+        <p className="mt-1.5 shrink-0 text-xs leading-[14px] text-muted">
           {AFFILIATE_NOTE_SHORT}
           <span className="hidden sm:inline"> Imported from eBay {importCadence(a.maxAgeMs)}: the price may have changed, so check eBay.</span>
           {SHARED_FEED_SHORT[region] ? ` ${SHARED_FEED_SHORT[region]}` : ""}
@@ -887,9 +887,9 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
         <span className="ad-pill">Ad</span>
         {best && !stale && <span className="shrink-0 rounded-full bg-open px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-surface">Best price</span>}
         {stale && <span className="shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">Last known price</span>}
-        {cond && <span className="min-w-0 max-w-[9rem] truncate rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-bold uppercase leading-3 tracking-wide text-muted">{cond}</span>}
+        {cond && <span className="min-w-0 max-w-[9rem] truncate rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-bold uppercase leading-3 tracking-wide text-muted">{cond}</span>}
       </div>
-      <div className="truncate text-[11px] leading-4 text-faint sm:text-xs" title={item?.title}>
+      <div className="truncate text-xs leading-4 text-faint sm:text-xs" title={item?.title}>
         <StoreVote url={item ? item.href : ebaySearchUrl(q, region, placement)} name="eBay" className="-ml-1 mr-1 text-muted" />
         {item ? (
           stale ? (
@@ -913,7 +913,8 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
             <span className="block h-5 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 text-xs font-semibold leading-[18px] text-muted sm:h-6 sm:leading-[22px]">Last known</span>
           ) : (
             <StockPill state="open" preorder={false}>
-              In stock
+              {/* BUG-08: the pill carries the listing's age, like the store rows ("In stock as of …"), never a bare "In stock". */}
+              In stock{age ? ` as of ${age}` : ""}
             </StockPill>
           )
         ) : (
@@ -924,7 +925,7 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
         {item ? (
           <>
             <span className="tabular font-display text-xl font-bold leading-6">{cents != null ? money(cents, r.market) : formatPrice(item.price)}</span>
-            {ship && <span className={`tabular truncate text-[11px] leading-4 sm:block sm:text-xs ${ship.free ? "font-semibold text-ink" : "text-muted"}`}>{ship.text}</span>}
+            {ship && <span className={`tabular truncate text-xs leading-4 sm:block ${ship.free ? "font-semibold text-ink" : "text-muted"}`}>{ship.text}</span>}
           </>
         ) : (
           <span className="block truncate text-sm leading-6 text-muted sm:text-xs">eBay sellers&rsquo; prices</span>
@@ -1026,7 +1027,7 @@ export function MiniSealedAds({
       <MiniRow
         brand={<EbayMark className="text-base" />}
         all={
-          <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className="text-[10px] font-bold text-muted hover:text-ink">
+          <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className="text-xs font-bold text-muted hover:text-ink">
             All →
           </OutboundLink>
         }
@@ -1061,7 +1062,7 @@ export function MiniSealedAds({
             </span>
           }
           all={
-            <OutboundLink href={tcgSearchHref} rel={REL_SPONSORED} retailer="TCGplayer" placement={tcgPlacement} className="text-[10px] font-bold text-muted hover:text-ink">
+            <OutboundLink href={tcgSearchHref} rel={REL_SPONSORED} retailer="TCGplayer" placement={tcgPlacement} className="text-xs font-bold text-muted hover:text-ink">
               All →
             </OutboundLink>
           }
@@ -1079,7 +1080,7 @@ export function MiniSealedAds({
           ))}
         </MiniRow>
       )}
-      <p className="flex items-center gap-2 text-[10px] leading-tight text-muted lg:col-span-2">
+      <p className="flex items-center gap-2 text-xs leading-tight text-muted lg:col-span-2">
         <span className="rounded bg-raised px-1.5 py-0.5 font-semibold uppercase tracking-wide">Ad</span>
         <span>{AFFILIATE_NOTE_SHORT}{region !== "us" && tcg.length >= 3 ? " TCGplayer prices are in US$." : ""}</span>
       </p>

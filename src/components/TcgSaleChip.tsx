@@ -19,7 +19,7 @@ export function TcgSaleChip({ className = "" }: { className?: string }) {
     <span
       data-tcg-sale=""
       title="TCGplayer's sale: 10% back in TCGplayer store credit on orders until 11PM 30 Nov, New York time"
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-3 tracking-wide ${className}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-extrabold uppercase leading-3 tracking-wide ${className}`}
       style={{ background: "#ffd400", color: "#0b0b0c" }}
     >
       <span className="sm:hidden">10% credit</span>
