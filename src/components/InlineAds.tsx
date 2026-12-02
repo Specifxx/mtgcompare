@@ -56,7 +56,7 @@ export function LayoutInlineAds({ region, tiles }: { region: Region; tiles: Tcgp
 type Tile = { key: string; href: string; img: string; title: string; price: string };
 
 /** One banner: every height set (phone / desktop), so nothing moves when the tiles arrive. */
-const BANNER = "ad-box flex h-[286px] min-w-0 flex-col p-3.5 sm:h-[300px] sm:p-4";
+const BANNER = "promo-box flex h-[286px] min-w-0 flex-col p-3.5 sm:h-[300px] sm:p-4";
 const ROW = "scroller mt-3 h-[184px] gap-2.5 sm:h-[200px] sm:gap-3";
 
 function Banner({

@@ -220,7 +220,7 @@ export function SoldOutCallout({
         )}
         Marketplaces may still have it.
       </p>
-      <div data-ad="soldout-ebay" role="group" aria-label="Sponsored: eBay and TCGplayer" className="ad-box mt-4 p-3 sm:p-4">
+      <div data-ad="soldout-ebay" role="group" aria-label="Sponsored: eBay and TCGplayer" className="promo-box mt-4 p-3 sm:p-4">
         <div className="flex items-center gap-2">
           <EbayMark className="text-lg" />
           <AdPill />
@@ -320,7 +320,7 @@ export function PreorderMarketplaces({ region, productName, tcgplayer }: { regio
 export function MarketplaceSearch({ region, query, placement }: { region: Region; query: string; placement: Placement }) {
   const us = REGIONS[region].market === "US";
   return (
-    <div data-ad={placement} role="group" aria-label="Sponsored: eBay and TCGplayer searches" className="ad-box mx-auto mt-6 max-w-xl p-5">
+    <div data-ad={placement} role="group" aria-label="Sponsored: eBay and TCGplayer searches" className="promo-box mx-auto mt-6 max-w-xl p-5">
       <div className="flex items-center justify-center gap-2 text-xs font-medium text-muted">
         <AdPill /> <span>eBay · sponsored link</span>
       </div>

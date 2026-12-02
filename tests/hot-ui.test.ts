@@ -102,7 +102,7 @@ test("the strip's server markup (loading): the highlight is the CTA's one visibl
     assert.equal(u.searchParams.get("_nkw"), "MTG Hobbit sealed");
     assert.equal(u.searchParams.get("customid"), "mtg-us-hot-home", "the home page's own placement");
   }
-  assert.ok(html.indexOf('aria-hidden="true" class="ad-box invisible') < html.indexOf("Shop The Hobbit"), "the first copy is inside the invisible box");
+  assert.ok(html.indexOf('aria-hidden="true" class="promo-box invisible') < html.indexOf("Shop The Hobbit"), "the first copy is inside the invisible box");
   assert.match(html, /min-h-11/, "a 44 px tap target");
   assert.match(html, /data-state="cta"[\s\S]*>Ad</, "still labelled Ad");
   assert.doesNotMatch(html, /Search Magic sealed on eBay/, "the CTA's button is the highlight, not a second search");
