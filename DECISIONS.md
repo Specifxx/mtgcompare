@@ -3371,3 +3371,7 @@ at the age bound plus four hours (30 h by default, 9.5 h in compliant mode), so 
 blanked anyway. This is how DexCompare lost its eBay prices on 1 to 2 Dec after a missed import run. `purgeCutoff` now keeps rows to
 `max(bound, 72 h) + 4 h` (76 h) in every mode; the fresh bound, the stale label and the best-price rule are unchanged. RiftCompare's HQ
 now also reads this site's `data/public/ebay-listings.json` and goes red when too few products have a listing a page can show.
+
+## 2026-12-02: "Share this deal" button retired
+
+The group-chat share button under the best price (DropShare, 23 Nov) logged 2 shares and 0 visits from its links across all nine card sites from 23 Nov to 2 Dec, including Black Friday and Cyber Weekend. Product & UX rule (24 Nov handover): near zero after Cyber Weekend means remove it to cut clutter (UX guard, Bill 23 Nov). The component and its mount are gone; the text helpers in lib stay (tested, cheap) in case a share idea comes back as a test. The regular Share button is unchanged.
