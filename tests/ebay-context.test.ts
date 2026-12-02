@@ -252,3 +252,22 @@ test("importCadence: the disclosure's words follow the age bound (daily by defau
   assert.equal(importCadence(hoursToMs(12)), "several times a day");
   assert.equal(importCadence(hoursToMs(13)), "about once a day");
 });
+
+// Owner, 2026-12-02: when the daily import has not run, the price table keeps the last price we have (stale) instead of an empty row
+// or a search link. Strips and tiles stay strict: only the table row passes allowStale, and a stale row is never the best price.
+test("acceptResponse with allowStale: rows past the bound but inside the 72 h hard maximum are accepted as stale", () => {
+  const items = [item("1"), item("2"), item("3")];
+  const stale30 = acceptResponse(res(items, 30), NOW, 1, { allowStale: true });
+  assert.ok(stale30, "30 h is past the 26 h bound but inside 72 h");
+  assert.equal(stale30?.stale, true);
+  assert.equal(stale30?.items.length, 3);
+  const stale70 = acceptResponse(res(items, 70), NOW, 1, { allowStale: true });
+  assert.ok(stale70);
+  assert.equal(stale70?.stale, true);
+  assert.equal(acceptResponse(res(items, 73), NOW, 1, { allowStale: true }), null, "past the 72 h hard maximum even a stale row is gone");
+  assert.equal(acceptResponse(res(items, 30), NOW, 1), null, "without allowStale the bound still applies");
+  const fresh = acceptResponse(res(items, 9), NOW, 1, { allowStale: true });
+  assert.ok(fresh);
+  assert.equal(fresh?.stale, undefined, "a fresh row is not marked stale");
+  assert.equal(acceptResponse(res(items, -3), NOW, 1, { allowStale: true }), null, "a future-dated feed is still rejected, stale or not");
+});

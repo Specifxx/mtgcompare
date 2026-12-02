@@ -56,6 +56,32 @@ export function listingCents(value: string): number | null {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
 
+/**
+ * The listing's DELIVERED price in cents (owner, 2026-12-02: the best price is decided on delivered totals, not item prices — a
+ * cheap item with A$30 postage is not the cheapest listing to buy): item + postage when eBay states it in the same currency (0 when
+ * free), else the item price. A listing with no shipping stated compares at its item price: its postage is unknown, not free.
+ * Null when the price is not a number.
+ */
+export function listingDeliveredCents(item: { price: { value: string; currency: string }; ship?: { free?: boolean; value?: string; currency?: string } }): number | null {
+  const cents = listingCents(item.price.value);
+  if (cents == null) return null;
+  if (item.ship?.free) return cents;
+  if (item.ship?.value && item.ship.currency === item.price.currency) {
+    const sh = Number(item.ship.value);
+    return Number.isFinite(sh) && sh >= 0 ? cents + Math.round(sh * 100) : cents;
+  }
+  return cents;
+}
+
+/**
+ * The price two rows are compared on in the table's current ranking. "price": the item price. "total": item + cheapest measured
+ * shipping, unknown shipping counting as no postage added — the same rule rankRows applies when it orders the stores (an unknown-shipping
+ * store ranks after the known ones, so the comparison only ever favours a store whose postage was actually measured).
+ */
+export function deliveredTotalCents(cents: number, shipMinCents: number | null | undefined, mode: "price" | "total"): number {
+  return mode === "total" ? cents + (shipMinCents ?? 0) : cents;
+}
+
 // "36 Packs", "30-Pack", "9 Play Boosters", "2 x Booster Packs", "36pk", "12 Boosters", "30er Display", "pack of 30": a pack count the
 // title states. Not a bare "N Booster" (a Collector Booster's "1 Booster" is no count).
 const STATED_PACKS = /\b(\d{1,3})\s*(?:-\s*)?(?:x\s*)?(?:(?:play|draft|set|collector|jumpstart)\s+)?(?:booster\s*)?(?:packs?|pk|packungen|boosters)\b|\b(\d{1,3})er\b|\bpack\s+of\s+(\d{1,3})\b/gi;

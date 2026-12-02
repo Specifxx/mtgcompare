@@ -9,8 +9,8 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EBAY_CAMPAIGN_ID, PLACEMENTS, REL_SPONSORED } from "../src/lib/affiliate";
 import type { OfferView } from "../src/lib/data";
-import { displayPacksFromCards, EBAY_CAN_BE_BEST, FULL_ROWS, ebayFloorFor, ebayMayBeBest, ebayRowNote, listingCents, pickListing, rowPacks, statedPacks, wrongPackCount } from "../src/lib/ebay-offer-row";
-import { OfferTable } from "../src/components/OfferTable";
+import { displayPacksFromCards, EBAY_CAN_BE_BEST, FULL_ROWS, deliveredTotalCents, ebayFloorFor, ebayMayBeBest, ebayRowNote, listingCents, listingDeliveredCents, pickListing, rowPacks, statedPacks, wrongPackCount } from "../src/lib/ebay-offer-row";
+import { OfferTable, offerRowsData } from "../src/components/OfferTable";
 import { PIN_OUTLINE } from "../src/components/OfferRows";
 import { BestPriceCard, type BestPriceCardProps } from "../src/components/BestPriceCard";
 
@@ -244,13 +244,13 @@ test("the product page gives the best-price card the same eBay pick as the table
   assert.match(product, /const ebayBest = ebayComparable && !pre;/, "never on a pre-order");
   assert.match(product, /pinned=\{\{ productName: p\.name, tcgplayer, amazon: amazonLiveFor\(p\.slug, r\.region\), noAmazon: [^}]*\}\}/, "TCGplayer pinned under eBay in the table, Amazon with this build's price");
   const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
-  assert.match(strip, /const bestable = item != null && cents != null && !conditionLabel\(item\.condition\) && ebayMayBeBest\(cents, floor\);/, "only a new listing, not far under the median, can be the best price");
-  assert.match(strip, /if \(EBAY_CAN_BE_BEST && byPrice && allowGiven && bestable && cents != null && cents < low\) top = "ebay";/, "the table's badge: the same rule, switched off while an eBay ad may not be 'Best price' (Fiverr review F1, 2026-11-17)");
+  assert.match(strip, /const bestable = item != null && cents != null && !conditionLabel\(item\.condition\) && !stale;/, "only a new, fresh listing can be the best price; the median floor no longer vetoes it (owner, 2026-12-02)");
+  assert.match(strip, /if \(EBAY_CAN_BE_BEST && allowGiven && bestable && deliveredCents != null && deliveredCents < low\) top = "ebay";/, "the table's badge: delivered totals, in the ranking the visitor is looking at");
   assert.equal(EBAY_CAN_BE_BEST, true, "an eBay listing carries Best price when it is a new listing cheaper than every store (owner, 2026-11-18)");
   assert.ok((PLACEMENTS as readonly string[]).includes("listings-best-price"));
   const card = readFileSync(new URL("../src/components/BestPriceCard.tsx", import.meta.url), "utf8");
   assert.match(card, /useEbayPick\(/, "the table's pick, not a second rule");
-  assert.match(card, /const cheaper = EBAY_CAN_BE_BEST && bestable && item != null && cents != null && cents < store\.cents;/, "only a new listing strictly cheaper than the cheapest in-stock store");
+  assert.match(card, /const cheaper = EBAY_CAN_BE_BEST && bestable && item != null && deliveredCents != null && deliveredCents < storeDelivered;/, "only a new listing strictly cheaper delivered than the cheapest in-stock store");
   // the note under the table: the best-price clause only where listings are compared
   assert.match(ebayRowNote("us"), /when it is a new listing cheaper than every store, it is the best price/);
   assert.doesNotMatch(ebayRowNote("nz"), /best price/);
@@ -282,4 +282,59 @@ test("page weight (site review X1, 2026-11-10): every store row stays in the HTM
   for (const lean of html.match(/<li data-offer-row="" data-lean[\s\S]*?<\/li>/g) ?? [])
     assert.doesNotMatch(lean, /data-store-vote|ce-cart-add|shipping|pack/, "a lean row: store, stock, price, button");
   assert.doesNotMatch(html, /style="/, "no inline styles in the table (StoreVote, StockPill and Flag are classes)");
+});
+
+// Owner, 2026-12-02: the best price is decided on delivered totals, in the ranking the visitor is looking at.
+test("delivered totals: an eBay listing's delivered total is its item price plus the postage eBay states; a store's is its price plus its cheapest measured shipping", () => {
+  const freeShip = { id: "a", price: { value: "100.00", currency: "AUD" }, ship: { free: true } };
+  const paidShip = { id: "b", price: { value: "100.00", currency: "AUD" }, ship: { value: "12.50", currency: "AUD" } };
+  const noShip = { id: "c", price: { value: "100.00", currency: "AUD" } };
+  assert.equal(listingDeliveredCents(freeShip), 10000);
+  assert.equal(listingDeliveredCents(paidShip), 11250);
+  assert.equal(listingDeliveredCents(noShip), 10000, "no postage stated: the item price, not a guess");
+  // the table's ranking: "Price" compares item prices, "Price + shipping" (the default) the delivered totals
+  assert.equal(deliveredTotalCents(10000, 1250, "price"), 10000);
+  assert.equal(deliveredTotalCents(10000, 1250, "total"), 11250);
+  assert.equal(deliveredTotalCents(10000, null, "total"), 10000, "no measured shipping: the item price");
+  // the DexCompare case, 2026-12-02: eBay $178.88 free shipping beats a $179.99 store
+  assert.ok(listingDeliveredCents({ id: "e", price: { value: "178.88", currency: "USD" }, ship: { free: true } }) < deliveredTotalCents(17999, null, "total"));
+});
+
+// Owner, 2026-12-02: the median floor (ebayMayBeBest: 75% of the stores' median) no longer vetoes the best price. pickListing
+// already rejects wrong pack counts and sub-40% listings, so a genuinely cheapest listing counts even far under the median.
+// ebayMayBeBest stays for "% below median" claims and the mini-tile filter; useEbayPick's bestable must not call it.
+test("the best price has no median veto: a listing far under the stores' median can still be the best price", () => {
+  const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
+  const pick = strip.slice(strip.indexOf("export function useEbayPick"), strip.indexOf("export function OfferRowsWithEbay"));
+  const bestableLine = pick.match(/const bestable = [^;]+;/)?.[0] ?? "";
+  assert.doesNotMatch(bestableLine, /ebayMayBeBest/, "bestable no longer consults the median floor");
+  assert.match(pick, /!stale/, "a stale listing is never the best price");
+  assert.match(pick, /deliveredCents/, "the pick carries the delivered total the table and the card compare on");
+  // the floor still exists for claims: a US$475 listing against a US$750 median is 37% below it
+  const f = ebayFloorFor(75000, "USD", 74995, 4);
+  assert.equal(ebayMayBeBest(47500, f), false);
+});
+
+// Owner, 2026-12-02: a stale TCGplayer offer still renders priced, with its last-checked time, and never as the best price.
+test("a stale TCGplayer offer renders priced with its last-checked time, never the best price", () => {
+  const staleTcg = offer("tcgplayer", 12999, true, { marketplace: true, lastSeen: new Date(NOW - 100 * 3600_000).toISOString(), storeHost: "tcgplayer.com" });
+  const { rows, tcg } = offerRowsData({ offers: [staleTcg, offer("storea", 13999)], region: "us", pinned: { productName: "Test Booster Box", tcgplayer: null } });
+  assert.ok(tcg, "the TCGplayer row exists");
+  assert.equal(tcg.cents, 12999, "the last price is kept");
+  assert.ok(tcg.price.length > 0 && tcg.price.includes("129.99"), "the price is shown, not struck or blank");
+  assert.equal(tcg.open, false, "stale is not in stock");
+  assert.equal(tcg.state, "unknown");
+  assert.ok(tcg.ago.length > 0, "its last-checked time is shown");
+  assert.equal(tcg.best, false, "a stale row is never the best price");
+  assert.equal(rows.find((r) => r.key === "storea")?.best, true, "the cheapest open store is the best price");
+});
+
+// Owner, 2026-12-02: the quick-view ads are bigger — the mini tiles, the eBay row's price and its Best price badge.
+test("the quick view's ads are bigger: 72px mini tiles, a larger eBay row price and badge", () => {
+  const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
+  assert.match(strip, /MINI_TILE = "flex w-\[72px\]/, "the mini tiles are 72px, not 56px");
+  assert.match(strip, /h-\[94px\] min-w-0 items-stretch/, "the mini row is taller to hold them");
+  assert.match(strip, /text-xl font-bold leading-6/, "the eBay row's price is larger");
+  assert.match(strip, /text-\[11px\] font-bold uppercase tracking-wide text-surface">Best price/, "the Best price badge is larger");
+  assert.match(strip, /Last known price/, "a stale eBay row says so, instead of claiming to be in stock");
 });

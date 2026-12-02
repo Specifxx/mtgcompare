@@ -80,14 +80,21 @@ export function BestPriceCard(props: BestPriceCardProps) {
 /** "Price" or "Price + shipping" (the table's switch): both tops stacked in one grid cell, the other invisible, so nothing moves. */
 function WithTotal({ total, priceTop, ...props }: BestPriceCardProps & { total: NonNullable<BestPriceCardProps["total"]>; priceTop: ReactNode }) {
   const on = useShipMode() === "total";
-  const { market, preorder } = props;
+  const { market, preorder, region } = props;
   const { store } = total;
+  // eBay under "Price + shipping" too (owner, 2026-12-02): the total top showed only the store's delivered total, so a cheaper eBay
+  // listing never reached the card's headline under the default ranking. The pick is the same request the table row and the price top
+  // share (useEbayPick: one request however many callers); with no eBay prop the sentinel context fetches nothing.
+  const ebay = props.ebay;
+  const pick = useEbayPick({ region, slug: ebay?.slug ?? "__none__", floor: ebay?.floor ?? null, packs: ebay?.packs ?? null, placement });
+  const storeDelivered = store.cents + total.shipCents;
+  const ebayWins = ebay != null && EBAY_CAN_BE_BEST && pick.bestable && pick.item != null && pick.deliveredCents != null && pick.deliveredCents < storeDelivered;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)]">
       <div className={`col-start-1 row-start-1 ${on ? "invisible" : ""}`} aria-hidden={on || undefined}>
         {priceTop}
       </div>
-      <div className={`col-start-1 row-start-1 ${on ? "" : "invisible"}`} aria-hidden={!on || undefined}>
+      <div className={`col-start-1 row-start-1 ${on && !ebayWins ? "" : "invisible"}`} aria-hidden={!(on && !ebayWins) || undefined}>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="truncate text-sm font-medium text-muted">{preorder ? "Cheapest pre-order" : "Best price in stock"} + shipping</div>
@@ -104,6 +111,55 @@ function WithTotal({ total, priceTop, ...props }: BestPriceCardProps & { total: 
             {store.button} <span aria-hidden="true">↗</span>
           </OutboundLink>
         </div>
+      </div>
+      {ebay && <EbayTotalTop total={total} on={on} wins={ebayWins} pick={pick} {...props} />}
+    </div>
+  );
+}
+
+/** eBay's top under "Price + shipping": the delivered total as the headline, like the store's total top, with the item price + shipping
+ *  under it and the store's delivered total beside it. Always rendered (invisible unless eBay wins) so the card never moves when the
+ *  listing arrives; the placeholder figures are the store's until then, as EbayTop does. */
+function EbayTotalTop({ total, on, wins, pick, ...props }: BestPriceCardProps & { total: NonNullable<BestPriceCardProps["total"]>; on: boolean; wins: boolean; pick: ReturnType<typeof useEbayPick> }) {
+  const { market, region } = props;
+  const storeDelivered = total.store.cents + total.shipCents;
+  const shown = pick.deliveredCents ?? storeDelivered;
+  const itemCents = pick.cents ?? total.store.cents;
+  const shipText = pick.item ? shipLabel(pick.item.ship).text : "Shipping on eBay";
+  return (
+    <div className={`col-start-1 row-start-1 ${on && wins ? "" : "invisible"}`} aria-hidden={!(on && wins) || undefined}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="truncate text-sm font-medium text-muted">Best price in stock + shipping</div>
+          <div className="tabular font-display text-4xl font-extrabold tracking-tight">{money(shown, market)}</div>
+          <div className="tabular mt-0.5 truncate text-sm text-muted">
+            {money(itemCents, market)} {shipText.startsWith("+") ? shipText : `+ ${shipText.toLowerCase()}`}, cheapest measured
+          </div>
+          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted">
+            <EbayMark className="text-base" />
+            <span className="ad-pill">Ad</span>
+            <span className="shrink-0">· updated {pick.age || "26 h ago"}</span>
+            <span className="min-w-0 truncate">
+              · vs {money(storeDelivered, market)} {total.store.where}
+            </span>
+          </div>
+        </div>
+        {pick.item ? (
+          <OutboundLink
+            href={pick.item.href}
+            rel={REL_SPONSORED}
+            retailer={ebayRetailerForHref(pick.item.href, region)}
+            placement={placement}
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full bg-ink px-6 py-3 text-base font-semibold text-surface transition-colors hover:bg-ink/85 sm:self-auto"
+          >
+            View on eBay <span aria-hidden="true">↗</span>
+            <span className="sr-only"> (ad): {pick.item.title}</span>
+          </OutboundLink>
+        ) : (
+          <span className="inline-flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full px-6 py-3 text-base font-semibold sm:self-auto">
+            View on eBay <span aria-hidden="true">↗</span>
+          </span>
+        )}
       </div>
     </div>
   );
@@ -126,8 +182,14 @@ function MsrpPill({ b }: { b: MsrpBadge }) {
 
 function WithEbay(props: BestPriceCardProps & { ebay: NonNullable<BestPriceCardProps["ebay"]> }) {
   const { region, ebay, store } = props;
-  const { ref, item, cents, bestable, age } = useEbayPick({ region, slug: ebay.slug, floor: ebay.floor, packs: ebay.packs, placement });
-  const cheaper = EBAY_CAN_BE_BEST && bestable && item != null && cents != null && cents < store.cents;
+  const { ref, item, cents, deliveredCents, bestable, age } = useEbayPick({ region, slug: ebay.slug, floor: ebay.floor, packs: ebay.packs, placement });
+  // Delivered totals, in the ranking the visitor is looking at (owner, 2026-12-02): under "Price + shipping" (the default) the
+  // store's delivered total is props.total's store + its cheapest measured shipping; under "Price", or with no measured shipping
+  // anywhere, the item prices. eBay's delivered total is its item price + its postage when eBay states it. Before this, the card
+  // compared item prices only, so under the default ranking a cheaper eBay listing never reached the headline.
+  const mode = useShipMode();
+  const storeDelivered = mode === "total" && props.total ? props.total.store.cents + props.total.shipCents : store.cents;
+  const cheaper = EBAY_CAN_BE_BEST && bestable && item != null && deliveredCents != null && deliveredCents < storeDelivered;
   // eBay gets one more line under the headline (the owner, 2026-10-28: "promote eBay more"). When a store is the best price, the
   // listing's REAL price ("Also on eBay"); with no listing, or when the listing is already the headline, a labelled search. Never an
   // estimate, never presented as the best. Always one line once the server sent one, so nothing moves when the listing arrives.
