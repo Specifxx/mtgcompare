@@ -1,8 +1,12 @@
-// STRAIGHT TO CHECKOUT (owner, 2026-11-06: "when a user clicks a link it brings them
-// straight to checkout"). DECISIONS.md, "Buy links open the store's checkout".
+// STRAIGHT TO CHECKOUT — RETIRED for buy links (mobile test report, 2026-12-02, BUG-01; owner, 2026-11-06, reversed).
+// "View deal" opened the store's checkout with the item already in the cart, which reads as unsafe on a store the visitor
+// has never heard of, so buy links go to the store's product page again (lib/affiliate.ts offerLink no longer rewrites them).
+// The cart permalink itself (shopifyCartUrl) stays for the cart drawer, which is the one place a checkout link belongs
+// (lib/cart-checkout.ts builds one per store from the visitor's own list), and isCheckoutLink still names a checkout URL
+// wherever a button must say so ("Go to checkout", components/OfferRows.tsx).
 //
-// A store row's buy link opens the store's checkout with that copy already in it,
-// instead of its product page, wherever that can be done without losing anything:
+// A store row's buy link used to open the store's checkout with that copy already in it, instead of its product page,
+// wherever that could be done without losing anything:
 //
 //   * Shopify stores: a cart permalink, /cart/<variant id>:1, Shopify's own
 //     documented link that creates a cart with the item and opens checkout. The
@@ -10,7 +14,7 @@
 //     as `?variant=<id>` on the product URL (`withShopifyVariant`), only for an
 //     in-stock row of a Shopify store; that URL is still the product page with the
 //     variant picked, so everything that reads it (an email, the snapshot, the
-//     eBay reference) keeps working, and affiliateUrl() turns it into the cart
+//     eBay reference) keeps working, and affiliateUrl() used to turn it into the cart
 //     link at render time (`shopifyCartUrl`). Ported from RiftCompare (#340) and OP Compare (#99).
 //
 // Amazon keeps its item page for now: its Associates "Add to Cart" form link

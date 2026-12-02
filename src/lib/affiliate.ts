@@ -13,7 +13,6 @@
 import { REGIONS, type Region } from "./regions";
 import { SITE_URL } from "./site";
 import { awinUrl, clickref } from "./awin";
-import { shopifyCartUrl } from "./checkout-link";
 
 // ─── Placements ────────────────────────────────────────────────────────────────
 // Where on the site an outbound link sits. One list for both jobs: the affiliate
@@ -502,16 +501,12 @@ export function offerLink(store: string, url: string, region: Region, placement:
   // A store that accepted us on Awin (src/lib/awin.ts): the same page through its tracked deep link.
   const awin = awinUrl(url, clickref("mtg", region, placement));
   if (awin) return { href: awin, rel: REL_SPONSORED, sponsored: true };
-  // Straight to checkout (lib/checkout-link.ts, owner 2026-11-06): an in-stock Shopify row
-  // whose priced variant the import recorded opens the store's cart with it, tagged.
-  const cart = shopifyCartUrl(url);
-  if (cart) {
-    const c = new URL(cart);
-    c.searchParams.set("utm_source", "mtgcompare");
-    c.searchParams.set("utm_medium", "referral");
-    c.searchParams.set("utm_content", "checkout");
-    return { href: c.toString(), rel: REL_STORE, sponsored: false };
-  }
+  // The store's own product page, untouched (mobile test report, 2026-12-02, BUG-01): "View deal" opened the store's
+  // checkout with the item already in the cart, which reads as unsafe on a store the visitor has never heard of. The
+  // straight-to-checkout rewrite (lib/checkout-link.ts shopifyCartUrl, owner 2026-11-06) is no longer applied here; the
+  // variant the import recorded stays on the URL, so the link still lands on the product page with the priced variant
+  // picked. A URL that is genuinely a checkout/cart URL is labelled "Go to checkout" where it is drawn instead
+  // (components/OfferRows.tsx, BestPriceCard.tsx, StickyBuyBar.tsx).
   return { href: url, rel: REL_STORE, sponsored: false };
 }
 

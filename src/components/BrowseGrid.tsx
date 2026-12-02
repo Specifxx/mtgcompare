@@ -174,6 +174,15 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     return () => window.removeEventListener(BROWSE_QUERY_EVENT, onQuery);
   }, [reveal]);
 
+  // A search on a phone (mobile test report, 2026-12-02, BUG-04): with a query active, <html data-browse-search> hides the
+  // browse page's intro (lede + checked line) and shrinks its title (globals.css), so the first products reach the first
+  // screen instead of the title and intro filling it. Cleared when the query is.
+  useEffect(() => {
+    if (qOn) document.documentElement.setAttribute("data-browse-search", "");
+    else document.documentElement.removeAttribute("data-browse-search");
+    return () => document.documentElement.removeAttribute("data-browse-search");
+  }, [qOn]);
+
   useEffect(() => {
     if (!touched) return;
     const p = new URLSearchParams();

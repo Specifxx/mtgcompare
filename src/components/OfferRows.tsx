@@ -10,6 +10,7 @@ import { rankRows, type ShipMode } from "@/lib/shipping-rank";
 import { useAb } from "@/lib/ab-client";
 import type { Placement } from "@/lib/affiliate";
 import { offerStockLabel, type OfferStock } from "@/lib/sealed-offers";
+import { isCheckoutLink } from "@/lib/checkout-link";
 import { SHIP_UNKNOWN, type ShipCell } from "@/lib/shipping-quote";
 import { Ago } from "./Ago";
 import { OutboundLink } from "./OutboundLink";
@@ -147,6 +148,13 @@ export interface StoreRowData {
   /** The best row's badge in place of "Best price": `short` on a phone, `full` from sm (the pre-order page: "Cheapest" / "Cheapest store"). */
   badge?: { short: string; full: string };
   price: string;
+  /** The cheapest delivered total (item price + cheapest measured shipping), formatted, when shipping was measured and is not
+   *  free: the main price while the table ranks "Price + shipping" (mobile test report, 2026-12-02, BUG-05: the list is sorted
+   *  by total but the big number was the item price, so it looked out of order). Null = no measurement, or free shipping (the
+   *  price is the total). */
+  totalPrice?: string | null;
+  /** True when the delivered total is the cheapest end of a shipping range: the main price reads "from …". */
+  totalFrom?: boolean;
   perPack: string | null;
   lastSeen: string;
   /** "3 hours ago" as the server rendered it (Ago corrects it in the browser). */
@@ -202,6 +210,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
   const plain = highlight && isPlainBest(d);
   const badge = plain ? "or-tag" : "or-badge";
   const tip = useBestHint();
+  const mode = useShipMode();
   if (d.lean && !highlight) return <LeanRow d={d} preorder={preorder} />;
   return (
     <li data-offer-row="" data-row={d.kind} data-cents={priceAttr(d)} className={highlight && !plain ? "or-row or-hl" : d.kind === "amazon" ? "or-row or-amz" : "or-row"}>
@@ -214,7 +223,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
         <span className="or-name">{d.name}</span>
         {tcg && <TcgSaleChip />}
         {d.marketplace && (
-          <span className="hidden shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 sm:inline text-[10px] font-bold uppercase leading-3 tracking-wide text-muted">Marketplace</span>
+          <span className="hidden shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 sm:inline text-[11px] font-bold uppercase leading-3 tracking-wide text-muted">Marketplace</span>
         )}
         {pinned ? (
           top && <span className={badge}>Best price</span>
@@ -254,7 +263,14 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           <span className="block h-5 rounded-full border border-line bg-surface px-2.5 text-xs font-semibold leading-[18px] text-muted sm:h-6 sm:leading-[22px]">Search</span>
         ) : (
           <StockPill state={d.state} preorder={preorder}>
-            {offerStockLabel(d.state, preorder)}
+            {/* BUG-08: a price read 12 hours ago must not read as fresh stock. The pill carries its age: "In stock as of 9 hours ago". */}
+            {d.open && d.lastSeen && d.ago ? (
+              <>
+                {preorder ? "Pre-order" : "In stock"} as of <Ago iso={d.lastSeen} initial={d.ago} />
+              </>
+            ) : (
+              offerStockLabel(d.state, preorder)
+            )}
           </StockPill>
         )}
       </div>
@@ -263,6 +279,13 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           <AmazonPrice live={d.live} fallback={d.searchText ?? "Amazon’s own price"} />
         ) : d.search ? (
           <span className="block truncate text-sm leading-6 text-muted sm:text-xs">{d.searchText ?? "TCGplayer sellers’ prices"}</span>
+        ) : mode === "total" && d.open && d.totalPrice ? (
+          <>
+            {/* BUG-05: the list is sorted by delivered total, so the big number IS the total; the item price sits under it. */}
+            <span className="or-price">{d.totalFrom ? `from ${d.totalPrice}` : d.totalPrice}</span>
+            {d.perPack && <span className="or-sub text-muted">≈ {d.perPack} / pack</span>}
+            <span className="or-sub text-muted">{d.ship ? `${d.price} · ${d.ship.text}` : d.price}</span>
+          </>
         ) : (
           <>
             <span className={d.open ? "or-price" : "or-price text-faint line-through decoration-1"}>{d.price}</span>
@@ -283,14 +306,15 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           retailer={d.retailer}
           placement={d.placement ?? "product-table"}
           amazon={d.amazon}
-          className={`${d.kind === "amazon" ? "btn-amazon" : d.kind === "tcgplayer" && d.open ? "btn-tcg" : d.best || (d.open && d.marketplace) ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} ${ROW_BUTTON_LINK}`}
+          className={`${d.kind === "amazon" ? "btn-soft" : d.kind === "tcgplayer" && d.open ? "btn-tcg" : d.best || (d.open && d.marketplace) ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} ${ROW_BUTTON_LINK}`}
         >
-          {buyNow ? "Buy now" : d.kind === "amazon" ? (d.live ? "View deal" : "Check Amazon") : d.search ? "Search" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+          {/* BUG-01: a link that genuinely opens a checkout says so, instead of "View deal". offerLink no longer makes checkout links, so this only fires for a stored URL that already is one. */}
+          {buyNow ? "Buy now" : d.kind === "amazon" ? (d.live ? "View deal" : "Check Amazon") : isCheckoutLink(d.href) ? "Go to checkout" : d.search ? "Search" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
           {tcg && <span className="sr-only"> on TCGplayer</span>}
           {d.kind === "amazon" && <span className="sr-only"> on {d.name}</span>}
         </OutboundLink>
       </div>
-      {plain && hint && tip.open && <p role="note" className="col-span-full mt-1 text-[11px] leading-4 text-muted sm:text-xs">{hint}</p>}
+      {plain && hint && tip.open && <p role="note" className="col-span-full mt-1 text-xs leading-4 text-muted">{hint}</p>}
     </li>
   );
 }
@@ -318,16 +342,23 @@ function ShipLine({ ship }: { ship: ShipCell | null }) {
  * link in the server HTML; the full row's grid, so the columns line up.
  */
 function LeanRow({ d, preorder }: { d: StoreRowData; preorder: boolean }) {
+  const mode = useShipMode();
   return (
     <li data-offer-row="" data-lean="" data-open={d.open ? "" : undefined} data-cents={priceAttr(d)} className="or-row or-lean">
       <span className="or-name">{d.name}</span>
       <div className="or-stock">
         <StockPill state={d.state} preorder={preorder}>
-          {offerStockLabel(d.state, preorder)}
+          {d.open && d.lastSeen && d.ago ? (
+            <>
+              {preorder ? "Pre-order" : "In stock"} as of <Ago iso={d.lastSeen} initial={d.ago} />
+            </>
+          ) : (
+            offerStockLabel(d.state, preorder)
+          )}
         </StockPill>
       </div>
       <div className="or-pc">
-        <span className={d.open ? "or-price" : "or-price text-faint line-through decoration-1"}>{d.price}</span>
+        <span className={d.open ? "or-price" : "or-price text-faint line-through decoration-1"}>{mode === "total" && d.open && d.totalPrice ? (d.totalFrom ? `from ${d.totalPrice}` : d.totalPrice) : d.price}</span>
       </div>
       <div className="or-act">
         <OutboundLink
@@ -335,9 +366,9 @@ function LeanRow({ d, preorder }: { d: StoreRowData; preorder: boolean }) {
           rel={d.rel}
           retailer={d.retailer}
           placement={d.placement ?? "product-table"}
-          className={`${d.kind === "amazon" ? "btn-amazon" : d.kind === "tcgplayer" && d.open ? "btn-tcg" : d.best || (d.open && d.marketplace) ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} or-btn`}
+          className={`${d.kind === "amazon" ? "btn-soft" : d.kind === "tcgplayer" && d.open ? "btn-tcg" : d.best || (d.open && d.marketplace) ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} or-btn`}
         >
-          {d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+          {isCheckoutLink(d.href) ? "Go to checkout" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
         </OutboundLink>
       </div>
     </li>

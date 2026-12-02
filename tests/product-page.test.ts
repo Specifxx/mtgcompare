@@ -82,7 +82,7 @@ test("the table: every row of the ranked list (eBay's at its rank) in the server
   for (const o of offers) assert.ok(a.some((l) => l.href === o.url), `${o.store}'s link is in the server HTML`);
   for (const l of a.filter((l) => l.href.includes("ebay."))) assert.equal(l.rel, REL_SPONSORED);
   // the footer keeps the short version; the long one is in the details, whole
-  assert.match(html, /eBay and TCGplayer first, then stores: in stock first, then cheapest\./);
+  assert.match(html, /Cheapest first\. Marketplaces \(eBay, TCGplayer, Amazon\) are below the stores\./);
   assert.match(html, /No store pays to rank\./);
   assert.match(html, /The eBay row is an ad\./);
   assert.match(html, /<details class="group\/how mt-3 text-xs text-muted">/);
