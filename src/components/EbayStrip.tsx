@@ -740,7 +740,7 @@ import { CartAddButton } from "./cart/CartAddButton";
  * is in the region's currency (the US) and cheaper, else the cheapest store. "Cheaper" is decided on the ranking the visitor is looking
  * at: the item prices under "Price", the delivered totals under "Price + shipping" (the default) — eBay's and TCGplayer's shipping are
  * not measured, so their delivered total is their item price. The cheapest store keeps its red button either way and
- * reads "Best store price" when eBay or TCGplayer is cheaper. Neither eBay nor TCGplayer is counted as a store ("Prices at N stores",
+ * carries no "Best store price" badge (owner, 2026-11-13: MTG keeps no such label; the cheapest store is unbadged when eBay or TCGplayer is cheaper). Neither eBay nor TCGplayer is counted as a store ("Prices at N stores",
  * the median). A stale eBay listing (the last price we have, past the age bound) is shown with its age and never the best price.
  *
  * The server HTML (and a visitor without script) has the eBay row as an eBay SEARCH for the product; the listing is fetched as soon as
