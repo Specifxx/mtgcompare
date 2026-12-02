@@ -335,6 +335,7 @@ test("the quick view's ads are bigger: 72px mini tiles, a larger eBay row price 
   assert.match(strip, /MINI_TILE = "flex w-\[72px\]/, "the mini tiles are 72px, not 56px");
   assert.match(strip, /h-\[94px\] min-w-0 items-stretch/, "the mini row is taller to hold them");
   assert.match(strip, /text-xl font-bold leading-6/, "the eBay row's price is larger");
-  assert.match(strip, /text-\[11px\] font-bold uppercase tracking-wide text-surface">Best price/, "the Best price badge is larger");
+  // The badge is the shared `.or-badge` (globals.css, 11px bold, px-2.5) since 2026-12-03, so it wraps beside the name instead of clipping.
+  assert.match(strip, /className="or-badge">Best price/, "the Best price badge is the shared or-badge");
   assert.match(strip, /Last known price/, "a stale eBay row says so, instead of claiming to be in stock");
 });

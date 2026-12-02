@@ -184,11 +184,15 @@ body {
   .pc-per {
     @apply shrink-0 text-xs tabular-nums text-muted;
   }
+  /* Price rows (owner, 2026-12-03: the "Ad" and "Best price" badges overflowed and clipped the row). A full row is two lines on the
+     left: the store's name with every badge inline (they wrap rather than clip), then the stock pill and the host line side by side;
+     the price and the buttons take the columns on the right. A phone adds a line (name, price, stock + host, buttons). Lean rows
+     keep their own columns. The column placement is below, after the layers. */
   .or-row {
-    @apply grid grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-3 sm:grid-cols-[1fr_auto_10rem_auto] sm:gap-x-4 sm:px-5 sm:py-3.5;
+    @apply grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_8.5rem_auto] sm:gap-x-4 sm:px-5 sm:py-3;
   }
   .or-lean {
-    @apply py-2 sm:py-2.5;
+    @apply grid-cols-[1fr_auto] py-2 sm:grid-cols-[1fr_auto_8.5rem_auto] sm:py-2.5;
   }
   /* An open lean row has no cart button: keep its button and price in the full rows' columns (the cart button is 2.5rem + gap). */
   .or-lean[data-open] .or-act {
@@ -203,13 +207,13 @@ body {
   /* The store's name always shows (owner, 2026-11-17: quick view cut "eBay" and "TCGplayer" to nothing): from sm the badges wrap under
      the name instead of squeezing it, and the name keeps at least 4.5rem. */
   .or-top {
-    @apply flex h-5 items-center gap-2 overflow-hidden sm:h-auto sm:min-h-6 sm:flex-wrap sm:gap-y-0.5;
+    @apply flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5;
   }
   .or-name {
-    @apply min-w-[4.5rem] max-w-full truncate text-[15px] font-semibold sm:text-base;
+    @apply min-w-0 max-w-full truncate text-[15px] font-semibold sm:text-base;
   }
   .or-badge {
-    @apply shrink-0 rounded-full bg-open px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-surface;
+    @apply shrink-0 rounded-full bg-open px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-surface;
   }
   /* A plain store's "Best price" (owner, 2026-11-18): a small neutral chip, no fill, so a store that pays us nothing is not the loudest row. */
   .or-tag {
@@ -1344,14 +1348,22 @@ html[data-bottomnav] [data-dock-stack] { translate: 0 calc(-1 * var(--bn-space) 
    at full width, so the name keeps the row's width and the cart button says "Add to cart" in full. Placed by position (name,
    host, stock, price, actions is every full row's order). Lean rows are unchanged. */
 @media (max-width: 639.98px) {
-  .or-row:not(.or-lean) > :nth-child(1) {
-    grid-area: 1 / 1 / 2 / 2;
+  .or-row:not(.or-lean) > .or-top {
+    grid-area: 1 / 1 / 2 / 3;
   }
-  .or-row:not(.or-lean) > :nth-child(2) {
-    grid-area: 3 / 1 / 4 / 3;
-  }
-  .or-row:not(.or-lean) > :nth-child(4) {
+  .or-row:not(.or-lean) > .or-pc {
     grid-area: 2 / 1 / 3 / 3;
+    margin-top: 0.125rem;
+  }
+  .or-row:not(.or-lean) > .or-stock {
+    grid-area: 3 / 1 / 4 / 2;
+    justify-self: start;
+    height: auto;
+    margin-top: 0.25rem;
+  }
+  .or-row:not(.or-lean) > .or-host {
+    grid-area: 3 / 2 / 4 / 3;
+    margin-top: 0.25rem;
   }
   .or-row:not(.or-lean) > .or-act {
     grid-area: 4 / 1 / 5 / 3;
@@ -1364,6 +1376,29 @@ html[data-bottomnav] [data-dock-stack] { translate: 0 calc(-1 * var(--bn-space) 
   }
   .or-row:not(.or-lean) > .or-act .ce-cart-more {
     display: inline;
+  }
+}
+@media (min-width: 640px) {
+  .or-row:not(.or-lean) > .or-top {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .or-row:not(.or-lean) > .or-stock {
+    grid-area: 2 / 1 / 3 / 2;
+    justify-self: start;
+    height: auto;
+  }
+  .or-row:not(.or-lean) > .or-host {
+    grid-area: 2 / 2 / 3 / 3;
+  }
+  .or-row:not(.or-lean) > .or-pc {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  .or-row:not(.or-lean) > .or-act {
+    grid-area: 1 / 4 / 3 / 5;
+  }
+  /* In the quick view the buttons share a narrow row: "Save" alone, the whole phrase is on the full page's rows. */
+  [role="dialog"] .or-row:not(.or-lean) > .or-act .ce-cart-more {
+    display: none;
   }
 }
 
