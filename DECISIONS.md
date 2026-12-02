@@ -3363,3 +3363,11 @@ A phone test of the Chaos Rising Booster Box page on DexCompare (iPhone 14 Pro M
 - **Same release:** the store rows show the delivered total (item + shipping) as the main price in the default Price + shipping mode, with the item price secondary; stock reads "In stock as of X hours ago" instead of plain "In stock"; the best-price card's empty space under the total-top button is filled with the per-pack, badges and checked lines; the header search expands to the full row while focused; a search on the browse page hides the intro and shrinks the title so results reach the first screen; small labels and tap targets grow (44px where feasible). The last `data-adfree` checks were already removed by PR #343 the same day (Premium keeps the ads, 2026-12-01).
 - MTG has no MiniSealedAds pair in its quick view (the quick view lists the pinned marketplace rows), so the 56px to 72px quick-view tiles do not apply there; the pair on the product page was already bumped to 72px by PR #343 the same day, and its labels grow with the rest.
 - Already in by PR #343 the same day, so not repeated here: the stale eBay/TCGplayer fallback (eBay rows keep the last price for 72h with its age, a stale TCGplayer offer still renders priced with its last-checked time, neither ever the best price) and the delivered-total best price (the best price is decided on delivered totals, in the ranking the visitor is looking at).
+
+## 2026-12-02: The eBay purge keeps rows as long as they can be shown stale (owner)
+
+The product page's eBay row keeps the last price to 72 hours, labelled stale (`HARD_MAX_AGE_HOURS`), but the import's purge deleted every row
+at the age bound plus four hours (30 h by default, 9.5 h in compliant mode), so after 30 hours there was nothing left to show and the row
+blanked anyway. This is how DexCompare lost its eBay prices on 1 to 2 Dec after a missed import run. `purgeCutoff` now keeps rows to
+`max(bound, 72 h) + 4 h` (76 h) in every mode; the fresh bound, the stale label and the best-price rule are unchanged. RiftCompare's HQ
+now also reads this site's `data/public/ebay-listings.json` and goes red when too few products have a listing a page can show.

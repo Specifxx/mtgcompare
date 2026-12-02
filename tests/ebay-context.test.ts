@@ -172,11 +172,11 @@ test("feedReference: mtg-<market>-<feed kind>, a safe sub-id of at most 60 chara
   assert.equal(seen.size, 25);
 });
 
-test("purgeCutoff: the bound plus 4 h, one helper for the eBay import and the store import", () => {
-  assert.equal(purgeCutoff(NOW, undefined).getTime(), NOW - hoursToMs(30));
-  assert.equal(purgeCutoff(NOW, "").getTime(), NOW - hoursToMs(30));
-  assert.equal(purgeCutoff(NOW, "5.5").getTime(), NOW - hoursToMs(9.5));
-  assert.equal(purgeCutoff(NOW, "garbage").getTime(), NOW - hoursToMs(30));
+test("purgeCutoff: the 72 h stale horizon plus 4 h (never sooner), one helper for the eBay import and the store import", () => {
+  assert.equal(purgeCutoff(NOW, undefined).getTime(), NOW - hoursToMs(76), "rows live long enough to be shown stale");
+  assert.equal(purgeCutoff(NOW, "").getTime(), NOW - hoursToMs(76));
+  assert.equal(purgeCutoff(NOW, "5.5").getTime(), NOW - hoursToMs(76), "compliant mode keeps its rows for the stale display too");
+  assert.equal(purgeCutoff(NOW, "garbage").getTime(), NOW - hoursToMs(76));
   assert.equal(purgeCutoff(NOW, "500").getTime(), NOW - hoursToMs(76), "clamped to the 72 h hard maximum, plus 4");
 });
 
