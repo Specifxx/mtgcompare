@@ -19,6 +19,6 @@ test("the Amazon row's button matches the other rows, priced or not", () => {
 
 test("the quick view has a tall, labelled See full page button to the product page", () => {
   const qv = read("src/components/QuickView.tsx");
-  assert.match(qv, /<Link href=\{head\.href\}[^>]*data-see-full-page[^>]*min-h-11/);
+  assert.match(qv, /<Link href=\{head\.href\}[^>]*data-see-full-page[^>]*min-h-12/);
   assert.match(qv, /See full page: price history and details/);
 });
