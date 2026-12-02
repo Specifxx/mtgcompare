@@ -297,7 +297,7 @@ test("delivered totals: an eBay listing's delivered total is its item price plus
   assert.equal(deliveredTotalCents(10000, 1250, "total"), 11250);
   assert.equal(deliveredTotalCents(10000, null, "total"), 10000, "no measured shipping: the item price");
   // the DexCompare case, 2026-12-02: eBay $178.88 free shipping beats a $179.99 store
-  assert.ok(listingDeliveredCents({ id: "e", price: { value: "178.88", currency: "USD" }, ship: { free: true } }) < deliveredTotalCents(17999, null, "total"));
+  assert.ok((listingDeliveredCents({ price: { value: "178.88", currency: "USD" }, ship: { free: true } }) ?? Infinity) < deliveredTotalCents(17999, null, "total"));
 });
 
 // Owner, 2026-12-02: the median floor (ebayMayBeBest: 75% of the stores' median) no longer vetoes the best price. pickListing

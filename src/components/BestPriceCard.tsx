@@ -230,7 +230,7 @@ function WithEbay(props: BestPriceCardProps & { ebay: NonNullable<BestPriceCardP
           href={cheaper ? item.href : null}
           title={cheaper ? item.title : ""}
           age={cheaper ? age : ""}
-          ship={cheaper ? shipLabel(item.ship).text : ""}
+          shipText={cheaper ? shipLabel(item.ship).text : ""}
         />
       </div>
       {/* one nowrap line in its own row: the server's search and the listing that replaces it are the same height (nothing moves) */}
@@ -321,8 +321,8 @@ function StoreTop(props: BestPriceCardProps) {
 }
 
 /** eBay's top: single lines only (nothing wraps), so it is as tall as its invisible placeholder before the listing arrives. */
-function EbayTop(props: BestPriceCardProps & { cents: number | null; href: string | null; title: string; age: string; ship: string }) {
-  const { region, market, packs, store, cents, href, title, age, ship } = props;
+function EbayTop(props: BestPriceCardProps & { cents: number | null; href: string | null; title: string; age: string; shipText: string }) {
+  const { region, market, packs, store, cents, href, title, age, shipText } = props;
   const shown = cents ?? store.cents; // the invisible placeholder takes the store's figures
   const perPack = packs ? Math.round(shown / packs) : null;
   // the badge line only where the store's card has one (a cheaper price only adds to the badges, so eBay's has them too)
@@ -336,7 +336,7 @@ function EbayTop(props: BestPriceCardProps & { cents: number | null; href: strin
           <div className="truncate text-sm font-medium text-muted">Best price in stock</div>
           <div className="tabular whitespace-nowrap font-display text-4xl font-extrabold tracking-tight">{money(shown, market)}</div>
           {perPack != null && <div className="tabular mt-0.5 whitespace-nowrap text-sm text-muted">≈ {money(perPack, market)} per pack</div>}
-          <div className="mt-0.5 truncate text-sm text-muted">{ship || "Shipping on eBay"}</div>
+          <div className="mt-0.5 truncate text-sm text-muted">{shipText || "Shipping on eBay"}</div>
           <div className="mt-1 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted" title={title || undefined}>
             <EbayMark className="text-base" />
             <span className="ad-pill">Ad</span>
