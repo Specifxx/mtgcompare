@@ -112,21 +112,34 @@ test("the response: whitelisted fields only, rows in rank order, fetchedAt = the
   assert.ok(!JSON.stringify(body).includes(SECRET));
 });
 
-test("the age bound: never a row older than it, server-side; default 26 h, 5.5 h in compliant mode", async () => {
-  const rows = feedRows("EBAY_AU|chase", 6, 20);
-  assert.equal((await (await call(fake(rows).deps, "au", "chase")).json()).items.length, 6);
-  const strict = fake(rows, { EBAY_LISTING_MAX_AGE_HOURS: "5.5" });
-  const body = await (await call(strict.deps, "au", "chase")).json();
-  assert.equal(body.items.length, 0);
-  assert.equal(body.reason, "empty");
+test("the age bound: a row older than it is stale, not dropped (owner, 2026-12-02); past 72 h it is gone", async () => {
+  // the product page's row (item context) is the one consumer that asks for stale rows; strips stay strict
+  const itemCall = (f: { deps: ReadDeps }) => call(f.deps, "au", "item:my-product");
+  const withProduct = (r: ListingRow[], env: Record<string, string | undefined> = {}) => fake(r, env, { "my-product": PRODUCT });
+  const rows = feedRows("EBAY_AU|item:prod1", 6, 20);
+  assert.equal((await (await itemCall(withProduct(rows))).json()).items.length, 6);
+  const strict = withProduct(rows, { EBAY_LISTING_MAX_AGE_HOURS: "5.5" });
+  const body = await (await itemCall(strict)).json();
+  assert.equal(body.items.length, 6, "20 h is over the 5.5 h bound, so the rows come back stale instead of empty");
+  assert.equal(body.stale, true);
   assert.equal(body.maxAgeMs, 19_800_000);
   assert.equal(strict.log[0].cutoff.getTime(), NOW - 19_800_000);
-  assert.equal((await (await call(fake(feedRows("EBAY_AU|chase", 6, 27)).deps, "au", "chase")).json()).items.length, 0, "27 h is over the default");
-  // a reader that returns too much is still held to the bound
-  const leaky: ReadDeps = { ...fake([]).deps, async rows() { return feedRows("EBAY_AU|chase", 6, 30); } };
-  assert.equal((await (await call(leaky, "au", "chase")).json()).items.length, 0);
+  assert.equal(strict.log[1].cutoff.getTime(), NOW - hoursToMs(72), "the stale retry reads to the 72 h hard maximum");
+  const over = await (await itemCall(withProduct(feedRows("EBAY_AU|item:prod1", 6, 27)))).json();
+  assert.equal(over.items.length, 6, "27 h is over the default 26 h: stale, not empty");
+  assert.equal(over.stale, true);
+  assert.equal((await (await itemCall(withProduct(feedRows("EBAY_AU|item:prod1", 6, 80)))).json()).items.length, 0, "past the 72 h hard maximum nothing comes back");
+  // a reader that returns too much is still held to the bound: the rows come back stale, never as fresh
+  const leaky: ReadDeps = { ...withProduct([]).deps, async rows() { return feedRows("EBAY_AU|item:prod1", 6, 30); } };
+  const leakyBody = await (await call(leaky, "au", "item:my-product")).json();
+  assert.equal(leakyBody.items.length, 6);
+  assert.equal(leakyBody.stale, true);
   // a garbage setting falls back to 26 h
-  assert.equal((await (await call(fake(rows, { EBAY_LISTING_MAX_AGE_HOURS: "soon" }).deps, "au", "chase")).json()).maxAgeMs, hoursToMs(26));
+  assert.equal((await (await itemCall(withProduct(rows, { EBAY_LISTING_MAX_AGE_HOURS: "soon" }))).json()).maxAgeMs, hoursToMs(26));
+  // a strip's context never gets the stale retry: its rows stay strict, and it keeps its one read
+  const strip = fake(feedRows("EBAY_AU|chase", 6, 27));
+  assert.equal((await (await call(strip.deps, "au", "chase")).json()).items.length, 0, "27 h chase rows are not shown to a strip");
+  assert.equal(strip.log.length, 1, "one read when the retry does not apply");
 });
 
 test("missing tables, database errors, unknown products: empty, no error text", async () => {
