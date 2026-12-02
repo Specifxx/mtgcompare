@@ -885,11 +885,11 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
       <div className="or-top min-w-0">
         <span className="or-name">eBay</span>
         <span className="ad-pill">Ad</span>
-        {best && !stale && <span className="shrink-0 rounded-full bg-open px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-surface">Best price</span>}
+        {best && !stale && <span className="or-badge">Best price</span>}
         {stale && <span className="shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">Last known price</span>}
         {cond && <span className="min-w-0 max-w-[9rem] truncate rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-bold uppercase leading-3 tracking-wide text-muted">{cond}</span>}
       </div>
-      <div className="truncate text-xs leading-4 text-faint sm:text-xs" title={item?.title}>
+      <div className="or-host" title={item?.title}>
         <StoreVote url={item ? item.href : ebaySearchUrl(q, region, placement)} name="eBay" className="-ml-1 mr-1 text-muted" />
         {item ? (
           stale ? (
@@ -907,7 +907,7 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
         <span className="text-muted"> · affiliate link</span>
       </div>
       {/* the stock pill, as on a store row: a Buy It Now listing is in stock; before there is one, what the row is */}
-      <div className="flex h-5 items-center justify-self-end [grid-area:1/2] sm:[grid-area:1/2/3]">
+      <div className="or-stock">
         {item ? (
           stale ? (
             <span className="block h-5 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 text-xs font-semibold leading-[18px] text-muted sm:h-6 sm:leading-[22px]">Last known</span>
@@ -921,7 +921,7 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
           <span className="block h-5 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 text-xs font-semibold leading-[18px] text-muted sm:h-6 sm:leading-[22px]">Marketplace</span>
         )}
       </div>
-      <div className="mt-1 flex min-w-0 items-baseline gap-2 [grid-area:2/1] sm:mt-0 sm:block sm:text-right sm:[grid-area:1/3/3]">
+      <div className="or-pc">
         {item ? (
           <>
             <span className="tabular font-display text-xl font-bold leading-6">{cents != null ? money(cents, r.market) : formatPrice(item.price)}</span>
