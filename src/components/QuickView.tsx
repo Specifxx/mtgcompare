@@ -184,7 +184,7 @@ export function QuickView() {
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
       <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl">
         <div className="flex items-start gap-4 border-b border-line p-4 sm:p-5">
-          <div className="plate relative h-24 w-24 shrink-0">
+          <div className="plate relative h-28 w-28 shrink-0 sm:h-32 sm:w-32">
             {img ? (
               <img src={img} alt="" className="absolute inset-0 h-full w-full object-contain p-1.5 mix-blend-multiply" />
             ) : (
@@ -193,7 +193,7 @@ export function QuickView() {
           </div>
           <div className="min-w-0 flex-1">
             {sub && <p className="text-xs font-semibold text-muted">{sub}</p>}
-            <h2 className="mt-0.5 font-display text-lg font-bold leading-snug">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+            <h2 className="mt-0.5 font-display text-xl font-bold leading-snug">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
             {data && data !== "loading" && data.stores > 0 && (
               <p className="mt-1 text-xs text-faint">
                 In stock at {data.inStock} of {data.stores} {data.stores === 1 ? "store" : "stores"}
@@ -213,10 +213,10 @@ export function QuickView() {
           {/* The cheapest-price box leads; the price history now sits below the rows (owner, 2026-11-17). The paid
               pair and the rows are in every arm untouched. */}
           {cheapest && (
-            <div className="mb-4 shrink-0 rounded-xl border border-line p-3">
+            <div className="mb-4 shrink-0 rounded-xl border border-line p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cheapest price</p>
-              <p className="tabular text-2xl font-extrabold">{cheapest.price}</p>
-              <p className="truncate text-xs text-muted">{cheapest.name}</p>
+              <p className="tabular text-3xl font-extrabold">{cheapest.price}</p>
+              <p className="truncate text-sm text-muted">{cheapest.name}</p>
               {/* Postage and the total it makes, when the store's checkout was measured (Fiverr review F2, 2026-11-17). */}
               {cheapest.ship && cheapest.ship.max > 0 && (
                 <p className="mt-0.5 text-xs text-muted">
@@ -226,7 +226,7 @@ export function QuickView() {
               )}
             </div>
           )}
-          <h3 className="mb-3 text-sm font-semibold">Every store&rsquo;s price</h3>
+          <h3 className="mb-3 text-base font-semibold">Every store&rsquo;s price</h3>
           {data === "loading" ? (
             <Skeleton />
           ) : data ? (
@@ -254,12 +254,12 @@ export function QuickView() {
               region={got.alert.market}
               priceCents={got.alert.cents}
               className="mb-3"
-              buttonClassName="btn-ghost flex w-full items-center justify-center px-5 py-2.5 text-[15px]"
+              buttonClassName="btn-ghost flex w-full items-center justify-center px-5 py-3 text-base"
               prominent
               summary={got.alert.cents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
             />
           )}
-          <Link href={head.href} prefetch={false} onClick={hide} data-see-full-page="" className="btn-ghost flex min-h-11 w-full justify-center border-ink/40 px-5 py-2.5 text-[15px] font-bold">
+          <Link href={head.href} prefetch={false} onClick={hide} data-see-full-page="" className="btn-ghost flex min-h-12 w-full justify-center border-ink/40 px-5 py-3 text-base font-bold">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>
@@ -273,12 +273,12 @@ function Skeleton() {
   return (
     <div className="divide-y divide-line overflow-hidden rounded-xl border border-line" aria-label="Loading prices" aria-busy="true">
       {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="flex items-center gap-3 px-4 py-3.5">
+        <div key={i} className="flex items-center gap-3 px-4 py-4">
           <div className="flex-1 space-y-1.5">
             <div className="qv-shimmer h-3.5 w-1/3 rounded" />
             <div className="qv-shimmer h-2.5 w-1/2 rounded" />
           </div>
-          <div className="qv-shimmer h-9 w-20 rounded-full" />
+          <div className="qv-shimmer h-11 w-24 rounded-full" />
         </div>
       ))}
     </div>
