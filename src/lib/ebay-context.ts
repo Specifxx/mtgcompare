@@ -204,6 +204,9 @@ export interface ListingsResponse {
   fetchedAt: string | null;
   /** The age bound the server applied, ms. The browser re-checks it. */
   maxAgeMs: number;
+  /** True when every row is past `maxAgeMs` but inside the 72 h hard maximum: the last price we have, kept visible with its age
+   *  (owner, 2026-12-02) instead of an empty row or a search link. Never the best price. Only the price table's row asks for it. */
+  stale?: boolean;
   /** Why `items` is empty, if it is: a short code, never an error message. */
   reason?: string;
 }
@@ -308,6 +311,8 @@ export interface Accepted {
   /** ms since epoch of the oldest row. */
   fetchedAtMs: number;
   maxAgeMs: number;
+  /** True when the rows are past `maxAgeMs` but inside the 72 h hard maximum: the last price we have (owner, 2026-12-02). Never best. */
+  stale?: boolean;
 }
 
 /**
@@ -333,10 +338,13 @@ const FEED_KINDS = new Set<string>(["item", "type", "set", "chase", "sealed"]);
 
 /**
  * The route's response, checked: a bad envelope, a feed kind we do not know, or rows older than the
- * bound (the route's own `maxAgeMs`, clamped) are "no listings" (null). Items that fail validation
- * are dropped; fewer than `min` left is also null. `now` is injectable for tests.
+ * bound (the route's own `maxAgeMs`, clamped) are "no listings" (null) — unless `allowStale`: then rows
+ * past the bound but inside the 72 h hard maximum are accepted as STALE (owner, 2026-12-02): the last
+ * price we have, kept visible with its age instead of an empty row or a search link, and never the best
+ * price. Items that fail validation are dropped; fewer than `min` left is also null. `now` is injectable
+ * for tests.
  */
-export function acceptResponse(raw: unknown, now = Date.now(), min = 1): Accepted | null {
+export function acceptResponse(raw: unknown, now = Date.now(), min = 1, opts?: { allowStale?: boolean }): Accepted | null {
   if (!raw || typeof raw !== "object") return null;
   const { feed, items, fetchedAt, maxAgeMs } = raw as { feed?: unknown; items?: unknown; fetchedAt?: unknown; maxAgeMs?: unknown };
   if (typeof feed !== "string" || !FEED_KINDS.has(feed) || !Array.isArray(items)) return null;
@@ -344,7 +352,9 @@ export function acceptResponse(raw: unknown, now = Date.now(), min = 1): Accepte
   if (!Number.isFinite(t)) return null;
   const bound = clampMaxAgeMs(maxAgeMs);
   const age = now - t;
-  if (age > bound || age < -3600_000) return null; // too old to show, or a clock that cannot be right
+  if (age < -3600_000) return null; // a clock that cannot be right
+  const stale = age > bound;
+  if (stale && !(opts?.allowStale && age <= hoursToMs(HARD_MAX_AGE_HOURS))) return null; // too old to show, even stale
   const seen = new Set<string>();
   const out: AcceptedItem[] = [];
   for (const it of items.slice(0, 24)) {
@@ -354,7 +364,7 @@ export function acceptResponse(raw: unknown, now = Date.now(), min = 1): Accepte
       out.push(ok);
     }
   }
-  return out.length >= min ? { feed: feed as FeedKind, items: out, fetchedAtMs: t, maxAgeMs: bound } : null;
+  return out.length >= min ? { feed: feed as FeedKind, items: out, fetchedAtMs: t, maxAgeMs: bound, ...(stale ? { stale: true } : {}) } : null;
 }
 
 /** Is an accepted response still inside its bound at `now`? (The browser re-checks on a timer.) */

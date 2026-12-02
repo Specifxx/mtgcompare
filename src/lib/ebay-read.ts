@@ -10,6 +10,7 @@ import { refusedForType, refusedListing } from "./ebay-rules";
 import {
   cleanImageUrl,
   feedKey,
+  HARD_MAX_AGE_HOURS,
   hoursToMs,
   MARKETPLACE_OF_REGION,
   MAX_FEED_ROWS,
@@ -133,15 +134,29 @@ export async function listingsFor(ctx: ParsedContext, region: Region, deps: Read
     const cascade = cascadeFor(ctx, region, product);
     const now = deps.now();
     const cutoff = new Date(now - maxAgeMs);
-    const rows = await deps.rows(cascade.map((c) => c.key), cutoff, cascade.map((c) => minRowsFor(c.kind)));
-    // The database already picked the winning feed; pick again here so a reader that returns more is still right.
-    for (const c of cascade) {
-      const type = feedType(c.kind, ctx, product);
-      const mine = rows.filter((r) => r.feed === c.key && r.fetchedAt.getTime() >= cutoff.getTime() && rowIsSafe(r, type)).sort((a, b) => a.rank - b.rank).slice(0, MAX_FEED_ROWS);
-      if (mine.length < minRowsFor(c.kind)) continue;
-      const oldest = Math.min(...mine.map((r) => r.fetchedAt.getTime()));
-      return { feed: c.kind, items: mine.map(rowToItem), fetchedAt: new Date(oldest).toISOString(), maxAgeMs };
-    }
+    // The winning feed from one read, or null: the first feed in priority order with enough live rows at or after `cutoff`.
+    const pickFrom = (rows: ListingRow[], at: Date): ListingsResponse | null => {
+      for (const c of cascade) {
+        const type = feedType(c.kind, ctx, product);
+        const mine = rows.filter((r) => r.feed === c.key && r.fetchedAt.getTime() >= at.getTime() && rowIsSafe(r, type)).sort((a, b) => a.rank - b.rank).slice(0, MAX_FEED_ROWS);
+        if (mine.length < minRowsFor(c.kind)) continue;
+        const oldest = Math.min(...mine.map((r) => r.fetchedAt.getTime()));
+        return { feed: c.kind, items: mine.map(rowToItem), fetchedAt: new Date(oldest).toISOString(), maxAgeMs };
+      }
+      return null;
+    };
+    const fresh = pickFrom(await deps.rows(cascade.map((c) => c.key), cutoff, cascade.map((c) => minRowsFor(c.kind))), cutoff);
+    if (fresh) return fresh;
+    // Stale fallback (owner, 2026-12-02): no fresh row anywhere in the cascade. Keep showing the last price we have
+    // (inside the 72 h hard maximum) with its age, instead of an empty row or a search link: the browser only
+    // accepts it for the price table's row, and never as the best price. One more read, only when fresh found nothing,
+    // and only for an item context: the product page's row is the one consumer that asks for stale rows (useEbayPick,
+    // allowStale); strips and tiles stay strict, so every other context keeps its one read.
+    if (ctx.kind !== "item") return empty("empty");
+    const staleCutoff = new Date(now - hoursToMs(HARD_MAX_AGE_HOURS));
+    const staleRows = await deps.rows(cascade.map((c) => c.key), staleCutoff, cascade.map((c) => minRowsFor(c.kind)));
+    const stale = pickFrom(staleRows, staleCutoff);
+    if (stale) return { ...stale, stale: true };
     return empty("empty");
   } catch {
     return empty("empty"); // a missing table (before the first import) or a database blip: nothing to show, nothing to say
