@@ -225,6 +225,6 @@ export function moreClosedLabel(count: number, more: boolean): string {
 /** The table's one-line footer, under the rows: how it is ranked, and that the eBay row is an ad. The long version is ebayRowNote. */
 export function tableFooter(ebay: boolean): { ranked: string; noPay: string; ad: string } {
   return ebay
-    ? { ranked: "Cheapest first. Marketplaces (eBay, TCGplayer, Amazon) are below the stores.", noPay: "No store pays to rank.", ad: "The eBay row is an ad." }
+    ? { ranked: "eBay, TCGplayer and Amazon first, then the stores, cheapest first.", noPay: "No store pays to rank.", ad: "The eBay row is an ad." }
     : { ranked: "Cheapest first.", noPay: "No store pays to rank.", ad: "" };
 }

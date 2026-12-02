@@ -72,7 +72,7 @@ test("the table: every row of the ranked list (eBay's at its rank) in the server
   const rows = [...html.matchAll(/<li data-offer-row=""[^>]*>/g)].map((m) => m[0]);
   assert.equal(rows.length, 24, "every row is visible in the HTML");
   assert.ok(html.slice(0, html.indexOf("<details")).match(/<li data-offer-row=""/g)!.length === 24, "all of them before 'How these prices work'");
-  assert.equal(rows.findIndex((r) => r.includes('data-ad="listings-offer-row"')), 23, "the eBay row leads the marketplaces, under the 23 stores (owner, 2026-11-23)");
+  assert.equal(rows.findIndex((r) => r.includes('data-ad="listings-offer-row"')), 0, "the eBay row is the first row, above the 23 stores (owner, 2026-12-02)");
   // one red button, on the cheapest open row; the other open rows btn-soft, the closed ones btn-ghost
   assert.equal([...html.matchAll(/class="btn-primary/g)].length, 1, "only the cheapest store wears the filled orange button; the eBay ad's is the ink one (Fiverr review F7, 2026-11-17)");
   const a = links(html);
@@ -82,7 +82,7 @@ test("the table: every row of the ranked list (eBay's at its rank) in the server
   for (const o of offers) assert.ok(a.some((l) => l.href === o.url), `${o.store}'s link is in the server HTML`);
   for (const l of a.filter((l) => l.href.includes("ebay."))) assert.equal(l.rel, REL_SPONSORED);
   // the footer keeps the short version; the long one is in the details, whole
-  assert.match(html, /Cheapest first\. Marketplaces \(eBay, TCGplayer, Amazon\) are below the stores\./);
+  assert.match(html, /eBay, TCGplayer and Amazon first, then the stores, cheapest first\./);
   assert.match(html, /No store pays to rank\./);
   assert.match(html, /The eBay row is an ad\./);
   assert.match(html, /<details class="group\/how mt-3 text-xs text-muted">/);
