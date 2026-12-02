@@ -130,6 +130,7 @@ export function staticSitemap(
     // `thin` (lib/section-thin.ts): the section pages that are noindex today, left out so the sitemap never lists a noindex URL.
     const skip = new Set(thin[r.region] ?? []);
     if (!skip.has("/deals")) out.push(url(`/${r.region}/deals`, m, "daily", 0.7));
+    out.push(url(`/${r.region}/compare-magic-sealed-prices`, m, "daily", 0.7));
     out.push(url(`/${r.region}/black-friday`, m, "daily", 0.7));
     out.push(url(`/${r.region}/cyber-monday`, m, "daily", 0.7));
     // The seasonal sale pages (DECISIONS.md, "Seasonal sale pages"): always listed, so they are indexed before each event.

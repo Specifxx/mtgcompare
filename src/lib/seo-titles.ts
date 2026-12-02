@@ -128,6 +128,13 @@ export const seoCopy = {
     ),
 
   dealsTitle: (r: R) => fitFirst(`MTG booster box & bundle deals in ${r.inName}`, `MTG sealed deals in ${r.inName}`),
+
+  /** /<region>/compare-magic-sealed-prices: "card prices" already means singles (/card-prices), so the sealed page says so. */
+  compareTitle: (r: R) => fitFirst(`Compare Magic sealed prices in ${r.inName}`),
+  compareDescription: (r: R, stores: number, inStock: number) =>
+    fitDescription(
+      `Compare Magic sealed prices across ${plural(stores, `${r.adjective} store`)}${r.market === "US" ? " and TCGplayer" : ""}: ${inStock.toLocaleString("en")} in stock today, cheapest first, in ${r.currency}.`,
+    ),
   dealsDescription: (r: R, deals: number, bestPct: number | null) =>
     deals > 0
       ? fitDescription(

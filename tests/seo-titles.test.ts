@@ -22,6 +22,7 @@ test("region pages: home, deals, cheapest packs, this week, guides, stores, sets
     for (const [k, t] of Object.entries({
       home: seoCopy.homeTitle(r, 114),
       deals: seoCopy.dealsTitle(r),
+      compare: seoCopy.compareTitle(r),
       packs: seoCopy.packsTitle(r),
       digest: seoCopy.digestTitle(r),
       guides: seoCopy.guidesTitle(r),
@@ -34,6 +35,7 @@ test("region pages: home, deals, cheapest packs, this week, guides, stores, sets
       seoCopy.homeDescription(r, 114, 12345),
       seoCopy.dealsDescription(r, 120, 45),
       seoCopy.dealsDescription(r, 0, null),
+      seoCopy.compareDescription(r, 114, 12345),
       seoCopy.packsDescription(r, { name: "March of the Machine: The Aftermath Collector Booster Box", perPack: 12345 }),
       seoCopy.guidesDescription(r),
       seoCopy.storesDescription(r, 114),
@@ -41,6 +43,9 @@ test("region pages: home, deals, cheapest packs, this week, guides, stores, sets
       assert.ok(d.length <= 160, `${r.region}: ${d.length} "${d}"`);
   }
   assert.equal(shownTitle(seoCopy.homeTitle(REGIONS.us, 114)), "MTG sealed prices in the US: 114 stores compared");
+  assert.equal(shownTitle(seoCopy.compareTitle(REGIONS.us)), "Compare Magic sealed prices in the US | MTG Compare");
+  assert.equal(shownTitle(seoCopy.compareTitle(REGIONS.nz)), "Compare Magic sealed prices in New Zealand | MTG Compare");
+  assert.equal(seoCopy.compareDescription(REGIONS.us, 60, 1435), "Compare Magic sealed prices across 60 US stores and TCGplayer: 1,435 in stock today, cheapest first, in USD.");
   assert.equal(shownTitle(seoCopy.storesTitle(REGIONS.au, 60)), "Where to buy Magic sealed product in Australia: 60 stores");
 });
 
