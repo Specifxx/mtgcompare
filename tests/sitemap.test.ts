@@ -42,9 +42,10 @@ test("static sitemap: root, trust pages, every region's landing pages, the store
   onSite(entries);
   const urls = new Set(entries.map((e) => e.url));
   for (const p of ["", "/about", "/terms", "/privacy", "/contact"]) assert.ok(urls.has(`${SITE_URL}${p}`), p);
-  for (const r of REGION_LIST) for (const p of ["", "/sealed", "/sets", "/stores", ...(releasesIndexed(r.region) ? ["/releases"] : []), "/deals", "/cheapest-packs", "/this-week", "/guides"]) assert.ok(urls.has(`${SITE_URL}/${r.region}${p}`), `${r.region}${p}`);
+  for (const r of REGION_LIST) for (const p of ["", "/sealed", "/sets", "/stores", ...(releasesIndexed(r.region) ? ["/releases"] : []), "/deals", "/compare-magic-sealed-prices", "/cheapest-packs", "/this-week", "/guides"]) assert.ok(urls.has(`${SITE_URL}/${r.region}${p}`), `${r.region}${p}`);
   const at = (p: string) => entries.find((e) => e.url === `${SITE_URL}${p}`)!;
   assert.deepEqual([at("/au/deals").changeFrequency, at("/au/deals").priority, at("/au/deals").lastModified], ["daily", 0.7, when]);
+  assert.deepEqual([at("/au/compare-magic-sealed-prices").changeFrequency, at("/au/compare-magic-sealed-prices").priority, at("/au/compare-magic-sealed-prices").lastModified], ["daily", 0.7, when]);
   assert.deepEqual([at("/au/cheapest-packs").changeFrequency, at("/au/cheapest-packs").priority], ["daily", 0.6]);
   assert.deepEqual([at("/au/this-week").changeFrequency, at("/au/this-week").priority], ["daily", 0.5]);
   assert.deepEqual([at("/au/guides").changeFrequency, at("/au/guides").priority, at("/au/guides").lastModified], ["weekly", 0.5, undefined], "an editorial index: no import-time lastmod");

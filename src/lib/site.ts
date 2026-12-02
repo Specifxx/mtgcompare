@@ -49,6 +49,7 @@ export const SECTION_PATHS = {
   priceMoves: "/price-moves",
   outOfPrint: "/out-of-print",
   sealed: "/sealed",
+  compareSealed: "/compare-magic-sealed-prices",
   boosterBoxes: "/type/play-booster-boxes",
   collectorBoxes: "/type/collector-booster-boxes",
   bundles: "/type/bundles",
