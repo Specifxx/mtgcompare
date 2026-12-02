@@ -1,16 +1,5 @@
-"use client";
-
-import { useEffect } from "react";
-import { usePremium } from "./usePremium";
-
-/** Keeps <html data-adfree> in step with the membership (the boot script set it from the cache; this follows the hourly re-check). */
+// Dead since 2026-12-02 (owner: Premium members see all ads): nothing imports this file any more — layout.tsx no longer renders
+// it, and the data-adfree flag it maintained is gone. Kept until it is deleted from the repo; it renders nothing.
 export function AdFreeSync() {
-  const v = usePremium();
-  useEffect(() => {
-    if (v.status === "loading") return;
-    const el = document.documentElement;
-    // Premium members keep the ads (owner, 2026-12-01): the flag is never set, and any left by an older build is cleared.
-    el.removeAttribute("data-adfree");
-  }, [v.status]);
   return null;
 }
