@@ -116,7 +116,7 @@ function Column({ brand, sub, line, tiles, retailer, placement, ctaHref, ctaReta
   ctaRetailer: string;
 }) {
   return (
-    <aside data-ad={placement} aria-label={`Sponsored: ${brand}`} className="gutter-card ad-box">
+    <aside data-ad={placement} aria-label={`Sponsored: ${brand}`} className="gutter-card promo-box">
       <p className="flex shrink-0 items-center gap-1.5">
         <span className="ad-pill">Ad</span>
         <span className="truncate font-display text-sm font-bold tracking-tight">{brand}</span>

@@ -25,7 +25,7 @@ export function QueryEbayBox({ region, q }: { region: Region; q: string }) {
   const us = REGIONS[region].market === "US";
   const shown = shownQuery(term);
   return (
-    <div data-ad="browse-search" role="group" aria-label="Sponsored: marketplace searches" className="ad-box flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+    <div data-ad="browse-search" role="group" aria-label="Sponsored: marketplace searches" className="promo-box flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div className="min-w-0">
         <div className="flex items-center gap-2 text-xs font-medium text-muted">
           <AdPill /> <span>Sponsored search</span>

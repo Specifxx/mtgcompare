@@ -280,7 +280,7 @@ body {
     @apply border-ink bg-ink text-surface hover:border-ink;
   }
   /* A sponsored eBay unit: dashed, on the raised neutral, always with an .ad-pill. Never a card, never a row. */
-  .ad-box {
+  .promo-box {
     @apply rounded-xl border border-dashed border-ad-line bg-ad;
   }
   /* An ad's own button: filled with the site's ink (near-black; near-white in dark mode), the strongest neutral there is, so a paid
