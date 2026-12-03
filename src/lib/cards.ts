@@ -368,6 +368,40 @@ export function tcgplayerCardUrl(id: number): string {
 export const CARDS_HUB = "/card-prices";
 export const cardPath = (setSlug: string, cardSlug: string) => `${CARDS_HUB}/${setSlug}/${cardSlug}`;
 
+// ─── The old singles site's card-name URLs (page scorecard, 2026-11-30) ─────────
+// Until 2026-10-21 the site had one page per card NAME, /cards/name/<slug>, and Google still shows some of them on page 1 (Bedlam at
+// position 8, Abundance and Flood Plain at 6). They 301'd to the sealed list, which answers none of those searches. Since the card
+// pages came back (2026-11-17) each goes to that card's own page instead: a printing Google may index (`ix`) first, then one with no
+// treatment in brackets, then the cheapest priced one (the ordinary printing, not a Masterpiece or Secret Lair), so the name's
+// searcher lands on a real price. A double-faced or split card is found by its front face too. No printing of that name: the card
+// search for its words.
+
+/** "Bedlam (Borderless)" → "bedlam": a printing's name without its treatment in brackets. */
+export function baseNameSlug(name: string): string {
+  return slugify(name.replace(/\s*\([^)]*\)\s*$/, ""));
+}
+
+/** Where /cards/name/<nameSlug> goes: a card page, or the search for its words. Never another site, never a 404. */
+export function oldCardNameTarget(rows: readonly SearchRow[], nameSlug: string): string {
+  const slug = /^[a-z0-9-]{1,80}$/.test(nameSlug) ? nameSlug : "";
+  if (!slug) return CARDS_HUB;
+  const rank = (r: SearchRow): [number, number, number, number] => [-r[5], /\(/.test(r[2]) ? 1 : 0, r[4] > 0 ? r[4] : Number.MAX_SAFE_INTEGER, r[6]];
+  const better = (a: SearchRow, b: SearchRow) => {
+    const x = rank(a), y = rank(b);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i];
+    return false;
+  };
+  const pick = (match: (r: SearchRow) => boolean): SearchRow | null => {
+    let best: SearchRow | null = null;
+    for (const r of rows) if (match(r) && (!best || better(r, best))) best = r;
+    return best;
+  };
+  const best =
+    pick((r) => baseNameSlug(r[2]) === slug) ??
+    pick((r) => r[2].includes(" // ") && baseNameSlug(r[2].split(" // ")[0]) === slug);
+  return best ? cardPath(best[0], best[1]) : `${CARDS_HUB}/search?q=${encodeURIComponent(slug.replace(/-/g, " "))}`;
+}
+
 // ─── Search (pure: the route and the tests share it) ───────────────────────────
 
 export function normalise(s: string): string {
