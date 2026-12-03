@@ -29,6 +29,9 @@ day).** `scripts/vercel-ignore-build.sh` skips a `[deploy]` commit within 12 hou
 deployment (it rides the next release); `[urgent]` in the subject shortens that to 8 hours (never less: 2026-11-19, a network ceiling of 57 builds a day), only when the owner says
 so. `vercel.json` disables every branch except production (`"**": false`), so no preview is ever built.
 Never dispatch a manual release just to ship a merge. DECISIONS.md, 2026-11-02.
+**No gap since 2026-12-04 (owner: "get rid of the limit"; "the daily price releases must always ignore the limits"):** the
+12-hour and 8-hour gaps are 0 and a price data commit always builds; urgent code releases had kept every site's price release
+out on 3 Dec. `[deploy]` in the subject still decides what builds.
 
 Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`,
 `tests/vercel-ignore-build.test.ts`). The evening sealed import's data commit carries it: one release a day (the morning run's too on the day a new set's first pre-orders are read, `lib/new-set-release.ts`, inside the same 12-hour gate). **Never put `[deploy]`

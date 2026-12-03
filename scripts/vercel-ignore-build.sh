@@ -85,7 +85,7 @@ fi
 # owner says a release cannot wait. The last deployment is
 # VERCEL_GIT_PREVIOUS_SHA (Vercel sets it in this step); when it is unset or
 # cannot be read, build (fail open).
-MIN_GAP_HOURS="${MIN_GAP_HOURS:-12}"
+MIN_GAP_HOURS="${MIN_GAP_HOURS:-0}" # no gap since 2026-12-04 (owner: "get rid of the limit"); [deploy] still decides
 # ── [urgent] TOO HAS A FLOOR: EIGHT HOURS (owner, 2026-11-19) ────────────────
 # [urgent] used to skip the gap altogether, and on 17–18 Nov the network built
 # production 94 and 137 times a day (about eight builds per site per day, nearly
@@ -93,8 +93,13 @@ MIN_GAP_HOURS="${MIN_GAP_HOURS:-12}"
 # commit builds only when production last built at least URGENT_MIN_GAP_HOURS
 # ago, so a site builds at most three times a day and the whole network (19
 # projects) at most 57, normally about 25. Batch urgent changes into one release.
-URGENT_MIN_GAP_HOURS="${URGENT_MIN_GAP_HOURS:-8}"
+URGENT_MIN_GAP_HOURS="${URGENT_MIN_GAP_HOURS:-0}"
+# ── PRICE RELEASES IGNORE EVERY LIMIT (owner, 2026-12-04: "The daily price releases must always ignore the limits") ──
+# On 3 Dec urgent code releases kept resetting the gap, so every site's daily data commit was skipped and the live
+# sites served prices 20 to 47 hours old. A data commit (the import's own subject) always builds.
+DATA_RELEASE_RE='^(data: (daily |weekly )?prices|data: prices|Card prices:|DexCompare data:|MTG Compare data:)'
 recent_production_build() {
+  printf '%s' "$subject" | grep -qE -- "$DATA_RELEASE_RE" && return 1
   local gap_hours="$MIN_GAP_HOURS"
   # [owner-now] (owner, 2026-11-28: "Ignore the deploy limit. Just deploy them urgently."): the owner's own
   # override for one release that cannot wait for the 8-hour floor. Only when the owner says so.
@@ -119,7 +124,7 @@ recent_production_build() {
 # to one per import (the import runs every six hours), whatever code shipped in between. Fail open: an
 # unreadable previous deployment builds.
 DATA_SUBJECT_RE='^MTG Compare data: '
-DATA_MIN_GAP_HOURS="${DATA_MIN_GAP_HOURS:-4}"
+DATA_MIN_GAP_HOURS="${DATA_MIN_GAP_HOURS:-0}"
 newest_data_ct() {
   git log -n 400 --format='%ct%x09%s' "$1" 2>/dev/null | awk -F'\t' -v re="$DATA_SUBJECT_RE" '$2 ~ re { print $1; exit }'
 }
