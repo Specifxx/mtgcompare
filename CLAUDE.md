@@ -14,6 +14,9 @@ singles site is in git history before 2026-10-21; nothing of it is on `main`.
 - Neon is `DATABASE_URL` in its own schema, `sealed` (`src/lib/db.ts` `withSchema`, and the workflows): never write the default
   schema, which holds the old singles site's tables.
 - Never edit `data/public/` by hand: it belongs to the workflows.
+- **Prices go live without a release (owner, 2026-12-03):** each import also force-pushes the files to the `live-data` branch
+  (`scripts/publish-live-data.sh`); running instances load the newest snapshot within minutes and the CDN's `prices` tag is purged
+  (`src/lib/public-data/live.ts`, `/api/live-data`, `tests/live-data.test.ts`). Never write anything private there either.
 
 ## Price alerts: RiftCompare's shared service (owner, 2026-11-02)
 
@@ -34,7 +37,7 @@ Never dispatch a manual release just to ship a merge. DECISIONS.md, 2026-11-02.
 out on 3 Dec. `[deploy]` in the subject still decides what builds.
 
 Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`,
-`tests/vercel-ignore-build.test.ts`). The evening sealed import's data commit carries it: one release a day (the morning run's too on the day a new set's first pre-orders are read, `lib/new-set-release.ts`, inside the same 12-hour gate). **Never put `[deploy]`
+`tests/vercel-ignore-build.test.ts`). The 20:47 UTC sealed import's data commit carries it: one release a day, for code, the bundled snapshot and Amazon prices; prices themselves go live without it (above) (the morning run's too on the day a new set's first pre-orders are read, `lib/new-set-release.ts`, inside the same 12-hour gate). **Never put `[deploy]`
 in a code commit's subject on your own initiative**; code rides the next data release. "Ship it" means land on `main`. Use
 `release.yml` (or `[deploy]`) only when the owner says it is urgent, and say so. Previews build only with `[preview]` in the
 subject, only when the owner asks.
