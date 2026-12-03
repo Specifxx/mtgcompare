@@ -132,7 +132,15 @@ function Empty({ loading, href, retailer, placement, label, btn }: { loading: bo
   );
 }
 
-export function InlineAds({ region, tiles, className = "" }: { region: Region; tiles: TcgplayerTile[]; className?: string }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): 23 clicking visitors in 14 days out of 41,525, A$16.61 in 30 days, under the bar (2 clicks per 100 viewers, or A$20 a week outside a sale). DECISIONS.md, 2026-12-03. */
+export const INLINE_ADS_ON = false;
+
+export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string }) {
+  if (!INLINE_ADS_ON) return null;
+  return <InlineAdsOn {...props} />;
+}
+
+function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles: TcgplayerTile[]; className?: string }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const { ref, state } = useListings({ region, context: "sealed", placement: EBAY, min: 1 });

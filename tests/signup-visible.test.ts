@@ -10,7 +10,7 @@ const read = (p: string) => fs.readFileSync(p, "utf8");
 test("the price alert is a button under the best price, once per product page, and opens only on a tap", () => {
   const page = read("src/app/[region]/p/[slug]/page.tsx");
   assert.equal(page.match(/<PriceAlert\b/g)?.length, 1, "one form per page (its field ids are the product's)");
-  assert.ok(page.indexOf("<PriceAlert") < page.indexOf("<MiniSealedAds"), "above the ad pair and the price table");
+  assert.ok(page.indexOf("<PriceAlert") < page.indexOf("<OfferTable"), "above the price table");
   assert.ok(page.indexOf("<PriceAlert") > page.indexOf('id="best"'));
   assert.match(page.slice(page.indexOf("<PriceAlert\n")), /^<PriceAlert[^>]*\bprominent\b/s);
   const form = read("src/components/PriceAlertForm.tsx");
