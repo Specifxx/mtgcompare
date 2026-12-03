@@ -32,7 +32,8 @@ const securityHeaders = [
 // (~45 units for a product page's HTML + RSC) and every release empties the ISR cache, so each visited page was written again after
 // every release: about twenty times what rendering it costs. Every data page is force-dynamic and this header keeps its response at
 // the CDN for a day: Vercel-CDN-Cache-Control is read by Vercel's CDN before the page's own `private, no-store` and never reaches the
-// browser. The data only changes with a release, and a release empties the CDN. Safe because no page reads a cookie, a header or
+// browser. The data changes with a release (which empties the CDN) or with an import's live snapshot, which purges the "prices"
+// cache tag (src/lib/public-data/live.ts, 2026-12-03). Safe because no page reads a cookie, a header or
 // the session: one copy is right for every visitor (tests/cache-ttl.test.ts walks them).
 const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
 const CDN_PAGES = ["/", "/:region(au|us|uk|ca|nz|eu|sg)", "/:region(au|us|uk|ca|nz|eu|sg)/:path*", "/guides/:slug", "/blog", "/blog/:slug", "/forum", "/forum/:path*", "/widgets", "/widgets/:path*", "/card-prices", "/card-prices/:path*"];
@@ -124,6 +125,9 @@ const nextConfig = {
       // override the SAMEORIGIN and report-only frame-ancestors above, for /widgets/:path+ only (never /widgets itself).
       { source: "/widgets/:path+", headers: [{ key: "X-Frame-Options", value: "ALLOWALL" }, { key: "Content-Security-Policy", value: "frame-ancestors *" }] },
       ...CDN_PAGES.map((source) => ({ source, headers: [{ key: "Vercel-CDN-Cache-Control", value: CDN_CACHE }] })),
+      // Every response the CDN holds (pages and the CDN-cached API answers) carries the cache tag the import purges when new prices
+      // are live without a release (src/lib/public-data/live.ts, owner 2026-12-03). The CDN reads the tag and strips it.
+      { source: "/:path((?!_next/).*)", headers: [{ key: "Vercel-Cache-Tag", value: "prices" }] },
       // /giveaway rolls to the next round and shows the winner by itself (owner, 2026-12-03): force-dynamic, held six hours by the CDN.
       { source: "/giveaway", headers: [{ key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=21600, stale-while-revalidate=86400" }] },
     ];
