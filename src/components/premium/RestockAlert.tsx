@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
+import { xpSignup } from "@/components/Xp";
 import { readStored, setRestockWatch, writeStored } from "@/lib/premium-member";
 import { ALERT_PRIVACY, ALERT_SERVICE } from "@/components/PriceAlertForm";
 import { usePremium } from "./usePremium";
@@ -27,6 +28,7 @@ export function RestockAlert({ site, productId, region }: { site: string; produc
     const r = await setRestockWatch(cur.t, productId, region);
     if (r.ok) {
       track("restock_signup", { member: v.status === "member" ? "yes" : "free", region });
+      xpSignup();
       setS({ t: "done", confirm: false });
     } else {
       if (/sign in again/i.test(r.message)) writeStored(null);
@@ -48,6 +50,7 @@ export function RestockAlert({ site, productId, region }: { site: string; produc
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
       if (r.ok && j.ok) {
         track("restock_signup", { member: "no", region });
+        xpSignup();
         setS({ t: "done", confirm: j.status !== "active" });
       } else setS({ t: "error", m: j.error || "Couldn't save that. Please try again." });
     } catch {

@@ -9,6 +9,7 @@
 // site that shows it.
 import { useState, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
+import { xpSignup } from "@/components/Xp";
 import { ALERT_PRIVACY, ALERT_SERVICE } from "./PriceAlertForm";
 
 type State = { status: "idle" | "sending" } | { status: "done"; confirm: boolean } | { status: "error"; message: string };
@@ -52,6 +53,7 @@ export function KeepUpStrip({
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
       if (r.ok && j.ok) {
         track("weekly_signup", { placement, region });
+        xpSignup();
         setState({ status: "done", confirm: j.status !== "active" });
       } else setState({ status: "error", message: j.error || "Couldn't save that. Please try again." });
     } catch {

@@ -3484,3 +3484,29 @@ Empire, Cam, Motor, Wargame, Wax) and BrickCompare's corner promo send no click 
 a pop-up stays only if at least 2 in 100 visitors who see it click, or it earned A$20+ in tagged sales in the last 7 days
 outside a sale. None passed, so the switch (`CORNER_CARD_ON` / `DEALS_POPUP_ON` / `PROMO_POP_ON`) is false. The sale bar,
 in-page offers and price rows stay. The test ends early with no winner. Turn one back on only for a real sale, and measure it.
+
+## 2026-12-03 — The test kit, and the first three tests (owner: "more A/B testing on revenue, growth, retention")
+
+**Why.** Six A/B tests ended between 2 and 3 Dec; four found nothing (ad-look, cart-arm, top-pair, ebay-pop) and one found a real
+difference (the quick view's TCGplayer button: "View deal" beat "Buy now", 788/2,038 vs 695/2,018 paid visits, p 0.005). Each test
+was hand-built (its own coin, its own event, its own reader) and read from the owner's Chrome, which was off on many days. Cosmetic
+tests cannot be detected at our traffic (about 20-30% relative is the smallest difference two weeks can show), so the programme
+runs fewer, bolder tests, the same code on DexCompare, MTG Compare and TCG Prices so their visitors pool, read by a server.
+
+**The kit** (`src/lib/xp.ts`, `components/Xp.tsx`, `tests/xp.test.ts`; the same file on Dex and TCG Prices):
+- A test is a line in `XP_TESTS` (id, two arms, start, end). The coin is tossed by `XP_BOOT_SCRIPT` in `<head>` before the first
+  paint, which writes the CSS that draws the visitor's arm. Every arm is in the server HTML (`<XpShow>`; the arms but the control
+  carry `hidden`), so the page is one CDN copy for everyone, crawlers see the control, and nothing moves (CLS 0).
+- ONE event, `xp` {k: "<test>:<arm>:<stage>"}: `seen` (<XpSeen>, once a visit), `first` (once per browser), and the goals counted
+  by themselves for every test the visit saw: `buy`, `paid`, `tcg`, `ebay` (from the buy_click the site already sends, through a
+  hook in `lib/track.ts`), `signup` (a price alert, back in stock or the weekly email), `back` (a later day within 14 days).
+- Read by RiftCompare's earnings refresh with its server token (TCGEmpire `lib/earnings/experiments.ts`), printed on Empire HQ
+  and in the Monday report, every three hours: no Chrome needed. Verdict rule unchanged (ops/ab-daily/RULES.md): none before the
+  end; then p < 0.05 on the test's first goal ships the winner, else the control stays.
+
+**The first tests, 5 to 19 Dec 2026:**
+- r1 (revenue): "Also on TCGplayer · US$… · View deal" (Ad, placement `product-tcg-also`) under the best-price card, only where
+  the best price is a store that pays nothing and TCGplayer has it in stock. Goal: paid clicks per visit.
+- g1 (growth): the best-price card's store button "View deal at <store>" (b) vs "Buy at <store>" (a). Goal: buy clicks per visit.
+- t1 (retention): the weekly price-drops email box (`WeeklyDropsBox`, placement "product") under the price table, vs none. Goals:
+  sign-ups per visit, then `back` / `first`, read 2 Jan. The 2026-11-12 rule "never on a product page" is suspended for this arm only.

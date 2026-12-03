@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+// The test kit (lib/xp.ts, DECISIONS.md "The test kit", 2026-12-03): coins tossed before first paint, every arm in the server HTML,
+// one `xp` event with k "<test>:<arm>:<stage>", each stage once a visit, a return counted once within 14 days.
+const local = new Map<string, string>();
+const session = new Map<string, string>();
+const g = globalThis as Record<string, unknown>;
+g.window = {
+  localStorage: { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v) },
+  sessionStorage: { getItem: (k: string) => session.get(k) ?? null, setItem: (k: string, v: string) => void session.set(k, v) },
+};
+
+test("every test has two arms, a new id, a start before its end, and runs 14 days at most", async () => {
+  const { XP_TESTS } = await import("../src/lib/xp");
+  const ids = new Set<string>();
+  for (const t of XP_TESTS) {
+    assert.equal(t.arms.length, 2);
+    assert.ok(!ids.has(t.id), `duplicate id ${t.id}`);
+    ids.add(t.id);
+    const days = (Date.parse(t.end) - Date.parse(t.start)) / 864e5;
+    assert.ok(days > 0 && days <= 14, `${t.id}: ${days} days`);
+  }
+});
+
+test("the boot script tosses a fair, sticky coin and draws only the visitor's arm", async () => {
+  const { XP_BOOT_SCRIPT, XP_TESTS } = await import("../src/lib/xp");
+  const t = XP_TESTS[0];
+  const inside = Date.parse(t.start) + 3600e3;
+  let second = 0;
+  for (let i = 0; i < 2000; i++) {
+    const ls = new Map<string, string>();
+    const styles: string[] = [];
+    const ctx = {
+      Date: { now: () => inside },
+      Math,
+      localStorage: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v) },
+      document: { createElement: () => ({ setAttribute() {}, textContent: "" }), head: { appendChild: (s: { textContent: string }) => styles.push(s.textContent) } },
+    };
+    runInNewContext(XP_BOOT_SCRIPT, ctx);
+    const arm = ls.get(`xp-${t.id}`);
+    assert.ok(t.arms.includes(arm as string));
+    if (arm === t.arms[1]) second++;
+    assert.ok(styles[0].includes(`[data-xps="${t.id}-${arm}"]{display:contents!important}`));
+    // run again: the same arm
+    runInNewContext(XP_BOOT_SCRIPT, ctx);
+    assert.equal(ls.get(`xp-${t.id}`), arm);
+  }
+  assert.ok(second > 880 && second < 1120, `split ${second}/2000`);
+  // outside the dates: no coin, no CSS (the control as the server drew it)
+  const ls = new Map<string, string>();
+  let appended = 0;
+  runInNewContext(XP_BOOT_SCRIPT, {
+    Date: { now: () => Date.parse(t.end) + 1 },
+    Math,
+    localStorage: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v) },
+    document: { createElement: () => ({ setAttribute() {} }), head: { appendChild: () => appended++ } },
+  });
+  assert.equal(ls.size, 0);
+  assert.equal(appended, 0);
+});
+
+test("xpCss shows the assigned arm and hides the other", async () => {
+  const { xpCss, XP_TESTS } = await import("../src/lib/xp");
+  const t = XP_TESTS[0];
+  const css = xpCss({ [t.id]: t.arms[1] });
+  assert.ok(css.includes(`[data-xps="${t.id}-${t.arms[1]}"]{display:contents!important}`));
+  assert.ok(css.includes(`[data-xps="${t.id}-${t.arms[0]}"]{display:none!important}`));
+});
+
+test("a buy click's goals: buy always, paid for the networks, tcg and ebay by name", async () => {
+  const { buyStages } = await import("../src/lib/xp");
+  assert.deepEqual(buyStages("Card Kingdom"), ["buy"]);
+  assert.deepEqual(buyStages("TCGplayer"), ["buy", "paid", "tcg"]);
+  assert.deepEqual(buyStages("eBay US"), ["buy", "paid", "ebay"]);
+  assert.deepEqual(buyStages("Amazon AU"), ["buy", "paid"]);
+  assert.deepEqual(buyStages("Awin store", true), ["buy", "paid"]);
+});
+
+test("a return counts once, on a later day, within 14 days of the first exposure", async () => {
+  const { dueBack } = await import("../src/lib/xp");
+  assert.deepEqual(dueBack({ r1: "2026-12-05" }, "2026-12-05"), []);
+  assert.deepEqual(dueBack({ r1: "2026-12-05" }, "2026-12-06"), ["r1"]);
+  assert.deepEqual(dueBack({ r1: "2026-12-05" }, "2026-12-19"), ["r1"]);
+  assert.deepEqual(dueBack({ r1: "2026-12-05" }, "2026-12-20"), []);
+  assert.deepEqual(dueBack({ r1: "2026-12-05|1" }, "2026-12-06"), []);
+});
+
+test("stages are sent once a visit, only for tests the visit saw, and a return once", async () => {
+  const { XP_TESTS, xpSeen, xpBuy, xpReturn } = await import("../src/lib/xp");
+  const r1 = XP_TESTS.find((x) => x.id === "r1")!;
+  const now = Date.parse(r1.start) + 3600e3;
+  xpBuy("TCGplayer", false, now); // no test seen yet this visit: nothing
+  assert.equal(session.get("xp-v"), undefined);
+  local.set("xp-r1", "on");
+  xpSeen("r1", now);
+  xpSeen("r1", now);
+  assert.deepEqual(JSON.parse(session.get("xp-v") ?? "{}").seen, ["r1"]);
+  assert.equal(JSON.parse(local.get("xp-x") ?? "{}").r1, "2026-12-05");
+  xpBuy("TCGplayer", false, now);
+  xpBuy("TCGplayer", false, now);
+  assert.deepEqual(JSON.parse(session.get("xp-v") ?? "{}").sent.sort(), ["r1:buy", "r1:paid", "r1:seen", "r1:tcg"]);
+  session.clear();
+  xpReturn(now + 864e5);
+  assert.equal(JSON.parse(local.get("xp-x") ?? "{}").r1, "2026-12-05|1");
+});
+
+test("the root layout runs the boot script in <head> and mounts XpRoot; the product page draws every arm", () => {
+  const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /__html: XP_BOOT_SCRIPT/);
+  assert.match(layout, /<XpRoot \/>/);
+  const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
+  for (const id of ["r1", "g1", "t1"]) assert.match(page, new RegExp(`<XpSeen id="${id}" />`));
+  assert.match(page, /<XpShow id="g1" arm="a" inline>/);
+  assert.match(page, /<XpShow id="g1" arm="b" inline>/);
+  const tr = readFileSync(new URL("../src/lib/track.ts", import.meta.url), "utf8");
+  assert.match(tr, /"xp",/);
+});

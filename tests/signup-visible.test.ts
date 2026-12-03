@@ -23,7 +23,7 @@ test("the price alert is a button under the best price, once per product page, a
   assert.match(one, /onClick=\{\(\) => save\(suggested\)\}/);
 });
 
-test("the weekly-drops box asks for an address only, on the hub pages, never on a product page, and is no pop-up", () => {
+test("the weekly-drops box asks for an address only, on the hub pages, on a product page only as the t1 test's arm, and is no pop-up", () => {
   const box = read("src/components/WeeklyDropsBox.tsx");
   assert.match(box, /JSON\.stringify\(\{ site, region, email: [^}]*kind: "weekly" \}\)/);
   assert.ok(!/localStorage|document\.cookie|position: "fixed"|<dialog|<h[1-6]/.test(box), "no storage, no overlay, no heading");
@@ -34,7 +34,12 @@ test("the weekly-drops box asks for an address only, on the hub pages, never on 
     assert.equal(src.match(/<WeeklyDropsBox/g)?.length, 1, p);
     assert.match(src, /\{weeklyBoxLive\(\) && <WeeklyDropsBox site=\{ALERT_SITE_KEY\} region=\{r\.market\}/, `${p}: drawn by the server, behind the date`);
   }
-  assert.ok(!read("src/app/[region]/p/[slug]/page.tsx").includes("WeeklyDropsBox"));
+  // The product page carries it only as the test kit's t1 retention test (lib/xp.ts, 5-19 Dec 2026, DECISIONS.md "The test kit"):
+  // once, under the price table, inside its "on" arm (hidden for the control), never above the table.
+  const page = read("src/app/[region]/p/[slug]/page.tsx");
+  assert.equal(page.match(/<WeeklyDropsBox\b/g)?.length, 1);
+  assert.match(page, /<XpShow id="t1" arm="on">\s*<WeeklyDropsBox /);
+  assert.ok(page.indexOf("<WeeklyDropsBox") > page.indexOf("<OfferTable"));
 });
 
 test("the box waits for the alert service's release", () => {

@@ -23,6 +23,8 @@ import "@/components/store-vote.css";
 import "@/components/vault/vault.css";
 import "@/components/site-reviews/site-reviews.css";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { XpRoot } from "@/components/Xp";
+import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { EbayPopArm } from "@/components/EbayPopArm";
 
 // Font display is optional, not swap: both faces are preloaded, so a warm visit renders in them from the first paint, and a slow
@@ -63,6 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* The visitor's own region (owner, 2026-11-01): a person, never a crawler, on another region's page goes to theirs. lib/region-boot.ts. */}
         <script dangerouslySetInnerHTML={{ __html: REGION_BOOT_SCRIPT }} />
+        {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
         {/* Product photos: 96% are on Shopify's CDN, most of the rest on TCGplayer's.
             Warming those two connections is the cheapest LCP win there is. */}
         <link rel="preconnect" href="https://cdn.shopify.com" />
@@ -95,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PaidVisitTagger />
         <ShareArrival />
         <ReturnBeacon />
+        <XpRoot />
         {/* The eBay stand-out A/B (lib/ebay-pop.ts, 2026-11-19): sets <html data-ebaypop> in the browser. */}
         <EbayPopArm />
       </body>

@@ -7,6 +7,7 @@ import { track as vercelTrack } from "@vercel/analytics";
 // they were dropped and the sign-up recheck would have read zero; and the quick view's A/B tests (lib/ab.ts: ab_seen and one event a
 // visit per kind of click, 20 November to 3 December) count through their own eight names.
 const SENT: ReadonlySet<string> = new Set([
+  "xp", // the test kit (lib/xp.ts, from 5 Dec): {k: "<test>:<arm>:<stage>"}, each stage once a visit
   "return_visit", // the retention programme's return beacon (lib/return-visit.ts, 2026-11-18): one per returning visitor a day
   "buy_click",
   "ebay_pop", // the eBay stand-out A/B (lib/ebay-pop.ts, 2026-11-19 to 3 Dec): one seen a visit, one first eBay click a visit
@@ -67,4 +68,17 @@ export function track(name: string, props?: Record<string, string | number | boo
   } catch {
     /* analytics must never get in the way of the page */
   }
+  try {
+    if (hook && name !== "xp") hook(name, props);
+  } catch {
+    /* never in the way */
+  }
+}
+
+// The test kit's goals (lib/xp.ts) are counted from the events the page already sends: XpRoot (components/Xp.tsx) sets this hook, so
+// this file needs no import of the kit (which imports `track` from here).
+type Hook = (name: string, props?: Record<string, string | number | boolean | null>) => void;
+let hook: Hook | null = null;
+export function setTrackHook(fn: Hook | null): void {
+  hook = fn;
 }

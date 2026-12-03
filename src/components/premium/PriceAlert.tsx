@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
+import { xpSignup } from "@/components/Xp";
 import { PriceAlertForm, parseAmount, suggestTarget } from "@/components/PriceAlertForm";
 import { readStored, setPriceWatch, writeStored } from "@/lib/premium-member";
 import { usePremium } from "./usePremium";
@@ -34,6 +35,7 @@ export function PriceAlert(props: Props) {
     const r = await setPriceWatch(cur.t, props.productId, props.region, cents);
     if (r.ok) {
       track("alert_created", { region: props.region, oneTap: true, weekly: false, prominent: !!props.prominent });
+      xpSignup();
       props.onCreated?.();
       setS({ t: "done", cents, active: r.active });
     } else {

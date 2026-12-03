@@ -1,0 +1,204 @@
+// THE TEST KIT (owner, 2026-12-03: "we need to do some more A/B testing on these major areas: revenue (ads / Premium), growth
+// (buy clicks, analytics, visitors), retention"; DECISIONS.md "The test kit"; plan: strategy/ab-programme-2026-12-03.html).
+// The same file runs on DexCompare, MTG Compare and TCG Prices (only the `send` import differs), so a test is a line in XP_TESTS
+// and the goals are counted for it by themselves.
+//
+// HOW A TEST IS DRAWN. A coin per test, in the visitor's own browser (localStorage `xp-<id>`), tossed by XP_BOOT_SCRIPT in <head>
+// BEFORE the first paint, which then hides the arms the visitor is not in. Every arm is in the server HTML (<XpShow>, components/Xp.tsx):
+// the control as it is, the others with the `hidden` attribute, so the page is the same for every visitor, a crawler and the CDN, and
+// nothing moves when the script runs (it runs before anything is drawn). No script, no storage, or outside a test's dates: the
+// control, and nothing is counted.
+//
+// WHAT IS COUNTED. ONE Vercel event, `xp`, ONE property `k` = "<test>:<arm>:<stage>", so a read is one query per site
+// (by eventData/k). Every stage is sent at most once a visit (sessionStorage), so a count is a number of visits:
+//   seen    the page that carries the test was drawn for this visit (the exposure; <XpSeen>)
+//   first   the visitor's first exposure ever (once per browser): the denominator for `back`
+//   buy     any buy click (a store, eBay, TCGplayer, Amazon) later in a visit that saw the test
+//   paid    a click that can earn (eBay, TCGplayer, Amazon)    tcg / ebay  that network's own click
+//   signup  a price alert, a back-in-stock alert or the weekly drops email
+//   back    the visitor came back on a later day, within XP_BACK_DAYS of `first` (once per browser): retention
+// The read (RiftCompare, lib/earnings/experiments.ts) divides each goal by `seen` (back by `first`) per arm: a two-proportion test.
+// The rules were fixed before any number: no verdict before the end date; then p < 0.05 two-sided on the test's FIRST goal ships the
+// winner to everyone, otherwise the control stays (ops/ab-daily/RULES.md). Nothing about the visitor is sent.
+import { track as send } from "./track";
+
+export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back";
+export interface XpTest {
+  id: string;
+  /** arms[0] is the control. */
+  arms: readonly [string, string];
+  /** First moment (UTC) the coin is tossed and the arms are drawn. */
+  start: string;
+  /** From this moment everyone gets the control again; the winner ships as an ordinary change. */
+  end: string;
+}
+
+// The tests on THIS site. A new test takes a new id (never reuse one: its coins are still in browsers).
+export const XP_TESTS: readonly XpTest[] = [
+  // r1 REVENUE: under the best-price card, when the best price is a store that pays nothing and TCGplayer has it in stock (US$),
+  //    "Also on TCGplayer · US$… · View deal" (Ad). Goal: paid clicks per visit. (components/TcgAlso.tsx)
+  { id: "r1", arms: ["off", "on"], start: "2026-12-05T00:00:00Z", end: "2026-12-19T00:00:00Z" },
+  // g1 GROWTH: the best-price card's store button says "View deal at <store>" (b) instead of today's words (a). The quick view's
+  //    TCGplayer button test found "View deal" beat "Buy now" by 13% at p 0.005 (ab1 cta, 20 Nov to 3 Dec). Goal: buy clicks per visit.
+  { id: "g1", arms: ["a", "b"], start: "2026-12-05T00:00:00Z", end: "2026-12-19T00:00:00Z" },
+  // t1 RETENTION: the weekly price drops email box on the product page, under the price table (on), against none (off).
+  //    Goals: sign-ups per visit, then coming back on a later day (back / first), read 14 days after the end.
+  { id: "t1", arms: ["off", "on"], start: "2026-12-05T00:00:00Z", end: "2026-12-19T00:00:00Z" },
+];
+
+export const XP_BACK_DAYS = 14;
+const COIN = (id: string) => `xp-${id}`;
+const EXPOSED = "xp-x"; // localStorage: {id: first exposure day (YYYY-MM-DD) + "|" + 1 once `back` was sent}
+const VISIT = "xp-v"; // sessionStorage: the stages already sent this visit, and the tests seen this visit
+
+/** Is the test running at this moment? Pure. */
+export function xpLive(t: XpTest, now: number): boolean {
+  return now >= Date.parse(t.start) && now < Date.parse(t.end);
+}
+
+/** The arm a coin value names, or null. Pure. */
+export function armFrom(t: XpTest, v: string | null): string | null {
+  return v != null && t.arms.includes(v) ? v : null;
+}
+
+/** The CSS that shows the visitor's arm and hides the others ([data-xps="<id>-<arm>"]). Pure, shared with the boot script. */
+export function xpCss(assigned: Record<string, string>): string {
+  let css = "";
+  for (const t of XP_TESTS) {
+    const arm = assigned[t.id];
+    if (!arm) continue;
+    for (const a of t.arms) css += `[data-xps="${t.id}-${a}"]{display:${a === arm ? "contents" : "none"}!important}`;
+  }
+  return css;
+}
+
+/**
+ * The <head> script: for each live test, read or toss the coin and write the CSS that draws the visitor's arm, before the first paint.
+ * Self-contained (no imports at run time); a failure leaves the control.
+ */
+export const XP_BOOT_SCRIPT = `(function(){try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.random()<0.5?0:1];localStorage.setItem(k,v);}for(var j=0;j<2;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
+
+/** This visitor's arm in a live test, as the boot script tossed it; null outside its dates, before the toss, or without storage. */
+export function xpArm(id: string, now: number = Date.now()): string | null {
+  const t = XP_TESTS.find((x) => x.id === id);
+  if (!t || typeof window === "undefined" || !xpLive(t, now)) return null;
+  try {
+    return armFrom(t, window.localStorage.getItem(COIN(id)));
+  } catch {
+    return null;
+  }
+}
+
+function visit(): { sent: string[]; seen: string[] } {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(VISIT) ?? "null") as { sent?: unknown; seen?: unknown } | null;
+    return { sent: Array.isArray(v?.sent) ? (v!.sent as string[]) : [], seen: Array.isArray(v?.seen) ? (v!.seen as string[]) : [] };
+  } catch {
+    return { sent: [], seen: [] };
+  }
+}
+
+function emit(id: string, arm: string, stage: XpStage, v: { sent: string[]; seen: string[] }): void {
+  const key = `${id}:${stage}`;
+  if (v.sent.includes(key)) return;
+  v.sent.push(key);
+  try {
+    send("xp", { k: `${id}:${arm}:${stage}` });
+  } catch {
+    /* analytics never gets in the way */
+  }
+}
+
+function save(v: { sent: string[]; seen: string[] }): void {
+  try {
+    window.sessionStorage.setItem(VISIT, JSON.stringify(v));
+  } catch {
+    /* nothing kept: at worst a stage is sent twice in one visit */
+  }
+}
+
+export const dayOf = (now: number) => new Date(now).toISOString().slice(0, 10);
+
+/** The exposure: this visit drew a page that carries the test. */
+export function xpSeen(id: string, now: number = Date.now()): void {
+  const arm = xpArm(id, now);
+  if (!arm) return;
+  const v = visit();
+  emit(id, arm, "seen", v);
+  if (!v.seen.includes(id)) v.seen.push(id);
+  save(v);
+  try {
+    const ls = window.localStorage;
+    const x = JSON.parse(ls.getItem(EXPOSED) ?? "{}") as Record<string, string>;
+    if (!x[id]) {
+      x[id] = dayOf(now);
+      ls.setItem(EXPOSED, JSON.stringify(x));
+      send("xp", { k: `${id}:${arm}:first` });
+    }
+  } catch {
+    /* no storage: no `first`, no `back` */
+  }
+}
+
+/** The goals a buy click reaches: buy always; paid, tcg, ebay by the link's retailer (or its rel="sponsored"). Pure. */
+export function buyStages(retailer: string, sponsored = false): XpStage[] {
+  const r = retailer.toLowerCase();
+  const out: XpStage[] = ["buy"];
+  const tcg = r.includes("tcgplayer");
+  const ebay = r.includes("ebay");
+  if (sponsored || tcg || ebay || r.includes("amazon")) out.push("paid");
+  if (tcg) out.push("tcg");
+  if (ebay) out.push("ebay");
+  return out;
+}
+
+/** A goal reached in this visit: counted once a visit for every test the visit has seen. */
+export function xpGoal(stages: XpStage | XpStage[], now: number = Date.now()): void {
+  if (typeof window === "undefined") return;
+  const v = visit();
+  if (!v.seen.length) return;
+  for (const id of v.seen) {
+    const arm = xpArm(id, now);
+    if (!arm) continue;
+    for (const s of Array.isArray(stages) ? stages : [stages]) emit(id, arm, s, v);
+  }
+  save(v);
+}
+
+/** A buy click (OutboundLink, the track wrapper): its goals for every test seen this visit. */
+export function xpBuy(retailer: string, sponsored = false, now: number = Date.now()): void {
+  xpGoal(buyStages(retailer, sponsored), now);
+}
+
+/** Which tests a return on `today` counts as `back` for: first seen on an earlier day, within XP_BACK_DAYS, not yet counted. Pure. */
+export function dueBack(x: Record<string, string>, today: string): string[] {
+  const out: string[] = [];
+  for (const [id, v] of Object.entries(x)) {
+    const [day, done] = v.split("|");
+    if (done || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day >= today) continue;
+    const gap = (Date.parse(today) - Date.parse(day)) / 864e5;
+    if (gap <= XP_BACK_DAYS) out.push(id);
+  }
+  return out;
+}
+
+/** Every page load (components/Xp.tsx XpRoot): a visitor who saw a test on an earlier day is back. Counted even after the test ends
+ *  (the arm is read from the coin, which stays), so a return is read XP_BACK_DAYS past the end. */
+export function xpReturn(now: number = Date.now()): void {
+  if (typeof window === "undefined") return;
+  try {
+    const ls = window.localStorage;
+    const x = JSON.parse(ls.getItem(EXPOSED) ?? "{}") as Record<string, string>;
+    const due = dueBack(x, dayOf(now));
+    if (!due.length) return;
+    for (const id of due) {
+      const t = XP_TESTS.find((y) => y.id === id);
+      const arm = t ? armFrom(t, ls.getItem(COIN(id))) : null;
+      x[id] = `${x[id]}|1`;
+      if (arm) send("xp", { k: `${id}:${arm}:back` });
+    }
+    ls.setItem(EXPOSED, JSON.stringify(x));
+  } catch {
+    /* no storage: nothing */
+  }
+}
