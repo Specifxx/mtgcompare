@@ -27,6 +27,11 @@ function bestInView(): boolean {
   return !!r && r.height > 0 && r.bottom > window.innerHeight - 320 && r.top < window.innerHeight;
 }
 
+// OFF (owner, 2026-12-03: "are the pop up ads getting any clicks? if not then get rid of them as they cause annoyance").
+// Measured 2-3 Dec: about 1 click per 100 visitors who saw a pop-up, and A$52 of tagged sales in 30 days, nearly all in the
+// Cyber Weekend sale. The sale bar and the in-page offers stay. Set true to bring the pop-up back.
+export const CORNER_CARD_ON = false;
+
 export const OPEN_AFTER_MS = 9000;
 export const QUIET_MS = 5000;
 /** LAST CHANCE opens sooner: the sale is nearly over (owner, 2026-11-30). Still never while typing. */
@@ -99,7 +104,7 @@ export function TcgSalePopup({
   const [tiles, setTiles] = useState<PopupTile[]>([]);
   const market = usePopupMarket();
   useEffect(() => {
-    const live = (t: number) => tcgSaleOn(t) || offerCalendarOn(t);
+    const live = (t: number) => CORNER_CARD_ON && (tcgSaleOn(t) || offerCalendarOn(t));
     if (!live(Date.now())) return;
     let lastKey = 0;
     const onKey = () => (lastKey = Date.now());

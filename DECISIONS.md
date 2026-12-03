@@ -3442,3 +3442,16 @@ to /us/sealed, which answers none of those searches, so Google keeps the old URL
 first, then a printing with no bracketed treatment, then the cheapest priced one (the ordinary printing, not a Masterpiece); a double-faced card also by its front face; with no such printing, the noindex card search for its words. Only `/cards/name/<one segment>`
 reaches the route: every other `/cards/...` URL still 301s to sealed (`next.config.js`, pinned in `tests/cards.test.ts`). An old URL
 never 404s, and no new URL is created.
+
+## 2026-12-03 — Pop-up ads off on every site (owner)
+
+Bill (2026-12-03): "are the pop up ads getting any clicks on our websites? if not then get rid of them as they cause annoyance".
+Measured in Vercel Web Analytics and the earnings tags. Since TCGplayer's sale ended (2 Dec 06:00 UTC to 3 Dec 21:00 UTC) the
+corner card brought 9 buy clickers across Rift, OP, MTG and Dex together (Rift 0, OP 2, MTG 2, Dex 5) against about 640
+buy clickers on those sites; the eBay vs TCGplayer test (from 3 Dec 03:00 UTC) showed the card to about 500 visitors for 5
+clicks (1%: TCGplayer arm 3, eBay arm 2), far too few to ever read by 10 Dec. In 30 days, pop-up tags carried 5 TCGplayer
+sales (A$52.54, nearly all in the Cyber Weekend sale) and no eBay sale; the deals pop-ups (KaeYoung, Scent, Figure, Compare
+Empire, Cam, Motor, Wargame, Wax) and BrickCompare's corner promo send no click event and carried no tagged sale. Threshold:
+a pop-up stays only if at least 2 in 100 visitors who see it click, or it earned A$20+ in tagged sales in the last 7 days
+outside a sale. None passed, so the switch (`CORNER_CARD_ON` / `DEALS_POPUP_ON` / `PROMO_POP_ON`) is false. The sale bar,
+in-page offers and price rows stay. The test ends early with no winner. Turn one back on only for a real sale, and measure it.
