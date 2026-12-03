@@ -18,7 +18,7 @@ import { Ago } from "@/components/Ago";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
 import { hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
-import { EbayStrip, MiniSealedAds } from "@/components/EbayStrip";
+import { EbayStrip } from "@/components/EbayStrip";
 import { marketplaceOf } from "@/lib/ebay-context";
 import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
@@ -816,20 +816,8 @@ export default async function ProductPage({ params }: { params: { region: string
         </div>
       )}
 
-      <div className="mt-6">
-          {/* The small eBay + TCGplayer pair under the best price (owner, 2026-10-29: "much smaller … near the top … not
-              intrusive"): the product's own eBay listings (the strip's request) and the set's TCGplayer products. */}
-          <MiniSealedAds
-            region={r.region}
-            context={stripContext}
-            tcg={tcgTiles.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, r.region, "tcgplayer-strip-mini") }))}
-            ebayPlacement="listings-product-mini"
-            tcgPlacement="tcgplayer-strip-mini"
-            ebayQuery={ebayQ}
-            floor={ebayFloor}
-            tcgSearchHref={tcgplayerSearchUrl(set?.name ?? "", r.region, "tcgplayer-strip-mini")}
-          />
-      </div>
+      {/* The small eBay + TCGplayer pair under the best price is gone (owner, 2026-12-03: remove the ads that get no clicks): 7
+          clicking visitors in 14 days. DECISIONS.md, 2026-12-03. */}
 
       {/* The Discord hub, under the price table (owner, 2026-11-20): this site's own invite, with the reason to join. */}
       {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}
