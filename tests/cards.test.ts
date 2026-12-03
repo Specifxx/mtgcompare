@@ -358,3 +358,42 @@ test("card movers: finish by finish, US$2 floor, one row per card, biggest first
   assert.deepEqual(compareDays(["2026-11-19"], "2026-11-19"), { d1: "", d7: "" });
   assert.deepEqual(Object.keys(snapshotOf([row(1, [99, null, null]), row(2, [100, null, null])])), ["2"]);
 });
+
+// ─── The old singles site's /cards/name/<name> URLs (page scorecard, 2026-11-30) ─────────────────────────────────────────────────
+
+test("old /cards/name/<name> URLs 301 to that card's own page: indexable printing first, then the most valuable", async () => {
+  const { oldCardNameTarget, baseNameSlug } = await import("../src/lib/cards");
+  type Row = [string, string, string, string, number, 0 | 1, number];
+  const rows: Row[] = [
+    ["urzas-saga", "bedlam-175", "Bedlam", "175", 1057, 0, 6794],
+    ["7th-edition", "bedlam-174", "Bedlam", "174", 16995, 1, 2826],
+    ["marvel", "bedlam-borderless-74", "Bedlam (Borderless)", "74", 99999, 0, 696421],
+    ["time-spiral-remastered", "bedlam-reveler-340", "Bedlam Reveler", "340", 272, 0, 233925],
+    ["alpha", "fog-1", "Fog", "1", 500, 0, 1],
+    ["beta", "fog-2", "Fog", "2", 900, 0, 2],
+  ];
+  assert.equal(baseNameSlug("Bedlam (Borderless)"), "bedlam");
+  assert.equal(oldCardNameTarget(rows, "bedlam"), "/card-prices/7th-edition/bedlam-174", "the indexable printing wins over a dearer noindex one");
+  assert.equal(oldCardNameTarget(rows, "bedlam-reveler"), "/card-prices/time-spiral-remastered/bedlam-reveler-340", "names match whole, not by prefix");
+  assert.equal(oldCardNameTarget(rows, "fog"), "/card-prices/beta/fog-2", "none indexable: the most valuable");
+  assert.equal(oldCardNameTarget(rows, "the-one-ring"), "/card-prices/search?q=the%20one%20ring", "no printing: the search");
+  assert.equal(oldCardNameTarget(rows, "<script>"), "/card-prices");
+  const route = await import("../src/app/(site)/cards/name/[name]/route");
+  const res = route.GET(new Request("https://mtgcompare.app/cards/name/fixture-mythic"), { params: { name: "fixture-mythic" } });
+  assert.equal(res.status, 301);
+  assert.match(res.headers.get("Location") ?? "", /\/card-prices\/foundations\/fixture-mythic-101$/);
+  assert.match(res.headers.get("Vercel-CDN-Cache-Control") ?? "", /s-maxage=86400/);
+  assert.equal(route.GET(new Request("https://mtgcompare.app/cards/name/%E0"), { params: { name: "%E0" } }).status, 301);
+});
+
+test("next.config.js: /cards/name/<name> reaches its route; every other old /cards URL still goes to sealed", async () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const cfg = require("../next.config.js") as { redirects: () => Promise<{ source: string; destination: string }[]> };
+  const rules = await cfg.redirects();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { pathToRegexp } = require("next/dist/compiled/path-to-regexp") as { pathToRegexp: (p: string, k?: unknown[], o?: object) => RegExp };
+  const hit = (url: string) => rules.find((r) => pathToRegexp(r.source, [], { strict: true, sensitive: false }).test(url));
+  for (const url of ["/cards/name/bedlam", "/cards/name/the-one-ring"]) assert.equal(hit(url), undefined, url);
+  for (const url of ["/cards", "/cards/type/planeswalker", "/cards/name", "/cards/name/bedlam/printings", "/cards/abc"]) assert.equal(hit(url)?.destination, "/us/sealed", url);
+  assert.equal(hit("/card/abc")?.destination, "/us/sealed");
+});

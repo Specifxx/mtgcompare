@@ -368,6 +368,29 @@ export function tcgplayerCardUrl(id: number): string {
 export const CARDS_HUB = "/card-prices";
 export const cardPath = (setSlug: string, cardSlug: string) => `${CARDS_HUB}/${setSlug}/${cardSlug}`;
 
+// ─── The old singles site's card-name URLs (page scorecard, 2026-11-30) ─────────
+// Until 2026-10-21 the site had one page per card NAME, /cards/name/<slug>, and Google still shows some of them on page 1 (Bedlam at
+// position 8, Abundance and Flood Plain at 6). They 301'd to the sealed list, which answers none of those searches. Since the card
+// pages came back (2026-11-17) each goes to that card's own page instead: the printing Google may index first (`ix`), then the most
+// valuable one, so the name's searcher lands on a real price. No printing of that name: the card search for its words.
+
+/** "Bedlam (Borderless)" → "bedlam": a printing's name without its treatment in brackets. */
+export function baseNameSlug(name: string): string {
+  return slugify(name.replace(/\s*\([^)]*\)\s*$/, ""));
+}
+
+/** Where /cards/name/<nameSlug> goes: a card page, or the search for its words. Never another site, never a 404. */
+export function oldCardNameTarget(rows: readonly SearchRow[], nameSlug: string): string {
+  const slug = /^[a-z0-9-]{1,80}$/.test(nameSlug) ? nameSlug : "";
+  if (!slug) return CARDS_HUB;
+  let best: SearchRow | null = null;
+  for (const r of rows) {
+    if (baseNameSlug(r[2]) !== slug) continue;
+    if (!best || r[5] > best[5] || (r[5] === best[5] && (r[4] > best[4] || (r[4] === best[4] && r[6] < best[6])))) best = r;
+  }
+  return best ? cardPath(best[0], best[1]) : `${CARDS_HUB}/search?q=${encodeURIComponent(slug.replace(/-/g, " "))}`;
+}
+
 // ─── Search (pure: the route and the tests share it) ───────────────────────────
 
 export function normalise(s: string): string {

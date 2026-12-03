@@ -79,7 +79,10 @@ const nextConfig = {
       { source: "/release-dates", destination: "/us/releases", permanent: true },
       { source: "/star-trek-preorders", destination: "/us/preorders/star-trek", permanent: true },
       { source: "/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)", destination: "/us/sealed", permanent: true },
-      { source: "/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)/:rest*", destination: "/us/sealed", permanent: true },
+      { source: "/:path(card|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)/:rest*", destination: "/us/sealed", permanent: true },
+      // /cards/name/<name> is the one old singles URL with a card page today: src/app/(site)/cards/name/[name]/route.ts 301s it to
+      // that card (lib/cards.ts oldCardNameTarget; page scorecard 2026-11-30). Everything else under /cards still goes to sealed.
+      { source: "/cards/:rest((?!name/[^/]+$).+)", destination: "/us/sealed", permanent: true },
       { source: "/:region(au|uk|ca|eu|sg)/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks)/:rest*", destination: "/:region/sealed", permanent: true },
       // The old singles site's tools, but never today's /<region>/tools pages (src/content/tools): until 2026-11-08 this rule also
       // sent /au/tools and every tool page outside the US and NZ to the sealed list.
