@@ -49,7 +49,7 @@ export function HolidayStrip({ region, today = new Date().toISOString().slice(0,
           placement="tcgplayer-offer-bar"
           className="underline underline-offset-2"
         >
-          <span style={{ color: "#fff" }}>{TCGPLAYER_STANDING.short}</span> · Ad
+          <span style={{ color: "#fff" }}>{TCGPLAYER_STANDING.short}</span>
         </OutboundLink>
         ),
       }}
@@ -63,7 +63,7 @@ export function HolidayStrip({ region, today = new Date().toISOString().slice(0,
           placement="tcgplayer-bf-mode"
           className="underline underline-offset-2"
         >
-          <span style={{ color: "#fff" }}>TCGplayer sale: 10% store credit on everything</span> · Ad
+          <span style={{ color: "#fff" }}>TCGplayer sale: 10% store credit on everything</span>
         </OutboundLink>
       }
     >
