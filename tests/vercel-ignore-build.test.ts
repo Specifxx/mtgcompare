@@ -257,10 +257,10 @@ function dataGate(r: { cwd: string; prev: string; subject: string }): number | n
   return spawnSync("bash", [SCRIPT], { cwd: r.cwd, env: asEnv(env), encoding: "utf8" }).status;
 }
 
-test("a data release builds when production's data is 4+ hours older, even right after a code release", () => {
-  assert.equal(dataGate(dataRepo(1.5, true)), SKIP, "production's data only 1.5 h older");
+test("a data release always builds, even right after a code release (no gap since 2026-12-04, owner)", () => {
+  assert.equal(dataGate(dataRepo(1.5, true)), BUILD, "production's data only 1.5 h older");
   assert.equal(dataGate(dataRepo(6, true)), BUILD, "a code release 5 h earlier no longer holds the data back");
   assert.equal(dataGate(dataRepo(6, false)), BUILD);
-  assert.equal(dataGate(dataRepo(3, false)), SKIP, "two imports 3 h apart build once");
+  assert.equal(dataGate(dataRepo(3, false)), BUILD, "every import releases");
 });
 
