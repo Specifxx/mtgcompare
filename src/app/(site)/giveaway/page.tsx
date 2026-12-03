@@ -3,7 +3,15 @@ import {
   BONUS_POINTS,
   CHECKIN_POINTS,
   ENTRY_POINTS,
-  GIVEAWAY as G,
+  CLAIM_REMINDER_DAYS,
+  MAX_REDRAWS,
+  WINNERS_URL,
+  closesLine,
+  currentGiveaway,
+  nextGiveaway,
+  sydneyDate,
+  sydneyDateTime,
+  winnerTimeline,
   GIVEAWAY_CONTACT,
   GIVEAWAY_DISCORD,
   GIVEAWAY_EVERY_MONTHS,
@@ -19,15 +27,22 @@ import {
 } from "@/lib/giveaway";
 import { GiveawayEnter } from "@/components/giveaway/GiveawayEnter";
 import { GiveawayCountdown } from "@/components/giveaway/GiveawayCountdown";
+import { GiveawayWinners } from "@/components/giveaway/GiveawayWinners";
+import { GiveawayNext } from "@/components/giveaway/GiveawayNext";
 import { GiveawayBoard } from "@/components/giveaway/GiveawayBoard";
 
-// /giveaway (owner, 2026-11-22): the prize, the points, the leaderboard and the official rules. A static page: the entry panel and
+// /giveaway (owner, 2026-11-22): the prize, the points, the leaderboard and the official rules. A CDN-held page (it rolls to the next round): the entry panel and
 // the board ask RiftCompare after mount (lib/giveaway.ts), so nothing here reads a cookie or a header.
-export const metadata: Metadata = {
-  title: `${GIVEAWAY_GAME} Giveaway: ${G.title}`,
-  description: `Free to enter, worldwide: ${G.title.replace(/^Win /, "win ")}. Earn points by checking in and inviting friends, watch the live leaderboard, and see the winner drawn from a public random number. Closes 14 December 2026.`,
-  alternates: { canonical: "/giveaway" },
-};
+export const dynamic = "force-dynamic"; // CDN-held six hours (next.config.js), so the page rolls to the next round and shows the winner on its own
+
+export function generateMetadata(): Metadata {
+  const G = currentGiveaway();
+  return {
+    title: `${GIVEAWAY_GAME} Giveaway: ${G.title}`,
+    description: `Free to enter, worldwide: ${G.title.replace(/^Win /, "win ")}. Earn points by checking in and inviting friends, watch the live leaderboard, and see the winner drawn from a public random number. Closes ${sydneyDate(G.closesAt)}.`,
+    alternates: { canonical: "/giveaway" },
+  };
+}
 
 const WAYS = [
   { pts: `+${ENTRY_POINTS}`, title: "Enter", text: "Sign in free and press Enter. That's your first 10 tickets." },
@@ -38,6 +53,9 @@ const WAYS = [
 ];
 
 export default function GiveawayPage() {
+  const G = currentGiveaway();
+  const next = nextGiveaway();
+  const timeline = winnerTimeline(G);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <section className="gw-hero relative overflow-hidden rounded-3xl border border-line p-5 sm:p-8">
@@ -50,7 +68,7 @@ export default function GiveawayPage() {
             <p className="mt-2 text-muted">{G.prize}. Posted anywhere, on us. Every point you earn is one ticket in the draw.</p>
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
               <span className="text-muted">Closes in</span>
-              <GiveawayCountdown closesAt={G.closesAt} fallback="14 December 2026" />
+              <GiveawayCountdown closesAt={G.closesAt} fallback={sydneyDate(G.closesAt)} />
             </div>
             <GiveawayEnter discordUrl={GIVEAWAY_DISCORD} />
             <p className="mt-3 text-xs text-muted">
@@ -60,6 +78,28 @@ export default function GiveawayPage() {
           </div>
         </div>
       </section>
+
+      {/* The Winners spotlight: every closed round's winner by the name they chose (owner, 2026-12-03). */}
+      <section id="winners" className="mt-10 scroll-mt-20" aria-labelledby="winners-h">
+        <h2 id="winners-h" className="text-xl font-semibold">
+          Winners spotlight
+        </h2>
+        <p className="mt-1 text-sm text-muted">Every winner is drawn from a public random number and announced here by the name they chose.</p>
+        <GiveawayWinners url={WINNERS_URL} className="mt-3" />
+      </section>
+
+      {next && (
+        <div className="mt-10">
+          <GiveawayNext
+            prizeShort={next.prizeShort}
+            title={next.title}
+            imageUrl={next.imageUrl}
+            opensAt={next.opensAt}
+            opensText={sydneyDateTime(next.opensAt)}
+            closesText={sydneyDate(next.closesAt)}
+          />
+        </div>
+      )}
 
       <section className="mt-10">
         <h2 className="text-xl font-semibold">How to earn points</h2>
@@ -81,7 +121,7 @@ export default function GiveawayPage() {
       <section className="mt-10">
         <h2 className="text-xl font-semibold">Leaderboard</h2>
         <p className="mt-1 text-sm text-muted">The top 100 by points. Once entries close, the winner appears here with the winning ticket.</p>
-        <GiveawayBoard url={LEADERBOARD_URL} prize={G.prize} />
+        <GiveawayBoard url={LEADERBOARD_URL} prize={G.prize} hideWinner />
       </section>
 
       <section className="mt-10 grid gap-3 sm:grid-cols-2">
@@ -93,9 +133,29 @@ export default function GiveawayPage() {
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-surface p-4">
-          <h2 className="text-lg font-semibold">A new giveaway every {GIVEAWAY_EVERY_MONTHS} months</h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">The next one opens after this draw, announced on this page. Your account is all you need to enter each one.</p>
+          <h2 className="text-lg font-semibold">The next giveaway starts straight away</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">A new round opens the moment each one closes, so there is always one to enter. Your account is all you need.</p>
         </div>
+      </section>
+
+      <section className="mt-10" aria-labelledby="timeline-h">
+        <h2 id="timeline-h" className="text-xl font-semibold">
+          What happens when it closes
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          The winner is contacted by email, has {G.claimDays} days to claim, and if they don&apos;t, the prize passes to a new winner automatically. These are
+          the real dates for this giveaway.
+        </p>
+        <ol className="mt-3 space-y-2">
+          {timeline.map((t, i) => (
+            <li key={i} className="flex gap-3 rounded-xl border border-line bg-surface p-3 text-sm">
+              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand/15 text-brand-strong text-xs font-bold">{i + 1}</span>
+              <span>
+                <b>{t.when}.</b> {t.what}
+              </span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="mt-10">
@@ -137,9 +197,13 @@ export default function GiveawayPage() {
             randomness and the winning ticket are published on this page.
           </li>
           <li>
-            <strong>Winner.</strong> We email the winner at their account&apos;s address with a link to a private claim form for their postal address.
-            They have {G.claimDays} days to claim. If they don&apos;t, or can&apos;t accept the prize, we draw again from the remaining tickets (up to two
-            redraws) the same published way. We show the winner&apos;s first name and last initial and country only.
+            <strong>Winner and the deadline.</strong> Within hours of the draw we email the winner at their account&apos;s address with a link to a private claim
+            form. They confirm their email, choose how their name appears (a nickname or &quot;Anonymous winner&quot;) and give a postal address. They have{" "}
+            {G.claimDays} days from that email to claim, and we send a reminder {CLAIM_REMINDER_DAYS.join(" and ")} days before the deadline. If they don&apos;t
+            claim in time, or can&apos;t accept the prize, we draw again automatically from the remaining tickets the same published way (up to {MAX_REDRAWS}{" "}
+            redraws, each with its own {G.claimDays}-day window), email the new winner straight away and tell the earlier one the prize has moved on. If the
+            last winner doesn&apos;t claim either, the prize is not awarded and we say so on this page. We announce only the winner&apos;s chosen name, country
+            and winning ticket, never an address or email.
           </li>
           <li>
             <strong>Privacy.</strong> We use your account and entry only to run this draw and contact the winner, and the winner&apos;s address only to

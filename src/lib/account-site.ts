@@ -1,4 +1,4 @@
-import { GIVEAWAY, GIVEAWAY_DISCORD, giveawayState } from "./giveaway";
+import { GIVEAWAY_DISCORD, closesShort, currentGiveaway, roundState } from "./giveaway";
 
 // The one per-site file of the account pages and sign-in slides (src/components/account/*, owner 2026-11-22: "nice profile pages and
 // sign in slides to encourage signing in"). Everything else in those components is the same on every card site that has accounts.
@@ -16,9 +16,16 @@ export const ACCOUNT_SITE = {
   browse: "/" as string | null,
   discord: GIVEAWAY_DISCORD as string | null,
   giveaway: {
-    title: GIVEAWAY.title,
-    image: GIVEAWAY.imageUrl,
-    closesShort: "closes 14 Dec",
-    open: () => giveawayState() === "open",
+    // The round on now (lib/giveaway.ts rolls to the next the moment one closes), so these are read when asked, not frozen at import.
+    get title() {
+      return currentGiveaway().title;
+    },
+    get image() {
+      return currentGiveaway().imageUrl;
+    },
+    get closesShort() {
+      return `closes ${closesShort()}`;
+    },
+    open: () => roundState(currentGiveaway()) === "open",
   } as { title: string; image: string; closesShort: string; open: () => boolean } | null,
 };

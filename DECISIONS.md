@@ -3403,6 +3403,19 @@ whether eBay earns more, so it is 50/50 by visitor, not a switch (RiftCompare DE
 - Measured with `popup_shown {arm, site, market}` and `popup_click {arm, site, kind}` (3 properties each) and the networks' own
   custom id per placement; read on 6 Dec (first) and 10 Dec (earnings per exposed visitor). Keep eBay: `popupArm()` returns `ebay`.
 
+## 2026-12-03: Giveaway rounds, winners spotlight and next giveaway (MTG)
+
+Owner (2026-12-03): winners get a spotlight, the next giveaway starts as soon as this one closes, and the rules say what happens
+if a winner does not reply. RiftCompare holds the entries, the draw, the claim form and the automatic redraws (TCGEmpire PR "Giveaway
+winners spotlight..."); this site keeps a copy of the rounds (`GIVEAWAY`, `GIVEAWAY_NEXT`, `currentGiveaway` in `lib/giveaway.ts`) that must match
+RiftCompare's `GIVEAWAYS` entries. The next round opens 15 Dec 2026 00:00 Sydney, closes 14 Feb 2027 23:59, drawn 15 Feb. `/giveaway` is now
+`force-dynamic` with a six-hour CDN header (`next.config.js`) so it rolls over and shows the winner (read from RiftCompare's
+`/api/giveaway/winners`, chosen name only) without a deploy. Never show an address, email or real name there.
+
+Revision, same day (owner, 2026-12-03): the next round's prize is a cheaper card of about A$20, Birds of Paradise from Ravnica Remastered
+(TCGplayer id 517666, about US$14, 2 Dec 2026), a placeholder until the owner picks from Sol Ring (Commander Collection: Black, 247528) or
+Thoughtseize (Time Spiral Remastered, 233864). A swap is one edit here and one in RiftCompare's `GIVEAWAYS`.
+
 ## 2026-12-03: The Premium trial copy is gone (owner)
 
 Owner, 3 Dec: the Premium card trial converted badly and the free week / 3-day pass already give a taste, so it is off network-wide. RiftCompare's checkout (which this site's Premium panel opens) now charges the plan at once (TCGEmpire, `PREMIUM_TRIAL_DAYS` = 0), so every "14 days free", "Start free trial" and "not charged until day 15" line here is replaced by plain Premium copy (US$4.99 a month or US$39.99 a year, cancel any time). Trials already running are unchanged. Merge with the TCGEmpire change so the copy and the checkout agree.
