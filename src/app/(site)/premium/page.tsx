@@ -9,7 +9,7 @@ import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
 // and the rising cards stay free. Premium never hides a price row or a buy button. Only what really ships is listed here.
 const DESCRIPTION = `Premium for ${SITE_NAME}: a year of collection value history and a spreadsheet export, up to 200 price alerts, a watch list. ${PREMIUM_PRICE_LINE}. Prices, your collection and rising cards stay free.`;
 export const metadata: Metadata = {
-  title: `${SITE_NAME} Premium: 14 days free`,
+  title: `${SITE_NAME} Premium`,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/premium` },
 };
@@ -35,7 +35,7 @@ const ROWS: [string, string, string][] = [
 ];
 
 const FAQ: [string, string][] = [
-  ["Do I pay anything during the trial?", "No. Start the 14-day trial with a card through Stripe's checkout; nothing is charged until day 15, and cancelling before then costs nothing."],
+  ["Is there a free trial?", "No. Premium is charged when you subscribe through Stripe's checkout, and you can cancel any time from your account and keep access to the end of the period you paid for."],
   ["How do I cancel?", "Sign in, open this page and tap Manage billing. It opens Stripe's own portal, where one tap cancels. Your free alerts and your collection keep working."],
   ["Does Premium change which store is cheapest?", "Never. Every visitor sees the same stores, prices and order. Premium adds tools around them; it never hides a price row or a buy button."],
   ["Where is my collection kept?", "In this browser, so it works without an account. Premium keeps up to a year of daily values there and lets you export it."],
@@ -46,7 +46,7 @@ export default function PremiumPage() {
     <div className="page max-w-4xl py-10">
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { label: "Premium" }]} />
       <section className="mt-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#7a2ec4] to-[#3b0f6b] px-6 py-10 text-white sm:px-10">
-        <p className="text-xs font-bold uppercase tracking-widest text-white/80">14 days free · cancel any time</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-white/80">Cancel any time</p>
         <h1 className="page-title mt-2 text-white">
           {SITE_NAME} <span className="text-amber-300">Premium</span>
         </h1>
@@ -55,7 +55,7 @@ export default function PremiumPage() {
           Comparing prices stays free for everyone.
         </p>
         <a href="#plans" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-6 font-bold text-[#4c1d95] shadow-lg hover:bg-white/90">
-          Start your free trial
+          Get Premium
         </a>
       </section>
 
@@ -102,8 +102,8 @@ export default function PremiumPage() {
       <div className="prose-dex mt-10">
         <h2>How it works</h2>
         <p>
-          Sign in on {SITE_NAME} with an emailed link (no password), pick monthly or yearly, and start the 14-day trial through Stripe&rsquo;s secure
-          checkout. You are not charged until day 15. {PREMIUM_PRICE_LINE}.
+          Sign in on {SITE_NAME} with an emailed link (no password), pick monthly or yearly, and subscribe through Stripe&rsquo;s secure
+          checkout. {PREMIUM_PRICE_LINE}.
         </p>
         <h2>Questions</h2>
         {/* Folded (owner, 2026-11-24: "I hate text heavy pages"): each answer is
