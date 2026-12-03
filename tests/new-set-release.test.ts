@@ -36,8 +36,8 @@ test("a set already listed, one still unlisted, and a released set never ask for
 test("the morning import releases on a new set's first listing, and only through the step's output", () => {
   const yml = fs.readFileSync(".github/workflows/sealed-import.yml", "utf8");
   assert.match(yml, /id: newset[\s\S]*run: npx tsx scripts\/new-set-release\.ts/);
-  // Since 2026-12-03 every run releases (the data gate keeps it to one build per import), so a new set's pre-orders always ship.
-  assert.match(yml, /^\s+RELEASE: release$/m);
+  // Since 2026-12-03 every run's prices (a new set's pre-orders included) go live without a release (src/lib/public-data/live.ts).
+  assert.match(yml, /run: bash scripts\/publish-live-data\.sh/);
   // The step runs before the publish that reads its output.
   assert.ok(yml.indexOf("id: newset") < yml.indexOf("name: Publish it to main"));
 });

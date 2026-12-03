@@ -4,6 +4,7 @@
 import { isPublicModel, type ModelName } from "./models";
 import { runPublicQuery } from "./engine";
 import { publicDataSource } from "./store";
+import { ensureLiveData } from "./live";
 import { isNeonUnavailable, markNeonDown, neonMarkedDown, publicDataMode } from "./mode";
 
 const READS = new Set(["findMany", "findFirst", "findUnique", "count", "aggregate", "groupBy"]);
@@ -36,6 +37,7 @@ function fromFiles(model: ModelName, operation: string, args: unknown): unknown 
 export async function routeQuery<T>(model: string | undefined, operation: string, args: unknown, query: (args: unknown) => Promise<T>): Promise<T> {
   const mode = publicDataMode();
   if (mode === "db" || !model || !isPublicModel(model) || !READS.has(operation)) return query(args);
+  await ensureLiveData();
   if (mode === "files" || neonMarkedDown()) {
     const served = fromFiles(model, operation, args);
     if (served !== NOT_SERVED) return served as T;
@@ -59,6 +61,7 @@ export async function routeQuery<T>(model: string | undefined, operation: string
 export async function routeRaw<T>(fromFilesImpl: () => T, fromNeon: () => Promise<T>): Promise<T> {
   const mode = publicDataMode();
   if (mode === "db") return fromNeon();
+  await ensureLiveData();
   const viaFiles = (): T | typeof NOT_SERVED => {
     try {
       return fromFilesImpl();

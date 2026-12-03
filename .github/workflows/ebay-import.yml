@@ -69,7 +69,7 @@ on:
   schedule:
     - cron: "37 8 * * *"
     # The evening refresh (owner, 2026-12-03): the same 1,500-a-day share split 1,050 morning + 450 evening, so the listings
-    # buyers see are at most ~12 h old. Finishes before the 20:47 sealed import, whose release ships it.
+    # buyers see are at most ~12 h old. Live on the site minutes after the run ("Publish it live"), no release needed.
     - cron: "37 19 * * *"
   workflow_dispatch:
     inputs:
@@ -206,3 +206,13 @@ jobs:
       - name: Publish it to main
         if: steps.secrets.outputs.run == 'true' && inputs.dry_run != true && inputs.probe != true
         run: bash scripts/publish-public-data.sh "ebay-import.yml run ${{ github.run_id }}"
+
+      # Live without a release (owner, 2026-12-03; src/lib/public-data/live.ts): the same files go to the live-data branch and the
+      # running site loads them and purges its cached pages. Never fails the run: the next release ships them anyway.
+      - name: Publish it live
+        if: steps.secrets.outputs.run == 'true' && inputs.dry_run != true && inputs.probe != true
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://mtgcompare.app' }}
+        run: bash scripts/publish-live-data.sh
