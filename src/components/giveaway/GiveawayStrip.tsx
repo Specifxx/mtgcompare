@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { GIVEAWAY as G, BONUS_POINTS, CHECKIN_POINTS, ENTRY_POINTS, REFERRAL_POINTS, giveawayState } from "@/lib/giveaway";
+import { currentGiveaway, BONUS_POINTS, CHECKIN_POINTS, ENTRY_POINTS, REFERRAL_POINTS, giveawayState, closesShort } from "@/lib/giveaway";
 import { readStored } from "@/lib/premium-member";
 import { giveawayCall } from "./GiveawayEnter";
 import type { Me } from "./GiveawayPanel";
@@ -50,6 +50,7 @@ function gtag(name: string, params: Record<string, unknown>) {
 const SIGN_IN_POINTS = ENTRY_POINTS + BONUS_POINTS; // 50: entering plus the free bonus, the "sign in for 50 points" of the rules page
 
 export function GiveawayStrip({ surface, fallback = null, className = "" }: { surface: "home" | "product"; fallback?: ReactNode; className?: string }) {
+  const G = currentGiveaway();
   const [me, setMe] = useState<Me | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -134,7 +135,7 @@ export function GiveawayStrip({ surface, fallback = null, className = "" }: { su
       <div className="flex items-start gap-3 sm:gap-4">
         {art}
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-strong">Free giveaway · worldwide · closes 14 Dec</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-strong">Free giveaway · worldwide · closes {closesShort()}</p>
           <p className="font-display text-lg font-bold leading-snug">
             <a href={`/giveaway?${utm}`} className="hover:underline">
               {G.title}

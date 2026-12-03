@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { GiveawayPanel, type Me, type PanelApi } from "./GiveawayPanel";
-import { GIVEAWAY_SERVICE, giveawayState } from "@/lib/giveaway";
+import { GIVEAWAY_SERVICE, giveawayState, closesLine } from "@/lib/giveaway";
 import { readStored, writeStored } from "@/lib/premium-member";
 
 // This site's adapter for the entry panel. The account is the visitor's RiftCompare account, held here as the premium-session
@@ -68,7 +68,7 @@ export function GiveawayEnter({ discordUrl }: { discordUrl?: string }) {
   return (
     <GiveawayPanel
       api={api}
-      closesText="14 Dec, 11:59 pm Sydney"
+      closesText={closesLine()}
       premiumHref="/premium"
       signIn={
         <a rel="nofollow" href="/account?src=giveaway&next=%2Fgiveaway" className="btn-primary inline-flex">
