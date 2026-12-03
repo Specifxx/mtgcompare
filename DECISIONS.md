@@ -3419,3 +3419,15 @@ Thoughtseize (Time Spiral Remastered, 233864). A swap is one edit here and one i
 ## 2026-12-03: The Premium trial copy is gone (owner)
 
 Owner, 3 Dec: the Premium card trial converted badly and the free week / 3-day pass already give a taste, so it is off network-wide. RiftCompare's checkout (which this site's Premium panel opens) now charges the plan at once (TCGEmpire, `PREMIUM_TRIAL_DAYS` = 0), so every "14 days free", "Start free trial" and "not charged until day 15" line here is replaced by plain Premium copy (US$4.99 a month or US$39.99 a year, cancel any time). Trials already running are unchanged. Merge with the TCGEmpire change so the copy and the checkout agree.
+
+## 2026-12-03: Advanced filters are Premium (owner), visible and padlocked
+
+Owner: make the advanced filters users asked for Premium on every site so people have a reason to buy. On the list pages' bar (`GridControls.tsx`) three things are Premium's: the **% under market** sort, new **10%+ / 20%+ under market** floors, and **Save this view** (up to 8 filter hashes per page, kept in this browser). Rules, all pinned by `tests/feature-lock.test.ts`:
+
+- **Visible, never hidden.** A free or signed-out visitor sees each control with a padlock; pressing it opens an in-place prompt (`LockedHint`: what it is, US$4.99 a month or US$39.99 a year, "See Premium" or "Sign in or get Premium"). It shows only after a press: no page-load popup, never while typing.
+- **Enforced in the effect, not by hiding.** The sort and the floor are ignored unless the browser's membership (`usePremium`) says member, so a shared link with `#sort=under` or `#under=20` does nothing for a free visitor, and works for a member the moment the membership resolves.
+- **Free and unchanged:** the cheapest price, every price row and the "% under" figure on a tile, price both ways, newest, most stores, in stock, set, year, price band and the name filter. The membership entitlement is RiftCompare's (US$4.99, 14-day trial path unchanged); the price is not touched.
+- **Measured per feature:** `premium_locked_click {feature, signed_in}`; /premium carries the feature (remembered for the tab) in `premium_view`, `premium_trial_click`, `premium_checkout_open`; a visitor who must sign in first carries it as the sign-in `src` so RiftCompare stamps the new account `sister:<site>:<feature>`. Feature names are `under_market` and `saved_views`.
+- /premium and its page copy list both features.
+
+Ported to this site's grid bar (`GridControls.tsx`): the "% under median" sort, 10%+ / 20%+ under-median floors and saved views (sort, filters and floor kept as JSON). Not gated (free users rely on them to find the cheapest price): every basic sort and filter above.

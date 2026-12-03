@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 const TILES: { icon: string; title: string; body: string; free?: boolean }[] = [
   { icon: "▦", title: "Your collection, valued daily", body: "Tap I own this on any card (normal, foil or etched) or sealed product. Premium keeps a year of value history and exports it to a spreadsheet.", free: false },
   { icon: "🔔", title: "200 price alerts", body: "An email when a box drops to your price or a sold-out product is back. Free accounts get 25; Premium gets 200 and sets each with one tap." },
+  { icon: "%", title: "Advanced filters", body: "On every product list: only products priced 10% or 20% or more under the market median, and the % under median sort. Free visitors see these controls with a padlock." },
+  { icon: "★", title: "Saved views", body: "Keep your favourite filter and sort combinations on a list, one tap away (saved in this browser)." },
   { icon: "👁", title: "A watch list", body: "Every alert you've set in one place, with today's lowest in-stock price beside it and a button to stop each." },
   { icon: "⇄", title: "One account, all our sites", body: "The same sign-in and membership work across all our price comparison sites." },
   { icon: "↗", title: "Rising and falling cards", body: "The cards whose TCGplayer price moved most today and this week. Free for everyone, members included.", free: true },
@@ -29,6 +31,8 @@ const ROWS: [string, string, string][] = [
   ["Rising and falling cards", "✓", "✓"],
   ["Back-in-stock emails", "✓", "✓ one tap"],
   ["Price alerts", "25", "200"],
+  ["Advanced filters: % under median sort and 10% / 20% floors", "Padlocked", "✓"],
+  ["Saved views", "Padlocked", "✓"],
   ["Collection value history", "Since your last look", "A year, with a chart"],
   ["Collection spreadsheet export", "—", "✓"],
   ["Watch list", "—", "✓"],

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, untilLine, writeStored } from "@/lib/premium-member";
 import { usePremium } from "./usePremium";
+import { lockedFrom } from "@/lib/feature-lock";
 import { PassOffers } from "./PassOffers";
 
 type Plan = "monthly" | "annual";
@@ -15,6 +16,8 @@ const PLANS: Record<Plan, { price: string; per: string; note: string }> = {
 const FEATURES = [
   "A year of collection value history, and your collection as a spreadsheet",
   "Up to 200 price alerts (free: 25) and one-tap back-in-stock alerts",
+  "Advanced filters on every product list: only products 10% or 20% or more under the median, and the % under median sort",
+  "Saved views: keep your favourite filters one tap away",
   "Your watch list with today's lowest price",
   "One account across all our price comparison sites",
 ];
@@ -49,14 +52,14 @@ export function PremiumPanel() {
   }, []);
 
   useEffect(() => {
-    if (v.status !== "loading") trackPremium("premium_view", { state: v.status });
+    if (v.status !== "loading") trackPremium("premium_view", { state: v.status, feature: lockedFrom() });
     // once per page view, when the membership state is known
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.status === "loading"]);
 
   async function trial() {
     const cur = readStored();
-    trackPremium("premium_trial_click", { plan, signed_in: !!cur });
+    trackPremium("premium_trial_click", { plan, signed_in: !!cur, feature: lockedFrom() });
     if (!cur) {
       location.href = `/account?next=${encodeURIComponent(`/premium?plan=${plan}`)}`;
       return;
@@ -65,7 +68,7 @@ export function PremiumPanel() {
     setNote("");
     const r = await startCheckout(cur.t, plan);
     if ("url" in r) {
-      trackPremium("premium_checkout_open", { plan });
+      trackPremium("premium_checkout_open", { plan, feature: lockedFrom() });
       location.href = r.url;
       return;
     }
