@@ -14,6 +14,7 @@
 // passes its own button class. The same file is copied into every site.
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
+import { xpSignup } from "@/components/Xp";
 
 export const ALERT_SERVICE = "https://riftcompare.com/api/sister-alerts";
 export const ALERT_PRIVACY = "/privacy";
@@ -90,6 +91,7 @@ export function PriceAlertForm({
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
       if (r.ok && j.ok) {
         track("alert_created", { region, weekly, prominent });
+        xpSignup();
         onCreated?.();
       }
       setState(r.ok && j.ok ? { status: "done", confirm: j.status !== "active", weekly } : { status: "error", message: j.error || "Couldn't save your alert. Please try again." });

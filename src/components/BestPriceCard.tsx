@@ -42,7 +42,7 @@ export interface BestStore {
   rel: string;
   sponsored: boolean;
   retailer: string;
-  button: string;
+  button: ReactNode;
   /** When the store's price was last read (ISO): "checked 3 hours ago" under the price. */
   checked?: string;
 }
