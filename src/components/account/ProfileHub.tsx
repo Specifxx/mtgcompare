@@ -205,7 +205,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
           label="Premium"
           tone={member ? "gold" : "plain"}
           value={member ? "Active" : "Free plan"}
-          sub={member ? "Billing and perks" : "Try it 14 days free"}
+          sub={member ? "Billing and perks" : "Plans from US$4.99 a month"}
         />
       </div>
 
@@ -269,10 +269,10 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
 
       {!member && (
         <a href="/premium" onClick={() => trackPremium("profile_premium_click", {})} className="signin-panel mt-4 block rounded-2xl p-5 text-white sm:p-6">
-          <span className="block text-xs font-bold uppercase tracking-widest text-amber-200">★ Premium · 14 days free</span>
+          <span className="block text-xs font-bold uppercase tracking-widest text-amber-200">★ Premium</span>
           <span className="mt-1 block font-display text-lg font-bold">More alerts, a year of collection history</span>
           <span className="mt-1 block text-sm text-white/85">{PREMIUM_PRICE_LINE}. Comparing prices stays free for everyone.</span>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">Start the free trial <ChevronArt className="h-4 w-4" /></span>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">See Premium <ChevronArt className="h-4 w-4" /></span>
         </a>
       )}
 

@@ -71,7 +71,7 @@ function CollectionSignIn() {
         <strong>Sign in to start your collection.</strong> Add every card and box you own with <em>I own this</em>, and see what it is worth
         today and how much it has moved since you added it.
       </p>
-      <p className="ce-vault-muted">A free account, no password: Google or an emailed link. Premium adds a year of value history and a spreadsheet export, 14 days free.</p>
+      <p className="ce-vault-muted">A free account, no password: Google or an emailed link. Premium adds a year of value history and a spreadsheet export.</p>
       <a className="ce-vault-btn" href="/account?src=collection&next=/collection">
         Sign in or create a free account
       </a>
