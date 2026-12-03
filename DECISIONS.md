@@ -3511,6 +3511,13 @@ runs fewer, bolder tests, the same code on DexCompare, MTG Compare and TCG Price
 - t1 (retention): the weekly price-drops email box (`WeeklyDropsBox`, placement "product") under the price table, vs none. Goals:
   sign-ups per visit, then `back` / `first`, read 2 Jan. The 2026-11-12 rule "never on a product page" is suspended for this arm only.
 
+## 2026-12-04: The "which tool next?" box is removed: one vote in two weeks
+
+The ToolInterest demand test (2026-11-18) was read on 4 Dec from Vercel Web Analytics, 19 Nov to 2 Dec: one `tool_interest` vote
+(set tracker) on MTG's product pages in two weeks, against 1,698 buy clickers in the same window, and none on TCG Prices. Every
+tool is far under the go rule of 5 taps per 1,000 product viewers, so nothing is built from it. The box, its `tool_interest`
+event and the Collector pulse's wait for it are removed; the pulse now shows to everyone.
+
 
 ## 2026-12-03: Ad placements that get no clicks are switched off (owner)
 

@@ -33,7 +33,6 @@ import { PriceAlert } from "@/components/premium/PriceAlert";
 import { AfterBuyAlert } from "@/components/AfterBuyAlert";
 import { CollectorPulse } from "@/components/CollectorPulse";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
-import { ToolInterest } from "@/components/ToolInterest";
 import { RestockAlert } from "@/components/premium/RestockAlert";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -780,10 +779,7 @@ export default async function ProductPage({ params }: { params: { region: string
           buttonClassName="btn-ghost min-h-10"
           stores={p.offers.filter((o) => !o.marketplace).map((o) => ({ name: o.storeName, price: money(o.priceCents, r.market) }))}
         />
-        {/* Which RiftCompare tool to build here next: a one-tap demand test under the table, never by a price or in the quick view (2026-11-18). */}
-        <ToolInterest page="product" className="mt-6" />
-        {/* Collector pulse (2026-11-26, community plan): buying / holding / skipping, the split shown from 10 answers. Shows only once
-            ToolInterest is answered until 5 Dec, so a visit meets one question at most. */}
+        {/* Collector pulse (2026-11-26, community plan): buying / holding / skipping, the split shown from 10 answers. */}
         <CollectorPulse productId={p.id} productName={p.name} className="mt-6" />
         {/* The giveaway (owner, 2026-11-26): inline under the table, never beside a buy button or above a price; nothing at all once it closes. */}
         <GiveawayStrip surface="product" className="mt-6" />
