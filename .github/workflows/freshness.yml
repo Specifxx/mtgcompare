@@ -1,0 +1,96 @@
+name: MTG Compare price freshness
+
+# Owner, 2026-12-03: "39h and 28h ago is unacceptable" on the flagships. Every two hours this reads what PRODUCTION serves (the
+# commit of the last successful Production deployment, which Vercel writes to GitHub's deployments) and the data inside it:
+#   - store/TCGplayer data (data/public/meta.json generatedAt) over 10 hours old while main holds newer data: it lands an empty
+#     data release ("MTG Compare data: re-release … [deploy]"; the build gate builds a data release whenever production's data is
+#     4+ hours older) and, over 14 hours, goes red so GitHub emails the owner;
+#   - main's own snapshot over 10 hours old (the import did not run: GitHub starts scheduled runs late or drops them): it starts the
+#     sealed import and goes red;
+#   - the last successful eBay import over 14 hours old (two runs a day): it starts it and goes red.
+# Reads git and the Actions/deployments API only; no database, no Vercel call, no secret.
+
+on:
+  schedule:
+    - cron: "53 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  deployments: read
+
+concurrency:
+  group: mtgcompare-freshness
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 400
+      - name: Data, release and eBay age
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          bad=0
+          busy() { local w st n; for w in "$@"; do for st in in_progress queued; do n=$(gh run list -w "$w" -s "$st" --json databaseId -q 'length'); [ "$n" != "0" ] && return 0; done; done; return 1; }
+          gen_of() { git show "$1:data/public/meta.json" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).generatedAt)}catch(e){console.log("")}})'; }
+          hours_since() { [ -n "$1" ] && echo $(( (now - $(date -u -d "$1" +%s)) / 3600 )) || echo 999; }
+
+          data_h=$(hours_since "$(gen_of HEAD)")
+          echo "main's snapshot: ${data_h}h old" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$data_h" -ge 10 ]; then
+            busy sealed-import.yml || { gh workflow run sealed-import.yml; echo "Started the sealed import."; }
+            echo "::error::MTG Compare's price snapshot on main is ${data_h} hours old (over 10)."
+            bad=1
+          fi
+
+          ebay_done=$(gh run list -w ebay-import.yml -s success -L 1 --json updatedAt -q '.[0].updatedAt // empty')
+          ebay_h=$(hours_since "$ebay_done")
+          echo "last successful eBay import: ${ebay_h}h ago" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$ebay_h" -ge 14 ]; then
+            busy ebay-import.yml || { gh workflow run ebay-import.yml; echo "Started the eBay import."; }
+            echo "::error::MTG Compare's eBay listings were last imported ${ebay_h} hours ago (over 14)."
+            bad=1
+          fi
+
+          live_sha=""
+          for d in $(gh api "repos/${GITHUB_REPOSITORY}/deployments?environment=Production&per_page=15" -q '.[].id'); do
+            st=$(gh api "repos/${GITHUB_REPOSITORY}/deployments/$d/statuses?per_page=1" -q '.[0].state // ""')
+            if [ "$st" = "success" ]; then live_sha=$(gh api "repos/${GITHUB_REPOSITORY}/deployments/$d" -q .sha); break; fi
+          done
+          if [ -z "$live_sha" ]; then
+            echo "::warning::Could not read production's deployment from GitHub; served-data check skipped."
+            exit $bad
+          fi
+          git cat-file -e "${live_sha}^{commit}" 2>/dev/null || git fetch -q --depth=400 origin main
+          live_h=$(hours_since "$(gen_of "$live_sha")")
+          live_ebay=$(git log -n 400 --format='%ct %s' "$live_sha" | grep -F 'ebay-import.yml' | head -1 | cut -d' ' -f1 || true)
+          live_ebay_h=$([ -n "$live_ebay" ] && echo $(( (now - live_ebay) / 3600 )) || echo 999)
+          echo "production (${live_sha:0:7}) serves data ${live_h}h old, eBay ${live_ebay_h}h old" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$live_h" -ge 10 ] && [ "$data_h" -lt "$live_h" ]; then
+            if busy sealed-import.yml ebay-import.yml; then
+              echo "An import is running or queued; its own release will ship the data."
+            else
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git fetch -q origin main && git checkout -q -B main origin/main
+              git commit -q --allow-empty -m "MTG Compare data: re-release, production served ${live_h}h-old data (freshness.yml run ${GITHUB_RUN_ID}) [deploy]"
+              git push -q origin main && echo "Landed a data re-release."
+            fi
+          fi
+          if [ "$live_h" -ge 14 ]; then
+            echo "::error::MTG Compare's live site serves prices ${live_h} hours old (over 14): check the build gate and Vercel."
+            bad=1
+          fi
+          if [ "$live_ebay_h" -ge 16 ]; then
+            echo "::error::MTG Compare's live site serves eBay listings ${live_ebay_h} hours old (over 16)."
+            bad=1
+          fi
+          exit $bad

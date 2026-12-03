@@ -25,9 +25,12 @@ on:
     branches: [main]
     paths: ["prisma/schema.prisma"]
   schedule:
-    # 20:47 UTC ≈ early morning in Australia/NZ; 08:47 UTC ≈ Europe's morning.
+    # Every six hours since 2026-12-03 (owner: prices a day old on a flagship are unacceptable). Every run's data commit is a
+    # release; the build gate builds it whenever production's data is 4+ hours older (scripts/vercel-ignore-build.sh).
     - cron: "47 20 * * *"
+    - cron: "47 2 * * *"
     - cron: "47 8 * * *"
+    - cron: "47 14 * * *"
   workflow_dispatch:
     inputs:
       # Store keys and markets; "tcgplayer" (or "US") includes TCGplayer.
@@ -194,5 +197,6 @@ jobs:
         # newer whole-database snapshot anyway. Every release empties Vercel's CDN; the 08:47 read still feeds the alerts.
         # The morning run also releases when it read a new set's first pre-orders (the step above).
         env:
-          RELEASE: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 20 * * *' || steps.newset.outputs.release == 'release') && 'release' || '' }}
+          # Every run releases since 2026-12-03 (owner): the data gate keeps it to one build per import.
+          RELEASE: release
         run: bash scripts/publish-public-data.sh "sealed-import.yml run ${{ github.run_id }}" $RELEASE

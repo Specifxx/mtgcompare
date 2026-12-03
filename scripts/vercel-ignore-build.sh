@@ -110,6 +110,43 @@ recent_production_build() {
   now="${NOW_EPOCH:-$(date +%s)}"
   [ $(( now - prev_ts )) -lt $(( gap_hours * 3600 )) ]
 }
+# ── A DATA RELEASE IS NEVER HELD BACK BY A CODE RELEASE (2026-12-03) ─────────
+# The import's data commit ("MTG Compare data: … [deploy]") used to share the 12-hour gap with code
+# releases, so [owner-now] code releases (10:18 UTC on 3 Dec) kept every data release out (the same failure
+# DexCompare had: eBay rows 39 h old and TCGplayer prices 28 h old although both imports had run). Now a data commit is judged by the DATA
+# production holds: it builds when the newest data commit inside the last production deployment
+# (VERCEL_GIT_PREVIOUS_SHA) is at least DATA_MIN_GAP_HOURS older than this one. That bounds data builds
+# to one per import (the import runs every six hours), whatever code shipped in between. Fail open: an
+# unreadable previous deployment builds.
+DATA_SUBJECT_RE='^MTG Compare data: '
+DATA_MIN_GAP_HOURS="${DATA_MIN_GAP_HOURS:-4}"
+newest_data_ct() {
+  git log -n 400 --format='%ct%x09%s' "$1" 2>/dev/null | awk -F'\t' -v re="$DATA_SUBJECT_RE" '$2 ~ re { print $1; exit }'
+}
+if printf '%s' "$subject" | grep -qE -- "$DATA_SUBJECT_RE" && printf '%s' "$subject" | grep -qiF -- "$DEPLOY_MARKER"; then
+  prev="${VERCEL_GIT_PREVIOUS_SHA:-}"
+  if [ -z "$prev" ]; then
+    echo "[vercel-ignore-build] $label: data release, and no previous production deployment is known — building."
+    exit 1
+  fi
+  if ! git cat-file -e "${prev}^{commit}" 2>/dev/null || [ -z "$(newest_data_ct "$prev")" ]; then
+    GIT_TERMINAL_PROMPT=0 timeout 30 git fetch --quiet --deepen=400 origin >/dev/null 2>&1 || true
+  fi
+  live_ct="$(newest_data_ct "$prev")"
+  head_ct="$(git show -s --format=%ct HEAD 2>/dev/null || true)"
+  if [ -z "$live_ct" ] || [ -z "$head_ct" ]; then
+    echo "[vercel-ignore-build] $label: data release; the live deployment's data age could not be read — building, to fail open."
+    exit 1
+  fi
+  age_h=$(( (head_ct - live_ct) / 3600 ))
+  if [ $(( head_ct - live_ct )) -ge $(( DATA_MIN_GAP_HOURS * 3600 )) ]; then
+    echo "[vercel-ignore-build] $label: data release; production's data is ${age_h}h older than this commit — building."
+    exit 1
+  fi
+  echo "[vercel-ignore-build] $label: data release, but production's data is only ${age_h}h older (under ${DATA_MIN_GAP_HOURS}h) — skipping."
+  exit 0
+fi
+
 if [ "$env" != "preview" ] && [ "$env" != "development" ] \
   && printf '%s' "$subject" | grep -qiF -- '[deploy]' && recent_production_build; then
   echo "[vercel-ignore-build] [deploy] in the subject, but production last built too recently (${VERCEL_GIT_PREVIOUS_SHA:0:7}) — skipping; it rides the next release. (Gap: ${MIN_GAP_HOURS}h, or ${URGENT_MIN_GAP_HOURS}h with [urgent] in the subject.)"

@@ -68,6 +68,9 @@ name: MTG Compare eBay import
 on:
   schedule:
     - cron: "37 8 * * *"
+    # The evening refresh (owner, 2026-12-03): the same 1,500-a-day share split 1,050 morning + 450 evening, so the listings
+    # buyers see are at most ~12 h old. Finishes before the 20:47 sealed import, whose release ships it.
+    - cron: "37 19 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -178,8 +181,8 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_DAILY_CAP: ${{ vars.EBAY_DAILY_CAP || '1500' }}
-          EBAY_RUN_CAP: ${{ vars.EBAY_RUN_CAP || '1500' }}
-          EBAY_SWEEP_CALLS: ${{ vars.EBAY_SWEEP_CALLS || '1200' }}
+          EBAY_RUN_CAP: ${{ github.event.schedule == '37 19 * * *' && '450' || vars.EBAY_RUN_CAP || '1050' }}
+          EBAY_SWEEP_CALLS: ${{ github.event.schedule == '37 19 * * *' && '330' || vars.EBAY_SWEEP_CALLS || '850' }}
           EBAY_ITEM_CALLS: ${{ vars.EBAY_ITEM_CALLS || '40' }}
           EBAY_LISTING_MAX_AGE_HOURS: ${{ vars.EBAY_LISTING_MAX_AGE_HOURS }}
           ONLY: ${{ inputs.only }}
