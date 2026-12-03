@@ -4,18 +4,15 @@
 // table: what is this visitor doing with the product today, buying, holding or skipping? Answers are stored by RiftCompare's
 // /api/sentiment (no sign-in, no address kept, voter is a keyed hash there), and once 10 people answered the box shows the split,
 // which the weekly market posts quote. Never a pop-up, never beside a price or a buy button, never in the quick view, and it never
-// orders anything. UX guard (owner, 2026-11-23: one question a visit): until ToolInterest's test ends (read 4 Dec) the box shows
-// only to a visitor who already answered that one. If RiftCompare can't be reached the box is simply not drawn.
+// orders anything. It was held back until ToolInterest's test ended (one question a visit); that box is gone since 2026-12-04, so it
+// shows to everyone. If RiftCompare can't be reached the box is simply not drawn.
 import { useEffect, useState, type CSSProperties } from "react";
 import { track } from "@/lib/track";
 import { readStored } from "@/lib/premium-member";
-import { TOOL_INTEREST_KEY } from "./ToolInterest";
 
 export const PULSE_API = "https://riftcompare.com/api/sentiment";
 export const PULSE_SITE = "mtg";
 export const PULSE_MIN = 10;
-/** The day ToolInterest's demand test is read; from then the pulse shows to everyone. */
-export const PULSE_OPEN_TO_ALL = Date.UTC(2026, 11, 5);
 const MINE_KEY = "pulse:";
 
 export const CHOICES = [
@@ -55,15 +52,12 @@ export function CollectorPulse({ productId, productName, className }: { productI
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let answeredOther = false;
     try {
-      answeredOther = window.localStorage.getItem(TOOL_INTEREST_KEY) != null;
       const m = window.localStorage.getItem(MINE_KEY + productId);
       if (m === "buy" || m === "hold" || m === "skip") setMine(m);
     } catch {
       /* private mode: no memory, still one answer per visitor on the server */
     }
-    if (!answeredOther && Date.now() < PULSE_OPEN_TO_ALL) return;
     let live = true;
     fetch(`${PULSE_API}?site=${PULSE_SITE}&ids=${encodeURIComponent(productId)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
