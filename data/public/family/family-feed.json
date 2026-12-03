@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-02T16:41:25.114Z",
+ "generatedAt": "2026-12-03T10:58:35.615Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2999,
+   "currency": "USD",
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5995,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3499,
@@ -254,29 +268,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "War of the Spark Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/war-of-the-spark-draft-booster-pack",
-   "cents": 499,
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 2399,
    "currency": "USD",
-   "store": "PunkOuter Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/185677_in_1000x1000.jpg",
-   "refCents": 974,
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 3999,
    "refLabel": "median store price",
-   "savingPct": 49
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Lorwyn Eclipsed 60-Card Theme Deck - Pirates",
-   "url": "https://mtgcompare.app/us/p/lorwyn-eclipsed-60-card-theme-deck-pirates",
-   "cents": 1405,
-   "currency": "USD",
-   "store": "Gamelandia",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/656330_in_1000x1000.jpg",
-   "refCents": 2300,
-   "refLabel": "median store price",
-   "savingPct": 39
+   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -372,7 +372,7 @@
    "currency": "CAD",
    "store": "Collect-Edition",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/255912_in_1000x1000.jpg",
-   "refCents": 1599,
+   "refCents": 1600,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -424,9 +424,9 @@
    "region": "CA",
    "title": "The Hobbit Scene Box - Treasures of Smaug",
    "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-treasures-of-smaug",
-   "cents": 5999,
+   "cents": 5995,
    "currency": "CAD",
-   "store": "Danireon Cards & Games",
+   "store": "Shopverse",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692969_in_1000x1000.jpg",
    "refCents": 10750,
    "refLabel": "median store price",
@@ -520,15 +520,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Avatar: The Last Airbender - Scene Box (The Black Sun Invasion)",
-   "url": "https://mtgcompare.app/eu/p/avatar-the-last-airbender-scene-box-the-black-sun-invasion",
-   "cents": 2290,
+   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
+   "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
+   "cents": 8499,
    "currency": "EUR",
-   "store": "La Gilda di Busto",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648713_in_1000x1000.jpg",
-   "refCents": 4390,
+   "store": "Gamers Academy",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
+   "refCents": 16143,
    "refLabel": "median store price",
-   "savingPct": 48
+   "savingPct": 47
   },
   {
    "kind": "deal",
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13500,
+   "cents": 13550,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 36
+   "savingPct": 35
   },
   {
    "kind": "deal",
