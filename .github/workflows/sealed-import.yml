@@ -25,8 +25,8 @@ on:
     branches: [main]
     paths: ["prisma/schema.prisma"]
   schedule:
-    # Every six hours since 2026-12-03 (owner: prices a day old on a flagship are unacceptable). Every run's data commit is a
-    # release; the build gate builds it whenever production's data is 4+ hours older (scripts/vercel-ignore-build.sh).
+    # Every six hours since 2026-12-03 (owner: prices a day old on a flagship are unacceptable). Every run's prices go live
+    # without a build ("Publish it live"); only the 20:47 run's data commit is a release.
     - cron: "47 20 * * *"
     - cron: "47 2 * * *"
     - cron: "47 8 * * *"
@@ -197,6 +197,18 @@ jobs:
         # newer whole-database snapshot anyway. Every release empties Vercel's CDN; the 08:47 read still feeds the alerts.
         # The morning run also releases when it read a new set's first pre-orders (the step above).
         env:
-          # Every run releases since 2026-12-03 (owner): the data gate keeps it to one build per import.
-          RELEASE: release
+          # Prices go live without a release since 2026-12-03 (owner; the next step). ONE build a day stays: the 20:47 UTC run,
+          # a manual run and the schema sync, so the code, the bundled fallback snapshot and the build's Amazon prices
+          # (24 hours at most) stay current. The other three runs commit without the marker.
+          RELEASE: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 20 * * *') && 'release' || '' }}
         run: bash scripts/publish-public-data.sh "sealed-import.yml run ${{ github.run_id }}" $RELEASE
+
+      # Live without a release (owner, 2026-12-03; src/lib/public-data/live.ts): the same files go to the live-data branch and the
+      # running site loads them and purges its cached pages, within about ten minutes of the export. Never fails the run.
+      - name: Publish it live
+        if: steps.db.outputs.found == 'true'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://mtgcompare.app' }}
+        run: bash scripts/publish-live-data.sh

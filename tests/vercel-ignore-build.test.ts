@@ -111,10 +111,10 @@ test("the sealed import's data commit carries the marker; the eBay import's does
   assert.match(pub, /\[ "\$\{2:-\}" = "release" \] && MARK=" \[deploy\]"/);
   assert.match(pub, /git commit -q -m "MTG Compare data: [^"]*\$MARK"/);
   const wf = (f: string) => readFileSync(join(ROOT, ".github/workflows", f), "utf8");
-  // Every sealed import releases since 2026-12-03 (owner: day-old prices on a flagship are unacceptable); the data gate builds one
-  // per import, whatever code shipped in between.
+  // Every sealed import's prices go live without a release since 2026-12-03 (src/lib/public-data/live.ts); the 20:47 UTC run, a
+  // manual run and the schema sync still release once a day (code, the bundled snapshot, Amazon prices).
   const sealed = wf("sealed-import.yml");
-  assert.match(sealed, /^\s+RELEASE: release$/m);
+  assert.match(sealed, /RELEASE: \$\{\{ \(github\.event_name != 'schedule' \|\| github\.event\.schedule == '47 20 \* \* \*'\) && 'release' \|\| '' \}\}/);
   for (const h of [2, 8, 14, 20]) assert.match(sealed, new RegExp(`cron: "47 ${h} \\* \\* \\*"`));
   assert.match(sealed, /publish-public-data\.sh "[^"]*" \$RELEASE/);
   assert.doesNotMatch(wf("ebay-import.yml"), /publish-public-data\.sh "[^"]*" release/);

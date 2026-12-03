@@ -18,9 +18,24 @@ import type { ModelName } from "./models";
 
 export const PUBLIC_DATA_FORMAT = 1;
 
-/** data/public/ under the app, or PUBLIC_DATA_DIR (tests and the exporter point it elsewhere). Read per call. */
+/** The data/public/ the deployment bundled (its build's snapshot). */
+export function bundledDataDir(): string {
+  return path.join(process.cwd(), "data", "public");
+}
+
+const live = globalThis as unknown as { __publicDataLiveDir?: string };
+
+/** Point every public read at a newer snapshot downloaded at run time (live.ts), or back at the bundle (undefined). */
+export function setLiveDataDir(dir: string | undefined): void {
+  live.__publicDataLiveDir = dir;
+}
+
+/**
+ * Where public reads come from, read per call: PUBLIC_DATA_DIR (tests and the exporter), else the newest snapshot live.ts
+ * downloaded from the live-data branch since this instance started, else the bundled data/public/.
+ */
 export function publicDataDir(): string {
-  return process.env.PUBLIC_DATA_DIR || path.join(process.cwd(), "data", "public");
+  return process.env.PUBLIC_DATA_DIR || live.__publicDataLiveDir || bundledDataDir();
 }
 
 export const META_FILE = "meta.json";

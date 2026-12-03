@@ -3442,3 +3442,33 @@ to /us/sealed, which answers none of those searches, so Google keeps the old URL
 first, then a printing with no bracketed treatment, then the cheapest priced one (the ordinary printing, not a Masterpiece); a double-faced card also by its front face; with no such printing, the noindex card search for its words. Only `/cards/name/<one segment>`
 reaches the route: every other `/cards/...` URL still 301s to sealed (`next.config.js`, pinned in `tests/cards.test.ts`). An old URL
 never 404s, and no new URL is created.
+
+## 2026-12-03: Prices go live without a release (owner)
+
+Owner, 3 Dec: "is it possible to make it dynamic and not have a release that causes the prices to update". Until now an import's
+prices reached the site only when its data commit built (the pages read the files the build bundled). Release gates kept skipping
+those builds and live prices ran 20 to 47 hours old on most sites.
+
+**How it works now** (`src/lib/public-data/live.ts`, OP Compare's snapshot-branch model applied to our file engine):
+
+- Every import still exports `data/public/` and commits it to `main`, and `scripts/publish-live-data.sh` also force-pushes the same
+  files, gzipped (about 5 MB), to the `live-data` branch as ONE orphan commit: `manifest.json` plus `snap/<stamp>/<file>.gz`. A new
+  stamp per snapshot, so a reader never mixes two snapshots and GitHub's raw CDN never serves an old copy of a new path.
+- A running instance reads the manifest at most every two minutes, from `routeQuery`/`routeRaw` (every public read awaits it). A
+  newer snapshot is downloaded into `/tmp`, checked (meta.json parses, same format, same generatedAt as the manifest) and swapped in
+  through `publicDataDir()`, which the file source, the price history and the TCGplayer readers all follow. Any failure keeps the
+  snapshot already served. On by default on Vercel; `LIVE_DATA=off` (a Vercel variable) turns it off.
+- Pages stay in the CDN for a day, now tagged `prices` (`Vercel-Cache-Tag`, `next.config.js`). After a publish the script waits until
+  raw GitHub serves the new manifest plus two minutes, then calls `/api/live-data?purge=1`, which loads the snapshot and
+  `invalidateByTag("prices")` (`@vercel/functions`): each page re-renders on its next visit, stale-while-revalidate, with the new
+  prices. No build, no ISR write. A purge is honoured only for a snapshot under 90 minutes old and once per snapshot per instance,
+  so the public route cannot be used to empty the cache. Pages stay server-rendered with real prices: nothing changes for SEO.
+- **One release a day stays**: the 20:47 UTC sealed import (and manual runs, the schema sync). It ships code, refreshes the bundled
+  fallback snapshot and the build's Amazon prices (24 hours at most; Amazon rows are untouched by this). The other three sealed runs
+  and both eBay runs go live without a build: about 3 fewer builds a day.
+- `freshness.yml` reads `/api/live-data` (what the live site serves) instead of production's commit. Over 10 hours with a newer
+  snapshot on main lands a `[deploy]` re-release (the old path as a fallback); over 14 hours is red.
+
+Rejected: shorter CDN times (four times the renders for every page, still up to six hours late), reading GitHub from each page
+render (OP Compare does, with its own snapshot reader; our pages read through the Prisma-shaped file engine, which wants whole
+files in memory), and a database (the egress rules).
