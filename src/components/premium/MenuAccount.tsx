@@ -15,7 +15,7 @@ export function MenuAccount({ onNavigate }: { onNavigate: () => void }) {
       </a>
       {v.status !== "member" ? (
         <a href="/premium" onClick={onNavigate} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-4 text-sm font-bold text-[#3b2400]">
-          <span aria-hidden>★</span> Premium · 14 days free
+          <span aria-hidden>★</span> Premium
         </a>
       ) : (
         <a href="/collection" onClick={onNavigate} className="btn-ghost min-h-11">

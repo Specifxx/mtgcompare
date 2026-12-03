@@ -17,7 +17,7 @@ export const PREMIUM_SIGN_IN = "/account";
 export const PREMIUM_STORE_KEY = "mtg_premium_v1";
 /** How long a cached "is a member" answer is trusted before the browser asks again. */
 export const PREMIUM_RECHECK_MS = 60 * 60 * 1000;
-export const PREMIUM_PRICE_LINE = "US$4.99 a month or US$39.99 a year, 14 days free (card needed), cancel any time";
+export const PREMIUM_PRICE_LINE = "US$4.99 a month or US$39.99 a year, cancel any time";
 
 export interface StoredPremium {
   t: string;
@@ -242,7 +242,7 @@ export async function signInWithCode(code: string): Promise<SignInResult> {
   return keep(j);
 }
 
-/** Open Stripe Checkout for the signed-in member (14 days free, card needed). Returns the URL to go to, or a message. */
+/** Open Stripe Checkout for the signed-in member (charged at once, no trial). Returns the URL to go to, or a message. */
 export async function startCheckout(token: string, plan: "monthly" | "annual"): Promise<{ url: string } | { message: string; signIn?: boolean }> {
   const { status, j } = await premiumApi("checkout", { token, plan });
   if (j.url) return { url: j.url };
