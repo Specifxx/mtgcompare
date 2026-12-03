@@ -3437,8 +3437,8 @@ Ported to this site's grid bar (`GridControls.tsx`): the "% under median" sort, 
 The page scorecard (Google, 28 days to 27 Nov) still shows the old singles site's card-name pages on page 1: /cards/name/bedlam
 (228 impressions, position 8, 0 clicks), /cards/name/abundance and /cards/name/flood-plain (position 6). Since 2026-10-21 they 301'd
 to /us/sealed, which answers none of those searches, so Google keeps the old URL and nobody clicks. The card pages came back on
-2026-11-17, so `src/app/(site)/cards/name/[name]/route.ts` now 301s each to that card's own page (`oldCardNameTarget` in
+2026-11-17, so `src/app/api/cards/old-name/[name]/route.ts` (reached by a rewrite, so mixed-case URLs land there too) now 301s each to that card's own page (`oldCardNameTarget` in
 `lib/cards.ts`): the printing whose name, without a bracketed treatment, slugifies to the old slug; an indexable printing (`ix`)
-first, then the most valuable; with no such printing, the noindex card search for its words. Only `/cards/name/<one segment>`
+first, then a printing with no bracketed treatment, then the cheapest priced one (the ordinary printing, not a Masterpiece); a double-faced card also by its front face; with no such printing, the noindex card search for its words. Only `/cards/name/<one segment>`
 reaches the route: every other `/cards/...` URL still 301s to sealed (`next.config.js`, pinned in `tests/cards.test.ts`). An old URL
 never 404s, and no new URL is created.

@@ -80,8 +80,8 @@ const nextConfig = {
       { source: "/star-trek-preorders", destination: "/us/preorders/star-trek", permanent: true },
       { source: "/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)", destination: "/us/sealed", permanent: true },
       { source: "/:path(card|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)/:rest*", destination: "/us/sealed", permanent: true },
-      // /cards/name/<name> is the one old singles URL with a card page today: src/app/(site)/cards/name/[name]/route.ts 301s it to
-      // that card (lib/cards.ts oldCardNameTarget; page scorecard 2026-11-30). Everything else under /cards still goes to sealed.
+      // /cards/name/<name> is the one old singles URL with a card page today: rewritten (below) to src/app/api/cards/old-name, which
+      // 301s it to that card (lib/cards.ts oldCardNameTarget; page scorecard 2026-11-30). Everything else under /cards goes to sealed.
       { source: "/cards/:rest((?!name/[^/]+$).+)", destination: "/us/sealed", permanent: true },
       { source: "/:region(au|uk|ca|eu|sg)/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks)/:rest*", destination: "/:region/sealed", permanent: true },
       // The old singles site's tools, but never today's /<region>/tools pages (src/content/tools): until 2026-11-08 this rule also
@@ -110,6 +110,8 @@ const nextConfig = {
   // site). Vercel proxies these three paths to the service; the browser's address bar never leaves this site. Only these paths.
   async rewrites() {
     return [
+      // The old singles site's card-name pages (see the /cards redirect above): answered by a redirect route, never a page.
+      { source: "/cards/name/:name", destination: "/api/cards/old-name/:name" },
       { source: "/account-service/alerts/:path(confirm|manage|unsubscribe)", destination: "https://riftcompare.com/api/sister-alerts/:path" },
       { source: "/account-service/oauth/:provider(google|discord)", destination: "https://riftcompare.com/api/sister-premium/oauth/:provider" },
       { source: "/account-service/oauth/:provider(google|discord)/callback", destination: "https://riftcompare.com/api/auth/oauth/:provider/callback" },

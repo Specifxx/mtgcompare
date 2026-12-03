@@ -374,11 +374,20 @@ test("old /cards/name/<name> URLs 301 to that card's own page: indexable printin
   ];
   assert.equal(baseNameSlug("Bedlam (Borderless)"), "bedlam");
   assert.equal(oldCardNameTarget(rows, "bedlam"), "/card-prices/7th-edition/bedlam-174", "the indexable printing wins over a dearer noindex one");
+  const ring: Row[] = [
+    ["masterpiece", "sol-ring-24", "Sol Ring", "24", 30000, 1, 10],
+    ["commander", "sol-ring-borderless-1", "Sol Ring (Borderless)", "1", 150, 1, 11],
+    ["commander-2", "sol-ring-2", "Sol Ring", "2", 120, 1, 12],
+    ["commander-3", "sol-ring-3", "Sol Ring", "3", 90, 0, 13],
+    ["neo", "budoka-gardener-1", "Budoka Gardener // Dokai, Weaver of Life", "1", 50, 0, 20],
+  ];
+  assert.equal(oldCardNameTarget(ring, "sol-ring"), "/card-prices/commander-2/sol-ring-2", "the ordinary printing, not the Masterpiece");
+  assert.equal(oldCardNameTarget(ring, "budoka-gardener"), "/card-prices/neo/budoka-gardener-1", "a double-faced card by its front face");
   assert.equal(oldCardNameTarget(rows, "bedlam-reveler"), "/card-prices/time-spiral-remastered/bedlam-reveler-340", "names match whole, not by prefix");
-  assert.equal(oldCardNameTarget(rows, "fog"), "/card-prices/beta/fog-2", "none indexable: the most valuable");
+  assert.equal(oldCardNameTarget(rows, "fog"), "/card-prices/alpha/fog-1", "none indexable: the cheapest priced printing");
   assert.equal(oldCardNameTarget(rows, "the-one-ring"), "/card-prices/search?q=the%20one%20ring", "no printing: the search");
   assert.equal(oldCardNameTarget(rows, "<script>"), "/card-prices");
-  const route = await import("../src/app/(site)/cards/name/[name]/route");
+  const route = await import("../src/app/api/cards/old-name/[name]/route");
   const res = route.GET(new Request("https://mtgcompare.app/cards/name/fixture-mythic"), { params: { name: "fixture-mythic" } });
   assert.equal(res.status, 301);
   assert.match(res.headers.get("Location") ?? "", /\/card-prices\/foundations\/fixture-mythic-101$/);
@@ -393,7 +402,11 @@ test("next.config.js: /cards/name/<name> reaches its route; every other old /car
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { pathToRegexp } = require("next/dist/compiled/path-to-regexp") as { pathToRegexp: (p: string, k?: unknown[], o?: object) => RegExp };
   const hit = (url: string) => rules.find((r) => pathToRegexp(r.source, [], { strict: true, sensitive: false }).test(url));
-  for (const url of ["/cards/name/bedlam", "/cards/name/the-one-ring"]) assert.equal(hit(url), undefined, url);
+  for (const url of ["/cards/name/bedlam", "/cards/name/the-one-ring", "/cards/Name/Bedlam", "/CARDS/NAME/x"]) assert.equal(hit(url), undefined, url);
+  // …and the rewrite, which matches case-insensitively too, hands every one of them to the redirect route (never a 404).
+  const rw = (await (cfg as unknown as { rewrites: () => Promise<{ source: string; destination: string }[]> }).rewrites()).find((r) => r.source === "/cards/name/:name");
+  assert.equal(rw?.destination, "/api/cards/old-name/:name");
+  for (const url of ["/cards/name/bedlam", "/cards/Name/Bedlam"]) assert.ok(pathToRegexp(rw!.source, [], { strict: true, sensitive: false }).test(url), url);
   for (const url of ["/cards", "/cards/type/planeswalker", "/cards/name", "/cards/name/bedlam/printings", "/cards/abc"]) assert.equal(hit(url)?.destination, "/us/sealed", url);
   assert.equal(hit("/card/abc")?.destination, "/us/sealed");
 });
