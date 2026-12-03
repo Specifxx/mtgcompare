@@ -3411,3 +3411,7 @@ winners spotlight..."); this site keeps a copy of the rounds (`GIVEAWAY`, `GIVEA
 RiftCompare's `GIVEAWAYS` entries. The next round opens 15 Dec 2026 00:00 Sydney, closes 14 Feb 2027 23:59, drawn 15 Feb. `/giveaway` is now
 `force-dynamic` with a six-hour CDN header (`next.config.js`) so it rolls over and shows the winner (read from RiftCompare's
 `/api/giveaway/winners`, chosen name only) without a deploy. Never show an address, email or real name there.
+
+Revision, same day (owner, 2026-12-03): the next round's prize is a cheaper card of about A$20, Birds of Paradise from Ravnica Remastered
+(TCGplayer id 517666, about US$14, 2 Dec 2026), a placeholder until the owner picks from Sol Ring (Commander Collection: Black, 247528) or
+Thoughtseize (Time Spiral Remastered, 233864). A swap is one edit here and one in RiftCompare's `GIVEAWAYS`.

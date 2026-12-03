@@ -49,13 +49,13 @@ export const GIVEAWAY_DISCORD = "https://discord.gg/6pTeNX8Y5k";
 // (Specifxx/TCGEmpire lib/giveaway.ts). The prize is a US$30-ish single the owner buys and posts; its value is TCGplayer's market
 // price on 2 Dec 2026. Rounds after December score check-ins as streaks (RiftCompare's default).
 export const GIVEAWAY_NEXT = {
-  key: "mtg-craterhoof-2027-02",
-  title: "Win a Craterhoof Behemoth",
-  prizeShort: "a Craterhoof Behemoth",
-  prize: "Craterhoof Behemoth (Tarkir: Dragonstorm 138, mythic)",
+  key: "mtg-birds-of-paradise-2027-02",
+  title: "Win a Birds of Paradise (Ravnica Remastered)",
+  prizeShort: "a Birds of Paradise",
+  prize: "Birds of Paradise (Ravnica Remastered, rare)",
   prizeDetail: "One English Magic: The Gathering single, ungraded, in a sleeve and top loader, posted to anywhere we can legally post it, at our cost.",
-  imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/623881_200w.jpg",
-  approxValue: "about US$24 (TCGplayer market price, 2 Dec 2026)",
+  imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/517666_200w.jpg",
+  approxValue: "about US$14 (TCGplayer market price, 2 Dec 2026)",
   opensAt: "2026-12-14T13:00:00Z", // 15 Dec 2026, 00:00 AEDT: the second after the December round closes
   closesAt: "2027-02-14T12:59:59Z", // 14 Feb 2027, 23:59 AEDT
   closesText: "14 February 2027 at 11:59 pm Sydney time (AEDT)",
