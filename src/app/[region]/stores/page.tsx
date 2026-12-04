@@ -141,6 +141,10 @@ export default async function StoresPage({ params }: { params: { region: string 
             <Link href="/about#stores" className="font-semibold text-brand-strong hover:underline">
               See how
             </Link>
+            {" · "}Know one we&rsquo;re missing?{" "}
+            <Link href="/contact#suggest" prefetch={false} className="font-semibold text-brand-strong hover:underline" data-suggest-link>
+              Suggest a store
+            </Link>
           </p>
         </div>
         <StoreTable r={r} rows={az} />
