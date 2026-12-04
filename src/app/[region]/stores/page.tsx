@@ -127,6 +127,10 @@ export default async function StoresPage({ params }: { params: { region: string 
                 </>
               )}
             </Note>
+            <Note icon="store" title="Missing a store?">
+              Know a shop we don&rsquo;t compare yet? <Link href="/contact#suggest" prefetch={false} className="font-semibold text-ink underline">Suggest a store</Link>: no
+              sign-up, and we check every suggestion. Run one? <Link href="/list-your-store" prefetch={false} className="font-semibold text-ink underline">List your store</Link>, free.
+            </Note>
           </ul>
         </section>
       </div>

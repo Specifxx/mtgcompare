@@ -25,6 +25,8 @@ export function footerColumns(region: Region | null, listed?: ReadonlySet<string
     { href: "/blog", label: "Blog" },
     { href: "/collection", label: "My collection" },
     { href: "/contact", label: "Contact" },
+    // Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible"): the form at /contact#suggest.
+    { href: "/contact#suggest", label: "Suggest a store" },
     { href: "/affiliate-disclosure", label: "Affiliate disclosure" },
     { href: "/terms", label: "Terms" },
     { href: "/privacy", label: "Privacy" },
