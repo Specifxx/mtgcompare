@@ -3531,3 +3531,21 @@ one: a placement stays only at 2+ clicks per 100 viewers or A$20+ a week outside
 rows with eBay and TCGplayer at the top, the sale bar, the quick view's eBay and TCGplayer pair where it earns (DexCompare: 186
 clicking visitors and about A$100 in 30 days), and the heavy-ad test's own placements until it is read on 10 Dec. Ads that stay are
 shown to everyone, Premium included.
+
+## 2026-12-04: The home pages tightened, and page changes start on touch-down
+
+The owner's inner-pages revamp (23 Nov: the pages "very, very fast to use", navigation better) reached this site once the home
+page A/B freeze ended. Measured before: the first product sat 1,363px down a 900px laptop screen and 1,019px down an 844px phone; now 924px and 778px. The hero's padding and headline took the room, and on a desktop the giveaway sat
+between the hero and the products.
+
+- **CSS only, the same HTML** (one block at the foot of `globals.css`, reverts by deleting it): the hero's padding is cut, the
+  long headline is a size down (two lines on a laptop, three on a phone), Penny's examples are one sideways row on a phone, and the
+  products come before the giveaway at every width, as they already did on a phone since 26 Nov. The giveaway is still on the home
+  page, straight under the products. No URL, title, heading, link, price, ad or JSON-LD changes; the home ranking and every
+  running A/B test are untouched.
+- **`NavBoost`** (`components/NavBoost.tsx`, mounted once in the root layout): the page a visitor is opening starts loading on
+  touch-down or mouse-down, and a header menu link on a 120 ms hover, as a FULL prefetch the click then reuses, and a thin line
+  along the top edge shows from the tap until the new page is in. Unlike the sister sites' version there is NO idle warm-up and no
+  viewport prefetch: every page here is a server render, so a prefetch nobody clicks is a billed render (`Link.tsx`, 2026-10-22).
+  Paid links, `/go`, `/out`, `/api`, new-tab links and quick-view tiles are left alone; nothing on Save-Data.
+  `tests/nav-boost.test.ts` pins it.
