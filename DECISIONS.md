@@ -3532,6 +3532,13 @@ rows with eBay and TCGplayer at the top, the sale bar, the quick view's eBay and
 clicking visitors and about A$100 in 30 days), and the heavy-ad test's own placements until it is read on 10 Dec. Ads that stay are
 shown to everyone, Premium included.
 
+## 2026-12-04: The quick view draws the two-line price history too
+
+The quick-view A/B test ended at 2026-12-04 00:00 UTC, so the quick view now uses the product page's chart
+(`PriceHistoryTwoLine`, entry of 2026-11-19): the cheapest local listing and TCGplayer's market price (converted). The quick
+route sends `tcgHistory` only with MIN_DAYS of it, as it does `history`, so the panel never reserves space for an empty chart.
+`PriceHistoryChart` is no longer drawn anywhere; its tests stay as the series' render check.
+
 ## 2026-12-04: The home pages tightened, and page changes start on touch-down
 
 The owner's inner-pages revamp (23 Nov: the pages "very, very fast to use", navigation better) reached this site once the home
