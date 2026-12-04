@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-04T17:39:36.026Z",
+ "generatedAt": "2026-12-04T22:28:29.153Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -338,13 +338,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "Marvel Super Heroes Play Booster Pack",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-play-booster-pack",
-   "cents": 379,
+   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four",
+   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-the-fantastic-four",
+   "cents": 3500,
    "currency": "GBP",
-   "store": "Japan2UK",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675602_in_1000x1000.jpg",
-   "refCents": 650,
+   "store": "Mox in the Hole",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675632_in_1000x1000.jpg",
+   "refCents": 5999,
    "refLabel": "median store price",
    "savingPct": 42
   },
@@ -352,15 +352,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-the-fantastic-four",
-   "cents": 3500,
+   "title": "Avatar: The Last Airbender - Beginner Box",
+   "url": "https://mtgcompare.app/uk/p/avatar-the-last-airbender-beginner-box",
+   "cents": 1599,
    "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675632_in_1000x1000.jpg",
-   "refCents": 6000,
+   "store": "Pixel Hub",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648682_in_1000x1000.jpg",
+   "refCents": 2695,
    "refLabel": "median store price",
-   "savingPct": 42
+   "savingPct": 41
   },
   {
    "kind": "deal",
@@ -372,9 +372,9 @@
    "currency": "CAD",
    "store": "Collect-Edition",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/255912_in_1000x1000.jpg",
-   "refCents": 1564,
+   "refCents": 1599,
    "refLabel": "median store price",
-   "savingPct": 49
+   "savingPct": 50
   },
   {
    "kind": "deal",
@@ -492,6 +492,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
+   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever",
+   "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-commander-deck-wakanda-forever",
+   "cents": 3200,
+   "currency": "EUR",
+   "store": "Zillerstore",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675633_in_1000x1000.jpg",
+   "refCents": 6245,
+   "refLabel": "median store price",
+   "savingPct": 49
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
    "title": "Marvel Super Heroes Commander Deck - Avengers Assemble (Collector's Edition)",
    "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-commander-deck-avengers-assemble-collectors-edition",
    "cents": 8499,
@@ -519,20 +533,6 @@
   {
    "kind": "deal",
    "cluster": "cards",
-   "region": "EU",
-   "title": "Teenage Mutant Ninja Turtles Draft Night",
-   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-draft-night",
-   "cents": 5990,
-   "currency": "EUR",
-   "store": "Fire & Dice",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
-   "refCents": 11000,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
    "region": "SG",
    "title": "The Hobbit Gift Bundle",
    "url": "https://mtgcompare.app/sg/p/the-hobbit-gift-bundle",
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13550,
+   "cents": 13650,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
