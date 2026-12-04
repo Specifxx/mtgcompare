@@ -1,13 +1,13 @@
 {
  "format": 1,
- "generatedAt": "2026-12-04T14:01:44.799Z",
+ "generatedAt": "2026-12-04T17:28:49.429Z",
  "source": "DATABASE_URL",
  "counts": {
   "Product": 1818,
   "Offer": 56860,
   "ProductStat": 5717,
   "StoreStat": 851,
-  "EbayListing": 13159
+  "EbayListing": 12509
  },
  "seen": {
   "151collectables": "2026-12-04T13:47:39.041Z",
