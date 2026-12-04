@@ -271,6 +271,9 @@ export function MenuSheet({
         <Link href="/contact" prefetch={false} onClick={close} className="inline-flex min-h-10 items-center text-muted hover:text-ink">
           Contact
         </Link>
+        <Link href="/contact#suggest" prefetch={false} onClick={close} className="inline-flex min-h-10 items-center text-muted hover:text-ink">
+          Suggest a store
+        </Link>
         <Link href="/feedback" prefetch={false} onClick={close} className="inline-flex min-h-10 items-center text-muted hover:text-ink">
           Send feedback
         </Link>

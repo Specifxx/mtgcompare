@@ -779,6 +779,13 @@ export default async function ProductPage({ params }: { params: { region: string
           buttonClassName="btn-ghost min-h-10"
           stores={p.offers.filter((o) => !o.marketplace).map((o) => ({ name: o.storeName, price: money(o.priceCents, r.market) }))}
         />
+        {/* Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible"): beside the wrong-price report, where a buyer notices a missing shop. */}
+        <p className="mt-2 text-sm text-muted" data-suggest-link>
+          Know a store that sells this and is missing here?{" "}
+          <Link href="/contact#suggest" prefetch={false} className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
+            Suggest a store
+          </Link>
+        </p>
         {/* Collector pulse (2026-11-26, community plan): buying / holding / skipping, the split shown from 10 answers. */}
         <CollectorPulse productId={p.id} productName={p.name} className="mt-6" />
         {/* The giveaway (owner, 2026-11-26): inline under the table, never beside a buy button or above a price; nothing at all once it closes. */}
