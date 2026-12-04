@@ -1,0 +1,15 @@
+{
+ "v": 1,
+ "at": "2026-12-04T08:03:55Z",
+ "site": "mtgcompare",
+ "kind": "suggest-store",
+ "page": "/contact",
+ "product": null,
+ "store": "TEST - ignore (Claude check 4 Dec)",
+ "storeUrl": "example.com",
+ "region": "US",
+ "shown": null,
+ "actual": null,
+ "issue": null,
+ "note": "TEST submission from the suggest-a-store check, please ignore"
+}
