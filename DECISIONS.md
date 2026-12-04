@@ -3569,3 +3569,17 @@ So `offerBarDue` (lib/offer-calendar.ts) now decides whether the bar shows at al
 on a named sale day (Black Friday, Cyber Monday, Boxing Day), or, on a TCGplayer site, while TCGplayer's Christmas
 order-by date is still ahead. Any other day there is no bar. `offerBarPaid` allows the paid button only beside that
 order-by date. The TCGplayer sale card (pop-up) is unchanged. This replaces the 28 Nov rule that the bar runs all year.
+
+## 2026-12-04: Foundations Starter Collection twins, and Fondamenti is Italian
+
+Site loop audit of the 30 Nov page scorecard (`/us/p/foundations-starter-collection`, position 21, 0 clicks). Stores
+call the Foundations Starter Collection by its spellbook-style box: "Foundations Starter Collection Spellbook" (7 US
+stores, US$46-70, "(3 Packs)") and "Foundations Starter Spellbook" (3 stores, read as a Collection) each had a page of
+their own beside the Starter Collection's (81 US offers). `identify()` now reads those spellings, in either order and with
+a separator, as the Starter Collection, for Foundations only (never Foundations Jumpstart, never a Signature Spellbook).
+
+"Fondamenti" is Foundations' Italian name. An Italian store's English print says so with "(ENG)" ("Magic Foundations:
+Fondamenti - Beginner Box Kit (ENG)"): it now joins the English product. Without an English marker, or with an Italian
+one beside it ("ENG/ITA", "ENG/IT"), it is an Italian or bilingual print and refused as foreign, as "(DE/EN)" already
+was. Replayed on the 4 Dec export: 13 offers join the Starter Collection and Beginner Box pages, and one EU ENG/ITA
+Play Booster display leaves the English box's page.

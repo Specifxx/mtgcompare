@@ -724,3 +724,26 @@ test("trademark marks do not hide the set; 'Nauctis: The Sunken' (no Realm) is N
   assert.equal(detectSet("Star Trek™ Collector Booster")?.code, "trk");
   assert.notEqual(key("Magic: the Gathering Nauctis™: The Sunken PREMIUM Commander Deck - Seal the Deal"), key("Magic: the Gathering Nauctis™: The Sunken Commander Deck - Seal the Deal"));
 });
+
+test("Foundations Starter Collection: the spellbook box and the Italian store's English print join it (2026-12-04)", () => {
+  const sc = key("Magic: The Gathering Foundations - Starter Collection");
+  assert.equal(key("Magic The Gathering: Foundations Starter Collection Spellbook"), sc);
+  assert.equal(key("Magic The Gathering: Foundations Starter Collection Spellbook (3 Packs)"), sc);
+  assert.equal(key("Foundations - Starter Collection Spellbook"), sc);
+  assert.equal(key("Magic: The Gathering Foundations Starter Spellbook"), sc);
+  assert.equal(key("MTG - Foundations - Starter Spellbook"), sc);
+  assert.equal(key("Magic Foundations: Fondamenti - Starter Collection Box (ENG)"), sc);
+  assert.equal(key("Magic Foundations: Fondamenti - Beginner Box Kit (ENG)"), key("Magic: The Gathering Foundations Beginner Box"));
+  assert.equal(key("Magic Foundations Fondamenti Beginner Box ENG"), key("Magic: The Gathering Foundations Beginner Box"));
+  // What it must not catch: a Signature Spellbook, another set's spellbook, a Fondamenti title with no English marker or an Italian one.
+  assert.notEqual(key("Signature Spellbook: Gideon"), sc);
+  assert.equal(key("Foundations Starter Collection - Spellbook"), sc);
+  assert.equal(key("Foundations Spellbook Starter Collection"), sc);
+  assert.notEqual(key("Foundations Jumpstart Starter Spellbook"), sc);
+  assert.doesNotMatch(key("Foundations Jumpstart Starter Spellbook"), /\|collection$/);
+  // Italian or bilingual prints are foreign, like "(DE/EN)".
+  assert.equal(key("Magic Foundations: Fondamenti - Beginner Box"), "REJECT:foreign");
+  assert.equal(key("Foundations Fondamenti Beginner Box ENG/ITA"), "REJECT:foreign");
+  assert.equal(key("Foundations: Fondamenti Beginner Box (ENG/IT)"), "REJECT:foreign");
+  assert.equal(key("MTG - Foundations \\ Fondamenti - Play Booster Display ENG/ITA"), "REJECT:foreign");
+});
