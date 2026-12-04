@@ -54,7 +54,7 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   // TCGplayer's market price (lib/tcg-market.ts), converted to the region's currency here: the chart's dashed line.
   const tcgHist = readTcgHistory();
   const tcgFx = readTcgMarket()?.fx;
-  const tcgPts = tcgHist?.series[TCG_SERIES]?.[p.slug]?.map(([d, c, n]) => [d, convertUsd(c, r.currency, tcgFx), n] as [number, number | null, number]);
+  const tcgPts = tcgHist && daysOfHistory(tcgHist, TCG_SERIES, p.slug) >= MIN_DAYS ? tcgHist.series[TCG_SERIES]?.[p.slug]?.map(([d, c, n]) => [d, convertUsd(c, r.currency, tcgFx), n] as [number, number | null, number]) : undefined;
   return Response.json(
     {
       slug: p.slug,

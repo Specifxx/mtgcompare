@@ -12,7 +12,7 @@ import { regionOfMarket } from "@/lib/regions";
 // store line; 7D / 30D / 90D / All tabs only where the history is longer; a hover, touch or arrow-key crosshair reads both lines.
 // Days with nothing in stock are a gap, said so under the chart. Nothing at all under MIN_DAYS of snapshots of either line (no partial
 // chart). Either line draws alone where the other has no data. The first paint is server SVG at a fixed height, so nothing shifts.
-// The quick view keeps PriceHistoryChart until the quick view A/B test ends (3 Dec 2026): nothing changes there during it.
+// The quick view uses it too since the quick-view A/B test ended (2026-12-04); PriceHistoryChart is no longer drawn anywhere.
 
 const LOCAL = "#ff6b6b";
 const TCG = "#e9b73a";

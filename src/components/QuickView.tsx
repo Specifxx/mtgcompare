@@ -37,6 +37,8 @@ interface Data {
   preorder: boolean;
   /** The price history (change-points) when the product has MIN_DAYS of it here; absent in a response the CDN kept from before. */
   history?: { through: number; pts: [number, number | null, number][] } | null;
+  /** TCGplayer's market price as change-points, converted to the region's currency (the chart's dashed line); absent in an older response. */
+  tcgHistory?: { through: number; pts: [number, number | null, number][] } | null;
   /** The product page's price alert (2026-11-13); absent in a response the CDN kept from before. */
   alert?: { site: string; id: string; cents: number | null; market: string };
   name: string;
@@ -45,7 +47,8 @@ interface Data {
 }
 
 // Loaded only when a panel has a series to draw: the chart's code is not in the page's first load.
-const PriceHistoryChart = dynamic(() => import("./PriceHistoryChart").then((m) => m.PriceHistoryChart), { ssr: false });
+// OP Compare's two-line chart (owner, 2026-11-19), here since the quick-view A/B test ended on 2026-12-04.
+const PriceHistoryTwoLine = dynamic(() => import("./PriceHistoryTwoLine").then((m) => m.PriceHistoryTwoLine), { ssr: false });
 
 const cache = new Map<string, Promise<Data | null>>();
 function load(api: string): Promise<Data | null> {
@@ -237,9 +240,14 @@ export function QuickView() {
             <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>
           )}
           {/* The price history sits below the rows (owner, 2026-11-17: moved from the top). */}
-          {got?.history && (
+          {(got?.history || got?.tcgHistory) && (
             <div className="mt-4 shrink-0 [min-height:13.5rem]">
-              <PriceHistoryChart values={expandPoints(got.history.pts, got.history.through, 400)} market={REGIONS[head.region].market} compact />
+              <PriceHistoryTwoLine
+                values={got.history ? expandPoints(got.history.pts, got.history.through, 400) : []}
+                tcg={got.tcgHistory ? expandPoints(got.tcgHistory.pts, got.tcgHistory.through, 400) : []}
+                market={REGIONS[head.region].market}
+                compact
+              />
             </div>
           )}
         </div>
