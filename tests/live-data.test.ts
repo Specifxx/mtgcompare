@@ -8,7 +8,7 @@ import path from "node:path";
 import http from "node:http";
 import { execFileSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
-import { ensureLiveData, isLiveManifest, isNewer, liveDataEnabled, liveStatus } from "../src/lib/public-data/live";
+import { ensureLiveData, ensureSnapshot, isLiveManifest, isNewer, liveDataEnabled, liveStatus, purgeIfNew } from "../src/lib/public-data/live";
 import { bundledDataDir, publicDataDir, setLiveDataDir, PUBLIC_DATA_FORMAT } from "../src/lib/public-data/format";
 
 const root = path.join(__dirname, "..");
@@ -83,10 +83,19 @@ test("an instance swaps in a newer snapshot, ignores an older one and keeps serv
     await ensureLiveData();
     assert.deepEqual(srv.hits, []);
 
+    // The publish names a newer snapshot while the manifest is still the old one (GitHub's raw CDN): it is loaded directly.
+    const gen2 = new Date(Date.now() + 5400_000).toISOString();
+    for (const [k, v] of snapshot(gen2, "20991231T003000Z-cccccc", "named-box")) if (k !== "/manifest.json") files.set(k, v);
+    files.set("/snap/20991231T003000Z-cccccc/files.json", Buffer.from(JSON.stringify(["meta.json", "products.json"])));
+    await ensureSnapshot("20991231T003000Z-cccccc", gen2);
+    assert.equal(publicDataDir(), path.join(tmp, "public-data-live", "20991231T003000Z-cccccc"));
+    // A purge names its snapshot: another one is never purged for it.
+    assert.match(await purgeIfNew("2026-01-01T00:00:00.000Z"), /^skipped: serving /);
+
     // A broken file: the served snapshot stays.
     files.set("/manifest.json", Buffer.from(JSON.stringify({ v: 1, format: PUBLIC_DATA_FORMAT, generatedAt: new Date(Date.now() + 7200_000).toISOString(), stamp: "20991231T010000Z-bbbbbb", files: ["meta.json"] })));
     await ensureLiveData({ force: true });
-    assert.equal(publicDataDir(), path.join(tmp, "public-data-live", "20991231T000000Z-aaaaaa"));
+    assert.equal(publicDataDir(), path.join(tmp, "public-data-live", "20991231T003000Z-cccccc"));
     assert.match(liveStatus().check, /failed/);
   } finally {
     srv.close();
@@ -116,7 +125,8 @@ test("both imports publish live, only one sealed run a day is a release, and fre
 test("publish-live-data.sh packs data/public into a manifest and gzipped files", { skip: !fs.existsSync(path.join(root, "data/public/meta.json")) }, () => {
   const sh = read("scripts/publish-live-data.sh");
   assert.match(sh, /push -q -f "\$REMOTE" live-data:live-data/);
-  assert.match(sh, /api\/live-data\?purge=1/);
+  assert.match(sh, /api\/live-data\?purge=1&gen=/);
+  assert.match(sh, /snap\/\$STAMP\/files\.json/);
   // The packing half runs locally: stop before the push by giving it no remote.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pub-"));
   fs.mkdirSync(path.join(dir, "data/public/family"), { recursive: true });

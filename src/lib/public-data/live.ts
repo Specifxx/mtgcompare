@@ -197,15 +197,48 @@ export function liveStatus(): LiveStatus {
 }
 
 /**
- * Mark every CDN-held page stale so it re-renders with the snapshot just loaded. Only for a snapshot younger than PURGE_WINDOW_MS
- * and once per snapshot per instance, so the public route that calls it cannot be used to empty the cache at will.
+ * Load one named snapshot now (the publish script's purge call names it), so the instance that answers it never re-reads a manifest
+ * GitHub's raw CDN still holds for a few minutes. Only a newer snapshot than the one served, and only when the downloaded
+ * meta.json carries exactly `generatedAt`.
  */
-export async function purgeIfNew(): Promise<string> {
+export async function ensureSnapshot(stamp: string, generatedAt: string): Promise<void> {
+  if (!liveDataEnabled()) return;
+  const m = { v: 1 as const, format: PUBLIC_DATA_FORMAT, generatedAt, stamp, files: [] as string[] };
+  if (!isLiveManifest({ ...m, files: [META_FILE] }) || !isNewer(generatedAt, servedGeneratedAt())) return;
+  const s = state();
+  if (s.inflight) await s.inflight;
+  if (!isNewer(generatedAt, servedGeneratedAt())) return;
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
+  try {
+    // The file list comes from the snapshot's own manifest copy (snap/<stamp>/files.json): a new path, never cached stale.
+    const files = JSON.parse((await get(`${rawBase()}/snap/${stamp}/files.json`, ac.signal)).toString("utf8")) as unknown;
+    const manifest = { ...m, files: files as string[] };
+    if (!isLiveManifest(manifest)) throw new Error(`snap/${stamp}/files.json is not a file list this code reads`);
+    const dir = await load(manifest, ac.signal);
+    setLiveDataDir(dir);
+    s.check = `loaded ${generatedAt} (named by the publish)`;
+    console.log(`[live-data] serving ${generatedAt} (named by the publish)`);
+  } catch (err) {
+    s.check = `failed: ${(err as Error).message}`;
+    console.warn(`[live-data] named snapshot ${stamp} failed: ${(err as Error).message}`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Mark every CDN-held page stale so it re-renders with the snapshot just loaded. Only when this instance serves exactly the
+ * snapshot the publish named (`generatedAt`), younger than PURGE_WINDOW_MS, and once per snapshot per instance, so the public
+ * route that calls it cannot be used to empty the cache at will.
+ */
+export async function purgeIfNew(generatedAt?: string): Promise<string> {
   const served = servedGeneratedAt();
   if (!served || liveStatus().from !== "live") return "skipped: serving the bundle";
+  if (generatedAt && served !== generatedAt) return `skipped: serving ${served}, not ${generatedAt}`;
   if (Date.now() - Date.parse(served) > PURGE_WINDOW_MS) return "skipped: snapshot older than the purge window";
   const s = state();
-  if (s.purged.has(served)) return "skipped: already purged for this snapshot";
+  if (s.purged.has(served)) return `already purged for ${served}`;
   try {
     const { invalidateByTag } = await import("@vercel/functions");
     await invalidateByTag(LIVE_CACHE_TAG);
