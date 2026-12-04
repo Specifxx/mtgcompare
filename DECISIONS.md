@@ -3583,3 +3583,10 @@ Fondamenti - Beginner Box Kit (ENG)"): it now joins the English product. Without
 one beside it ("ENG/ITA", "ENG/IT"), it is an Italian or bilingual print and refused as foreign, as "(DE/EN)" already
 was. Replayed on the 4 Dec export: 13 offers join the Starter Collection and Beginner Box pages, and one EU ENG/ITA
 Play Booster display leaves the English box's page.
+
+Revision, 4 Dec (first scheduled runs): GitHub's raw CDN served the OLD manifest to the site for minutes even with a query string,
+so the purge two minutes after the push re-rendered pages from the previous snapshot (17:39 run), and the next run's purge was
+refused because the instance still served an older snapshot (22:28 run). Now `snap/<stamp>/files.json` sits inside each snapshot;
+the publish waits seven minutes after the push (raw's five-minute max-age plus the two-minute check), then calls
+`/api/live-data?purge=1&gen=<generatedAt>&stamp=<stamp>`: the answering instance loads exactly that snapshot from its new (never
+cached) path and purges only if it serves it. Retried three times; a warning if the site never confirms.

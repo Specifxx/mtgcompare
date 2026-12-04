@@ -25,6 +25,9 @@ node -e '
   const [gen, format, stamp, ...files] = process.argv.slice(1);
   process.stdout.write(JSON.stringify({ v: 1, format: Number(format), generatedAt: gen, stamp, files }, null, 1) + "\n");
 ' "$GEN" "$FORMAT" "$STAMP" "${FILES[@]}" > "$OUT/manifest.json"
+# The same file list inside the snapshot's own folder: the purge call names the stamp, and the site reads this new path instead
+# of the manifest, which GitHub's raw CDN can serve stale for up to five minutes.
+node -e 'process.stdout.write(JSON.stringify(process.argv.slice(1)) + "\n")' "${FILES[@]}" > "$OUT/snap/$STAMP/files.json"
 echo "[live-data] $GEN as $STAMP: ${#FILES[@]} files, $(du -sh "$OUT" | cut -f1)"
 
 REMOTE="$(git remote get-url origin)"
@@ -47,13 +50,23 @@ for attempt in 1 2 3 4; do
   sleep $((attempt * 5))
 done
 
-# GitHub's raw CDN can hold the old manifest a few minutes; the site's instances re-check every two. Wait until raw serves this
-# stamp, then two more minutes, so no instance re-renders a purged page from the old snapshot.
+PUSHED=$(date +%s)
+# GitHub's raw CDN holds a path up to five minutes (max-age=300) wherever it was last read, and each instance re-reads the manifest
+# every two: seven minutes after the push every instance serves this snapshot. Only then purge, so no purged page re-renders from
+# the old one. The call names the snapshot: the instance that answers loads it directly, and purges only if it serves exactly it.
 for i in $(seq 1 30); do
   if curl -fsS "$RAW/manifest.json?t=$(date +%s%N)" | grep -q "\"$STAMP\""; then break; fi
   sleep 20
 done
-sleep 130
+WAIT=$(( PUSHED + 420 - $(date +%s) ))
+[ "$WAIT" -gt 0 ] && sleep "$WAIT"
 if [ "${LIVE_DATA_PURGE:-1}" = "1" ]; then
-  echo "[live-data] site says: $(curl -fsS -m 60 "$SITE/api/live-data?purge=1" || echo 'no answer (the site may predate live data)')"
+  URL="$SITE/api/live-data?purge=1&gen=$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$GEN")&stamp=$STAMP"
+  for attempt in 1 2 3; do
+    ANSWER="$(curl -sSL -m 90 -w ' [HTTP %{http_code}]' "$URL" 2>&1 || true)"
+    echo "[live-data] site says: $ANSWER"
+    case "$ANSWER" in *"purged prices for $GEN"*|*"already purged for $GEN"*) exit 0 ;; esac
+    sleep 60
+  done
+  echo "::warning::The live site did not confirm the purge for $GEN; pages refresh within a day or with the next release."
 fi

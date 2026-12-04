@@ -62,7 +62,7 @@ jobs:
 
           # What the live site serves (src/lib/public-data/live.ts): prices reach it without a release since 2026-12-03, so
           # the answer comes from the site itself, not from production's commit.
-          status=$(curl -fsS -m 60 "${SITE_URL}/api/live-data" || true)
+          status=$(curl -fsSL -m 60 "${SITE_URL}/api/live-data" || true)
           served=$(printf '%s' "$status" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).served||"")}catch(e){console.log("")}})')
           if [ -z "$served" ]; then
             echo "::warning::Could not read ${SITE_URL}/api/live-data (${status:0:200}); served-data check skipped."
