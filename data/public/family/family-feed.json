@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-04T14:01:53.407Z",
+ "generatedAt": "2026-12-04T17:39:36.026Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -218,7 +218,7 @@
    "currency": "USD",
    "store": "Level Up Games MD",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 5995,
+   "refCents": 5997,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -302,7 +302,7 @@
    "currency": "GBP",
    "store": "Mox in the Hole",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
-   "refCents": 3498,
+   "refCents": 3495,
    "refLabel": "median store price",
    "savingPct": 43
   },
@@ -408,20 +408,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Foundations Commander Deck - Tramplesaurus Rex",
-   "url": "https://mtgcompare.app/ca/p/foundations-commander-deck-tramplesaurus-rex",
-   "cents": 4799,
-   "currency": "CAD",
-   "store": "Rain City Games - New West",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/693144_in_1000x1000.jpg",
-   "refCents": 8729,
-   "refLabel": "median store price",
-   "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
    "title": "Marvel Super Heroes Commander Deck Set",
    "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-commander-deck-set",
    "cents": 28995,
@@ -445,6 +431,20 @@
    "refCents": 7000,
    "refLabel": "median store price",
    "savingPct": 44
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "Secret Lair: Special Guest: Yuko Shimizu",
+   "url": "https://mtgcompare.app/ca/p/secret-lair-special-guest-yuko-shimizu",
+   "cents": 3999,
+   "currency": "CAD",
+   "store": "Dungeon Comics & Cards",
+   "image": "https://cdn.shopify.com/s/files/1/0511/6493/8423/products/SpecialGuestYukoShimizu.png?v=1661019671",
+   "refCents": 6997,
+   "refLabel": "median store price",
+   "savingPct": 43
   },
   {
    "kind": "deal",
@@ -492,20 +492,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-klingon-fury",
-   "cents": 3304,
-   "currency": "EUR",
-   "store": "Mana Market EU",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 6499,
-   "refLabel": "median store price",
-   "savingPct": 49
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
    "title": "Marvel Super Heroes Commander Deck - Avengers Assemble (Collector's Edition)",
    "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-commander-deck-avengers-assemble-collectors-edition",
    "cents": 8499,
@@ -515,6 +501,20 @@
    "refCents": 16218,
    "refLabel": "median store price",
    "savingPct": 48
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-klingon-fury",
+   "cents": 3304,
+   "currency": "EUR",
+   "store": "Mana Market EU",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 6250,
+   "refLabel": "median store price",
+   "savingPct": 47
   },
   {
    "kind": "deal",
