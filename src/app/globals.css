@@ -1975,3 +1975,92 @@ table .btn-primary, table .btn-tcg {
     bottom: calc(76px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* ── The home pages, tightened (2026-12-04, the inner-pages revamp; DECISIONS.md). On a 900px laptop the first product sat at
+   1,175px (1,363px on the long headline) and on a phone under the first screen: the hero's padding and headline took the room. The
+   same HTML: the hero's padding is cut, the long headline is set a size down, and the products come before the giveaway (and
+   the card-prices line) at every width, as they already did on a phone. No URL, heading, link, price or ad changes. Reverts by
+   deleting this block. ── */
+.hero-in {
+  padding-top: clamp(1rem, 3vw, 2.25rem);
+  padding-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+.hero:has(.hero-crumbs) .hero-in {
+  padding-top: clamp(2.25rem, 4vw, 3.25rem);
+}
+.hero-h1.hero-h1-long {
+  font-size: clamp(1.875rem, 4.1vw, 3.5rem) !important;
+  line-height: 1.04 !important;
+}
+.home-flow {
+  display: flex;
+  flex-direction: column;
+}
+.home-flow > * {
+  min-width: 0;
+}
+.home-flow > .home-give {
+  order: 1;
+}
+.home-flow > .home-new {
+  order: 2;
+}
+.home-flow > .home-shelf ~ * {
+  order: 3;
+}
+@media (min-width: 640px) {
+  .home-flow > .home-give:not(:empty) {
+    margin-top: 2.5rem;
+  }
+  .home-flow > .home-shelf.mb-16 {
+    margin-bottom: 0;
+  }
+  .home-flow > .home-give.page:not(:empty) {
+    margin-bottom: 3rem;
+  }
+  .home-flow > .home-new {
+    padding-top: 1.5rem;
+  }
+}
+
+/* The phone: Penny's examples are one sideways row, and the gaps between the hero's rows are a step smaller, so the first product
+   shows on the first screen. */
+@media (max-width: 639.98px) {
+  .hero-in {
+    padding-bottom: 0.875rem;
+  }
+  .hero .pg {
+    margin-top: 12px;
+  }
+  .hero .pg-say {
+    padding: 8px 10px;
+  }
+  .hero .pg-try {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hero .pg-try::-webkit-scrollbar {
+    display: none;
+  }
+  .hero .pg-ex {
+    flex: none;
+    white-space: nowrap;
+  }
+  .hero .hero-regions {
+    margin-top: 0.75rem;
+  }
+  .hero .ways {
+    margin-top: 0.625rem;
+  }
+  .home-flow > .home-shelf {
+    margin-top: 0.875rem;
+  }
+}
+
+/* A tap that navigates draws a thin line along the top edge until the new page is in (components/NavBoost.tsx sets
+   html[data-nav]); it waits 120 ms, so a page that was already loading and swaps at once never flashes it. */
+.nav-line { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 80; pointer-events: none; opacity: 0; transform-origin: 0 50%; background: rgb(var(--brand)); }
+html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both; }
+@keyframes nav-line { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) { html[data-nav] .nav-line { animation: none; transform: none; } }

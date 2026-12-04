@@ -3538,3 +3538,21 @@ The quick-view A/B test ended at 2026-12-04 00:00 UTC, so the quick view now use
 (`PriceHistoryTwoLine`, entry of 2026-11-19): the cheapest local listing and TCGplayer's market price (converted). The quick
 route sends `tcgHistory` only with MIN_DAYS of it, as it does `history`, so the panel never reserves space for an empty chart.
 `PriceHistoryChart` is no longer drawn anywhere; its tests stay as the series' render check.
+
+## 2026-12-04: The home pages tightened, and page changes start on touch-down
+
+The owner's inner-pages revamp (23 Nov: the pages "very, very fast to use", navigation better) reached this site once the home
+page A/B freeze ended. Measured before: the first product sat 1,363px down a 900px laptop screen and 1,019px down an 844px phone; now 924px and 778px. The hero's padding and headline took the room, and on a desktop the giveaway sat
+between the hero and the products.
+
+- **CSS only, the same HTML** (one block at the foot of `globals.css`, reverts by deleting it): the hero's padding is cut, the
+  long headline is a size down (two lines on a laptop, three on a phone), Penny's examples are one sideways row on a phone, and the
+  products come before the giveaway at every width, as they already did on a phone since 26 Nov. The giveaway is still on the home
+  page, straight under the products. No URL, title, heading, link, price, ad or JSON-LD changes; the home ranking and every
+  running A/B test are untouched.
+- **`NavBoost`** (`components/NavBoost.tsx`, mounted once in the root layout): the page a visitor is opening starts loading on
+  touch-down or mouse-down, and a header menu link on a 120 ms hover, as a FULL prefetch the click then reuses, and a thin line
+  along the top edge shows from the tap until the new page is in. Unlike the sister sites' version there is NO idle warm-up and no
+  viewport prefetch: every page here is a server render, so a prefetch nobody clicks is a billed render (`Link.tsx`, 2026-10-22).
+  Paid links, `/go`, `/out`, `/api`, new-tab links and quick-view tiles are left alone; nothing on Save-Data.
+  `tests/nav-boost.test.ts` pins it.
