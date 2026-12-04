@@ -769,8 +769,22 @@ const STORE_PREFIX = /^\s*ccg\s*[:\-–—|]\s*/i;
 // names the deck or the pack and no other prerelease.
 const PRERELEASE_TAG = /[[(]\s*pre\s*-?\s*release\s*[\])]|^\s*pre\s*-?\s*release\s*[-:–—|]\s*/i;
 
+// The Foundations Starter Collection comes in a box styled as a spellbook, and stores name it so (2026-12-04 audit): "Foundations
+// Starter Collection Spellbook" (7 US stores, US$46-70, "(3 Packs)") and "Foundations Starter Spellbook" (3 stores) each had a page
+// of their own beside the Starter Collection's (81 US offers, US$38-60), and the second was read as a Collection. Foundations only:
+// Signature Spellbooks and other sets' Spellbooks are different products.
+const FDN_SPELLBOOK = /\bstarter\s*(?:collection\s*)?spellbook(?:\s*box)?\b/i;
+// "Fondamenti" is Foundations' Italian name. An Italian store's English print says so: "Magic Foundations: Fondamenti - Beginner Box
+// Kit (ENG)" (cardverse, baruzcard) made one-store twins of the Beginner Box and the Starter Collection. Without an English marker,
+// or with an Italian one beside it ("ENG/ITA"), the title is left as it was.
+const FONDAMENTI_ENG = /\bfoundations\s*[:\\/|–—-]?\s*fondamenti\b/i;
+
 export function identify(title: string, opts: { strict?: boolean } = {}): SealedIdentity | Rejection {
   title = title.replace(STORE_PREFIX, "");
+  if (/\bfoundations\b/i.test(title) && FDN_SPELLBOOK.test(title)) title = title.replace(FDN_SPELLBOOK, "Starter Collection");
+  if (FONDAMENTI_ENG.test(title) && /\b(?:eng|english)\b/i.test(title) && !/\b(?:ita|italian|italiano)\b/i.test(title)) {
+    title = title.replace(FONDAMENTI_ENG, "Foundations");
+  }
   if (PRERELEASE_TAG.test(title)) {
     const rest = title.replace(PRERELEASE_TAG, " ");
     if (/\bcommander\s*decks?\b|\bcollector'?s?\s*booster\b/i.test(rest) && !/\bpre\s*-?\s*release\b/i.test(rest)) title = rest;
