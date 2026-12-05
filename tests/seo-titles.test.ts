@@ -128,3 +128,15 @@ test("product titles keep the region and the product type, so siblings and regio
   const sl = ["I", "II"].map((n) => t(`Dungeons & Dragons®: Death is In the Eyes of the Beholder ${n} MTG Secret Lair`, "Secret Lair Drop", "US", "the US", null));
   assert.notEqual(sl[0], sl[1]);
 });
+
+test("set title: a long set name keeps MTG and the region, without 'The' (LOTR Tales of Middle Earth, 5 Dec)", async () => {
+  const { seoCopy, seoTitleText } = await import("../src/lib/seo-titles");
+  const { REGIONS } = await import("../src/lib/regions");
+  const lotr = { name: "The Lord of the Rings: Tales of Middle Earth", releaseDate: "2025-06-13" };
+  const text = seoTitleText(seoCopy.setTitle(lotr, REGIONS.us, { preorder: false, withoutBox: false, date: "13 Jun 2025" }));
+  assert.equal(text, "MTG Lord of the Rings: Tales of Middle Earth prices in US");
+  assert.ok(text.length <= 60, text);
+  // Ravnica Remastered keeps its full box title.
+  const ravnica = { name: "Ravnica Remastered", releaseDate: "2026-01-01" };
+  assert.match(seoTitleText(seoCopy.setTitle(ravnica, REGIONS.us, { preorder: false, withoutBox: false, date: "1 Jan 2026" })), /^MTG Ravnica Remastered booster box & sealed prices in the US$/);
+});
