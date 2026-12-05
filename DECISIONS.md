@@ -3590,3 +3590,9 @@ refused because the instance still served an older snapshot (22:28 run). Now `sn
 the publish waits seven minutes after the push (raw's five-minute max-age plus the two-minute check), then calls
 `/api/live-data?purge=1&gen=<generatedAt>&stamp=<stamp>`: the answering instance loads exactly that snapshot from its new (never
 cached) path and purges only if it serves it. Retried three times; a warning if the site never confirms.
+
+## 2026-12-05: Paid rows blend in as ordinary price rows
+
+2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows.
+
+The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' price and button classes (`btn-primary` / `btn-soft` / `btn-ghost`). The eBay stand-out A/B tint is retired, the "Marketplace" pill is gone, and the strips below the table are labelled "Ad" (aria and visible).

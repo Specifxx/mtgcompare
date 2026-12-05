@@ -12,7 +12,7 @@ test("the Amazon row's button matches the other rows, priced or not", () => {
   const rows = read("src/components/OfferRows.tsx");
   // one button for the priced "View deal" and the unpriced "Check Amazon" row; the row wears the stores' soft button, not the
   // large yellow one (mobile test report, 2026-12-02, BUG-02: the yellow Check Amazon row read as an ad above the cheapest store)
-  assert.match(rows, /d\.kind === "amazon" \? "btn-soft"/);
+  assert.match(rows, /d\.best \? "btn-primary" : d\.open \? "btn-soft"/, "the paid rows wear the store rows' button (owner, 2026-12-05)");
   assert.doesNotMatch(rows, /d\.kind === "amazon" \? "btn-amazon"/);
   assert.match(rows, /d\.live \? "View deal" : "Check Amazon"/);
 });

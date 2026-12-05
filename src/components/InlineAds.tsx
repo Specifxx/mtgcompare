@@ -168,7 +168,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
     <div ref={ref} data-inline-ad data-ad={EBAY} className={className}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-4">
         <Banner
-          label="Sponsored: sealed on TCGplayer"
+          label="Ad: sealed on TCGplayer"
           brand={
             <span className="shrink-0 text-lg font-black leading-none tracking-tight sm:text-xl" aria-label="TCGplayer">
               TCG<span className="text-[#1f6fe5]">player</span>
@@ -193,7 +193,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
           )}
         </Banner>
         <Banner
-          label="Sponsored: sealed on eBay"
+          label="Ad: sealed on eBay"
           brand={<EbayMark className="text-xl sm:text-2xl" />}
           headline="Sealed Magic on eBay"
           sub={`Live listings on eBay ${ebayLabel(region)}`}
@@ -215,7 +215,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
         </Banner>
       </div>
       <p className="mt-2 h-[15px] text-[11px] leading-[15px] text-muted">
-        Sponsored. {AFFILIATE_NOTE_SHORT}
+        Ad. {AFFILIATE_NOTE_SHORT}
         {!us && " TCGplayer prices are in US$."}
       </p>
     </div>
