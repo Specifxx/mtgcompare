@@ -235,6 +235,8 @@ export const seoCopy = {
       `${name} sealed prices in ${r.inName}`,
       `${set.name} sealed prices in ${r.inName}`,
       `${set.name} prices in ${r.inName}`,
+      // A long set name ("The Lord of the Rings: Tales of Middle Earth") keeps the Magic keyword and the region without "The".
+      `${withMtg(set.name.replace(/^The /, ""))} prices in ${r.market}`,
       `${set.name} sealed prices`,
     );
   },
