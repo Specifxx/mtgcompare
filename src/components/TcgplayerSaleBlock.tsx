@@ -34,7 +34,7 @@ export function TcgplayerSaleBlock({ region, name }: { region: Region; name: str
               rel={REL_SPONSORED}
               retailer={TCGPLAYER_RETAILER}
               placement="tcgplayer-bf-page"
-              className="btn-ad px-3 py-1.5 text-xs"
+              className="btn-ghost px-3 py-1.5 text-xs"
             >
               {s.label}
             </OutboundLink>

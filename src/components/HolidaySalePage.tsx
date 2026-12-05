@@ -87,7 +87,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
   const shelf = olderShelf(older);
   const ebaySite = ebayLabel(r.region);
   const ebayLink = (label: string, href: string, key: string, placement: Placement) => (
-    <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement={placement} className="btn-ad min-h-11 w-full px-3 text-center text-xs sm:w-auto" aria-label={`${label} on ${ebaySite} (paid link)`} key={key}>
+    <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement={placement} className="btn-ghost min-h-11 w-full px-3 text-center text-xs sm:w-auto" aria-label={`${label} on ${ebaySite} (paid link)`} key={key}>
       eBay
     </OutboundLink>
   );
@@ -243,7 +243,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
         <ul className="flex flex-wrap gap-2">
           {GRADED_SEARCHES.map((g) => (
             <li key={g.query}>
-              <OutboundLink href={ebayCardSearchUrl(g.query, r.region, "bf-graded")} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement="bf-graded" className="btn-ad inline-flex min-h-11 items-center px-3 text-xs">
+              <OutboundLink href={ebayCardSearchUrl(g.query, r.region, "bf-graded")} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement="bf-graded" className="btn-ghost inline-flex min-h-11 items-center px-3 text-xs">
                 {g.label}
               </OutboundLink>
             </li>

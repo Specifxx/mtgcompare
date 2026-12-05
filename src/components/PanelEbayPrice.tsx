@@ -22,7 +22,7 @@ import { OutboundLink } from "./OutboundLink";
 
 const ROW =
   "flex items-center justify-between gap-x-4 px-5 py-3 text-sm transition-colors hover:bg-raised focus-visible:outline-offset-[-2px]";
-const BUTTON = "btn-ad min-h-10 shrink-0 whitespace-nowrap";
+const BUTTON = "btn-ghost min-h-10 shrink-0 whitespace-nowrap";
 
 export interface PanelPick {
   slug: string;

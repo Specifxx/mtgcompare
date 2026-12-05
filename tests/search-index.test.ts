@@ -366,7 +366,7 @@ test("recentCards: the remembered products the index still lists, in visit order
 
 test("QueryEbayBox: one labelled browse-search unit, eBay for the words typed, TCGplayer in the US only, sponsored rel", () => {
   const us = renderToStaticMarkup(React.createElement(QueryEbayBox, { region: "us", q: "  tarkir   cbb " }));
-  assert.match(us, /^<div data-ad="browse-search" role="group" aria-label="Sponsored: marketplace searches"/);
+  assert.match(us, /^<div data-ad="browse-search" role="group" aria-label="Ad: marketplace searches"/);
   assert.match(us, /class="ad-pill ">Ad<\/span>/);
   assert.ok(us.includes(AFFILIATE_NOTE));
   assert.match(us, /See “tarkir cbb” on eBay — Buy It Now/);

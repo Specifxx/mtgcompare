@@ -143,7 +143,7 @@ export function HotBuyNudge({ top, tcgHref }: { top: Top; tcgHref: string }) {
         >
           Compare every store
         </a>
-        <OutboundLink href={tcgHref} rel={REL_SPONSORED} retailer="TCGplayer" placement="tcgplayer-hot-nudge" className="btn-tcg min-h-10 px-3 py-1.5 text-center">
+        <OutboundLink href={tcgHref} rel={REL_SPONSORED} retailer="TCGplayer" placement="tcgplayer-hot-nudge" className="btn-ghost min-h-10 px-3 py-1.5 text-center">
           TCGplayer <span className="ad-pill ml-1">Ad</span>
         </OutboundLink>
       </div>

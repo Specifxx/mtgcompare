@@ -154,7 +154,7 @@ test("sold out: the callout's eBay box is the server's search (soldout-ebay, Ad,
   assert.equal(u.searchParams.get("customid"), "mtg-uk-soldout-ebay");
   assert.equal(u.searchParams.get("campid"), EBAY_CAMPAIGN_ID);
   assert.equal(ebay[0].rel, REL_SPONSORED);
-  assert.match(ebay[0].cls, /^btn-ad .*w-full/, "a full-width eBay-blue button");
+  assert.match(ebay[0].cls, /^btn-ghost .*w-full/, "a full-width store-style button, no eBay blue (owner, 2026-12-05)");
   assert.equal(ebay[0].text, "Find it on ebay.co.uk ↗");
   const tcg = links(html).find((l) => l.href.includes("tcgplayer"))!;
   assert.match(tcg.cls, /^btn-ghost/, "TCGplayer is the secondary button");
@@ -178,7 +178,7 @@ test("the panel's eBay row in the server HTML: the search, eBay's blue button, p
   const ebay = links(html).filter((l) => l.href.includes("ebay.com"));
   assert.equal(ebay.length, 1);
   assert.equal(new URL(ebay[0].href).searchParams.get("customid"), "mtg-us-product-marketplace");
-  assert.match(html, /class="btn-ad[^"]*">Search eBay/);
+  assert.match(html, /class="btn-ghost[^"]*">Search eBay/);
   assert.match(html, /col-start-1 row-start-1 invisible" aria-hidden="true"/, "the listing's cell is reserved, invisible");
   assert.doesNotMatch(html, /\/itm\/|ebayimg/);
 });

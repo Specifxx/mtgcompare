@@ -106,5 +106,5 @@ function DockAds({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) 
       )),
     });
   if (sides.length === 0) return null;
-  return <AdDock label="Sponsored: sealed Magic on eBay and TCGplayer" sides={sides} placement={placement} minWidth={MIN_WIDTH} />;
+  return <AdDock label="Ad: sealed Magic on eBay and TCGplayer" sides={sides} placement={placement} minWidth={MIN_WIDTH} />;
 }

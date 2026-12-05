@@ -26,7 +26,7 @@ export interface SoldOutPick {
 }
 
 const LINE = "line-clamp-2 min-h-10 text-sm leading-5 text-muted sm:line-clamp-1 sm:min-h-5";
-const BUTTON = "btn-ad mt-2 min-h-12 w-full px-6 py-3 text-base";
+const BUTTON = "btn-ghost mt-2 min-h-11 w-full px-4 py-2.5 text-sm";
 
 export function SoldOutEbay({ region, searchHref, pick }: { region: Region; searchHref: string; pick: SoldOutPick | null }) {
   if (!pick) return <Search region={region} href={searchHref} />;

@@ -177,7 +177,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
           headline="Sealed Magic on TCGplayer"
           sub={us ? "In stock on TCGplayer today" : "The US marketplace · prices in US$"}
           cta={
-            <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG} className="btn-tcg shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+            <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop TCGplayer →
             </OutboundLink>
           }
@@ -189,7 +189,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
               ))}
             </ul>
           ) : (
-            <Empty loading={false} href={tcgSearch} retailer={TCGPLAYER_RETAILER} placement={TCG} label="Search sealed Magic on TCGplayer" btn="btn-tcg" />
+            <Empty loading={false} href={tcgSearch} retailer={TCGPLAYER_RETAILER} placement={TCG} label="Search sealed Magic on TCGplayer" btn="btn-ghost" />
           )}
         </Banner>
         <Banner
@@ -198,7 +198,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
           headline="Sealed Magic on eBay"
           sub={`Live listings on eBay ${ebayLabel(region)}`}
           cta={
-            <OutboundLink href={ebaySearch} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={EBAY} className="btn-ad shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+            <OutboundLink href={ebaySearch} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={EBAY} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop eBay →
             </OutboundLink>
           }
@@ -210,7 +210,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
               ))}
             </ul>
           ) : (
-            <Empty loading={state.status === "idle"} href={ebaySearch} retailer={ebayRetailer(region)} placement={EBAY} label="Search sealed Magic on eBay" btn="btn-ad" />
+            <Empty loading={state.status === "idle"} href={ebaySearch} retailer={ebayRetailer(region)} placement={EBAY} label="Search sealed Magic on eBay" btn="btn-ghost" />
           )}
         </Banner>
       </div>
