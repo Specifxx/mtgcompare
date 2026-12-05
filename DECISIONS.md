@@ -3600,3 +3600,5 @@ Bill: the estimated eBay price is too high; make it just under the current lowes
 2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows.
 
 The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' price and button classes (`btn-primary` / `btn-soft` / `btn-ghost`). The eBay stand-out A/B tint is retired, the "Marketplace" pill is gone, and the strips below the table are labelled "Ad" (aria and visible).
+
+2026-12-05, owner (Bill), round 3: the leftover paid buttons match the store rows. The sold-out box, the pre-order marketplace list, the browse-search and no-match boxes, the marketplace panel and the sticky buy bar put eBay, TCGplayer and Amazon in the store button classes (`btn-ghost` / `btn-soft`) with only the small "Ad" pill. No tinted boxes, no coloured ad buttons, no "Sponsored" labels. Arm logic is unchanged.

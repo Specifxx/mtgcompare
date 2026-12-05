@@ -295,7 +295,7 @@ test("marketplace rows: eBay first (the region's search, eBay blue, Ad, not a pr
     assert.match(new URL(ebay.href).searchParams.get("_nkw")!, /Delta Reign Booster Box sealed/);
     assert.match(ebay.text, /Search eBay/);
     assert.match(t, /not a price we checked/, "labelled a search, not a price");
-    assert.match(html, /btn-ad/);
+    assert.match(html, /btn-ghost/);
     assert.match(t, /\bAd\b/);
     assert.match(tcg.href, /\/out\/tcgplayer\?u=/);
     assert.match(decodeURIComponent(tcg.href), new RegExp(`sharedid=mtg-${c.region}-preorders-tcgplayer`));

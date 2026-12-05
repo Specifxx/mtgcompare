@@ -138,7 +138,7 @@ export function MarketplacePanel({
       </h2>
       <ul className="divide-y divide-line">
         {/* eBay's row: always eBay's blue button (the growth release); its own new listing's price when the card above is not showing it */}
-        <li className="bg-ad">
+        <li>
           <PanelEbayPrice region={region} searchHref={ebaySearchUrl(ebayQuery(productName, tcgplayer), region, "product-marketplace")} pick={storeCents != null ? pick : null} storeCents={storeCents ?? 0} />
         </li>
         {showTcg && (
@@ -220,7 +220,7 @@ export function SoldOutCallout({
         )}
         Marketplaces may still have it.
       </p>
-      <div data-ad="soldout-ebay" role="group" aria-label="Sponsored: eBay and TCGplayer" className="promo-box mt-4 p-3 sm:p-4">
+      <div data-ad="soldout-ebay" role="group" aria-label="Ad: eBay and TCGplayer" className="mt-4 rounded-xl border border-line p-3 sm:p-4">
         <div className="flex items-center gap-2">
           <EbayMark className="text-lg" />
           <AdPill />
@@ -268,7 +268,7 @@ export function PreorderMarketplaces({ region, productName, tcgplayer }: { regio
         <span className="text-[11px] text-muted">Not ranked with the stores · affiliate links</span>
       </div>
       <ul className="divide-y divide-line">
-        <li className={`${ROW_M} bg-ad`}>
+        <li className={`${ROW_M}`}>
           <span className="flex min-w-0 items-center gap-2">
             <EbayMark className="text-lg" />
             <AdPill />
@@ -279,7 +279,7 @@ export function PreorderMarketplaces({ region, productName, tcgplayer }: { regio
             rel={REL_SPONSORED}
             retailer={ebayRetailer(region)}
             placement="preorders-ebay"
-            className="btn-ad ml-auto min-h-11 shrink-0 whitespace-nowrap px-4 sm:min-h-10"
+            className="btn-ghost ml-auto min-h-11 shrink-0 whitespace-nowrap px-4 sm:min-h-10"
           >
             Search eBay <span aria-hidden="true">↗</span>
           </OutboundLink>
@@ -320,13 +320,13 @@ export function PreorderMarketplaces({ region, productName, tcgplayer }: { regio
 export function MarketplaceSearch({ region, query, placement }: { region: Region; query: string; placement: Placement }) {
   const us = REGIONS[region].market === "US";
   return (
-    <div data-ad={placement} role="group" aria-label="Sponsored: eBay and TCGplayer searches" className="promo-box mx-auto mt-6 max-w-xl p-5">
+    <div data-ad={placement} role="group" aria-label="Ad: eBay and TCGplayer searches" className="mx-auto mt-6 max-w-xl rounded-xl border border-line p-5">
       <div className="flex items-center justify-center gap-2 text-xs font-medium text-muted">
         <AdPill /> <span>eBay · sponsored link</span>
       </div>
       <p className="mt-2 font-display text-lg font-bold leading-snug text-ink">No store we track matches. Search for it on eBay?</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <OutboundLink href={ebaySearchUrl(query, region, placement)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ad max-w-full px-6 py-3 text-base">
+        <OutboundLink href={ebaySearchUrl(query, region, placement)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ghost max-w-full px-6 py-3 text-base">
           <span className="truncate">Search eBay for &ldquo;{query}&rdquo;</span> <span aria-hidden="true">↗</span>
         </OutboundLink>
         <OutboundLink href={tcgplayerSearchUrl(query, region, placement)} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={placement} className="btn-ghost px-5 py-3 text-base">

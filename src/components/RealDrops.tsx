@@ -31,7 +31,7 @@ export function RealDrops({ r, rows, title = "Furthest under their own 30-day pr
                 <OutboundLink href={link.href} rel={link.rel} retailer={offerRetailer(row.offer.store, row.offer.storeName, r.market)} placement="bf-drops" className="btn-primary px-3 py-1.5 text-xs" aria-label={`Buy ${row.name} at ${row.offer.storeName}`}>
                   Buy at {row.offer.storeName}
                 </OutboundLink>
-                <OutboundLink href={ebaySearchUrl(row.name, r.region, "bf-drops")} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement="bf-drops" className="btn-ad px-3 py-1.5 text-xs" aria-label={`${row.name} on eBay (paid link)`}>
+                <OutboundLink href={ebaySearchUrl(row.name, r.region, "bf-drops")} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement="bf-drops" className="btn-ghost px-3 py-1.5 text-xs" aria-label={`${row.name} on eBay (paid link)`}>
                   eBay
                 </OutboundLink>
               </span>

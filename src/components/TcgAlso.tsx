@@ -11,7 +11,7 @@ export function TcgAlso({ cents, href, retailer, market }: { cents: number; href
       <span className="text-muted">
         Also on <span className="font-semibold text-ink">TCGplayer</span> · <span className="font-semibold text-ink tabular-nums">{money(cents, market)}</span>
       </span>
-      <OutboundLink href={href} rel={REL_SPONSORED} retailer={retailer} placement="product-tcg-also" className="btn-tcg ml-auto px-4 py-1.5 text-sm">
+      <OutboundLink href={href} rel={REL_SPONSORED} retailer={retailer} placement="product-tcg-also" className="btn-ghost ml-auto px-4 py-1.5 text-sm">
         View deal <span aria-hidden="true">↗</span>
       </OutboundLink>
       <span className="text-[11px] text-faint">Ad</span>

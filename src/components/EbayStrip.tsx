@@ -358,7 +358,7 @@ export function EbayCta({ region, placement, search, highlight, site, reserveNot
         {highlight ? (
           <HotLink region={region} highlight={highlight} placement={placement} className="w-full sm:ml-auto sm:w-auto" />
         ) : (
-          <OutboundLink href={searchHref(region, placement, search)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ad ml-auto min-w-0 max-w-full px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
+          <OutboundLink href={searchHref(region, placement, search)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ghost ml-auto min-w-0 max-w-full px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
             <span className="truncate">{ctaLabel(search)}</span> <Arrow />
           </OutboundLink>
         )}
@@ -611,7 +611,7 @@ export function EbayStrip({ region, context, placement, variant = "full", headin
       data-feed={a.feed}
       data-state="ready"
       role="group"
-      aria-label={`Sponsored: ${label}`}
+      aria-label={`Ad: ${label}`}
       style={partial}
       className={`promo-box p-3 sm:p-4 ${partial ? "lg:max-w-[max(34rem,calc(var(--n)*176px+34px))]" : ""} ${className}`}
     >
@@ -650,7 +650,7 @@ export function EbayFeedTile({ region, nth, placement, className = "" }: { regio
   const cond = conditionLabel(item.condition);
   const age = formatAge(now - a.fetchedAtMs);
   return (
-    <div ref={ref} data-ad={placement} data-feed={a.feed} data-state="ready" role="group" aria-label="Sponsored: eBay listing (ad)" className={`relative ${className}`.trim()}>
+    <div ref={ref} data-ad={placement} data-feed={a.feed} data-state="ready" role="group" aria-label="Ad: eBay listing (ad)" className={`relative ${className}`.trim()}>
       <div className="promo-box group absolute inset-0 flex flex-col p-2.5 transition-shadow hover:shadow-lift sm:p-3">
         <div className="flex h-5 shrink-0 items-center gap-1.5">
           <EbayMark className="text-[15px]" />
@@ -681,7 +681,7 @@ export function EbayFeedTile({ region, nth, placement, className = "" }: { regio
           <span className={`block h-4 truncate text-xs leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>{ship.text}</span>
           <span className="sr-only"> View on eBay (opens in a new tab)</span>
         </OutboundLink>
-        <span aria-hidden="true" className="btn-ad mt-2 h-8 w-full shrink-0 whitespace-nowrap px-2 py-0 text-xs group-hover:bg-ink/85">
+        <span aria-hidden="true" className="btn-ghost mt-2 h-8 w-full shrink-0 whitespace-nowrap px-2 py-0 text-xs group-hover:bg-ink/85">
           View on eBay <Arrow />
         </span>
         <p className="mt-1.5 shrink-0 text-xs leading-[14px] text-muted">
@@ -1027,7 +1027,7 @@ export function MiniSealedAds({
             ? Array.from({ length: 6 }, (_, n) => <li key={n} aria-hidden="true" className="h-[90px] w-[72px] shrink-0 rounded-md bg-raised" />)
             : (
                 <li className="flex items-center">
-                  <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className="btn-ad px-3 py-1.5 text-xs">
+                  <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className="btn-ghost px-3 py-1.5 text-xs">
                     Search this on {ebayLabel(region)} <Arrow />
                   </OutboundLink>
                 </li>
