@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-05T11:27:15.688Z",
+ "generatedAt": "2026-12-05T17:46:48.743Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -422,6 +422,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
+   "title": "Foundations Commander Deck - Tramplesaurus Rex",
+   "url": "https://mtgcompare.app/ca/p/foundations-commander-deck-tramplesaurus-rex",
+   "cents": 4799,
+   "currency": "CAD",
+   "store": "Rain City Games - New West",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/693144_in_1000x1000.jpg",
+   "refCents": 8744,
+   "refLabel": "median store price",
+   "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
    "title": "Marvel Super Heroes Commander Deck Set",
    "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-commander-deck-set",
    "cents": 28995,
@@ -431,20 +445,6 @@
    "refCents": 52711,
    "refLabel": "median store price",
    "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
-   "title": "Secret Lair: Special Guest: Yuko Shimizu",
-   "url": "https://mtgcompare.app/ca/p/secret-lair-special-guest-yuko-shimizu",
-   "cents": 3999,
-   "currency": "CAD",
-   "store": "Dungeon Comics & Cards",
-   "image": "https://cdn.shopify.com/s/files/1/0511/6493/8423/products/SpecialGuestYukoShimizu.png?v=1661019671",
-   "refCents": 6997,
-   "refLabel": "median store price",
-   "savingPct": 43
   },
   {
    "kind": "deal",
