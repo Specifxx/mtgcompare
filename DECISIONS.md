@@ -3591,6 +3591,10 @@ the publish waits seven minutes after the push (raw's five-minute max-age plus t
 `/api/live-data?purge=1&gen=<generatedAt>&stamp=<stamp>`: the answering instance loads exactly that snapshot from its new (never
 cached) path and purges only if it serves it. Retried three times; a warning if the site never confirms.
 
+## 2026-12-05: the singles eBay estimate sits just under the cheapest printing
+
+Bill: the estimated eBay price is too high; make it just under the current lowest price. The labelled ungraded estimate on the eBay row is now 2.5% under the cheapest priced printing's TCGplayer market price, rounded down to the cent, and never at or above it. It replaces the 2026-11-29 figure. Still labelled "Estimate, not eBay's price"; the graded row stays without a figure.
+
 ## 2026-12-05: Paid rows blend in as ordinary price rows
 
 2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows.
