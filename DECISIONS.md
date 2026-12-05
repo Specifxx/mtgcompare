@@ -3594,3 +3594,9 @@ cached) path and purges only if it serves it. Retried three times; a warning if 
 ## 2026-12-05: the singles eBay estimate sits just under the cheapest printing
 
 Bill: the estimated eBay price is too high; make it just under the current lowest price. The labelled ungraded estimate on the eBay row is now 2.5% under the cheapest priced printing's TCGplayer market price, rounded down to the cent, and never at or above it. It replaces the 2026-11-29 figure. Still labelled "Estimate, not eBay's price"; the graded row stays without a figure.
+
+## 2026-12-05: Paid rows blend in as ordinary price rows
+
+2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows.
+
+The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' price and button classes (`btn-primary` / `btn-soft` / `btn-ghost`). The eBay stand-out A/B tint is retired, the "Marketplace" pill is gone, and the strips below the table are labelled "Ad" (aria and visible).

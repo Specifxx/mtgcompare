@@ -100,7 +100,7 @@ test("the server table: the eBay row FIRST as a search (labelled Ad, sponsored, 
   assert.doesNotMatch(html, /data-marketplaces/, "no separate Marketplaces block");
   assert.ok(html.indexOf('data-ad="listings-offer-row"') < html.indexOf("alpha"), "above the stores");
   assert.match(rows[e], /data-state="search"/);
-  assert.doesNotMatch(rows[e], /bg-ad|shadow-/, "no sponsored tint: it blends in with the store rows");
+  assert.doesNotMatch(rows[e], /bg-ad|shadow-|or-hl/, "no sponsored tint: it blends in with the store rows");
   assert.equal(/class="([^"]*)"/.exec(rows[e])![1].replace(PIN_OUTLINE.ebay, "").trim(), /class="([^"]*)"/.exec(rows[1])![1].trim(), "the same grid as a store row");
   assert.ok(rows[e].includes(PIN_OUTLINE.ebay), "its green outline (owner, 2026-11-06)");
   const ebay = html.slice(html.indexOf('data-ad="listings-offer-row"'));
@@ -112,7 +112,7 @@ test("the server table: the eBay row FIRST as a search (labelled Ad, sponsored, 
   assert.equal(u.searchParams.get("customid"), "mtg-us-listings-offer-row");
   assert.equal(u.searchParams.get("_nkw"), "MTG Bloomburrow Play Booster Box sealed");
   assert.equal(/rel="([^"]*)"/.exec(a[1])![1], REL_SPONSORED);
-  assert.match(a[1], /class="btn-ad /, "the ad's own ink button, not the stores' orange (Fiverr review F7, 2026-11-17)");
+  assert.match(a[1], /class="btn-soft /, "the store rows' soft button: paid rows blend in (owner, 2026-12-05)");
   assert.match(ebay, /class="ad-pill">Ad</);
   assert.match(html, /Search Bloomburrow Play Booster Box on ebay\.com/);
   // no listing yet: the cheapest store is the best price (tint, badge, the one red button)
@@ -138,13 +138,13 @@ test("pinned TCGplayer: third, under eBay and Amazon (owner, 2026-11-06), its ow
   assert.match(rows[0], /data-ad="listings-offer-row"/);
   assert.match(rows[1], /data-row="tcgplayer"/, "TCGplayer right under eBay");
   assert.match(rows[2], /data-row="amazon"/, "Amazon right under TCGplayer");
-  assert.match(rows[1], /or-hl/, "cheapest of the whole table: highlighted");
+  assert.doesNotMatch(rows[1], /or-hl/, "a paid row is never marked: no tint (owner, 2026-12-05)");
   assert.match(us, /data-best="tcg"/);
   assert.doesNotMatch(us, /Best store price/, "no store badge when eBay or TCGplayer is cheaper (owner, 2026-11-13)");
   assert.equal([...us.matchAll(/class="btn-primary/g)].length, 1, "the cheapest store wears the filled button; eBay wears the ink ad button (Fiverr review F7, 2026-11-17)");
-  assert.equal([...us.matchAll(/class="btn-soft/g)].length, 2, "beta and the Check on Amazon row wear the stores' soft button (mobile test report, 2026-12-02, BUG-02: the yellow Check Amazon row read as an ad)");
-  assert.equal([...us.matchAll(/class="btn-ad/g)].length, 1, "eBay's row: the ink ad button");
-  assert.equal([...us.matchAll(/class="btn-tcg/g)].length, 1, "TCGplayer wears the blue button (owner, 2026-11-12)");
+  assert.equal([...us.matchAll(/class="btn-soft/g)].length, 4, "eBay, TCGplayer, the Check on Amazon row and beta wear the stores' soft button: paid rows blend in (owner, 2026-12-05)");
+  assert.equal([...us.matchAll(/class="btn-ad/g)].length, 0, "no coloured ad button on a paid row (owner, 2026-12-05)");
+  assert.equal([...us.matchAll(/class="btn-tcg/g)].length, 0, "no blue TCGplayer button on a paid row (owner, 2026-12-05)");
   assert.match(us, /View deal <span aria-hidden="true">↗<\/span><span class="sr-only"> on TCGplayer<\/span>/, "a store row's label; only the colour differs");
   // the UK: the US$ offer, labelled, never the best price
   const uk = render(
@@ -331,11 +331,11 @@ test("a stale TCGplayer offer renders priced with its last-checked time, never t
 });
 
 // Owner, 2026-12-02: the quick-view ads are bigger — the mini tiles, the eBay row's price and its Best price badge.
-test("the quick view's ads are bigger: 72px mini tiles, a larger eBay row price and badge", () => {
+test("the quick view's ad tiles: 72px mini tiles; the eBay row's price is the store rows' price", () => {
   const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
   assert.match(strip, /MINI_TILE = "flex w-\[72px\]/, "the mini tiles are 72px, not 56px");
   assert.match(strip, /h-\[94px\] min-w-0 items-stretch/, "the mini row is taller to hold them");
-  assert.match(strip, /text-xl font-bold leading-6/, "the eBay row's price is larger");
+  assert.match(strip, /className="or-price">\{cents != null/, "the eBay row's price is the store rows' price, not a larger one (owner, 2026-12-05)");
   // The badge is the shared `.or-badge` (globals.css, 11px bold, px-2.5) since 2026-12-03, so it wraps beside the name instead of clipping.
   assert.match(strip, /className="or-badge">Best price/, "the Best price badge is the shared or-badge");
   assert.match(strip, /Last known price/, "a stale eBay row says so, instead of claiming to be in stock");

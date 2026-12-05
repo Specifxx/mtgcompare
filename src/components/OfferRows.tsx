@@ -213,7 +213,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
   const mode = useShipMode();
   if (d.lean && !highlight) return <LeanRow d={d} preorder={preorder} />;
   return (
-    <li data-offer-row="" data-row={d.kind} data-cents={priceAttr(d)} className={highlight && !plain ? "or-row or-hl" : d.kind === "amazon" ? "or-row or-amz" : "or-row"}>
+    <li data-offer-row="" data-row={d.kind} data-cents={priceAttr(d)} className={highlight && !plain && !d.marketplace ? "or-row or-hl" : d.kind === "amazon" ? "or-row or-amz" : "or-row"}>
       <div className="or-top">
         {d.rank != null && (
           <span className="tabular -mr-0.5 shrink-0 text-sm font-bold text-muted" aria-label={`Number ${d.rank} by price`}>
@@ -222,9 +222,6 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
         )}
         <span className="or-name">{d.name}</span>
         {tcg && <TcgSaleChip />}
-        {d.marketplace && (
-          <span className="hidden shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 sm:inline text-[11px] font-bold uppercase leading-3 tracking-wide text-muted">Marketplace</span>
-        )}
         {pinned ? (
           top && <span className={badge}>Best price</span>
         ) : (
@@ -306,7 +303,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           retailer={d.retailer}
           placement={d.placement ?? "product-table"}
           amazon={d.amazon}
-          className={`${d.kind === "amazon" ? "btn-soft" : d.kind === "tcgplayer" && d.open ? "btn-tcg" : d.best || (d.open && d.marketplace) ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} ${ROW_BUTTON_LINK}`}
+          className={`${d.best ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} ${ROW_BUTTON_LINK}`}
         >
           {/* BUG-01: a link that genuinely opens a checkout says so, instead of "View deal". offerLink no longer makes checkout links, so this only fires for a stored URL that already is one. */}
           {buyNow ? "Buy now" : d.kind === "amazon" ? (d.live ? "View deal" : "Check Amazon") : isCheckoutLink(d.href) ? "Go to checkout" : d.search ? "Search" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
@@ -366,7 +363,7 @@ function LeanRow({ d, preorder }: { d: StoreRowData; preorder: boolean }) {
           rel={d.rel}
           retailer={d.retailer}
           placement={d.placement ?? "product-table"}
-          className={`${d.kind === "amazon" ? "btn-soft" : d.kind === "tcgplayer" && d.open ? "btn-tcg" : d.best || (d.open && d.marketplace) ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} or-btn`}
+          className={`${d.best ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} or-btn`}
         >
           {isCheckoutLink(d.href) ? "Go to checkout" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
         </OutboundLink>
