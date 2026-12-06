@@ -35,7 +35,7 @@ export function VaultAddButton({ className = "", ...item }: Omit<VaultItem, "qty
         <button type="button" className="ce-vault-btn" onClick={add}>
           <span aria-hidden="true">+</span> I own this
         </button>
-        <span className="ce-vault-hint">Track what your collection is worth. Free with an account.</span>
+        <span className="ce-vault-hint hidden sm:inline">Track what your collection is worth. Free with an account.</span>
       </div>
     );
   return (
