@@ -3609,11 +3609,12 @@ The tests of 2026-11-14 ran 20 November to 3 December 2026 on DexCompare and MTG
 started, 2026-11-17). Final counts, visits that saw the quick view's prices against visits that clicked, from the daily A/B read
 (`/mnt/project-files/ops/ab-daily/log.md`, with the reader that counts each arm exactly since 26 November):
 
-- `cta`, TCGplayer's button "View deal" (A, control) against "Buy now" (B), Dex and MTG together: any paid click A 861 of 2,241
-  (38.4%), B 748 of 2,193 (34.1%), p 0.003; TCGplayer clicks, the deciding measure, A ahead at p 0.001 through 2 December; earnings
+- `cta`, TCGplayer's button "View deal" (A, control) against "Buy now" (B), Dex and MTG together: visits with a paid click A 861,
+  B 748 (seen A 2,241, B 2,193), p 0.003, and p 0.005 as clicks against the fair 50/50 coin (MTG samples `ab_seen` 1 visitor in 10
+  since 24 November while every click is sent, so read the counts, not the shares); TCGplayer clicks, the deciding measure, A ahead at p 0.001 through 2 December; earnings
   per 100 visits A$13.7 against A$11.6 (26 November read). B lost: "View deal" stays.
 - `mini`, the small eBay + TCGplayer pair under the price rows (A, control) against above them (B), Dex phones: any paid click
-  A 380 of 1,055 (36.0%), B 365 of 1,054 (34.6%), p 0.51. No difference: the control stays (DexCompare #489 had already taken the
+  A 380 of 1,055 visits, B 365 of 1,054, p 0.51. No difference: the control stays (DexCompare #489 had already taken the
   pair test out on 5 December, after its end date).
 
 The rule set before the data (p under 0.05 two-sided on the first measure, else the control stays) gives the same answer for both:
