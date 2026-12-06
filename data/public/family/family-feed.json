@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-06T17:40:25.237Z",
+ "generatedAt": "2026-12-06T22:20:41.930Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -394,20 +394,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "The Hobbit Scene Box - Crack the Plates",
-   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-crack-the-plates",
-   "cents": 3786,
-   "currency": "CAD",
-   "store": "L'Atelier TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692968_in_1000x1000.jpg",
-   "refCents": 7000,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
    "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
    "url": "https://mtgcompare.app/ca/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
    "cents": 3543,
@@ -445,6 +431,20 @@
    "refCents": 52711,
    "refLabel": "median store price",
    "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "Secret Lair: Special Guest: Yuko Shimizu",
+   "url": "https://mtgcompare.app/ca/p/secret-lair-special-guest-yuko-shimizu",
+   "cents": 3999,
+   "currency": "CAD",
+   "store": "Dungeon Comics & Cards",
+   "image": "https://cdn.shopify.com/s/files/1/0511/6493/8423/products/SpecialGuestYukoShimizu.png?v=1661019671",
+   "refCents": 6997,
+   "refLabel": "median store price",
+   "savingPct": 43
   },
   {
    "kind": "deal",
