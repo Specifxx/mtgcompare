@@ -121,8 +121,8 @@ export default async function Landing() {
       {/* The phone dock (below 1280px, after a scroll), browser-only, in the visitor's region (components/SideAds.tsx; the side rails
           that shared the file were removed 2026-11-13; owner 2026-11-06: "the home page must have this as well"). */}
       <SoftSideAds tiles={railTiles} />
-      {/* The gutter ads (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window, from 1440px. */}
-      <SoftGutterAds tiles={railTiles} sides="right" />
+      {/* The gutter ads (owner, 2026-11-25): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px (owner, 2026-12-06). */}
+      <SoftGutterAds tiles={railTiles} />
     </div>
   );
 }
