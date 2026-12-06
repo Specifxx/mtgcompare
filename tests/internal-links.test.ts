@@ -115,13 +115,15 @@ test("sitemap lastmod: the day a product's price or stock last changed; a set or
   assert.equal(sitemapChanges(rows, undefined).products.size, 0, "no history for the market: no dates");
 
   const imported = new Date("2026-11-14T01:18:30Z");
-  const entries = regionSitemap(REGIONS.uk, { typeLabels: ["Play Booster Box", "Bundle"], setCodes: ["blb"], productSlugs: ["a-box", "b-cbb", "no-history"], lastmod: imported, changed });
+  const entries = regionSitemap(REGIONS.uk, { typeLabels: ["Play Booster Box", "Collector Booster Box", "Bundle"], setCodes: ["blb"], productSlugs: ["a-box", "b-cbb", "no-history"], lastmod: imported, changed });
   const at = (p: string) => entries.find((e) => e.url === `${SITE_URL}${p}`)?.lastModified;
   assert.deepEqual(at("/uk/p/a-box"), new Date("2026-11-03T00:00:00Z"));
   assert.deepEqual(at("/uk/p/b-cbb"), new Date("2026-11-09T00:00:00Z"));
   assert.deepEqual(at("/uk/p/no-history"), imported, "no history yet: the import time, as before");
   assert.deepEqual(at("/uk/sets/bloomburrow"), new Date("2026-11-09T00:00:00Z"));
-  assert.deepEqual(at("/uk/type/play-booster-boxes"), new Date("2026-11-03T00:00:00Z"));
+  // The UK Play Booster Box copy is on TYPE_NOINDEX_IN (page scorecard, 2026-11-30): out of the sitemap.
+  assert.equal(at("/uk/type/play-booster-boxes"), undefined);
+  assert.deepEqual(at("/uk/type/collector-booster-boxes"), new Date("2026-11-09T00:00:00Z"));
   assert.deepEqual(at("/uk/type/bundles"), imported);
   // without `changed` (PUBLIC_DATA_MODE "db", or no history file) every URL carries the import time
   assert.ok(regionSitemap(REGIONS.uk, { typeLabels: ["Bundle"], setCodes: ["blb"], productSlugs: ["a-box"], lastmod: imported }).every((e) => e.lastModified === imported));

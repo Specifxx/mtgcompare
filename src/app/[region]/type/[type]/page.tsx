@@ -15,6 +15,7 @@ import { lastCheckedAt, marketsWithType } from "@/lib/data";
 import { gridPageHasRoomForFooter } from "@/lib/ebay-ads";
 import { money, plural, timeAgo } from "@/lib/format";
 import { dealsAnchor, shortDate, titleText, typeMsrpFact, typeName, typePacksFact, typePerPackRows } from "@/lib/hub-copy";
+import { typeCopyIndexable } from "@/lib/index-tiers";
 import { typeIndexRows, typePageData, typeLabelsInMarket } from "@/lib/hub-data";
 import { regionOfMarket, regionOrNotFound, type Market, type RegionInfo } from "@/lib/regions";
 import { RRP_NOTE } from "@/lib/rrp";
@@ -45,14 +46,17 @@ export async function generateMetadata({ params }: { params: { region: string; t
   // Nothing of the type here: a real 404 (it was an empty 200 with noindex, a soft 404 to Search Console). Otherwise advertise only
   // the regions that list the type (their copies are the indexable ones).
   if (!total) notFound();
-  const regions = (await marketsWithType(t.label)).map(regionOfMarket).filter((x): x is RegionInfo => !!x);
+  // A copy on TYPE_NOINDEX_IN (the 2026-11-30 page scorecard) is noindex, left out of every other copy's hreflang and of the sitemap.
+  const indexable = typeCopyIndexable(t.slug, r.region);
+  const regions = (await marketsWithType(t.label)).map(regionOfMarket).filter((x): x is RegionInfo => !!x).filter((x) => typeCopyIndexable(t.slug, x.region));
   const title = seoCopy.typeTitle(t, r, d.openCount, from);
   return {
     ...pageMeta({
       title: titleText(title),
       description: seoCopy.typeDescription(t, r, { open: d.openCount, total }, from),
       path: `/${r.region}/type/${t.slug}`,
-      alternates: regionAlternates(r.region, `/type/${t.slug}`, regions),
+      alternates: indexable ? regionAlternates(r.region, `/type/${t.slug}`, regions) : undefined,
+      noindex: !indexable,
     }),
     title,
   };

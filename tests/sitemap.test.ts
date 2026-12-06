@@ -6,7 +6,8 @@ import { SITE_URL } from "../src/lib/site";
 import { STORES } from "../src/lib/stores";
 import { GUIDE_BY_SLUG, GUIDE_NOINDEX_IN, GUIDES, guideCopyIndexable, guideRegions } from "../src/content/guides";
 import { COUNTRY_GUIDE } from "../src/content/guides/country-prices";
-import { RELEASES_NOINDEX_IN, releasesIndexed } from "../src/lib/index-tiers";
+import { RELEASES_NOINDEX_IN, releasesIndexed, TYPE_NOINDEX_IN, typeCopyIndexable } from "../src/lib/index-tiers";
+import { PRODUCT_TYPES } from "../src/lib/sealed-title";
 import { POSTS, postPath } from "../src/lib/blog";
 
 const onSite = (entries: { url: string }[]) => {
@@ -73,8 +74,8 @@ test("region sitemap: known types and sets only, every comparable product, all o
   });
   onSite(entries);
   const urls = entries.map((e) => e.url);
+  // The UK Play Booster Box copy is on TYPE_NOINDEX_IN (page scorecard, 2026-11-30), so it is left out.
   assert.deepEqual(urls, [
-    `${SITE_URL}/uk/type/play-booster-boxes`,
     `${SITE_URL}/uk/type/collector-booster-boxes`,
     `${SITE_URL}/uk/sets/bloomburrow`,
     `${SITE_URL}/uk/p/a-box`,
@@ -153,4 +154,24 @@ test("static sitemap: release calendar copies on RELEASES_NOINDEX_IN and noindex
   const hidden = POSTS.filter((p) => p.noindex);
   assert.deepEqual(hidden.map((p) => p.slug), ["magic-star-trek-commander-decks"]);
   for (const p of POSTS) assert.equal(urls.has(`${SITE_URL}${postPath(p.slug)}`), !p.noindex, p.slug);
+});
+
+test("type pages: copies on TYPE_NOINDEX_IN are noindex, left out of the sitemap and hreflang; the US copy stays (page scorecard, 2026-11-30)", () => {
+  const pairs = Object.entries(TYPE_NOINDEX_IN);
+  assert.ok(pairs.length > 0);
+  for (const [slug, regions] of pairs) {
+    const t = PRODUCT_TYPES.find((x) => x.slug === slug);
+    assert.ok(t, `${slug} is a product type`);
+    assert.ok(!regions.includes("us"), `${slug}: the US copy is never noindexed here (US-first)`);
+    assert.equal(typeCopyIndexable(slug, "us"), true);
+    for (const r of regions) {
+      assert.equal(typeCopyIndexable(slug, r), false);
+      const region = REGIONS[r as keyof typeof REGIONS];
+      assert.ok(region, `${r} is a region`);
+      const listed = regionSitemap(region, { typeLabels: [t.label], setCodes: [], productSlugs: [], lastmod: new Date("2026-12-01T00:00:00Z") }).map((e) => e.url);
+      assert.ok(!listed.some((u) => u.endsWith(`/${r}/type/${slug}`)), `${slug}: ${r} copy not in the sitemap`);
+    }
+    const usListed = regionSitemap(REGIONS.us, { typeLabels: [t.label], setCodes: [], productSlugs: [], lastmod: new Date("2026-12-01T00:00:00Z") }).map((e) => e.url);
+    assert.ok(usListed.some((u) => u.endsWith(`/us/type/${slug}`)), `${slug}: US copy listed`);
+  }
 });
