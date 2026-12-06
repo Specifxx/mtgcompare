@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { PriceFloor } from "@/lib/ebay-offer-row";
 import { REGIONS, type Region } from "@/lib/regions";
-import { OfferRowsWithEbay } from "./EbayStrip";
+import { MiniSealedAds, OfferRowsWithEbay, type MiniTcgTile } from "./EbayStrip";
 import type { StoreRowData } from "./OfferRows";
 import { PriceAlert } from "./premium/PriceAlert";
 import { ShareButton } from "./ShareButton";
@@ -33,7 +33,9 @@ interface Data {
   rows: StoreRowData[];
   tcg: StoreRowData | null;
   amazon: StoreRowData | null;
-  ebay: { slug: string; query: string; floor: PriceFloor | null; packs: number | null };
+  ebay: { slug: string; query: string; floor: PriceFloor | null; packs: number | null; context?: string };
+  /** The pair above the rows (Rift Compare's listing ads, owner 2026-12-06): TCGplayer tiles from the route. */
+  ads?: { tcg: MiniTcgTile[]; tcgSearch: string };
   preorder: boolean;
   /** The price history (change-points) when the product has MIN_DAYS of it here; absent in a response the CDN kept from before. */
   history?: { through: number; pts: [number, number | null, number][] } | null;
@@ -227,6 +229,20 @@ export function QuickView() {
                   {cheapest.ship.total && <> · <b className="font-semibold text-ink">{cheapest.ship.total}</b></>}
                 </p>
               )}
+            </div>
+          )}
+          {data && data !== "loading" && (
+            <div className="mb-4 shrink-0">
+              <MiniSealedAds
+                region={head.region}
+                context={data.ebay.context ?? `item:${data.ebay.slug}`}
+                tcg={data.ads?.tcg ?? []}
+                ebayPlacement="listings-quickview-mini"
+                tcgPlacement="tcgplayer-strip-quickview"
+                ebayQuery={data.ebay.query}
+                tcgSearchHref={data.ads?.tcgSearch ?? ""}
+                floor={data.ebay.floor}
+              />
             </div>
           )}
           <h3 className="mb-3 text-base font-semibold">Every store&rsquo;s price</h3>

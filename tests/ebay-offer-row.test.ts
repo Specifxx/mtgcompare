@@ -331,10 +331,12 @@ test("a stale TCGplayer offer renders priced with its last-checked time, never t
 });
 
 // Owner, 2026-12-02: the quick-view ads are bigger — the mini tiles, the eBay row's price and its Best price badge.
-test("the quick view's ad tiles: 72px mini tiles; the eBay row's price is the store rows' price", () => {
+test("the quick view's ad tiles copy Rift Compare's EbayAdCarouselLive look (owner, 2026-12-06): w-24 tiles, 3:4 photos, the header line; the eBay row's price is the store rows' price", () => {
   const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
-  assert.match(strip, /MINI_TILE = "flex w-\[72px\]/, "the mini tiles are 72px, not 56px");
-  assert.match(strip, /h-\[94px\] min-w-0 items-stretch/, "the mini row is taller to hold them");
+  assert.match(strip, /const miniTile = \(large: boolean\) =>/, "one tile for both sizes");
+  assert.match(strip, /w-24/, "Rift's compact tile");
+  assert.match(strip, /aspect-\[3\/4\]/, "Rift's 3:4 photo");
+  assert.match(strip, /Ad · live listings on eBay/, "Rift's header line");
   assert.match(strip, /className="or-price">\{cents != null/, "the eBay row's price is the store rows' price, not a larger one (owner, 2026-12-05)");
   // The badge is the shared `.or-badge` (globals.css, 11px bold, px-2.5) since 2026-12-03, so it wraps beside the name instead of clipping.
   assert.match(strip, /className="or-badge">Best price/, "the Best price badge is the shared or-badge");

@@ -39,6 +39,8 @@ export const PLACEMENTS = [
   "tcgplayer-strip-home", // region home: after the Collector Booster Box rail
   "tcgplayer-strip-set", // set page: after the set's product grid
   "tcgplayer-strip-product", // product page: after "More from <set>"
+  "tcgplayer-strip-quickview", // quick view: the eBay + TCGplayer pair above the rows, TCGplayer tiles (owner, 2026-12-06)
+  "listings-quickview-mini", // quick view: the pair's eBay tiles (owner, 2026-12-06)
   "tcgplayer-strip-mini", // product page: the small eBay + TCGplayer pair's TCGplayer row, under the best price (owner, 2026-10-29)
   "tcgplayer-strip-footer", // every other region page: the TCGplayer strip above the footer (owner, 2026-10-29)
   "tcgplayer-strip-dock", // every page with the rails, narrow screens only: the phone dock's TCGplayer half (components/AdDock.tsx, owner, 2026-11-06)
