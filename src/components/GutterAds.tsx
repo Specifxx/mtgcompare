@@ -25,7 +25,7 @@ export const GUTTER_TILES = 8;
 /** The banners show the first six of each side (InlineAds INLINE_MAX); the rails start after them when enough are left. */
 const SKIP = 6;
 /** Tiles per side. */
-export const PER_SIDE = 2;
+export const PER_SIDE = 3;
 const TCG: Placement = "gutter-tcg";
 
 type Item = { key: string; href: string; img: string; title: string; price: string };
