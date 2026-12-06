@@ -7,7 +7,6 @@ import { AmazonPrice, type AmazonLiveCell } from "./AmazonPrice";
 import { moreClosedLabel, moreOpenLabel, splitRows } from "@/lib/ebay-offer-row";
 import { useShipMode, setShipMode } from "@/lib/ship-mode";
 import { rankRows, type ShipMode } from "@/lib/shipping-rank";
-import { useAb } from "@/lib/ab-client";
 import type { Placement } from "@/lib/affiliate";
 import { offerStockLabel, type OfferStock } from "@/lib/sealed-offers";
 import { isCheckoutLink } from "@/lib/checkout-link";
@@ -202,9 +201,6 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
   const pinned = top !== undefined;
   const highlight = pinned ? top : d.best;
   const tcg = d.kind === "tcgplayer";
-  // The quick view's `cta` test (lib/ab.ts): in arm b TCGplayer's priced, open row says "Buy now" where it says "View deal". No
-  // longer than the control's words: a wider button squeezes the store's name off a phone's row (seen with "View on TCGplayer").
-  const buyNow = useAb()?.cta === "b" && tcg && d.open && !d.search;
   // A plain store that is the cheapest (no affiliate link, not eBay/TCGplayer/Amazon) gets a small neutral chip, no marked row (owner,
   // 2026-11-18, lib/best-tag.ts); a paid row keeps the full treatment. `hint` (OfferRowsWithEbay: only where an eBay or TCGplayer row exists).
   const plain = highlight && isPlainBest(d);
@@ -306,7 +302,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           className={`${d.best ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} ${ROW_BUTTON_LINK}`}
         >
           {/* BUG-01: a link that genuinely opens a checkout says so, instead of "View deal". offerLink no longer makes checkout links, so this only fires for a stored URL that already is one. */}
-          {buyNow ? "Buy now" : d.kind === "amazon" ? (d.live ? "View deal" : "Check Amazon") : isCheckoutLink(d.href) ? "Go to checkout" : d.search ? "Search" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+          {d.kind === "amazon" ? (d.live ? "View deal" : "Check Amazon") : isCheckoutLink(d.href) ? "Go to checkout" : d.search ? "Search" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
           {tcg && <span className="sr-only"> on TCGplayer</span>}
           {d.kind === "amazon" && <span className="sr-only"> on {d.name}</span>}
         </OutboundLink>

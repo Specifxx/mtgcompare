@@ -4,7 +4,7 @@
 //   "b"   today's look.
 //   "pop" eBay's button bolder and larger with a soft blue halo, and the list row that holds one tinted eBay blue with a blue edge
 //         (globals.css, "The eBay stand-out A/B"). No new words, no new claim, no position change, no extra eBay API call.
-// NOT IN THE QUICK VIEW: its own A/B runs 20 Nov to 3 Dec (lib/ab.ts) and nothing there may change, so the CSS and the counting both
+// NOT IN THE QUICK VIEW (its own A/B ran there 20 Nov to 3 Dec, DECISIONS.md 2026-12-07), so the CSS and the counting both
 // skip anything inside a [role="dialog"].
 // Counted through ONE event, `ebay_pop` {k}: "<arm>:seen" once a visit, "<arm>:ebay" on the visit's first eBay click outside the quick
 // view. Read 3 Dec: visits with an eBay click per 100 visits, per arm. Keep it: make ebayPop() return "pop"; drop it: "b".

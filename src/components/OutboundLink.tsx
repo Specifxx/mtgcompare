@@ -1,6 +1,5 @@
 "use client";
 
-import { abClick, useAb } from "@/lib/ab-client";
 import { ebayPopClick } from "@/lib/ebay-pop";
 import { barTestClick } from "@/lib/bar-test";
 import { track } from "@/lib/track";
@@ -84,8 +83,6 @@ export function OutboundLink({
   /** An Amazon AU link (lib/amazon.ts): also GA4's amazon_click {product, region, page}. Vercel still gets only buy_click. */
   amazon?: { product: string; region: string; page: string };
 }) {
-  // Inside the quick view during an A/B test (lib/ab.ts): the click also counts for the visitor's arms. Null everywhere else.
-  const ab = useAb();
   function record(el: Element | null) {
     // The after-buy price alert offer listens for this (components/AfterBuyAlert.tsx); nothing else does.
     try {
@@ -93,7 +90,6 @@ export function OutboundLink({
     } catch {
       /* never in the link's way */
     }
-    abClick(ab, retailer, placement, rel);
     if (/^ebay/i.test(retailer)) ebayPopClick(el);
     barTestClick(el, rel);
     try {

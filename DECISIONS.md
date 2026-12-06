@@ -1689,7 +1689,7 @@ buy clicks, 591 of them (52%) inside the quick view; TCGplayer 184 clicks, eBay 
 
 **Where: the quick view only** (`src/lib/ab.ts`, `src/lib/ab-client.tsx`). The panel is drawn in the browser after a tap and is
 in no page's server HTML: no cookie on the server, no second URL, no cache key, nothing a crawler reads changes. The product
-page's own table always draws the control (`tests/ab.test.ts`). The visitor's coin tosses live in their own `localStorage` (`ab1`).
+page's own table always draws the control (`tests/ab.test.ts`, `lib/ab.ts`). The visitor's coin tosses live in their own `localStorage` (`ab1`).
 
 - `order` (US only): eBay's row then TCGplayer's (the control), against TCGplayer's priced row first, eBay's under it. Both stay
   pinned above the stores; "Best price" and the stores' order do not move.
@@ -3602,3 +3602,21 @@ Bill: the estimated eBay price is too high; make it just under the current lowes
 The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' price and button classes (`btn-primary` / `btn-soft` / `btn-ghost`). The eBay stand-out A/B tint is retired, the "Marketplace" pill is gone, and the strips below the table are labelled "Ad" (aria and visible).
 
 2026-12-05, owner (Bill), round 3: the leftover paid buttons match the store rows. The sold-out box, the pre-order marketplace list, the browse-search and no-match boxes, the marketplace panel and the sticky buy bar put eBay, TCGplayer and Amazon in the store button classes (`btn-ghost` / `btn-soft`) with only the small "Ad" pill. No tinted boxes, no coloured ad buttons, no "Sponsored" labels. Arm logic is unchanged.
+
+## 2026-12-07: The quick view's A/B tests are over; both controls stay and the test code is gone
+
+The tests of 2026-11-14 ran 20 November to 3 December 2026 on DexCompare and MTG Compare (the `order` test was retired before it
+started, 2026-11-17). Final counts, visits that saw the quick view's prices against visits that clicked, from the daily A/B read
+(`/mnt/project-files/ops/ab-daily/log.md`, with the reader that counts each arm exactly since 26 November):
+
+- `cta`, TCGplayer's button "View deal" (A, control) against "Buy now" (B), Dex and MTG together: any paid click A 861 of 2,241
+  (38.4%), B 748 of 2,193 (34.1%), p 0.003; TCGplayer clicks, the deciding measure, A ahead at p 0.001 through 2 December; earnings
+  per 100 visits A$13.7 against A$11.6 (26 November read). B lost: "View deal" stays.
+- `mini`, the small eBay + TCGplayer pair under the price rows (A, control) against above them (B), Dex phones: any paid click
+  A 380 of 1,055 (36.0%), B 365 of 1,054 (34.6%), p 0.51. No difference: the control stays (DexCompare #489 had already taken the
+  pair test out on 5 December, after its end date).
+
+The rule set before the data (p under 0.05 two-sided on the first measure, else the control stays) gives the same answer for both:
+nothing changes for visitors, and there is nothing to port. The arm code is removed (`ab-client.tsx`, the quick view's provider, the
+"Buy now" branch, the `abClick` calls, `tests/ab.test.ts`, `lib/ab.ts`). Lesson for the next test: a shorter, more urgent button word cost clicks
+here; a change needs to move clicks by about a quarter to be seen in two weeks at this traffic.
