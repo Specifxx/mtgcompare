@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-06T02:11:41.702Z",
+ "generatedAt": "2026-12-06T11:31:48.492Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -288,9 +288,9 @@
    "currency": "GBP",
    "store": "Mox in the Hole",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6995,
+   "refCents": 6495,
    "refLabel": "median store price",
-   "savingPct": 50
+   "savingPct": 46
   },
   {
    "kind": "deal",
@@ -338,20 +338,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-the-fantastic-four",
-   "cents": 3500,
-   "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675632_in_1000x1000.jpg",
-   "refCents": 5999,
-   "refLabel": "median store price",
-   "savingPct": 42
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
    "title": "Avatar: The Last Airbender - Beginner Box",
    "url": "https://mtgcompare.app/uk/p/avatar-the-last-airbender-beginner-box",
    "cents": 1599,
@@ -359,6 +345,20 @@
    "store": "Pixel Hub",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/648682_in_1000x1000.jpg",
    "refCents": 2695,
+   "refLabel": "median store price",
+   "savingPct": 41
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
+   "title": "Marvel's Spider-Man - Prerelease Pack",
+   "url": "https://mtgcompare.app/uk/p/marvels-spider-man-prerelease-pack",
+   "cents": 2195,
+   "currency": "GBP",
+   "store": "Axion Now",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/621112_in_1000x1000.jpg",
+   "refCents": 3748,
    "refLabel": "median store price",
    "savingPct": 41
   },
@@ -394,6 +394,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
+   "title": "The Hobbit Scene Box - Crack the Plates",
+   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-crack-the-plates",
+   "cents": 3786,
+   "currency": "CAD",
+   "store": "L'Atelier TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692968_in_1000x1000.jpg",
+   "refCents": 7000,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
    "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
    "url": "https://mtgcompare.app/ca/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
    "cents": 3543,
@@ -408,27 +422,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "The Hobbit Scene Box - Crack the Plates",
-   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-crack-the-plates",
-   "cents": 3876,
-   "currency": "CAD",
-   "store": "L'Atelier TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692968_in_1000x1000.jpg",
-   "refCents": 7000,
-   "refLabel": "median store price",
-   "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
    "title": "Foundations Commander Deck - Tramplesaurus Rex",
    "url": "https://mtgcompare.app/ca/p/foundations-commander-deck-tramplesaurus-rex",
    "cents": 4799,
    "currency": "CAD",
    "store": "Rain City Games - New West",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693144_in_1000x1000.jpg",
-   "refCents": 8744,
+   "refCents": 8656,
    "refLabel": "median store price",
    "savingPct": 45
   },
@@ -520,15 +520,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-klingon-fury",
-   "cents": 3304,
+   "title": "Teenage Mutant Ninja Turtles Draft Night",
+   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-draft-night",
+   "cents": 5990,
    "currency": "EUR",
-   "store": "Mana Market EU",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 6250,
+   "store": "Fire & Dice",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
+   "refCents": 11000,
    "refLabel": "median store price",
-   "savingPct": 47
+   "savingPct": 46
   },
   {
    "kind": "deal",
