@@ -993,3 +993,5 @@ morning: Neon's network transfer, as above.
   sealed import** went green after such a merge; until the column exists, new
   pages that aren't cached yet fail to render. An added column with a default
   is safe for the old code.
+
+- Quick view pair (owner, 2026-12-06, Rift Compare look): `tcgplayer-strip-quickview` (TCGplayer tiles), `listings-quickview-mini` (eBay tiles).
