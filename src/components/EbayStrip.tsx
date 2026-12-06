@@ -398,7 +398,8 @@ function Disclosure({ age, maxAgeMs, region, regionNote }: { age: string; maxAge
 // Every height in a tile is fixed (title: two lines of 18px, price, shipping and condition lines of fixed
 // height, a 3:4 thumbnail box), so the skeleton and the listings are the same size and nothing moves.
 
-const TILE_W: Record<StripVariant, string> = { full: "w-[148px] sm:w-[164px]", slim: "w-[148px] sm:w-[164px]" };
+// Rift Compare's item-page tile (EbayAdCarouselLive, owner 2026-12-06: copy it exactly): w-32, a 3:4 photo, the title, the price, the shipping line.
+const TILE_W: Record<StripVariant, string> = { full: "w-32", slim: "w-32" };
 // A card is portrait (3:4); a sealed product's photo is a box, near square. The shape follows the CONTEXT (not the feed that answers: a
 // chase or set context only ever cascades to chase cards, a sealed / type / item context only to sealed product), so the skeleton and
 // the listings are the same size.
@@ -408,7 +409,7 @@ const THUMB: Record<StripVariant, { portrait: string; square: string }> = {
 };
 // Every feed is sealed product since the Magic port (the "chase" feed is high-end sealed): no context is a card.
 const isCardContext = (_context: string) => false;
-const TILE_BOX = "group flex h-full flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-ink/40";
+const TILE_BOX = "group flex h-full w-32 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised";
 
 function Tile({ item, region, placement, variant, portrait, onBroken }: { item: AcceptedItem; region: Region; placement: Placement; variant: StripVariant; portrait: boolean; onBroken: (id: string) => void }) {
   const ship = shipFor(region, item.ship);
@@ -440,14 +441,9 @@ function Tile({ item, region, placement, variant, portrait, onBroken }: { item: 
         {/* Graded / Ungraded is the fact a card's price turns on, and the shipping line is too narrow on a phone to carry it. */}
         {cond && <span className="absolute bottom-1 left-1 max-w-[calc(100%-0.5rem)] truncate rounded bg-surface/90 px-1.5 py-0.5 text-[11px] font-semibold leading-3 text-ink shadow-card">{cond}</span>}
       </span>
-      <span className="mt-2 line-clamp-2 h-9 text-xs font-semibold leading-[18px] group-hover:text-brand">{item.title}</span>
-      <span className="mt-1 flex h-5 items-baseline gap-1 leading-5">
-        <span className="tabular min-w-0 truncate text-[15px] font-bold">{formatPrice(item.price)}</span>
-        <span className="ml-auto shrink-0 text-xs font-semibold text-brand" aria-hidden="true">
-          <Arrow />
-        </span>
-      </span>
-      <span className={`block h-4 truncate text-xs leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>
+      <span className="mt-1.5 line-clamp-2 h-8 text-[11px] leading-tight text-muted group-hover:text-ink">{item.title}</span>
+      <span className="tabular mt-1 block h-5 truncate text-sm font-extrabold leading-5 text-ink">{formatPrice(item.price)}</span>
+      <span className={`block h-4 truncate text-[10px] leading-4 ${ship.free ? "text-brand" : "text-muted"}`}>
         {ship.text}
       </span>
       <span className="sr-only">{cond ? ` ${cond}.` : ""} View on eBay (opens in a new tab)</span>
@@ -472,14 +468,14 @@ function TileRow({ variant, label, narrow, fit, children }: { variant: StripVari
   const grid = narrow ? "" : `lg:grid lg:overflow-visible lg:pb-1 ${cols}`;
   // px-1/pt-1 (and the negative margins that cancel them) give the focus ring room inside the scrolling row, which would clip it.
   return (
-    <ul role="list" aria-label={label} className={`relative -mx-1 mt-2 flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 pt-1 [scrollbar-width:thin] ${grid}`}>
+    <ul role="list" aria-label={label} className="relative -mx-1 mt-2 flex gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 pt-1 [scrollbar-width:thin]">
       {children}
     </ul>
   );
 }
 
 function TileItem({ variant, narrow, children }: { variant: StripVariant; narrow: boolean; children: ReactNode }) {
-  return <li className={`shrink-0 snap-start ${TILE_W[variant]} ${narrow ? "" : "lg:w-auto"}`}>{children}</li>;
+  return <li className={`shrink-0 ${TILE_W[variant]}`}>{children}</li>;
 }
 
 /**
