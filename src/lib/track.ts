@@ -18,7 +18,7 @@ const SENT: ReadonlySet<string> = new Set([
   "alert_open",
   "alert_created",
   "weekly_signup",
-  "after_buy_alert", // the price alert offer after a buy click (components/AfterBuyAlert.tsx, 2026-11-26): {k: shown|created|close}
+  "after_buy_alert", // retired 2026-12-07 (0 alerts from 189 shows); kept so old events still type-check
   "restock_signup", // back in stock, free for everyone (components/premium/RestockAlert.tsx, 2026-11-18)
   "nudge_eligible",
   "nudge_shown",
