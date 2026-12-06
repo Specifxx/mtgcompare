@@ -16,7 +16,7 @@ import { PRODUCT_TYPES } from "./sealed-title";
 import { SET_BY_CODE, SETS } from "./sets";
 import { SITE_URL } from "./site";
 import { STORES } from "./stores";
-import { detailIndexed, releasesIndexed } from "./index-tiers";
+import { detailIndexed, releasesIndexed, typeCopyIndexable } from "./index-tiers";
 import { BOX_ODDS } from "../content/box-odds";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
 
@@ -241,7 +241,7 @@ export function sitemapChanges(rows: Iterable<{ slug: string; setCode: string | 
 export function regionSitemap(r: RegionInfo, d: RegionSitemapData): MetadataRoute.Sitemap {
   const out: MetadataRoute.Sitemap = [];
   const labels = new Set(d.typeLabels);
-  for (const t of PRODUCT_TYPES) if (labels.has(t.label)) out.push(url(`/${r.region}/type/${t.slug}`, d.changed?.types.get(t.label) ?? d.lastmod, "daily", 0.7));
+  for (const t of PRODUCT_TYPES) if (labels.has(t.label) && typeCopyIndexable(t.slug, r.region)) out.push(url(`/${r.region}/type/${t.slug}`, d.changed?.types.get(t.label) ?? d.lastmod, "daily", 0.7));
   const codes = new Set(d.setCodes);
   for (const s of SETS) if (codes.has(s.code)) out.push(url(`/${r.region}/sets/${s.slug}`, d.changed?.sets.get(s.code) ?? d.lastmod, "daily", 0.6));
   for (const slug of d.productSlugs) out.push(url(`/${r.region}/p/${slug}`, d.changed?.products.get(slug) ?? d.lastmod, "daily", 0.7));
