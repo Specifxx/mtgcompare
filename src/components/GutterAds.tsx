@@ -21,11 +21,11 @@ import { useSoftRegion } from "./RegionSuggest";
 /** The narrowest window with room for a rail either side of the page's 1152px content (about 144px each). */
 export const GUTTER_MIN = 1440;
 /** Up to this many tiles a side, before the split. */
-export const GUTTER_TILES = 8;
+export const GUTTER_TILES = 10;
 /** The banners show the first six of each side (InlineAds INLINE_MAX); the rails start after them when enough are left. */
 const SKIP = 6;
 /** Tiles per side. */
-export const PER_SIDE = 3;
+export const PER_SIDE = 5;
 const TCG: Placement = "gutter-tcg";
 
 type Item = { key: string; href: string; img: string; title: string; price: string };
