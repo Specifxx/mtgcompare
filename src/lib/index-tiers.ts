@@ -71,6 +71,20 @@ export const detailIndexed = (region: string): boolean => INDEXED_DETAIL_REGIONS
 export const RELEASES_NOINDEX_IN: readonly string[] = ["uk", "nz"];
 export const releasesIndexed = (region: string): boolean => !RELEASES_NOINDEX_IN.includes(region);
 
+/**
+ * Regional copies of a product-type page (/<region>/type/<slug>) kept live for visitors but noindex, out of the sitemap and out of
+ * hreflang (Job D, the MTG page scorecard of 2026-11-30: each copy ranked past page 3, or on page 3-4, with no clicks and almost no
+ * visits, while the US copy of the same type is the one that can rank). The US copy of a type is never on this list (US-first).
+ */
+export const TYPE_NOINDEX_IN: Readonly<Record<string, readonly string[]>> = {
+  "play-booster-boxes": ["uk"],
+  "starter-kits": ["nz"],
+  "commander-deck-sets": ["ca"],
+  "draft-booster-packs": ["ca"],
+  collections: ["ca"],
+};
+export const typeCopyIndexable = (typeSlug: string, region: string): boolean => !(TYPE_NOINDEX_IN[typeSlug] ?? []).includes(region);
+
 /** Noindex: no stats row in this market, or a thin one. */
 export const productNoindex = (s: TierStat | null | undefined, productType: string): boolean => !s || productTier(s, productType) === "thin";
 
