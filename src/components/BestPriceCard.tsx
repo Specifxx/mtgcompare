@@ -108,7 +108,7 @@ function WithTotal({ total, priceTop, ...props }: BestPriceCardProps & { total: 
           <div className="min-w-0">
             <div className="truncate text-sm font-medium text-muted">{preorder ? "Cheapest pre-order" : "Best price in stock"} + shipping</div>
             <div className="tabular font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{money(store.cents + total.shipCents, market)}</div>
-            {perPack != null && <div className="tabular mt-0.5 text-sm text-muted">≈ {money(perPack, market)} per pack incl. shipping</div>}
+            {perPack != null && <div className="tabular mt-0.5 hidden text-sm text-muted sm:block">≈ {money(perPack, market)} per pack incl. shipping</div>}
             <div className="tabular mt-0.5 truncate text-sm text-muted" title={total.shipTitle}>
               {money(store.cents, market)} {total.shipText.startsWith("+") ? total.shipText : `+ ${total.shipText.toLowerCase()}`}, cheapest measured
             </div>

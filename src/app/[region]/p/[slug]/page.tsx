@@ -607,7 +607,7 @@ export default async function ProductPage({ params }: { params: { region: string
           {best && bestLink ? (
             <>
               {/* The best price: the cheapest store's, or the product's eBay listing when that is cheaper (BestPriceCard, in the browser). */}
-              <div id="best" className="mt-4">
+              <div id="best" className="mt-4 hidden lg:block" data-phone-folds-into-rows="">
                 <BestPriceCard
                   region={r.region}
                   market={r.market}
