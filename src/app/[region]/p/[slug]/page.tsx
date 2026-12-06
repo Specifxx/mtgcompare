@@ -697,18 +697,6 @@ export default async function ProductPage({ params }: { params: { region: string
           />
           {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}
           {here?.lowestPriceCents == null && <RestockAlert site={ALERT_SITE_KEY} productId={p.id} region={r.market} />}
-          {/* Price history next to the best price (owner's UX review, 2026-11-23, P1 13: "move price history above the fold, next to
-              the best price"). The ad pair that sat here is under the price table now: ads below content. */}
-          {showHistory && (
-            <section id="history" aria-labelledby="history-h" className="mt-5">
-              <h2 id="history-h" className="text-sm font-bold text-ink">
-                Price history <span className="font-normal text-muted">· cheapest in {r.inName} and TCGplayer&rsquo;s market price</span>
-              </h2>
-              <div className="mt-2">
-                <PriceHistoryTwoLine values={chartDays} market={r.market} tcg={tcgDays} />
-              </div>
-            </section>
-          )}
         </div>
       </div>
 
@@ -801,6 +789,17 @@ export default async function ProductPage({ params }: { params: { region: string
           </p>
         )}
       </Section>
+      {/* Price history moved under the price table (2026-12-06, owner: the rows first; the chart is secondary). */}
+      {showHistory && (
+        <section id="history" aria-labelledby="history-h" className="mt-12 sm:mt-14">
+          <h2 id="history-h" className="font-display text-2xl font-bold tracking-tight">
+            Price history <span className="font-normal text-muted">· cheapest in {r.inName} and TCGplayer&rsquo;s market price</span>
+          </h2>
+          <div className="mt-3">
+            <PriceHistoryTwoLine values={chartDays} market={r.market} tcg={tcgDays} />
+          </div>
+        </section>
+      )}
 
       {/* eBay and TCGplayer are rows of the table now (pinned at its top), so an in-stock page has no separate marketplaces panel. Sold out
           everywhere, the callout still says so plainly and leads to the marketplaces and to what is in stock instead. */}
