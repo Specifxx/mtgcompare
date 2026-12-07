@@ -1,3 +1,4 @@
+import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HolidayStrip } from "@/components/HolidayStrip";
@@ -15,6 +16,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <HolidayStrip region="us" />
       <main id="main" className="relative min-w-0 flex-1">
         {children}
+        {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
+        <SponsorAds site="mtg" />
       </main>
       <Footer region={null} />
     </>

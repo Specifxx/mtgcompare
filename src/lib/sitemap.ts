@@ -117,6 +117,7 @@ export function staticSitemap(
     url("/how-we-pick-stores", null, "monthly", 0.3),
     url("/methodology", null, "monthly", 0.3),
     url("/list-your-store", null, "monthly", 0.3),
+    url("/advertise", null, "monthly", 0.3),
   ];
   for (const r of REGION_LIST) {
     const m = lastmod[r.market];
