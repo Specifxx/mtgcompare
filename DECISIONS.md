@@ -3641,3 +3641,11 @@ the price drops", one tap "Alert me under <10% off>"), arm b says "Email me if i
 form, or the one tap, at that price. Both arms' words are in the server HTML (`XpShow` inline), and the arm is asked only on a tap,
 so nothing moves and no new prompt, card or floating element is added (Product & UX's condition). First goal: `signup` per visit;
 guard: `buy` per visit must not fall. Read under the test kit's rules after 22 Dec.
+
+## 2026-12-07: Two guides from this week's demand (Edge of Eternities, Guilds of Ravnica)
+
+Owner, 7 Dec: publish guides on what is hot now and get them indexed. Every set in the top of `data/demand.json` already had a guide
+except Edge of Eternities (Play Booster box, World Shaper deck) and the old Ravnica Draft Booster boxes (Guilds of Ravnica is in the top
+ten). Both use the shared set guide (`set-sealed-prices.tsx`): `edge-of-eternities-mtg-which-product-to-buy` with the "which" section,
+`guilds-of-ravnica-mtg-sealed-prices` framed on where an out-of-print box is still in stock. The prose states only what is certain
+(release year, product kinds, out of print); every price and store count is the day's data.

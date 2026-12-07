@@ -98,6 +98,8 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "teenage-mutant-ninja-turtles-mtg-which-product-to-buy": [],
   "the-hobbit-mtg-which-product-to-buy": [],
   "marvel-super-heroes-mtg-which-product-to-buy": [],
+  "edge-of-eternities-mtg-which-product-to-buy": [],
+  "guilds-of-ravnica-mtg-sealed-prices": [],
   "nauctis-mtg-which-product-to-buy": [],
   "marvel-darkhold-destiny-mtg-which-product-to-buy": [],
   "how-to-identify-rare-magic-cards": [],
@@ -183,6 +185,10 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("hob");
     case "marvel-super-heroes-mtg-which-product-to-buy":
       return setOf("msh");
+    case "edge-of-eternities-mtg-which-product-to-buy":
+      return setOf("eoe");
+    case "guilds-of-ravnica-mtg-sealed-prices":
+      return setOf("grn");
     case "nauctis-mtg-which-product-to-buy":
       return setOf("nau");
     case "marvel-darkhold-destiny-mtg-which-product-to-buy":
