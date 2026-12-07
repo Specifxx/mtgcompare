@@ -313,6 +313,7 @@ compact "search" CTA and the in-feed tile report under the strip's own placement
 | `tcgplayer-gift-popup` | `src/components/TcgSalePopup.tsx`: the Christmas gift ideas in the same card (owner, 2026-12-01), four tagged TCGplayer sealed searches |
 | `ebay-sale-popup` | `src/lib/popup-ab.ts`, `src/components/TcgSalePopup.tsx`: the eBay arm of the pop-up advertiser test (owner, 2026-12-03, 3 to 10 Dec): up to four live listings from `/api/ebay/<region>?c=chase`, eBay's affiliate URL exactly as returned, labelled Ad; the other half of the visitors keep the TCGplayer card |
 | `product-tcg-also` | `src/components/TcgAlso.tsx`: the test kit's r1 (`src/lib/xp.ts`, 5 to 19 Dec 2026): under the best-price card, only where the best price is a store that pays nothing and TCGplayer has it in stock in US$, one line "Also on TCGplayer · US$… · View deal", labelled Ad, for half of the visitors |
+| `product-sold` | `src/components/Ebay.tsx` `EbaySoldLink`: "See recent eBay sales" under the product page's price history (owner, 2026-12-07): a tagged search of eBay's own sold listings (`ebaySoldUrl`, `LH_Sold=1&LH_Complete=1`), one text link labelled Ad, no price of ours |
 | `tcgplayer-offer-bar` | `src/components/HolidayStrip.tsx`, `src/components/BfModeBar.tsx`: the bar's TCGplayer link once the sale is over (`lib/offer-calendar.ts`, owner 2026-11-28), TCGplayer's standing free US Direct shipping over $50, labelled Ad |
 
 When a strip has nothing to list (no import yet, a kill switch, rows older than the age bound) it is a single

@@ -3606,3 +3606,11 @@ The eBay, TCGplayer and Amazon rows keep their place above the stores and wear t
 ## 2026-12-07: the after-buy price alert card is retired
 
 The "Not buying today?" card that offered a price alert after a buy click (2026-11-26) was shown to 159 visitors on DexCompare and 189 on MTG Compare between 24 Nov and 6 Dec, and created **0** alerts on either site (alert_created over the same week came from the ordinary alert form: Dex 19, MTG 7). Buy clicks held while it ran, so it did no harm, but it took a slot in the page budget for nothing. Removed per the rule set on 29 Nov (Product & UX): retire it if uptake is still about zero on 7 Dec. The next step, a one-line prefilled "Email me if it drops below" link under the best price as the only alert control, is an A/B test, not part of this change.
+
+## 2026-12-07: "See recent eBay sales" under the price history (owner Bill: "what do people really want")
+
+The same line as DexCompare's (same day): the visitors on a scarce product page are collectors and resellers as much as buyers, and
+the question a price history raises for them is what the box actually sold for. One text link under the chart, labelled Ad, the eBay
+row's tagged search on eBay's "Sold items" filter (`ebaySoldUrl`, placement `product-sold`); no price of ours, below the price table.
+Read `product-sold` clicks and eBay earnings in the Monday reports of 14 and 21 Dec; under 1 click per 100 product-page visitors after
+two weeks, remove it.
