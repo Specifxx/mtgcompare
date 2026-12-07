@@ -3666,3 +3666,24 @@ connected with Stripe". He approved the prices the same day.
 - One advertisers' box above the footer (`SponsorAds`), drawn in the browser from that feed, nothing while there are no
   ads: Bronze on browse pages, Silver also on the home page, Gold also on product pages and first. Always labelled Ad,
   never in a price table, never a best price or a deal, never changing store order.
+
+## 2026-12-07: Ready for the December core update: card pages answer the buyer's next questions, the back-catalogue release holds
+
+Owner, 7 Dec: "we need to be well prepared for the next core update". Google pre-announced a December 2026 core update on 24 Nov
+(no date). November's update erased card pages of 1,000 to 2,500 characters on Gundam, YGO and Cyberpunk and kept Rift's and OP's
+(8,000 to 10,000 characters of their own data), and TCG Prices fell site-wide at the end of it carrying thousands of pages nobody
+was shown. This site is the only one growing, and its card pages had the losing profile: 12,248 released to Google, about 1,100
+visible characters each (a price, two buttons, a sentence), and under 400 impressions between them in 90 days.
+
+- **The card page carries its own data** (`lib/card-read.ts`, `tests/card-read.test.ts`): under the buy rows, "Is <card> expensive
+  for <set>?" (its rank among the set's priced cards, the set's median card, the foil against the normal printing, the cheapest
+  printing) and "Which <card> printing is cheapest?" (every priced printing of the same name, cheapest first, linked). Rank, median
+  and printings compare what ONE COPY costs (each card's cheapest finish), never a foil headline: 7th Edition Bedlam is US$8.56
+  normal and US$169.95 foil, and The List's copy at US$8.40 is 16 cents cheaper, not US$161. All from the day's TCGplayer market
+  prices; a figure that cannot be computed is left out. A table and a short list, not prose (owner, 24 Nov).
+  No URL, title, canonical or robots change.
+- **The daily back-catalogue release to Google holds until 15 Jan 2027** (`INDEX_HOLD_UNTIL`, `growthOn`): no more old cards are
+  added to the sitemap while the update rolls out. New sets' cards are still released the day they have a price (owner, 18 Nov),
+  released cards stay released, every page stays live. Move the day once the update has finished and a week has settled; if this
+  site turns red on the network's core update watch (`Specifxx/TCGEmpire` `core-update-watch.yml`), the next step in the recovery
+  kit is to take back the release of cards that earned no impression in 90 days, not to change anything during the rollout.

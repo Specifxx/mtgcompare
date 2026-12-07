@@ -7,7 +7,8 @@ import { OutboundLink } from "@/components/OutboundLink";
 import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
 import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, ebayCardSearchUrl, ebayRetailer, tcgplayerAffiliateUrl } from "@/lib/affiliate";
-import { CARDS_HUB, cardImage, cardIndexable, cardPath, cardTitle, cardValue, rarityName, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
+import { CARDS_HUB, cardImage, cardIndexable, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
+import { FINISH, cardRead, ordinal, times } from "@/lib/card-read";
 import { shortDate } from "@/lib/hub-copy";
 import { breadcrumbJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
 import { SET_BY_CODE } from "@/lib/sets";
@@ -82,6 +83,28 @@ export default function CardPricePage({ params }: { params: { set: string; card:
   const belowLowest = (cents: number) => Math.min(cents - 1, Math.floor(cents * 0.975));
   const ebayEst: [string, number, boolean] | null = priced.length && belowLowest(priced[0][1]) > 0 ? [priced[0][0], belowLowest(priced[0][1]), priced.length > 1] : null;
   const headlineFinish = value == null ? null : finishes.find(([, v]) => v === value)?.[0];
+  // The buyer's next questions, from the day's prices only (lib/card-read.ts): rank in the set, the foil premium, the cheapest printing.
+  // readPrintings caps a name at its 40 lowest-valued printings, so this one is added when it is past that cut.
+  const same = readPrintings(c.n);
+  const read = cardRead(c, cards, same.length && !same.some((x) => x.id === c.id) ? [...same, { set: set.slug, s: c.s, no: c.no, id: c.id, n: c.n, p: c.p }] : same);
+  const setNames = new Map(readSets().sets.map((x) => [x.slug, x.name]));
+  const facts: [string, React.ReactNode][] = [];
+  if (read.rank != null && read.priced >= 5) facts.push([`Rank in ${set.name}`, `${ordinal(read.rank)} most expensive of ${read.priced.toLocaleString("en-US")} priced cards`]);
+  if (read.median != null) facts.push([`Typical ${set.name} card`, `${usd(read.median)} (the set's median, cheapest finish)`]);
+  if (read.foilRatio != null && c.p[0] && c.p[1])
+    facts.push(["Foil against normal", read.foilRatio >= 1.05 ? `Foil ${usd(c.p[1])}, ${times(read.foilRatio)} the normal ${usd(c.p[0])}` : read.foilRatio <= 0.95 ? `Foil ${usd(c.p[1])}, cheaper than the normal ${usd(c.p[0])}` : `Foil and normal sell for about the same (${usd(c.p[1])})`]);
+  if (read.printingCount > 1)
+    facts.push([
+      "Cheapest printing",
+      read.cheaper ? (
+        <Link href={cardPath(read.cheaper.set, read.cheaper.s)} prefetch={false} className="font-semibold text-brand hover:underline">
+          {setNames.get(read.cheaper.set) ?? read.cheaper.set}
+          {read.cheaper.no ? ` #${read.cheaper.no}` : ""} from {usd(read.cheaper.v)}
+        </Link>
+      ) : (
+        `This one, of ${read.printingCount.toLocaleString("en-US")} priced printings`
+      ),
+    ]);
   return (
     <div className="page py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
@@ -196,6 +219,57 @@ export default function CardPricePage({ params }: { params: { set: string; card:
           )}
         </div>
       </div>
+
+      {/* Below the buy rows, never above a price: the card in context (server HTML, data only, no prose wall). */}
+      {facts.length > 0 && (
+        <Section id="context" title={`Is ${c.n} expensive for ${set.name}?`} className="mt-12 sm:mt-16">
+          <dl className="grid max-w-3xl gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+            {facts.map(([k, v]) => (
+              <div key={k} className="border-b border-line pb-3">
+                <dt className="text-muted">{k}</dt>
+                <dd className="mt-0.5 font-semibold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
+
+      {read.printings.length > 1 && (
+        <Section id="printings" title={`Which ${c.n} printing is cheapest?`} className="mt-12 sm:mt-16">
+          <table className="w-full max-w-3xl text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-muted">
+                <th scope="col" className="py-2 font-medium">Set</th>
+                <th scope="col" className="py-2 font-medium">Number</th>
+                <th scope="col" className="py-2 font-medium">Cheapest finish</th>
+                <th scope="col" className="py-2 text-right font-medium">TCGplayer market price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {read.printings.map((p) => (
+                <tr key={p.id} className="border-b border-line">
+                  <td className="py-2">
+                    {p.self ? (
+                      <span className="font-semibold">{setNames.get(p.set) ?? p.set} (this printing)</span>
+                    ) : (
+                      <Link href={cardPath(p.set, p.s)} prefetch={false} className="font-semibold text-brand hover:underline">
+                        {setNames.get(p.set) ?? p.set}
+                      </Link>
+                    )}
+                  </td>
+                  <td className="tabular py-2 text-muted">{p.no ? `#${p.no}` : ""}</td>
+                  <td className="py-2 text-muted">{FINISH[p.f]}</td>
+                  <td className="tabular py-2 text-right font-semibold">{usd(p.v)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 max-w-3xl text-xs text-muted">
+            {read.printingCount > read.printings.length ? `The ${read.printings.length} cheapest of ${read.printingCount.toLocaleString("en-US")} priced printings, with this one. ` : ""}
+            Each row is that printing&rsquo;s cheapest finish at TCGplayer&rsquo;s market price (recent sales, US$): what one copy costs.
+          </p>
+        </Section>
+      )}
 
       {others.length > 0 && (
         <Section id="more" title={`More ${set.name} card prices`} href={`${CARDS_HUB}/${set.slug}`} linkLabel="Every card">
