@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-07T02:21:18.845Z",
+ "generatedAt": "2026-12-07T12:26:01.590Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -58,20 +58,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
-   "title": "Avatar: The Last Airbender - Beginner Box",
-   "url": "https://mtgcompare.app/au/p/avatar-the-last-airbender-beginner-box",
-   "cents": 3000,
-   "currency": "AUD",
-   "store": "Raptor Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648682_in_1000x1000.jpg",
-   "refCents": 5495,
-   "refLabel": "median store price",
-   "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "AU",
    "title": "Teenage Mutant Ninja Turtles Play Booster Box",
    "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-play-booster-box",
    "cents": 13500,
@@ -81,6 +67,20 @@
    "refCents": 24450,
    "refLabel": "median store price",
    "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "AU",
+   "title": "Avatar: The Last Airbender - Beginner Box",
+   "url": "https://mtgcompare.app/au/p/avatar-the-last-airbender-beginner-box",
+   "cents": 3000,
+   "currency": "AUD",
+   "store": "Raptor Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648682_in_1000x1000.jpg",
+   "refCents": 5198,
+   "refLabel": "median store price",
+   "savingPct": 42
   },
   {
    "kind": "deal",
@@ -212,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2999,
+   "currency": "USD",
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5995,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3499,
@@ -267,20 +281,6 @@
   {
    "kind": "deal",
    "cluster": "cards",
-   "region": "US",
-   "title": "Dominaria United Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/dominaria-united-draft-booster-pack",
-   "cents": 499,
-   "currency": "USD",
-   "store": "Collectors Emporium NY",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
-   "refCents": 949,
-   "refLabel": "median store price",
-   "savingPct": 47
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
    "region": "UK",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-bundle",
@@ -316,7 +316,7 @@
    "currency": "GBP",
    "store": "Eterna Cards",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 13997,
+   "refCents": 13995,
    "refLabel": "median store price",
    "savingPct": 43
   },
@@ -414,7 +414,7 @@
    "currency": "CAD",
    "store": "Rain City Games - New West",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693144_in_1000x1000.jpg",
-   "refCents": 8656,
+   "refCents": 8799,
    "refLabel": "median store price",
    "savingPct": 45
   },
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13750,
+   "cents": 13600,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
