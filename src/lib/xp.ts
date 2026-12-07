@@ -51,6 +51,10 @@ export const XP_TESTS: readonly XpTest[] = [
   // s1 REVENUE: the product page's "See recent eBay sales" link (on, shipped 7 Dec) against none (off): does it add paid clicks or only
   //    move people off the price table? Goal: paid clicks per visit, then eBay clicks.
   { id: "s1", arms: ["on", "off"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // a1 RETENTION (Owned Audience, cleared by Product & UX 7 Dec): the product page's ONE price alert control, today's words (a) against
+  //    "Email me if it drops below <today's lowest -5%>" with that price prefilled (b). Only where the product has a price today.
+  //    The after-buy alert card it replaces showed 352 times for 0 alerts. Goal: signup per visit; guard: buy must not fall.
+  { id: "a1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

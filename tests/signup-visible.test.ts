@@ -19,8 +19,9 @@ test("the price alert is a button under the best price, once per product page, a
   // One tap for anyone signed in (2026-11-19): a button that saves only on a tap, through the account's token, never by itself.
   const one = read("src/components/premium/PriceAlert.tsx");
   assert.ok(!/useEffect|setTimeout|IntersectionObserver/.test(one), "the one-tap alert never saves by itself");
-  assert.match(one, /if \(!signedIn \|\| now == null\) return <PriceAlertForm \{\.\.\.props\} \/>/, "signed out: the ordinary form");
-  assert.match(one, /onClick=\{\(\) => save\(suggested\)\}/);
+  // signed out: the ordinary form (with the a1 label test's words when the page carries it, 8-22 Dec)
+  assert.match(one, /if \(!signedIn \|\| now == null\)\s*return [^;]*<PriceAlertForm \{\.\.\.formProps\} \/>;/, "signed out: the ordinary form");
+  assert.match(one, /onClick=\{\(\) => save\(tapPrice\(\)\)\}/, "saves only on a tap");
 });
 
 test("the weekly-drops box asks for an address only, on the hub pages, on a product page only as the t1 test's arm, and is no pop-up", () => {
