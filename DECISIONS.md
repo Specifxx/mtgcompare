@@ -3602,3 +3602,7 @@ Bill: the estimated eBay price is too high; make it just under the current lowes
 The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' price and button classes (`btn-primary` / `btn-soft` / `btn-ghost`). The eBay stand-out A/B tint is retired, the "Marketplace" pill is gone, and the strips below the table are labelled "Ad" (aria and visible).
 
 2026-12-05, owner (Bill), round 3: the leftover paid buttons match the store rows. The sold-out box, the pre-order marketplace list, the browse-search and no-match boxes, the marketplace panel and the sticky buy bar put eBay, TCGplayer and Amazon in the store button classes (`btn-ghost` / `btn-soft`) with only the small "Ad" pill. No tinted boxes, no coloured ad buttons, no "Sponsored" labels. Arm logic is unchanged.
+
+## 2026-12-07: the after-buy price alert card is retired
+
+The "Not buying today?" card that offered a price alert after a buy click (2026-11-26) was shown to 159 visitors on DexCompare and 189 on MTG Compare between 24 Nov and 6 Dec, and created **0** alerts on either site (alert_created over the same week came from the ordinary alert form: Dex 19, MTG 7). Buy clicks held while it ran, so it did no harm, but it took a slot in the page budget for nothing. Removed per the rule set on 29 Nov (Product & UX): retire it if uptake is still about zero on 7 Dec. The next step, a one-line prefilled "Email me if it drops below" link under the best price as the only alert control, is an A/B test, not part of this change.

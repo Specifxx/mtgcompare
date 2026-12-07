@@ -87,7 +87,7 @@ export function OutboundLink({
   // Inside the quick view during an A/B test (lib/ab.ts): the click also counts for the visitor's arms. Null everywhere else.
   const ab = useAb();
   function record(el: Element | null) {
-    // The after-buy price alert offer listens for this (components/AfterBuyAlert.tsx); nothing else does.
+    // A "buyclick" window event for any listener; nothing listens since the after-buy card was retired (2026-12-07).
     try {
       window.dispatchEvent(new Event("buyclick"));
     } catch {
