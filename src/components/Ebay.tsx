@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ebayRetailer, ebaySearchUrl, REL_SPONSORED, type Placement } from "@/lib/affiliate";
+import { ebayRetailer, ebaySearchUrl, ebaySoldUrl, REL_SPONSORED, type Placement } from "@/lib/affiliate";
 import { HOT_SET_QUERY, hotSetsByFeature, isHotSet } from "@/lib/popular";
 import type { Region } from "@/lib/regions";
 import { isPreorderSet } from "@/lib/release";
@@ -136,5 +136,27 @@ export function EbaySearchLink({
     >
       {children}
     </OutboundLink>
+  );
+}
+
+/**
+ * "See recent eBay sales": the tagged search of eBay's sold listings for a product (lib/affiliate.ts ebaySoldUrl), one text link
+ * with its Ad tag. No price of ours beside it: eBay's page is the record.
+ */
+export function EbaySoldLink({ region, query, placement, className }: { region: Region; query: string; placement: Placement; className?: string }) {
+  return (
+    <p className={`text-sm text-muted ${className ?? ""}`} data-sold-link="">
+      What did it actually sell for?{" "}
+      <OutboundLink
+        href={ebaySoldUrl(query, region, placement)}
+        rel={REL_SPONSORED}
+        retailer={ebayRetailer(region)}
+        placement={placement}
+        className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
+      >
+        See recent eBay sales <span aria-hidden="true">↗</span>
+      </OutboundLink>{" "}
+      <AdPill />
+    </p>
   );
 }

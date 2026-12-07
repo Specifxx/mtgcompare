@@ -116,6 +116,7 @@ export const PLACEMENTS = [
   "tcgplayer-offer-bar", // the offer calendar bar's TCGplayer link, after the sale (components/BfModeBar.tsx, lib/offer-calendar.ts, owner 2026-11-28)
   "tcgplayer-gift-popup", // the Christmas gift ideas in the TCGplayer card (components/TcgSalePopup.tsx, owner 2026-12-01)
   "product-tcg-also", // the test kit's r1 (lib/xp.ts, 5-19 Dec 2026): "Also on TCGplayer" under the best-price card
+  "product-sold", // "See recent eBay sales" under the product page's price history: eBay's own sold listings (owner, 2026-12-07)
   "ebay-sale-popup", // the eBay arm of the pop-up advertiser test (lib/popup-ab.ts, 3-10 Dec 2026, owner 2026-12-03)
 ] as const;
 export type Placement = (typeof PLACEMENTS)[number];
@@ -216,12 +217,26 @@ export function ebayCardSearchUrl(query: string, region: Region, placement: Plac
   return epnSearch(MTG_WORD.test(terms) ? terms : `MTG ${terms}`, region, placement);
 }
 
-function epnSearch(q: string, region: Region, placement: Placement): string {
+/**
+ * The tagged search of eBay's own SOLD listings for a product (owner, 2026-12-07: "what do people really want"): a collector or a
+ * reseller looking at a price history wants what the thing actually sold for, and eBay's completed listings are the public record of
+ * it. The same search as ebaySearchUrl, on eBay's "Sold items" filter instead of Buy It Now. We claim no price: the link names what
+ * it opens ("See recent eBay sales") and eBay shows its own figures.
+ */
+export function ebaySoldUrl(name: string, region: Region, placement: Placement): string {
+  const terms = searchTerms(name);
+  return epnSearch(MTG_WORD.test(terms) ? `${terms} sealed` : `MTG ${terms} sealed`.replace(/\s+/g, " "), region, placement, true);
+}
+
+function epnSearch(q: string, region: Region, placement: Placement, sold = false): string {
   const host = EBAY_FOR_REGION[region];
   const epn = EPN[host];
   const u = new URL(`https://${host}/sch/i.html`);
   u.searchParams.set("_nkw", q.replace(/\s+/g, " ").trim());
-  u.searchParams.set("LH_BIN", "1"); // Buy It Now: a price you can actually pay
+  if (sold) {
+    u.searchParams.set("LH_Sold", "1"); // eBay's "Sold items" filter…
+    u.searchParams.set("LH_Complete", "1"); // …which eBay only applies together with "Completed items"
+  } else u.searchParams.set("LH_BIN", "1"); // Buy It Now: a price you can actually pay
   u.searchParams.set("mkevt", "1"); // required: marks the click as a tracked EPN event
   u.searchParams.set("mkcid", "1");
   u.searchParams.set("mkrid", epn.mkrid);
