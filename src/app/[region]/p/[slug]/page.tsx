@@ -798,7 +798,10 @@ export default async function ProductPage({ params }: { params: { region: string
       )}
       {/* What it actually sold for (owner, 2026-12-07): the question a price history raises for a collector or a reseller, answered by
           eBay's own sold listings. One tagged text link with its Ad tag, under the chart and below the price table, never a price of ours. */}
-      <EbaySoldLink region={r.region} query={ebayQ} placement="product-sold" className="mt-4" />
+      <XpShow id="s1" arm="on">
+        <EbaySoldLink region={r.region} query={ebayQ} placement="product-sold" className="mt-4" />
+      </XpShow>
+      <XpSeen id="s1" />
 
       {/* eBay and TCGplayer are rows of the table now (pinned at its top), so an in-stock page has no separate marketplaces panel. Sold out
           everywhere, the callout still says so plainly and leads to the marketplaces and to what is in stock instead. */}

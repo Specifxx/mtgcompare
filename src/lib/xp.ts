@@ -37,13 +37,20 @@ export interface XpTest {
 export const XP_TESTS: readonly XpTest[] = [
   // r1 REVENUE: under the best-price card, when the best price is a store that pays nothing and TCGplayer has it in stock (US$),
   //    "Also on TCGplayer · US$… · View deal" (Ad). Goal: paid clicks per visit. (components/TcgAlso.tsx)
-  { id: "r1", arms: ["off", "on"], start: "2026-12-05T00:00:00Z", end: "2026-12-19T00:00:00Z" },
+  { id: "r1", arms: ["off", "on"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
   // g1 GROWTH: the best-price card's store button says "View deal at <store>" (b) instead of today's words (a). The quick view's
   //    TCGplayer button test found "View deal" beat "Buy now" by 13% at p 0.005 (ab1 cta, 20 Nov to 3 Dec). Goal: buy clicks per visit.
-  { id: "g1", arms: ["a", "b"], start: "2026-12-05T00:00:00Z", end: "2026-12-19T00:00:00Z" },
+  { id: "g1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
   // t1 RETENTION: the weekly price drops email box on the product page, under the price table (on), against none (off).
   //    Goals: sign-ups per visit, then coming back on a later day (back / first), read 14 days after the end.
-  { id: "t1", arms: ["off", "on"], start: "2026-12-05T00:00:00Z", end: "2026-12-19T00:00:00Z" },
+  { id: "t1", arms: ["off", "on"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // WAVE 2 (owner, 2026-12-07: "a series of more A/B testings"):
+  // h1 GROWTH: every in-stock product tile carries a "View deals" button (b) under its price, against today's tile (a). Same action
+  //    as tapping the tile (the quick view); the question is whether a visible button gets more people to a store. Goal: buy.
+  { id: "h1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // s1 REVENUE: the product page's "See recent eBay sales" link (on, shipped 7 Dec) against none (off): does it add paid clicks or only
+  //    move people off the price table? Goal: paid clicks per visit, then eBay clicks.
+  { id: "s1", arms: ["on", "off"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -76,7 +83,7 @@ export function xpCss(assigned: Record<string, string>): string {
  * The <head> script: for each live test, read or toss the coin and write the CSS that draws the visitor's arm, before the first paint.
  * Self-contained (no imports at run time); a failure leaves the control.
  */
-export const XP_BOOT_SCRIPT = `(function(){try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.random()<0.5?0:1];localStorage.setItem(k,v);}for(var j=0;j<2;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
+export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.random()<0.5?0:1];localStorage.setItem(k,v);}for(var j=0;j<2;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
 
 /** This visitor's arm in a live test, as the boot script tossed it; null outside its dates, before the toss, or without storage. */
 export function xpArm(id: string, now: number = Date.now()): string | null {
