@@ -693,7 +693,10 @@ export default async function ProductPage({ params }: { params: { region: string
             buttonClassName="btn-ghost min-h-10"
             prominent
             summary={here?.lowestPriceCents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
+            a1
           />
+          {/* The a1 label test (lib/xp.ts, 8-22 Dec): the same ONE control, only its words and starting price differ by arm. */}
+          {here?.lowestPriceCents != null && <XpSeen id="a1" />}
           {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}
           {here?.lowestPriceCents == null && <RestockAlert site={ALERT_SITE_KEY} productId={p.id} region={r.market} />}
         </div>

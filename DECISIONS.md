@@ -3631,3 +3631,13 @@ The numbers from 5 to 7 Dec cannot be read, so wave 1 restarts with the same coi
   does; the question is whether a visible button gets more visitors to a store. Goal: buy clicks per visit.
 - s1 REVENUE: "See recent eBay sales" (shipped 7 Dec) shown (on, the control) or held out (off). Goal: paid clicks per visit, then
   eBay clicks: does the link add paid clicks or only take visitors off the price table?
+
+## 2026-12-07: The price alert's words, tested (a1)
+
+The after-buy alert card was shown 191 times here (and 161 on DexCompare) from 27 Nov and created no alert, so it was retired (#399).
+What is left is the product page's ONE alert control under the best price. The a1 test (`lib/xp.ts`, 8 to 22 Dec, only where the
+product has a price today) keeps that one control and changes only its words and starting price: arm a is today's ("Email me when
+the price drops", one tap "Alert me under <10% off>"), arm b says "Email me if it drops below <today's lowest -5%>" and starts the
+form, or the one tap, at that price. Both arms' words are in the server HTML (`XpShow` inline), and the arm is asked only on a tap,
+so nothing moves and no new prompt, card or floating element is added (Product & UX's condition). First goal: `signup` per visit;
+guard: `buy` per visit must not fall. Read under the test kit's rules after 22 Dec.

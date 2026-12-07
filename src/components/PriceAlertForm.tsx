@@ -12,7 +12,7 @@
 // link). Styling is inherited (currentColor and
 // translucent borders) so the same file sits on light and dark sites; a site
 // passes its own button class. The same file is copied into every site.
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { track } from "@vercel/analytics";
 import { xpSignup } from "@/components/Xp";
 
@@ -31,6 +31,11 @@ const SYMBOL: Record<string, string> = { US: "US$", CA: "CA$", AU: "A$", NZ: "NZ
 /** 10% under today's price, rounded down to a whole unit (the service's suggestedTarget). */
 export function suggestTarget(cents: number): number {
   return Math.max(100, Math.floor((cents * 0.9) / 100) * 100);
+}
+
+/** `pct`% under today's price, rounded down to a whole unit: the a1 test's "drops below" price (5%). */
+export function targetUnder(cents: number, pct: number): number {
+  return Math.max(100, Math.floor((cents * (1 - pct / 100)) / 100) * 100);
 }
 
 /** "12.5" / "12,50" / "£12" → 1250; null when it isn't a positive amount. */
@@ -53,6 +58,7 @@ export function PriceAlertForm({
   summary = "Email me when the price drops",
   prominent = false,
   onCreated,
+  startCents,
 }: {
   /** this site's key in the alert service ("mtg", "gundam", …) */
   site: string;
@@ -63,16 +69,19 @@ export function PriceAlertForm({
   priceCents: number | null;
   className?: string;
   buttonClassName?: string;
-  summary?: string;
+  summary?: ReactNode;
   /** a real button (the site's `buttonClassName`) with a bell, for the spot beside the best price; the quiet link otherwise */
   prominent?: boolean;
   /** called once an alert is saved (the after-buy offer counts it) */
   onCreated?: () => void;
+  /** the price the opened form starts at, asked when it opens (the a1 label test's arm b: 5% under); 10% under today's otherwise */
+  startCents?: () => number | null;
 }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<State>({ status: "idle" });
   const sym = SYMBOL[region] ?? "";
-  const start = priceCents ? (suggestTarget(priceCents) / 100).toFixed(0) : "";
+  const startAt = open ? (startCents?.() ?? null) : null;
+  const start = startAt ? (startAt / 100).toFixed(0) : priceCents ? (suggestTarget(priceCents) / 100).toFixed(0) : "";
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
