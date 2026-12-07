@@ -3614,3 +3614,20 @@ the question a price history raises for them is what the box actually sold for. 
 row's tagged search on eBay's "Sold items" filter (`ebaySoldUrl`, placement `product-sold`); no price of ours, below the price table.
 Read `product-sold` clicks and eBay earnings in the Monday reports of 14 and 21 Dec; under 1 click per 100 product-page visitors after
 two weeks, remove it.
+
+
+## 2026-12-07: The test kit lost its exposures on load; wave 1 restarts 8 Dec, wave 2 joins it
+
+The first Monday read (7 Dec) showed r1, g1 and t1 with a handful of `seen` against all their clicks (r1: 9 seen, 83 buy clicks).
+`<XpSeen>` sends on mount, inside the page, before the analytics component has made `window.va`; `@vercel/analytics` drops an
+event sent before then, and the kit had already marked the stage sent for the visit. Only visits that reached the page by a
+client-side link were counted. The boot script in `<head>` now makes the same queue `@vercel/analytics` makes (`window.va` pushing
+to `window.vaq`, which its script reads when it loads), so every event sent on load is kept, for every event of the site (the return
+beacon and the hand-built tests too), not only the kit's. `tests/xp.test.ts` pins it.
+
+The numbers from 5 to 7 Dec cannot be read, so wave 1 restarts with the same coins: 8 to 22 Dec (reader 8 to 21 Dec, returns to
+4 Jan). Wave 2 (owner, 2026-12-07: "a series of more A/B testings") runs the same dates:
+- h1 GROWTH: a "View deals" button on every in-stock product tile (b) vs today's tile (a). It opens the same quick view the tile
+  does; the question is whether a visible button gets more visitors to a store. Goal: buy clicks per visit.
+- s1 REVENUE: "See recent eBay sales" (shipped 7 Dec) shown (on, the control) or held out (off). Goal: paid clicks per visit, then
+  eBay clicks: does the link add paid clicks or only take visitors off the price table?

@@ -4,6 +4,7 @@ import { FEED_PLACEMENTS, withFeed, type FeedSurface } from "@/lib/ebay-ads";
 import type { Region } from "@/lib/regions";
 import { EbayFeedTile } from "./EbayStrip";
 import { ProductCard } from "./ProductCard";
+import { XpSeen } from "./Xp";
 import { GridControls } from "./GridControls";
 import { PRICE_BANDS } from "@/lib/grid-sort";
 import { money } from "@/lib/format";
@@ -54,6 +55,7 @@ export function ProductGrid({
     const bandLabels = PRICE_BANDS.map(([lo, hi]) => (lo === 0 ? `Under ${money(hi!, market)}` : hi == null ? `${money(lo, market)} and up` : `${money(lo, market)} to ${money(hi, market)}`));
     return (
       <>
+        <XpSeen id="h1" />
         <GridControls gridId={id} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} />
         <div id={id} className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p, i) => (
@@ -67,6 +69,8 @@ export function ProductGrid({
   const entries = withFeed(products, tiles);
   const at = strip ? Math.min(stripAfter, entries.length) : -1;
   return (
+    <>
+    <XpSeen id="h1" />
     <div className={`grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 ${strip ? "grid-flow-dense" : ""}`}>
       {entries.flatMap((e, i) => {
         const cell =
@@ -85,5 +89,6 @@ export function ProductGrid({
           : [cell];
       })}
     </div>
+    </>
   );
 }
