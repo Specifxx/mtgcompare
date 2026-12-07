@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-06T22:20:41.930Z",
+ "generatedAt": "2026-12-07T02:21:18.845Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,20 +212,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
-   "cents": 2999,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 5997,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3499,
@@ -281,6 +267,20 @@
   {
    "kind": "deal",
    "cluster": "cards",
+   "region": "US",
+   "title": "Dominaria United Draft Booster Pack",
+   "url": "https://mtgcompare.app/us/p/dominaria-united-draft-booster-pack",
+   "cents": 499,
+   "currency": "USD",
+   "store": "Collectors Emporium NY",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
+   "refCents": 949,
+   "refLabel": "median store price",
+   "savingPct": 47
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
    "region": "UK",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-bundle",
@@ -316,7 +316,7 @@
    "currency": "GBP",
    "store": "Eterna Cards",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 13995,
+   "refCents": 13997,
    "refLabel": "median store price",
    "savingPct": 43
   },
