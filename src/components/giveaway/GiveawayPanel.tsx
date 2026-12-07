@@ -12,7 +12,7 @@ export type Me = {
   emailVerified?: boolean;
   entered?: boolean;
   points?: number;
-  breakdown?: { entry: number; bonus: number; bonusVia: string | null; checkin: number; referral: number; referralsCounted: number; starCounted?: number };
+  breakdown?: { entry: number; bonus: number; bonusVia: string | null; checkin: number; referral: number; discord?: number; referralsCounted: number; starCounted?: number };
   checkins?: number;
   checkedInToday?: boolean;
   streak?: number;
@@ -28,12 +28,38 @@ export type Me = {
 
 export interface PanelApi {
   load: () => Promise<Me>;
-  act: (action: "enter" | "checkin" | "claim-bonus" | "show-name", extra?: Record<string, unknown>) => Promise<Me>;
+  act: (action: "enter" | "checkin" | "claim-bonus" | "show-name" | "discord", extra?: Record<string, unknown>) => Promise<Me>;
   /** Called once the account has entered (the corner card stands down). */
   onEntered?: () => void;
 }
 
 const fmt = (n: number) => n.toLocaleString("en-AU");
+
+// Joining our Discord hub is worth DISCORD_POINTS (RiftCompare lib/giveaway.ts, 2026-12-07). The member runs /giveaway in the hub;
+// the bot's button opens this page with a signed code in the #fragment. It is kept in this browser (it outlives a sign-in round trip)
+// and redeemed once the account has entered. The code proves the hub membership: nothing here can claim the points without it.
+export const DISCORD_HUB = "https://discord.gg/cdJEpmuTW2";
+export const DISCORD_POINTS = 25;
+const DISCORD_KEY = "gw-discord-code";
+function keptDiscordCode(): string | null {
+  try {
+    const h = new URLSearchParams(location.hash.replace(/^#/, "")).get("discord");
+    if (h) {
+      localStorage.setItem(DISCORD_KEY, h);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    return localStorage.getItem(DISCORD_KEY);
+  } catch {
+    return null;
+  }
+}
+function dropDiscordCode() {
+  try {
+    localStorage.removeItem(DISCORD_KEY);
+  } catch {
+    /* fine */
+  }
+}
 
 export function GiveawayPanel({
   api,
@@ -75,7 +101,7 @@ export function GiveawayPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function run(action: "enter" | "checkin" | "claim-bonus" | "show-name", extra: Record<string, unknown> = {}, note?: string) {
+  async function run(action: "enter" | "checkin" | "claim-bonus" | "show-name" | "discord", extra: Record<string, unknown> = {}, note?: string) {
     setBusy(action);
     setError(null);
     try {
@@ -106,6 +132,17 @@ export function GiveawayPanel({
   useEffect(() => {
     if (me?.entered && location.hash === "#invite") document.getElementById("invite")?.scrollIntoView({ block: "center" });
   }, [me?.entered]);
+
+  // A /giveaway code from the Discord hub: redeemed once this account has entered (the server checks it and allows it once a round).
+  useEffect(() => {
+    if (!me?.entered || me.state !== "open") return;
+    const code = keptDiscordCode();
+    if (!code) return;
+    if ((me.breakdown?.discord ?? 0) > 0) return dropDiscordCode();
+    dropDiscordCode();
+    void run("discord", { discordCode: code }, `+${DISCORD_POINTS} points for joining our Discord`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.entered, me?.state]);
 
   useEffect(() => {
     if (!flash) return;
@@ -169,6 +206,7 @@ export function GiveawayPanel({
     { label: b.bonusVia === "premium" ? "Premium" : "Bonus", v: b.bonus, cls: "bg-spark" },
     { label: "Check-ins", v: b.checkin, cls: "bg-sky-400" },
     { label: "Friends", v: b.referral, cls: "bg-fuchsia-400" },
+    { label: "Discord", v: b.discord ?? 0, cls: "bg-[#818cf8]" },
   ].filter((p) => p.v > 0);
   const open = me.state === "open";
 
@@ -247,6 +285,40 @@ export function GiveawayPanel({
                 </button>
               </>
             )}
+          </div>
+
+          {/* Joined our Discord hub: +DISCORD_POINTS, proved by the hub's /giveaway command */}
+
+          <div className="rounded-xl border border-line p-3 sm:col-span-2">
+
+            <p className="font-semibold">Join our Discord · +{DISCORD_POINTS}</p>
+
+            {(b.discord ?? 0) > 0 ? (
+
+              <p className="mt-0.5 text-sm opacity-80">✓ Yours, thanks for being in the server.</p>
+
+            ) : (
+
+              <>
+
+                <p className="mt-0.5 text-sm opacity-80">
+
+                  Join TCG Deals &amp; Restocks, our free Discord for restocks and price drops, then type <code>/giveaway</code> in any room there and tap
+
+                  this giveaway&apos;s button. Your {DISCORD_POINTS} points land here. Free, once per giveaway.
+
+                </p>
+
+                <a href={DISCORD_HUB} target="_blank" rel="noopener" className="mt-2 block w-full rounded-lg bg-[#818cf8] px-3 py-2 text-center text-sm font-semibold text-black hover:brightness-110">
+
+                  {busy === "discord" ? "Adding your points…" : "Join the Discord"}
+
+                </a>
+
+              </>
+
+            )}
+
           </div>
 
           {/* Invite friends (#invite: the home and product pages' strip links here) */}
