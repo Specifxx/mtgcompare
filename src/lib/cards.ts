@@ -19,6 +19,18 @@ import path from "node:path";
 export const MIN_INDEX_CENTS = 100;
 export const INDEX_START = 2000;
 export const INDEX_GROWTH = 500;
+/**
+ * CORE UPDATE HOLD (2026-12-07; DECISIONS.md): Google pre-announced a December 2026 core update. Until this day the daily
+ * back-catalogue step releases no more cards to Google, whatever CARD_INDEX_GROWTH says: 12,248 card pages were already released and
+ * earned almost no impressions, the profile that took TCG Prices out at the end of November's update. New sets' cards are still
+ * released the day they have a price (owner, 18 Nov), released cards stay released, and every page stays live. Move the day, never
+ * delete the rule, once the update has finished and a week has settled.
+ */
+export const INDEX_HOLD_UNTIL = "2027-01-15";
+/** The daily step's size on `day` (YYYY-MM-DD): 0 during the hold. */
+export function growthOn(day: string, growth: number): number {
+  return day < INDEX_HOLD_UNTIL ? 0 : growth;
+}
 /** The 2026-11-17 first release (capped at US$5+) used this; kept so its 1,000 URLs stay released. */
 export const LEGACY_FILE = path.join("data", "cards", "mtg-cards.json");
 export const CARDS_DIR = path.join("data", "cards");
@@ -524,7 +536,31 @@ export function readMovers(): MoversFile | null {
 export function readSearch(): SearchRow[] {
   return read<SearchRow[]>("search.json", []);
 }
+/**
+ * Every printing of one exact card name with its prices per finish, read from each printing's set file. The name index is built
+ * once per instance from search.json; a name with more printings than `cap` (basic lands, tokens) keeps the `cap` lowest-valued.
+ */
+let byName: Map<string, SearchRow[]> | null = null;
+export function readPrintings(name: string, cap = 40): { set: string; s: string; no: string; id: number; n: string; p: Prices }[] {
+  if (!byName) {
+    byName = new Map();
+    for (const r of readSearch()) {
+      const have = byName.get(r[2]);
+      if (have) have.push(r);
+      else byName.set(r[2], [r]);
+    }
+  }
+  const rows = (byName.get(name) ?? []).filter((r) => r[4] > 0);
+  if (rows.length < 2) return [];
+  const out: { set: string; s: string; no: string; id: number; n: string; p: Prices }[] = [];
+  for (const r of [...rows].sort((a, b) => a[4] - b[4] || a[6] - b[6]).slice(0, cap)) {
+    const c = readSet(r[0]).find((x) => x.id === r[6]);
+    if (c) out.push({ set: r[0], s: c.s, no: c.no, id: c.id, n: c.n, p: c.p });
+  }
+  return out;
+}
 /** For tests: forget what was read. */
 export function resetCardsCache(): void {
   memo.clear();
+  byName = null;
 }

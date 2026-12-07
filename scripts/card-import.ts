@@ -16,6 +16,7 @@ import {
   type MoversFile,
   type PriceSnapshot,
   INDEX_GROWTH,
+  growthOn,
   LEGACY_FILE,
   cardValue,
   cardIndexable,
@@ -170,7 +171,8 @@ async function main(): Promise<void> {
 
   // An unset repository variable arrives as "": the default. "0" pauses the release.
   const raw = (process.env.CARD_INDEX_GROWTH ?? "").trim();
-  const growth = raw === "" || !Number.isFinite(Number(raw)) ? INDEX_GROWTH : Math.max(0, Math.floor(Number(raw)));
+  // The core update hold (lib/cards.ts INDEX_HOLD_UNTIL) makes the daily step 0 until it ends; new sets are still released.
+  const growth = growthOn(day, raw === "" || !Number.isFinite(Number(raw)) ? INDEX_GROWTH : Math.max(0, Math.floor(Number(raw))));
   const flat = all.flatMap((x) => x.cards);
   const fresh = freshSets(sets, day);
   const freshCards = new Set(all.filter((x) => fresh.has(x.set.slug)).flatMap((x) => x.cards));
