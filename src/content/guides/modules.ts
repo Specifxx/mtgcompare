@@ -38,6 +38,8 @@ import * as dftWhich from "./aetherdrift-mtg-which-product-to-buy";
 import * as tmtWhich from "./teenage-mutant-ninja-turtles-mtg-which-product-to-buy";
 import * as hobWhich from "./the-hobbit-mtg-which-product-to-buy";
 import * as mshWhich from "./marvel-super-heroes-mtg-which-product-to-buy";
+import * as eoeWhich from "./edge-of-eternities-mtg-which-product-to-buy";
+import * as grnPrices from "./guilds-of-ravnica-mtg-sealed-prices";
 import * as nauWhich from "./nauctis-mtg-which-product-to-buy";
 import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
@@ -82,6 +84,8 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "teenage-mutant-ninja-turtles-mtg-which-product-to-buy": tmtWhich,
   "the-hobbit-mtg-which-product-to-buy": hobWhich,
   "marvel-super-heroes-mtg-which-product-to-buy": mshWhich,
+  "edge-of-eternities-mtg-which-product-to-buy": eoeWhich,
+  "guilds-of-ravnica-mtg-sealed-prices": grnPrices,
   "nauctis-mtg-which-product-to-buy": nauWhich,
   "marvel-darkhold-destiny-mtg-which-product-to-buy": mddWhich,
   "how-to-identify-rare-magic-cards": identifyRare,
