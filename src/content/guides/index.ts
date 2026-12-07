@@ -53,6 +53,8 @@ export type GuideSlug =
   | "teenage-mutant-ninja-turtles-mtg-which-product-to-buy"
   | "the-hobbit-mtg-which-product-to-buy"
   | "marvel-super-heroes-mtg-which-product-to-buy"
+  | "edge-of-eternities-mtg-which-product-to-buy"
+  | "guilds-of-ravnica-mtg-sealed-prices"
   | "nauctis-mtg-which-product-to-buy"
   | "marvel-darkhold-destiny-mtg-which-product-to-buy"
   | "how-to-identify-rare-magic-cards"
@@ -102,6 +104,7 @@ const D8 = "2026-11-29";
 const D9 = "2026-11-30";
 /** Search Recovery's weekly guide batch (2026-12-02). */
 const D12 = "2026-12-02";
+const D13 = "2026-12-07";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
@@ -424,6 +427,30 @@ export const GUIDES: readonly Guide[] = [
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
     ebay: { heading: "Star Trek MTG sealed on eBay", query: "MTG Star Trek sealed" },
+  },
+  {
+    slug: "edge-of-eternities-mtg-which-product-to-buy",
+    title: "Edge of Eternities MTG: which product should you buy?",
+    titleIn: "Edge of Eternities MTG: which product to buy in {in}",
+    description: "Play Booster box, Collector Booster box, Bundle or a Commander deck? What each Edge of Eternities product is for, with today's cheapest store price.",
+    kicker: "Edge of Eternities",
+    published: D13,
+    updated: D13,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: { heading: "Edge of Eternities sealed on eBay", query: "MTG Edge of Eternities sealed" },
+  },
+  {
+    slug: "guilds-of-ravnica-mtg-sealed-prices",
+    title: "Guilds of Ravnica booster box price: where it is still in stock",
+    titleIn: "Guilds of Ravnica booster box price in {in}",
+    description: "Guilds of Ravnica is out of print. Which stores still have the Draft Booster box and bundle today, what each asks, and what to check before paying.",
+    kicker: "Guilds of Ravnica",
+    published: D13,
+    updated: D13,
+    regions: "all",
+    topic: { types: ["draft-booster-box", "bundle"] },
+    ebay: { heading: "Guilds of Ravnica sealed on eBay", query: "MTG Guilds of Ravnica booster box" },
   },
   {
     slug: "marvel-super-heroes-mtg-which-product-to-buy",
