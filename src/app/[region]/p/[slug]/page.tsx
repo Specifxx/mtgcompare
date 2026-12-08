@@ -50,7 +50,7 @@ import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
 import { productPage, setTcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
-import { money, plural, timeAgo } from "@/lib/format";
+import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { thumb } from "@/lib/images";
 import { packsFor } from "@/lib/packs";
 import { cheapestPerPackByType } from "@/lib/per-pack";
@@ -726,6 +726,8 @@ export default async function ProductPage({ params }: { params: { region: string
           // still says its own age. Ago corrects the server's "3 hours ago" in the browser.
           <p className="mb-3 text-sm text-muted" data-prices-checked="">
             Prices checked <Ago iso={newestCheck} initial={timeAgo(newestCheck, now)} />
+            {/* AEO (2026-12-08): the absolute day the newest listing was read, in the server HTML, so a crawler can quote it. */}
+            {dayMonthYear(newestCheck) && <> · <span data-checked-date="">{dayMonthYear(newestCheck)}</span></>}
           </p>
         )}
         {p.offers.length ? (

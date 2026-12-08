@@ -9,7 +9,8 @@ import { STORES, storesInMarket } from "@/lib/stores";
 import { SuggestedTypeLinks } from "@/components/RegionSuggest";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
 import { PRODUCT_TYPES } from "@/lib/sealed-title";
-import { faqJsonLd, jsonLd } from "@/lib/seo";
+import { faqJsonLd, jsonLd, ORG_ID } from "@/lib/seo";
+import { PRICE_API_PATH } from "@/lib/price-api";
 
 // The questions a first-time visitor (and a crawler) asks, answered from the facts this page states. Moved here from the landing
 // page when it was cut short (2026-10-25), with its FAQPage JSON-LD: the markup goes only where the answers are shown.
@@ -39,6 +40,23 @@ const FAQ: { q: string; a: string }[] = [
     a: "MTG Compare compares English-language sealed product only, so every product page compares like with like. Singles, graded cards, Japanese product, accessories and store-made bundles are left out on purpose.",
   },
 ];
+
+// AEO (2026-12-08): a Dataset node for the free price file that already exists (/prices.json, documented on /widgets), so
+// answer engines and dataset search can find and cite it. It describes the file only: no price is typed into the JSON-LD.
+const PRICE_DATASET = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": `${SITE_URL}${PRICE_API_PATH}#dataset`,
+  name: "MTG Compare sealed price file",
+  description: `The cheapest in-stock store price for each Magic: The Gathering sealed product MTG Compare compares, per region (${REGION_LIST.map((r) => r.short).join(", ")}), in that region's own currency, with a link to each product's comparison page. Store prices only: never eBay and never converted between currencies. Rebuilt with each release.`,
+  url: `${SITE_URL}/widgets#price-data`,
+  creator: { "@id": ORG_ID },
+  publisher: { "@id": ORG_ID },
+  isAccessibleForFree: true,
+  license: { "@type": "CreativeWork", name: "Free for any use, including commercial, with a visible link back to MTG Compare wherever the prices appear", url: `${SITE_URL}/widgets#price-data` },
+  keywords: ["Magic: The Gathering", "booster box prices", "sealed product prices", "price comparison"],
+  distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE_URL}${PRICE_API_PATH}` }],
+};
 
 export const metadata: Metadata = {
   title: "How MTG Compare works",
@@ -347,6 +365,7 @@ export default function About() {
         </p>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(FAQ)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(PRICE_DATASET) }} />
     </div>
   );
 }

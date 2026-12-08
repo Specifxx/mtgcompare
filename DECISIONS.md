@@ -3716,3 +3716,12 @@ under the TCGplayer row, "Ships to Australia: TCGplayer Direct, US$15.99 flat"; 
 HTML is the plain row for everyone (one CDN copy). Each arm's link carries its own Impact shared id (`mtg-au-card-tcgplayer-direct`,
 `mtg-au-card-tcgplayer-ctl`), so Impact's Performance by Sub ID and Shared ID report reads clicks, orders and earnings per arm.
 Read after 28 days or 200 clicks across both arms; keep the note if its orders per click beat control, else remove it.
+
+## 2026-12-08: answer-engine signals (AEO plan, NOW list)
+
+Three small changes for AI answer engines, none touching a URL, title, H1, canonical or robots rule. `SOCIAL_LINKS` (the
+Organization's `sameAs`) now lists the two profiles the footer already links, the shared Instagram and this site's Discord
+invite; it had been empty. `/about` carries a `Dataset` node with one `DataDownload` for the existing `/prices.json`, describing
+the file only (no price in the JSON-LD). The product page's "Prices checked 3 hours ago" line also says the absolute day the
+newest listing was read ("8 Dec 2026", UTC, `dayMonthYear` in `lib/format.ts`), rendered on the server so a crawler without
+JavaScript can quote it; no new request read or revalidate.
