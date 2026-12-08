@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { rowContext } from "../src/components/OutboundLink";
 import { staticSitemap } from "../src/lib/sitemap";
 import { footerColumns } from "../src/components/Footer";
+import { dayMonthYear } from "../src/lib/format";
 
 const read = (p: string) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -62,4 +63,12 @@ test("/methodology exists, is in the sitemap and the footer; the footer says it 
 test("the product page says when its prices were checked", () => {
   const page = read("src/app/[region]/p/[slug]/page.tsx");
   assert.match(page, /Prices checked <Ago iso=\{newestCheck\}/);
+  // AEO (2026-12-08): and the absolute day, rendered on the server beside the relative time.
+  assert.match(page, /dayMonthYear\(newestCheck\)/);
+});
+
+test("dayMonthYear gives a fixed UTC day, month and year", () => {
+  assert.equal(dayMonthYear("2026-12-08T05:12:00Z"), "8 Dec 2026");
+  assert.equal(dayMonthYear("2026-09-30T23:59:59Z"), "30 Sep 2026");
+  assert.equal(dayMonthYear("not a date"), "");
 });

@@ -31,6 +31,15 @@ export function timeAgo(date: Date | string | null | undefined, now: number = Da
   return `${d} day${d === 1 ? "" : "s"} ago`;
 }
 
+// AEO (2026-12-08): an absolute day beside a relative time ("8 Dec 2026"), so a page read without JavaScript (an answer
+// engine's crawler) can quote the date a price was read. UTC, with fixed English month names so server and tests agree.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function dayMonthYear(date: Date | string): string {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 }
