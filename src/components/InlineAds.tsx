@@ -262,7 +262,8 @@ function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles:
     return (
       <div data-inline-ad aria-hidden="true" className={`${className} ${PHONE_TCG_HIDE}`}>
         <div className="h-[286px] sm:h-[300px]" />
-        <div className="h-[15px]" />
+        {/* mt-2 as the note below has: 8px short of the drawn block until 2026-12-09, so the footer moved 8px on hydration. */}
+        <div className="mt-2 h-[15px]" />
       </div>
     );
   }
