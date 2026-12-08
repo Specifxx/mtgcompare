@@ -4,9 +4,10 @@ import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CardTiles } from "@/components/CardTiles";
 import { OutboundLink } from "@/components/OutboundLink";
+import { AuDirectRow } from "@/components/AuDirectRow";
 import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
-import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, ebayCardSearchUrl, ebayRetailer, tcgplayerAffiliateUrl } from "@/lib/affiliate";
+import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayRetailer, tcgplayerAffiliateUrl } from "@/lib/affiliate";
 import { CARDS_HUB, cardImage, cardIndexable, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
 import { FINISH, cardRead, ordinal, times } from "@/lib/card-read";
 import { shortDate } from "@/lib/hub-copy";
@@ -168,15 +169,8 @@ export default function CardPricePage({ params }: { params: { set: string; card:
                 Check on eBay <span aria-hidden="true">↗</span>
               </OutboundLink>
             </li>
-            <li className="card flex items-center justify-between gap-3 px-4 py-3">
-              <span className="min-w-0">
-                <span className="block font-semibold">TCGplayer</span>
-                <span className="text-xs text-muted">{value != null ? `Market price ${usd(value)}` : "See listings"}</span>
-              </span>
-              <OutboundLink href={tcg} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="card-tcgplayer" className="btn-ghost min-h-11 shrink-0">
-                View on TCGplayer <span aria-hidden="true">↗</span>
-              </OutboundLink>
-            </li>
+            {/* Australian visitors: the "TCGplayer Direct ships to Australia" A/B (lib/au-direct.ts). Everyone else: the plain row. */}
+            <AuDirectRow href={tcg} sub={value != null ? `Market price ${usd(value)}` : "See listings"} />
           </ul>
           <p className="mt-2 text-xs text-muted">{AFFILIATE_NOTE_SHORT}</p>
 
