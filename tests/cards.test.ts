@@ -262,7 +262,7 @@ test("a card page: one h1, eBay first then TCGplayer, tagged and sponsored, TCGp
   const tcg = html.indexOf("View on TCGplayer");
   assert.ok(ebay > 0 && tcg > ebay, "eBay row first");
   assert.match(html, /campid=5339155912/);
-  assert.match(html, /\/out\/tcgplayer\?u=[^"]*product%2F1001/);
+  assert.match(html, /partner\.tcgplayer\.com\/c\/[^"]*\?u=[^"]*product%2F1001/);
   assert.match(html, /rel="sponsored nofollow noopener noreferrer"/);
   assert.match(html, /href="\/us\/sets\/fdn"|href="\/us\/sets\/foundations"/);
   assert.match(html, /href="\/card-prices\/foundations\/fixture-rare-202"/, "next card by number");

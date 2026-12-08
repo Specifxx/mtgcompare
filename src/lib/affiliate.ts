@@ -11,7 +11,6 @@
 //
 // Pure (no database, no store registry): BrowseGrid imports this in the browser.
 import { REGIONS, type Region } from "./regions";
-import { SITE_URL } from "./site";
 import { awinUrl, clickref } from "./awin";
 
 // ─── Placements ────────────────────────────────────────────────────────────────
@@ -464,9 +463,9 @@ export function tcgplayerAffiliateUrl(url: string, region: Region, placement: Pl
   const host = u.hostname.toLowerCase();
   if (u.protocol !== "https:" || !/(?:^|\.)tcgplayer\.com$/.test(host)) return url;
   if (host === impactHost()) return url; // partner.tcgplayer.com: already wrapped
-  // Our own /out/tcgplayer, never Impact itself: a crawler that follows a link would otherwise reach the network as our click
-  // (2026-11-17, "Bot clicks on TCGplayer" in DECISIONS.md). The route sends a person on to Impact and a bot to TCGplayer, untagged.
-  return `${SITE_URL}${OUT_TCGPLAYER_PATH}?u=${encodeURIComponent(url)}&sharedid=${encodeURIComponent(subId(region, placement))}`;
+  // Straight to the Impact deep link (owner, 2026-12-08: "focus on increasing conversion for real human traffic", "lets not worry
+  // about bots for now"): one hop fewer for every buyer. /out/tcgplayer stays for links on cached pages. DECISIONS.md, 2026-12-08.
+  return impactUrl(url, subId(region, placement));
 }
 
 /** Our own redirect to TCGplayer through Impact (src/app/out/tcgplayer/route.ts). */
