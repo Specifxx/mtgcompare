@@ -135,7 +135,7 @@ export const GUIDES: readonly Guide[] = [
     // Search Recovery, 2026-11-26: its searches name the products ("how many packs in a collector booster box", "how many packs
     // in a mtg booster box", both ~9.5 with 0 clicks), so the title names them too.
     title: "How many packs in a Magic booster box, Collector box or Bundle?",
-    description: "Pack counts for Magic: The Gathering booster boxes, Collector Booster boxes, Bundles and more, with what a pack costs in your region today.",
+    description: "Collector Booster boxes hold 12 packs, Play Booster boxes 30 or 36, a recent Bundle 9. Every Magic product's count, and the price per pack today.",
     kicker: "Pack counts",
     published: D,
     updated: D,
