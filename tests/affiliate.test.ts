@@ -95,9 +95,9 @@ test("TCGplayer: a tcgplayer.com URL is wrapped in the Impact deep link, and u d
   const target = "https://www.tcgplayer.com/product/541181/magic-bloomburrow-bloomburrow-play-booster-box";
   const wrapped = tcgplayerAffiliateUrl(target, "us", "product-best");
   assert.equal(TCGPLAYER_IMPACT_LINK, "https://partner.tcgplayer.com/c/7385758/1780961/21018");
-  // Our own redirect, which sends a person on to Impact and a bot to TCGplayer untagged (src/app/out/tcgplayer/route.ts).
+  // Straight to the Impact deep link (2026-12-08): one hop for every buyer.
   const u = new URL(wrapped);
-  assert.equal(u.pathname, "/out/tcgplayer");
+  assert.equal(u.origin + u.pathname, TCGPLAYER_IMPACT_LINK);
   assert.equal(u.searchParams.get("u"), target);
   assert.equal(u.searchParams.get("sharedid"), "mtg-us-product-best");
   // Subdomains are TCGplayer too.
@@ -122,7 +122,7 @@ test("TCGplayer: never double-wrapped, and never wraps a look-alike, http, relat
 
 test("TCGplayer: the search link is a wrapped Magic sealed search", () => {
   const u = new URL(tcgplayerSearchUrl("MTG Bloomburrow Play Booster Box", "au", "listings-set"));
-  assert.equal(u.pathname, "/out/tcgplayer");
+  assert.equal(u.origin + u.pathname, TCGPLAYER_IMPACT_LINK);
   assert.equal(u.searchParams.get("sharedid"), "mtg-au-listings-set");
   const target = new URL(u.searchParams.get("u")!);
   assert.equal(target.origin + target.pathname, "https://www.tcgplayer.com/search/magic/product");
