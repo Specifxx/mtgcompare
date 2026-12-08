@@ -3704,3 +3704,15 @@ November (with the hop) and 4.8 a day on 1-14 November (without it); the drop is
 
 Risk accepted by the owner: declared crawlers that follow links now reach Impact as our clicks. If Impact or TCGplayer raise
 click quality, put the hop back (one line in `affiliate.ts`) and add a Vercel Firewall rate limit on `/out/*`.
+
+## 2026-12-08: "TCGplayer ships to Australia" A/B on card pages (owner: "should we test some of these")
+
+Impact's TCGplayer asset library has an "AUS Re-Enablement" set (6 Oct 2026, landing page tcgplayer.com/lp/australia): TCGplayer
+Direct now ships select Magic, Pokémon and Yu-Gi-Oh! singles to Australia at US$15.99 flat (USD prices, GST collected, PayPal);
+sealed product and every other game still need a package forwarder. The banners themselves are not used: banners earn little here
+and no-click placements were switched off on 3 Dec. Instead Australian visitors on a card page (saved region, else time zone) are
+split 50/50 in the browser (`lib/au-direct.ts`, `AuDirectRow.tsx`, localStorage `mtg-ab-audirect`): arm "note" adds one line
+under the TCGplayer row, "Ships to Australia: TCGplayer Direct, US$15.99 flat"; arm "control" shows the row unchanged. The server
+HTML is the plain row for everyone (one CDN copy). Each arm's link carries its own Impact shared id (`mtg-au-card-tcgplayer-direct`,
+`mtg-au-card-tcgplayer-ctl`), so Impact's Performance by Sub ID and Shared ID report reads clicks, orders and earnings per arm.
+Read after 28 days or 200 clicks across both arms; keep the note if its orders per click beat control, else remove it.
