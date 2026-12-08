@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The phone TCGplayer strip (owner, 2026-12-08): under the rails' width, the in-page mounts show the rails' sealed picks, most popular first.
+const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
+const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
+const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const tile = (i: number) => ({ slug: `s${i}`, name: `Box ${i}`, imageUrl: `https://img/${i}.jpg`, priceCents: 1000 * i, url: `https://www.tcgplayer.com/product/${i}` });
+
+test("the strip keeps the rails' order (most popular first), up to eight, placement phone-tcg, and none under two", async () => {
+  const { phoneTcgTiles, PHONE_TCG_MAX } = await import("../src/components/InlineAds");
+  const items = phoneTcgTiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(tile), "us");
+  assert.equal(items.length, PHONE_TCG_MAX);
+  assert.deepEqual(items.map((t) => t.title), ["Box 1", "Box 2", "Box 3", "Box 4", "Box 5", "Box 6", "Box 7", "Box 8"]);
+  assert.match(items[0].href, /phone-tcg/);
+  assert.match(phoneTcgTiles([tile(1), tile(2)], "au")[0].price, /^US/);
+  assert.deepEqual(phoneTcgTiles([tile(1)], "us"), []);
+});
+
+test("it hands over to the rails at exactly their width, is TCGplayer only, labelled, sponsored and never floats", async () => {
+  const { PHONE_TCG_UNTIL, PHONE_TCG_HIDE, PHONE_TCG_ON } = await import("../src/components/InlineAds");
+  const { GUTTER_MIN } = await import("../src/components/GutterAds");
+  assert.equal(PHONE_TCG_ON, true);
+  assert.equal(PHONE_TCG_UNTIL, GUTTER_MIN);
+  assert.equal(PHONE_TCG_HIDE, `min-[${GUTTER_MIN}px]:hidden`);
+  const s = code("src/components/InlineAds.tsx");
+  const strip = s.slice(s.indexOf("function PhoneTcgAds"));
+  assert.match(strip, /useRailTiles\(\)/, "the rails' own sealed picks");
+  assert.match(strip, /PHONE_TCG_HIDE/);
+  assert.match(strip, /placement=\{PHONE\}/);
+  assert.match(strip, /rel=\{REL_SPONSORED\}/);
+  assert.match(strip, /Ad\. \{AFFILIATE_NOTE_SHORT\}/);
+  assert.match(strip, /h-\[286px\] sm:h-\[300px\]/, "height reserved in the server HTML (CLS 0)");
+  assert.doesNotMatch(strip, /amazon|ebay|\bfixed\b|sticky/i);
+  assert.match(s, /return PHONE_TCG_ON \? <PhoneTcgAds/);
+  assert.match(read("src/lib/affiliate.ts"), /"phone-tcg"/);
+  assert.match(read("src/app/[region]/layout.tsx"), /<RailTilesProvider tiles=\{rail\}>/);
+});
