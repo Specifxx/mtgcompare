@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SignInSlides } from "@/components/account/SignInSlides";
+import { RailTilesProvider } from "@/components/RailTiles";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
 import { Icon } from "@/components/Icon";
 import { SoftSideAds } from "@/components/SideAds";
@@ -114,7 +115,9 @@ export default async function Landing() {
       {/* The page's one ad block, below the products (owner, 2026-11-19: ads that can hurt indexing out, the rest placed lower; it
           sat under the hero from 2026-11-17): the eBay + TCGplayer banner pair, labelled Ad, browser-only with its height reserved. */}
       <div className="page mt-8 max-w-5xl">
-        <LandingAds tcg={tcgTiles} />
+        <RailTilesProvider tiles={gutterTiles}>
+          <LandingAds tcg={tcgTiles} />
+        </RailTilesProvider>
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ href: "/", label: SITE_NAME }])) }} />
