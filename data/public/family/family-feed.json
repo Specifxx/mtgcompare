@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-08T13:57:14.808Z",
+ "generatedAt": "2026-12-08T21:08:16.336Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -436,15 +436,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Secret Lair: Special Guest: Yuko Shimizu",
-   "url": "https://mtgcompare.app/ca/p/secret-lair-special-guest-yuko-shimizu",
-   "cents": 3999,
+   "title": "The Hobbit Scene Box - Treasures of Smaug",
+   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-treasures-of-smaug",
+   "cents": 5995,
    "currency": "CAD",
-   "store": "Dungeon Comics & Cards",
-   "image": "https://cdn.shopify.com/s/files/1/0511/6493/8423/products/SpecialGuestYukoShimizu.png?v=1661019671",
-   "refCents": 6997,
+   "store": "Shopverse",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692969_in_1000x1000.jpg",
+   "refCents": 10750,
    "refLabel": "median store price",
-   "savingPct": 43
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13600,
+   "cents": 13650,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
@@ -576,15 +576,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "SG",
-   "title": "Marvel Super Heroes - Heroes United Scene Box",
-   "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-heroes-united-scene-box",
-   "cents": 4800,
+   "title": "The Hobbit Play Booster Box",
+   "url": "https://mtgcompare.app/sg/p/the-hobbit-play-booster-box",
+   "cents": 18900,
    "currency": "SGD",
    "store": "Daimonji TCG",
-   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-heroes-united-magic-the-gathering.jpg?v=1769587671",
-   "refCents": 6500,
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692960_in_1000x1000.jpg",
+   "refCents": 24000,
    "refLabel": "median store price",
-   "savingPct": 26
+   "savingPct": 21
   },
   {
    "kind": "deal",
@@ -596,23 +596,23 @@
    "currency": "SGD",
    "store": "Daimonji TCG",
    "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-villains-unleashed-magic-the-gathering.jpg?v=1769587641",
-   "refCents": 6250,
+   "refCents": 6000,
    "refLabel": "median store price",
-   "savingPct": 23
+   "savingPct": 20
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "SG",
-   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever",
-   "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-commander-deck-wakanda-forever",
-   "cents": 6900,
+   "title": "The Hobbit Bundle",
+   "url": "https://mtgcompare.app/sg/p/the-hobbit-bundle",
+   "cents": 7000,
    "currency": "SGD",
-   "store": "Daimonji TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675633_in_1000x1000.jpg",
-   "refCents": 9000,
+   "store": "Flagship Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692966_in_1000x1000.jpg",
+   "refCents": 8750,
    "refLabel": "median store price",
-   "savingPct": 23
+   "savingPct": 20
   }
  ]
 }
