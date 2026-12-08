@@ -22,24 +22,26 @@ import { useSoftRegion } from "./RegionSuggest";
 export const GUTTER_MIN = 1440;
 /** Up to this many tiles a side, before the split. */
 export const GUTTER_TILES = 10;
-/** The banners show the first six of each side (InlineAds INLINE_MAX); the rails start after them when enough are left. */
-const SKIP = 6;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 const TCG: Placement = "gutter-tcg";
 
 type Item = { key: string; href: string; img: string; title: string; price: string };
 
-/** The tiles after the banner's own, so a page never shows the same product twice side by side; all of them when too few are left. Pure. */
-export function pastBanner<T>(tiles: T[]): T[] {
-  const rest = tiles.slice(SKIP);
-  return (rest.length >= GUTTER_TILES / 2 ? rest : tiles).slice(0, GUTTER_TILES);
-}
 
-/** Left then right, sharing the tiles evenly (the left takes the extra one) up to PER_SIDE each, so a short pool never leaves one side empty. Pure. */
+/**
+ * Most popular first at the top of BOTH rails (owner, 2026-12-08): the tiles come ranked (lib/data.ts `railTcgplayerTiles`) and are
+ * dealt alternately, the best top left, the second top right, the third second left, and so on, up to PER_SIDE each. The banners are
+ * off, so no tile is held back for them. Pure.
+ */
 export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
-  const left = Math.min(PER_SIDE, Math.ceil(tiles.length / 2));
-  return { left: tiles.slice(0, left), right: tiles.slice(left, left + PER_SIDE) };
+  const left: T[] = [];
+  const right: T[] = [];
+  tiles.forEach((t, i) => {
+    const side = i % 2 === 0 ? left : right;
+    if (side.length < PER_SIDE) side.push(t);
+  });
+  return { left, right };
 }
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
@@ -67,7 +69,7 @@ function GutterAdsOn({ region, tiles }: { region: Region; tiles: TcgplayerTile[]
   const wide = useWide();
   if (!wide) return null;
   const us = region === "us";
-  const items: Item[] = pastBanner(tiles).map((t) => ({
+  const items: Item[] = tiles.slice(0, GUTTER_TILES).map((t) => ({
     key: `t${t.slug}`,
     href: tcgplayerAffiliateUrl(t.url, region, TCG),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,

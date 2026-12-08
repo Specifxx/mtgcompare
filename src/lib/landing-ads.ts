@@ -1,4 +1,4 @@
-import { tcgplayerTiles, type TcgplayerTile } from "./data";
+import { railTcgplayerTiles, tcgplayerTiles, type TcgplayerTile } from "./data";
 import { FEATURE_MIN_USD_CENTS } from "./feature-floor";
 
 /** The landing page's banner: the TCGplayer half, the newest sets' sealed products with TCGplayer's own price (components/home/LandingAds.tsx). */
@@ -11,4 +11,9 @@ export function landingTcgTiles(): Promise<TcgplayerTile[]> {
 /** The side rails' TCGplayer tiles on the landing page (components/SideAds.tsx SoftSideAds): ten, as on the region pages. */
 export function landingRailTiles(): Promise<TcgplayerTile[]> {
   return tcgplayerTiles({ minCents: FEATURE_MIN_USD_CENTS });
+}
+
+/** The side rails' tiles (owner, 2026-12-08): sealed products on TCGplayer, most popular first (lib/data.ts `railTcgplayerTiles`). */
+export function landingGutterTiles(): Promise<TcgplayerTile[]> {
+  return railTcgplayerTiles();
 }
