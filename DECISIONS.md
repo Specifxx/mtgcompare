@@ -3725,3 +3725,13 @@ invite; it had been empty. `/about` carries a `Dataset` node with one `DataDownl
 the file only (no price in the JSON-LD). The product page's "Prices checked 3 hours ago" line also says the absolute day the
 newest listing was read ("8 Dec 2026", UTC, `dayMonthYear` in `lib/format.ts`), rendered on the server so a crawler without
 JavaScript can quote it; no new request read or revalidate.
+
+## 2026-12-08: TCGplayer side rails: most popular sealed product first, at the top of both sides
+
+Owner, 8 Dec: "for the TCGplayer banner ads … all be sealed products instead of cards … most popular first at the top for both
+sides." MTG Compare's rails were already sealed, but in newest-set order with the first six held back for the (switched-off)
+banners. They now read `railTcgplayerTiles` (`lib/data.ts`): in-stock TCGplayer offers for products with a photo in the twenty
+newest sets, one per product, ordered by `rankItems` (each product's /p/ pages' views and buy clicks from data/demand.json, times
+what a click can earn) with exploration off. The tiles are dealt alternately (`splitSides`): first top left, second top right, five a
+side. Placement `gutter-tcg`, the tiny Ad label and the width gate are unchanged; the banner, quick view and strip tiles
+(`tcgplayerTiles`) are untouched. Two tests already failing on main (the region page render, a pre-order price list) are unrelated.

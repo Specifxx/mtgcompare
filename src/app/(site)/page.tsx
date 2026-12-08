@@ -16,7 +16,7 @@ import { Hero, riseAt, type Way } from "@/components/home/Hero";
 import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
-import { landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
+import { landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
 import { MascotGuide } from "@/components/MascotGuide";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js CDN_PAGES, "/"), like the region pages, never ISR and never
@@ -60,7 +60,7 @@ const HERO_LINKS: Way[] = [
 
 export default async function Landing() {
   // The phone dock's TCGplayer tiles, as on the region pages (this page is force-dynamic: read per request, never at build).
-  const railTiles = await landingRailTiles().catch(() => []);
+  const [railTiles, gutterTiles] = await Promise.all([landingRailTiles().catch(() => []), landingGutterTiles().catch(() => [])]);
   // The default region's ten, from the public data files: the server HTML is already filled. The banner's TCGplayer half (the
   // newest sets' sealed products, from the same files); its eBay half is fetched in the browser.
   const [initialPicks, tcgTiles] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => [])]);
@@ -122,7 +122,7 @@ export default async function Landing() {
           that shared the file were removed 2026-11-13; owner 2026-11-06: "the home page must have this as well"). */}
       <SoftSideAds tiles={railTiles} />
       {/* The gutter ads (owner, 2026-11-25): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px (owner, 2026-12-06). */}
-      <SoftGutterAds tiles={railTiles} />
+      <SoftGutterAds tiles={gutterTiles} />
     </div>
   );
 }

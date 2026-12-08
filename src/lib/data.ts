@@ -10,7 +10,8 @@ import { cardOpen } from "./compact";
 import type { Market } from "./regions";
 import { publicRowsBy } from "./public-data/store";
 import { routeRaw } from "./public-data/route";
-import { rankCards } from "./home-demand";
+import { HOME_DEMAND, rankCards } from "./home-demand";
+import { rankItems } from "./home-rank";
 
 export interface ProductCardData {
   slug: string;
@@ -594,6 +595,34 @@ export async function tcgplayerTiles(opts: { setCode?: string; exclude?: string;
     picked.push(r);
   }
   return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url }));
+}
+
+/**
+ * The TCGplayer side rails' tiles (owner, 2026-12-08: "most popular first at the top for both sides"): in-stock TCGplayer offers
+ * for sealed products with a photo in the twenty newest sets, one per product, ordered by lib/home-rank.ts (each product's pages'
+ * views and buy clicks from data/demand.json, times what a click can earn) with exploration off, so the order is plain popularity.
+ * An ad, never a price claim.
+ */
+export async function railTcgplayerTiles(take = 10): Promise<TcgplayerTile[]> {
+  const rows = await prisma.offer.findMany({
+    where: { store: TCGPLAYER.key, inStock: true, product: { imageUrl: { not: null }, setCode: { in: SETS.slice(0, 20).map((s) => s.code) } } },
+    take: 800,
+    select: { url: true, priceCents: true, product: { select: { slug: true, name: true, imageUrl: true, setCode: true } } },
+  });
+  const one = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) {
+    if (!r.product.imageUrl || r.priceCents <= 0) continue;
+    const held = one.get(r.product.slug);
+    if (!held || r.priceCents < held.priceCents) one.set(r.product.slug, r);
+  }
+  return rankItems(
+    [...one.values()],
+    (r) => ({ pathSuffix: `/p/${r.product.slug}`, clickKey: r.product.slug, priceCents: r.priceCents, marketplace: true, paidRows: 1, releaseDate: r.product.setCode ? SET_BY_CODE.get(r.product.setCode)?.releaseDate ?? null : null }),
+    HOME_DEMAND,
+    { explore: false },
+  )
+    .slice(0, take)
+    .map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url }));
 }
 
 /** A set's TCGplayer tiles, topped up with the newest sets' so a small set still gets a full strip (no product twice). */
