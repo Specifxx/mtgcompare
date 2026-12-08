@@ -34,6 +34,7 @@ test("it hands over to the rails at exactly their width, is TCGplayer only, labe
   assert.match(strip, /rel=\{REL_SPONSORED\}/);
   assert.match(strip, /Ad\. \{AFFILIATE_NOTE_SHORT\}/);
   assert.match(strip, /h-\[286px\] sm:h-\[300px\]/, "height reserved in the server HTML (CLS 0)");
+  assert.match(strip, /<div className="mt-2 h-\[15px\]" \/>/, "the placeholder keeps the note's 8px gap, so it is exactly the drawn height");
   assert.doesNotMatch(strip, /amazon|ebay|\bfixed\b|sticky/i);
   assert.match(s, /return PHONE_TCG_ON \? <PhoneTcgAds/);
   assert.match(read("src/lib/affiliate.ts"), /"phone-tcg"/);

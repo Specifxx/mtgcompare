@@ -3752,3 +3752,9 @@ none. Under 1440px the in-page ad spots the banners used (below the page's conte
 placement `phone-tcg`. The server HTML holds an empty box of its height, hidden from 1440px by CSS (CLS 0); never a pop-up, never
 pinned, no eBay or Amazon. `INLINE_ADS_ON` stays false. Read 22 Dec: `phone-tcg` buy clicks per 1,000 phone visitors against the 3 Dec
 bar (2 clicks per 100 viewers, or A$20 a week outside a sale); switch `PHONE_TCG_ON` off if it misses.
+
+## 2026-12-09: the phone TCGplayer strip's placeholder is its drawn height
+
+Review of the 2026-12-08 strip (Fable, the owner's big-change rule): the empty box the server sends was 301px (315px from sm) and the
+drawn strip 309px (323px), because the note under the banner has an 8px top margin the placeholder lacked; everything below moved 8px
+when the page hydrated. The placeholder now carries the same margin (`tests/phone-tcg-ads.test.ts`). Nothing else changes.
