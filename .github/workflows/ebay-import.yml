@@ -35,7 +35,12 @@ name: MTG Compare eBay import
 # default 2500 is this site's share (half) of a 5,000 keyset shared with the owner's other site: cap that site at 2500 too.
 # Since the sweep, a daily run spends close to the whole 2500.
 #
-# Why 08:37 UTC: it is the FIRST slot after eBay's daily call counter resets in BOTH seasons (midnight Pacific = 07:00 UTC
+# MEASURED 2026-12-08/09 (Fable review): GitHub starts scheduled runs 8 to 12 HOURS late (DexCompare's "37 8" began at 20:48 UTC,
+# "37 19" at 04:17 UTC), so the slot times below are nominal: a run is not reliably the first of eBay's day and the runs are not
+# evenly spaced. Nothing depends on the order: each run's share keys off its cron string, every call is reserved against the
+# persisted per-Pacific-day counter, and a run that finds the day spent stops.
+#
+# Why 08:37 UTC (the intent; see the note above): it is the FIRST slot after eBay's daily call counter resets in BOTH seasons (midnight Pacific = 07:00 UTC
 # in summer, 08:00 in winter: 08:37 UTC is 01:37 PDT / 00:37 PST), so the scheduled run is always the FIRST run of its budget day and
 # gets the full run cap, and a manual "run now" earlier in the Pacific day belongs to the previous day and can never starve it.
 # (An earlier slot, before the reset, was the LAST run of its day: a manual run that day left it only the slack.) It is also a good time for the
@@ -73,7 +78,8 @@ on:
     - cron: "37 19 * * *"
     # Four runs a day once MTG Compare is on the Cyberpunk app's keyset (owner, 2026-12-09: "give dexcompare and mtgcompare these
     # spare calls and have their ebay prices update even more frequently ... in the best strategic way"): two pulses between the
-    # full run and the evening refresh, so what visitors click to buy (the clicked-first pass) is re-searched about every six hours.
+    # full run and the evening refresh, PULSES that search only what visitors click to buy (the clicked-first pass, then the uncovered
+    # products), so the products that earn are re-searched more often than the sweep. GitHub starts runs hours late: spacing is nominal.
     # The pulses run only when MTG_EBAY_DAILY_CAP is 3,000 or more (set-ebay-quota-moves.ps1 sets 4,200 when it moves the keys).
     - cron: "37 13 * * *"
     - cron: "37 2 * * *"
@@ -194,7 +200,7 @@ jobs:
           DAILY: ${{ vars.MTG_EBAY_DAILY_CAP || '1500' }}
           SCHEDULE: ${{ github.event.schedule }}
           # Calls each run spends first on the clicked products' own searches (most earning first; ebay-import.ts, clicked-first pass).
-          FIRST: ${{ vars.MTG_EBAY_CLICKED_FIRST || '250' }}
+          FIRST: ${{ vars.MTG_EBAY_CLICKED_FIRST || '400' }}
           EBAY_ITEM_CALLS: ${{ vars.EBAY_ITEM_CALLS || '40' }}
           EBAY_LISTING_MAX_AGE_HOURS: ${{ vars.EBAY_LISTING_MAX_AGE_HOURS }}
           ONLY: ${{ inputs.only }}
@@ -203,20 +209,39 @@ jobs:
           PROBE: ${{ inputs.probe }}
         run: |
           if [ "$PROBE" = "true" ]; then npx tsx scripts/ebay-sweep-probe.ts --pages 2 --max-calls 60; exit 0; fi
-          # Each run's share of the daily cap. Four runs (3,000+ a day): 08:37 full sweep 45%, 13:37 pulse 15%, 19:37 evening 25%,
-          # 02:37 pulse 15% (the last run of eBay's day gets what is left). Two runs (the old 1,500): 70% morning, 30% evening.
+          # Each run's share of the daily cap, keyed off its cron string (never its clock time: GitHub starts runs hours late).
+          # Four runs (3,000+ a day): sweep "37 8" 45%, sweep "37 19" 25%, pulses "37 13" / "37 2" 15% each. Two runs (the old
+          # 1,500): 70% / 30%, both sweeps with a small clicked-first pass (100), since there are no pulses.
+          # Fable review 2026-12-09 (measured on DexCompare): in a sweep run the clicked-first pass mostly re-buys what the sweep
+          # covers free, and fixed feeds (~265) bought in every run cost the sweep. So with four runs a SWEEP run has no clicked-first
+          # pass, and a PULSE buys only items: clicked first (MTG_EBAY_CLICKED_FIRST, default 400, at most two thirds of the run),
+          # then the uncovered products with the rest (EBAY_ITEM_CALLS lifted to the run for a pulse). No fixed feeds, no sweep.
+          PULSE=false
           if [ "$DAILY" -ge 3000 ]; then
-            case "$SCHEDULE" in "37 8 * * *") PCT=45 ;; "37 19 * * *") PCT=25 ;; *) PCT=15 ;; esac
+            case "$SCHEDULE" in
+              "37 8 * * *") PCT=45; FIRST=0 ;;
+              "37 19 * * *") PCT=25; FIRST=0 ;;
+              "37 13 * * *"|"37 2 * * *") PCT=15; PULSE=true ;;
+              *) PCT=15; FIRST=0 ;;
+            esac
           else
             case "$SCHEDULE" in "37 19 * * *") PCT=30 ;; *) PCT=70 ;; esac
             FIRST=$(( FIRST < 100 ? FIRST : 100 )) # the old share keeps most of its sweep
           fi
           export EBAY_DAILY_CAP="$DAILY"
           export EBAY_RUN_CAP=$(( DAILY * PCT / 100 ))
-          export EBAY_CLICKED_FIRST=$(( FIRST < EBAY_RUN_CAP / 3 ? FIRST : EBAY_RUN_CAP / 3 ))
-          # The fixed feeds take about 265; the sweep gets the rest, and whatever it leaves goes to the per-product searches.
-          SW=$(( EBAY_RUN_CAP - EBAY_CLICKED_FIRST - 265 )); export EBAY_SWEEP_CALLS=$(( SW > 0 ? SW : 0 ))
-          echo "Daily cap $EBAY_DAILY_CAP; this run ($PCT%): cap $EBAY_RUN_CAP, clicked first $EBAY_CLICKED_FIRST, sweep $EBAY_SWEEP_CALLS."
+          if [ "$PULSE" = "true" ] && [ -z "$ONLY" ]; then
+            ONLY=items
+            MAXF=$(( EBAY_RUN_CAP * 2 / 3 ))
+            export EBAY_CLICKED_FIRST=$(( FIRST < MAXF ? FIRST : MAXF ))
+            export EBAY_ITEM_CALLS=$(( EBAY_RUN_CAP - EBAY_CLICKED_FIRST ))
+            export EBAY_SWEEP_CALLS=0
+          else
+            export EBAY_CLICKED_FIRST=$(( FIRST < EBAY_RUN_CAP / 3 ? FIRST : EBAY_RUN_CAP / 3 ))
+            # The fixed feeds take about 265; the sweep gets the rest, and whatever it leaves goes to the per-product searches.
+            SW=$(( EBAY_RUN_CAP - EBAY_CLICKED_FIRST - 265 )); export EBAY_SWEEP_CALLS=$(( SW > 0 ? SW : 0 ))
+          fi
+          echo "Daily cap $EBAY_DAILY_CAP; this run ($PCT%, pulse $PULSE): cap $EBAY_RUN_CAP, clicked first $EBAY_CLICKED_FIRST, sweep $EBAY_SWEEP_CALLS, items ${EBAY_ITEM_CALLS:-default}, only ${ONLY:-all}."
           args=()
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           if [ "$DRY" = "true" ]; then args+=(--dry-run); fi

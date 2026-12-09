@@ -112,3 +112,25 @@ test("run: an empty clicked search is cached two days, a fresh feed is skipped, 
   await runImport({ db, api: h3.deps, env, log: () => {}, clicks }, { only: ["items"], concurrency: 1, force: true });
   assert.ok(searched.some((q) => q.includes("Ghostly")), "--force searches a cached product");
 });
+
+test("a pulse (only items, clicked first; Fable review 2026-12-09): the clicked product first, then the uncovered ones, no fixed feed", async () => {
+  const rows = [
+    planRow("play-booster-box", "US", usd(150), { id: "hot1", name: "Foundations Play Booster Box", slug: "hot1" }),
+    planRow("play-booster-box", "US", usd(140), { id: "cold", name: "Bloomburrow Play Booster Box", slug: "cold" }),
+  ];
+  const order: string[] = [];
+  const handler = (url: string) => {
+    if (url.includes("/oauth2/token")) return okToken();
+    order.push(search(url));
+    return json({ itemSummaries: [] });
+  };
+  const s = await runImport(
+    { db: fakeDb(rows), api: harness(handler).deps, env: { EBAY_CLICKED_FIRST: "40", EBAY_ITEM_CALLS: "20", EBAY_RUN_CAP: "60", EBAY_SWEEP_CALLS: "0" }, log: () => {}, clicks: new Map([["hot1", 3]]) },
+    { only: ["items"], concurrency: 1 },
+  );
+  assert.ok(order[0].includes("Foundations"), `clicked first (got ${order[0]})`);
+  assert.ok(order.some((q) => q.includes("Bloomburrow")), "the uncovered product is searched with what is left");
+  assert.equal(order.filter((q) => q.includes("Foundations Play Booster Box")).length, 1);
+  assert.equal(s.buckets.chase.planned + s.buckets.sealed.planned + s.buckets.types.planned + s.buckets.sets.planned, 0, "no fixed feed");
+  assert.ok(s.searches <= 60);
+});
