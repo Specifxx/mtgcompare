@@ -1,0 +1,35 @@
+# Temporary: fetch product pages and their og:image as Reddit's crawler does (no secrets). Branch-only, never merged.
+name: og-live-check
+on:
+  push:
+    branches: [claude/og-live-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch as redditbot
+        run: |
+          UA="Mozilla/5.0 (compatible; redditbot/1.0; +http://www.reddit.com/feedback)"
+          mkdir -p out; i=0
+          for page in \
+            https://dexcompare.io/us/p/30th-celebration-ultra-premium-collection-day \
+            https://dexcompare.io/us/p/30th-celebration-ultra-premium-collection-night \
+            https://mtgcompare.app/us/p/star-trek-play-booster-box ; do
+            i=$((i+1))
+            echo "=== $page"
+            curl -sSL -A "$UA" -D out/h$i.txt -o out/p$i.html "$page"; head -1 out/h$i.txt; grep -i "x-vercel-id\|age:" out/h$i.txt || true
+            img=$(grep -oE '<meta property="og:image" content="[^"]+"' out/p$i.html | head -1 | sed 's/.*content="//; s/"$//; s/&amp;/\&/g')
+            echo "og:image = $img"
+            grep -oE '<meta name="twitter:image" content="[^"]+"' out/p$i.html | head -1
+            [ -n "$img" ] || continue
+            for n in 1 2; do
+              curl -sS -A "$UA" -D out/ih$i-$n.txt -o out/img$i.png -w "status=%{http_code} type=%{content_type} bytes=%{size_download} time=%{time_total}\n" "$img"
+              grep -i "x-vercel-cache\|cache-control" out/ih$i-$n.txt || true
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: og
+          path: out/*.png
