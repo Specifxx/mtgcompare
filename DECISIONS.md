@@ -3766,3 +3766,18 @@ labelled box under this product's price table (`components/advertise/StoreSpotli
 for visitors in the store's own market and only where that store has the product in stock here. It links to that store's row,
 tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
 MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).
+
+## 2026-12-09 — eBay: the Cyberpunk app's keyset, four runs a day, clicked products first
+
+Owner: "can we give dexcompare and mtgcompare these spare calls and have their ebay prices update even more frequently please in
+the best strategic way that maximises the quota?" MotorCompare was paused that day, leaving the Cyberpunk app's keyset nearly idle
+(Cyberpunk Compare ~500 a day; BandaiCompare 0 since it merged into TCG Prices).
+
+- **One keyset per site.** MTG Compare moves from RiftCompare's keyset to the Cyberpunk app's (the owner's `set-ebay-quota-moves.ps1`
+  swaps `EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET` and sets `MTG_EBAY_DAILY_CAP=4200` together). Calls are never pooled across eBay
+  applications (API Licence Agreement 3.3). RiftCompare gets MTG's 1,500 back on its own keyset (it spends to eBay's live remaining).
+- **Clicked first** (ported from DexCompare): `data/demand.json` buy clicks order the per-product searches, an empty-search cache
+  (`EbayEmptyFeed`: 7 days, 2 for a clicked product) stops repeat misses, and each run spends up to 250 calls first on the clicked
+  products not refreshed in the last two hours, most earning first (clicks × price × market weight).
+- **Four runs** (08:37 45%, 13:37 15%, 19:37 25%, 02:37 15%) once the cap is 3,000+; until then the two old runs (70/30) and a
+  100-call clicked pass. The ceiling in code is 4,200 (`MAX_DAILY_CAP`).

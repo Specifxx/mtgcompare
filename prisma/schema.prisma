@@ -136,6 +136,12 @@ model EbayListing {
 // Browse-search calls made per day, in the time zone eBay resets its daily limit in
 // (America/Los_Angeles). Reserved with ONE atomic statement before each search, so
 // overlapping and manual runs can never exceed the cap. One small row per day.
+// The empty-search cache (2026-12-09, from DexCompare): item feeds whose own search last found nothing, and when (ebay-import.ts).
+model EbayEmptyFeed {
+  feed String   @id
+  at   DateTime
+}
+
 model EbayCallDay {
   day       String   @id // YYYY-MM-DD, Pacific time
   total     Int

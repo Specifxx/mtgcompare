@@ -434,18 +434,18 @@ test("hot coverage: per hot set and priority marketplace, products with an item 
 
 // ─── caps ───────────────────────────────────────────────────────────────────────
 
-test("caps: daily 2500 (clamped 0..2500), run 2500, sweep 2100, and the run's allowance is what the database says is left", () => {
-  assert.equal(MAX_DAILY_CAP, 2500);
+test("caps: daily 2500 (clamped 0..4200 since 2026-12-09), run 2500, sweep 2100, and the run's allowance is what the database says is left", () => {
+  assert.equal(MAX_DAILY_CAP, 4200);
   assert.deepEqual([DEFAULT_DAILY_CAP, DEFAULT_RUN_CAP, DEFAULT_SWEEP_CALLS], [2500, 2500, 2100]);
   assert.deepEqual(capsFromEnv({}), { daily: 2500, run: 2500 });
-  assert.deepEqual(capsFromEnv({ EBAY_DAILY_CAP: "3000", EBAY_RUN_CAP: "9999" }), { daily: 2500, run: 2500 }, "never above the hard ceiling");
+  assert.deepEqual(capsFromEnv({ EBAY_DAILY_CAP: "5000", EBAY_RUN_CAP: "9999" }), { daily: 4200, run: 4200 }, "never above the hard ceiling");
   assert.deepEqual(capsFromEnv({ EBAY_DAILY_CAP: "-5", EBAY_RUN_CAP: "x" }), { daily: 0, run: 2500 });
   assert.deepEqual(capsFromEnv({ EBAY_DAILY_CAP: " 1000 ", EBAY_RUN_CAP: "400" }), { daily: 1000, run: 400 });
   // the sweep's allowance (EBAY_SWEEP_CALLS): default 2100, clamped 0..2500; "0" turns the sweep off
   assert.equal(sweepCallsFromEnv({}), 2100);
   assert.equal(sweepCallsFromEnv({ EBAY_SWEEP_CALLS: "0" }), 0);
   assert.equal(sweepCallsFromEnv({ EBAY_SWEEP_CALLS: " 600 " }), 600);
-  assert.equal(sweepCallsFromEnv({ EBAY_SWEEP_CALLS: "99999" }), 2500);
+  assert.equal(sweepCallsFromEnv({ EBAY_SWEEP_CALLS: "99999" }), 4200);
   assert.equal(sweepCallsFromEnv({ EBAY_SWEEP_CALLS: "-1" }), 0);
   assert.equal(sweepCallsFromEnv({ EBAY_SWEEP_CALLS: "lots" }), 2100);
   // the defaults: the whole run cap, bounded by what is left of the day

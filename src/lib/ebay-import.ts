@@ -79,7 +79,23 @@ export const DEFAULT_ITEM_CALLS = 40;
 /** Feeds the sweep writes per database transaction. */
 export const SWEEP_WRITE_BATCH = 100;
 /** The hard ceiling for the daily cap setting: eBay's default limit is 5,000 a day for the whole application, shared with the owner's other site. */
-export const MAX_DAILY_CAP = 2500;
+export const MAX_DAILY_CAP = 4200; // four runs a day on the Cyberpunk app's keyset (owner, 2026-12-09; 2,500 before)
+/**
+ * The empty-search cache (2026-12-09, from DexCompare's 2026-11-26): a product's own search that found nothing is not repeated for
+ * EMPTY_SKIP_DAYS, or CLICKED_EMPTY_SKIP_DAYS for one visitors click to buy. A listing found for it (sweep or own search) clears it.
+ */
+export const EMPTY_SKIP_DAYS = 7;
+export const CLICKED_EMPTY_SKIP_DAYS = 2;
+/** Buy clicks of the last 7 days count this many times a 28-day click (they are in both windows: recent demand weighs more). */
+export const RECENT_CLICK_WEIGHT = 2;
+/**
+ * The CLICKED-FIRST pass (owner, 2026-12-09: "have their ebay prices update even more frequently ... in the best strategic way"). A run
+ * with EBAY_CLICKED_FIRST > 0 spends up to that many calls BEFORE anything else on the own searches of the products visitors click to
+ * buy (data/demand.json), most earning first (clicks × price × market weight), skipping any refreshed in the last FRESH_SKIP_HOURS and
+ * any whose last own search found nothing in CLICKED_EMPTY_SKIP_DAYS. Four runs a day so refresh what earns about every six hours.
+ * EBAY_ITEM_CALLS still caps only the end-of-run per-product searches.
+ */
+export const DEFAULT_CLICKED_FIRST = 0;
 export const CONCURRENCY = 3;
 /**
  * Circuit breaker: this many searches in a row that FAILED (a 400/5xx after its retry, malformed JSON, or HTTP 200 with no listings and
@@ -230,6 +246,64 @@ export function hotItemKeys(rows: readonly PlanRow[], today = "9999-12-31"): Hot
     .sort((a, b) => a.rank - b.rank || order(a.marketplace) - order(b.marketplace) || b.value - a.value || a.productId.localeCompare(b.productId));
 }
 
+// ─── Buy clicks ────────────────────────────────────────────────────────────────
+
+/**
+ * Visitors' buy clicks per product slug (data/demand.json, refreshed by the daily sealed import from RiftCompare's /api/demand/mtg):
+ * 28-day clicks plus RECENT_CLICK_WEIGHT × the last 7 days'. What a product earns follows its buy clicks.
+ */
+export type Clicks = ReadonlyMap<string, number>;
+
+export function clickScores(demand: { clicks?: Record<string, readonly number[] | undefined> } | null | undefined): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [slug, v] of Object.entries(demand?.clicks ?? {})) {
+    const n28 = Number(v?.[0]) || 0;
+    const n7 = Number(v?.[1]) || 0;
+    const score = Math.max(0, n28) + RECENT_CLICK_WEIGHT * Math.max(0, n7);
+    if (score > 0) out.set(slug, score);
+  }
+  return out;
+}
+
+/** A product visitors click to buy, in one marketplace whose regions list it. */
+export interface ClickedKey {
+  marketplace: MarketplaceId;
+  productId: string;
+  name: string;
+  type: TypeKey;
+  groupKey: string;
+  setCode: string | null;
+  clicks: number;
+  /** clicks × reference price (US$, 1 when unknown) × the marketplace's weight: what a search here is likely to earn. */
+  earn: number;
+}
+
+/** Every (marketplace, clicked product) key, any type and price, ordered by `earn`, then product id and marketplace (stable). */
+export function clickedItemKeys(rows: readonly PlanRow[], clicks: Clicks): ClickedKey[] {
+  if (!clicks.size) return [];
+  const by = new Map<string, ClickedKey>();
+  for (const r of rows) {
+    const n = r.slug ? clicks.get(r.slug) ?? 0 : 0;
+    if (n <= 0) continue;
+    const marketplace = MARKETPLACE_OF_REGION[r.market.toLowerCase() as Region];
+    const type = TYPE_BY_LABEL.get(r.typeLabel)?.key;
+    if (!marketplace || !type) continue;
+    const usd = referenceUsd(r) ?? 1;
+    const earn = n * Math.max(1, usd) * MARKET_WEIGHT[marketplace];
+    const k = `${marketplace}|${r.productId}`;
+    const cur = by.get(k);
+    if (!cur || earn > cur.earn) by.set(k, { marketplace, productId: r.productId, name: r.name, type, groupKey: r.groupKey, setCode: r.setCode, clicks: n, earn });
+  }
+  return [...by.values()].sort((a, b) => b.earn - a.earn || a.productId.localeCompare(b.productId) || a.marketplace.localeCompare(b.marketplace));
+}
+
+/** Is an item feed still in the empty-search cache? */
+export function emptyCached(feed: string, empty: ReadonlyMap<string, Date> | undefined, now: number, clicked: boolean): boolean {
+  const at = empty?.get(feed);
+  if (!at) return false;
+  return now - at.getTime() < (clicked ? CLICKED_EMPTY_SKIP_DAYS : EMPTY_SKIP_DAYS) * 86_400_000;
+}
+
 // ─── Queries ───────────────────────────────────────────────────────────────────
 
 /**
@@ -330,6 +404,8 @@ export interface PlanFeed {
   item?: ItemKey;
   /** items only: a hot-set product of a priority marketplace (hotItemKeys), bought before every eligible key */
   hot?: boolean;
+  /** items only: a product visitors click to buy (clickedItemKeys), bought before everything else; its buy-click score */
+  clicks?: number;
 }
 
 export interface Plan {
@@ -417,15 +493,26 @@ const itemFeed = (k: ItemKey): PlanFeed => ({ ...productFeed(k), item: k });
  * order: core by value, then the extension). A hot product that is also an eligible key keeps its ItemKey (`item`), so it still counts
  * as a covered core or extension key.
  */
-export function perProductFeeds(rows: readonly PlanRow[], keys: readonly ItemKey[] = itemKeys(rows), today?: string): PlanFeed[] {
+export function perProductFeeds(rows: readonly PlanRow[], keys: readonly ItemKey[] = itemKeys(rows), today?: string, clicks: Clicks = new Map()): PlanFeed[] {
   const eligible = new Map(keys.map((k) => [feedKey(k.marketplace, "item", k.productId), k]));
-  const hot = hotItemKeys(rows, today).map((h): PlanFeed => {
-    const f = productFeed(h);
+  const hotSet = new Set(hotItemKeys(rows, today).map((h) => feedKey(h.marketplace, "item", h.productId)));
+  // The products visitors click to buy come first (2026-12-09, as DexCompare since 2026-11-26), most earning first; then the hot sets;
+  // then the eligible keys by value.
+  const clicked = clickedItemKeys(rows, clicks).map((c): PlanFeed => {
+    const f = productFeed(c);
     const item = eligible.get(f.feed);
-    return { ...f, hot: true, ...(item ? { item } : {}) };
+    return { ...f, clicks: c.clicks, ...(hotSet.has(f.feed) ? { hot: true } : {}), ...(item ? { item } : {}) };
   });
-  const seen = new Set(hot.map((f) => f.feed));
-  return [...hot, ...keys.map(itemFeed).filter((f) => !seen.has(f.feed))];
+  const seen = new Set(clicked.map((f) => f.feed));
+  const hot = hotItemKeys(rows, today)
+    .map((h): PlanFeed => {
+      const f = productFeed(h);
+      const item = eligible.get(f.feed);
+      return { ...f, hot: true, ...(item ? { item } : {}) };
+    })
+    .filter((f) => !seen.has(f.feed));
+  for (const f of hot) seen.add(f.feed);
+  return [...clicked, ...hot, ...keys.map(itemFeed).filter((f) => !seen.has(f.feed))];
 }
 
 export interface PlanOptions {
@@ -437,6 +524,8 @@ export interface PlanOptions {
   only?: readonly Bucket[];
   /** Feeds whose rows are fresh enough to keep (not bought again). They count as covered, cost nothing and do not end the plan. */
   fresh?: ReadonlySet<string>;
+  /** Visitors' buy clicks per product slug (clickScores): those products' own searches come first. */
+  clicks?: Clicks;
 }
 
 /**
@@ -449,7 +538,7 @@ export function buildPlan(rows: readonly PlanRow[], opts: PlanOptions): Plan {
   const want = (b: Bucket) => !opts.only || opts.only.includes(b);
   const keys = itemKeys(rows);
   const fixed = fixedFeeds(opts.today).filter((f) => want(f.bucket));
-  const items = perProductFeeds(rows, keys, opts.today).filter((f) => want(f.bucket));
+  const items = perProductFeeds(rows, keys, opts.today, opts.clicks).filter((f) => want(f.bucket));
   const byBucket = Object.fromEntries(BUCKETS.map((b) => [b, { feeds: 0, calls: 0, wanted: 0, wantedCalls: 0, fresh: 0 }])) as Plan["byBucket"];
   let left = Math.max(0, Math.floor(opts.cap));
   const feeds: PlanFeed[] = [];
@@ -510,6 +599,7 @@ export interface CapEnv {
   EBAY_RUN_CAP?: string;
   EBAY_SWEEP_CALLS?: string;
   EBAY_ITEM_CALLS?: string;
+  EBAY_CLICKED_FIRST?: string;
   EBAY_LISTING_MAX_AGE_HOURS?: string;
 }
 
@@ -520,6 +610,9 @@ export function capsFromEnv(env: CapEnv): { daily: number; run: number } {
 
 /** The catalogue sweep's call allowance (default 2,100, clamped to 0..2500). */
 export const sweepCallsFromEnv = (env: CapEnv) => clampInt(env.EBAY_SWEEP_CALLS, DEFAULT_SWEEP_CALLS, 0, MAX_DAILY_CAP);
+
+/** The clicked-first pass's allowance (default 0 = off, clamped to 0..MAX_DAILY_CAP). */
+export const clickedFirstFromEnv = (env: CapEnv) => clampInt(env.EBAY_CLICKED_FIRST, DEFAULT_CLICKED_FIRST, 0, MAX_DAILY_CAP);
 
 /** The one-by-one searches' allowance (default 40, clamped to 0..2500). */
 export const itemCallsFromEnv = (env: CapEnv) => clampInt(env.EBAY_ITEM_CALLS, DEFAULT_ITEM_CALLS, 0, MAX_DAILY_CAP);
@@ -567,6 +660,8 @@ export interface ImportDeps {
   api: Deps;
   env: CapEnv;
   log: (line: string) => void;
+  /** Visitors' buy clicks per product slug (clickScores of data/demand.json); none = the old order. */
+  clicks?: Clicks;
 }
 
 export interface BucketResult {
@@ -582,6 +677,10 @@ export interface BucketResult {
   stored: number;
   /** items only: eligible keys the catalogue sweep covered this run, so not searched one by one. */
   covered: number;
+  /** items only: feeds not searched because their last own search found nothing (the empty-search cache). */
+  cachedEmpty: number;
+  /** items only: searches spent on products visitors click to buy. */
+  clickedSearched: number;
 }
 
 /** What the catalogue sweep did in one marketplace: counts only. */
@@ -679,9 +778,9 @@ export function feedsShortfall(s: Pick<RunSummary, "feedsPlanned" | "feedsRefres
 }
 
 /** Does a feed count in feedsPlanned / feedsRefreshed? All but a hot-set product's search that is not an eligible key (see RunSummary). */
-const counted = (f: PlanFeed) => !f.hot || !!f.item;
+const counted = (f: PlanFeed) => (!f.hot && !f.clicks) || !!f.item;
 
-const emptyBucket = (): BucketResult => ({ planned: 0, refreshed: 0, failed: 0, skipped: 0, fresh: 0, calls: 0, emptied: 0, stored: 0, covered: 0 });
+const emptyBucket = (): BucketResult => ({ planned: 0, refreshed: 0, failed: 0, skipped: 0, fresh: 0, calls: 0, emptied: 0, stored: 0, covered: 0, cachedEmpty: 0, clickedSearched: 0 });
 
 /** Delete listings older than the bound plus the grace (3.1(b): copies no longer required are deleted). The store import calls the same helper. */
 export function purgeCutoff(nowMs: number, env: CapEnv): Date {
@@ -754,7 +853,18 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
     fresh = new Set([...ages].filter(([, at]) => now() - at.getTime() < freshMs).map(([feed]) => feed));
   }
   const today = new Date(now()).toISOString().slice(0, 10);
-  const plan = buildPlan(rows, { cap, sweepCalls: sweepCallsFromEnv(env), today, only: opts.only, fresh });
+  const clicks = deps.clicks ?? new Map<string, number>();
+  // The clicked-first pass's share comes off the top: the plan (fixed feeds, sweep, items) is sized to what it leaves.
+  const wantItems = !opts.only || opts.only.includes("items");
+  const firstBudget = wantItems ? Math.min(clickedFirstFromEnv(env), cap) : 0;
+  const plan: Plan = { ...buildPlan(rows, { cap: cap - firstBudget, sweepCalls: sweepCallsFromEnv(env), today, only: opts.only, fresh, clicks }), cap };
+  // The empty-search cache: item feeds whose own search found nothing lately (read once; a missing table caches nothing).
+  let empty = new Map<string, Date>();
+  try {
+    if (db.emptyFeeds) empty = await db.emptyFeeds();
+  } catch {
+    /* no table yet: nothing is cached */
+  }
 
   const buckets = Object.fromEntries(BUCKETS.map((b) => [b, emptyBucket()])) as Record<Bucket, BucketResult>;
   for (const b of BUCKETS) {
@@ -794,6 +904,8 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
   // Item feeds this run writes: the sweep's (`swept`, which also decides what the per-product searches skip) and the per-product searches'.
   const swept = new Set<string>();
   const itemWritten = new Set<string>();
+  /** Item feeds whose own search completed with nothing usable this run (written to the empty-search cache at the end). */
+  const itemEmptied = new Set<string>();
   /** The end of every run: the purge and the database summary (not in a dry run), then the hot-set coverage, counted from the feeds read at the start and those written since, less what the end purge removed. */
   async function close(): Promise<RunSummary> {
     if (!dry) await finish(deps, summary);
@@ -802,7 +914,15 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
     return summary;
   }
 
-  if (dry || (!plan.feeds.length && plan.sweepBudget <= 0)) return close();
+  // 0's list: the clicked products' own searches, most earning first (perProductFeeds' own order), not refreshed lately, not cached empty.
+  const perProduct = wantItems ? perProductFeeds(rows, plan.keys, today, clicks) : [];
+  const firstNow = now();
+  const firstOpen = perProduct.filter((f) => (f.clicks ?? 0) > 0 && !fresh?.has(f.feed) && (opts.force || !emptyCached(f.feed, empty, firstNow, true)));
+  const firstList = firstOpen.slice(0, Math.max(0, firstBudget - retryAllowance(Math.min(firstBudget, firstOpen.length))));
+  const firstDone = new Set(firstList.map((f) => f.feed));
+  if (firstBudget > 0) log(`Clicked first: ${firstList.length} of ${firstOpen.length} due clicked-product searches (up to ${firstBudget} calls) before anything else.`);
+
+  if (dry || (!plan.feeds.length && plan.sweepBudget <= 0 && !firstList.length)) return close();
 
   // One token for the run. A token failure is fatal: nothing else can work.
   const tokens: TokenManager = createTokenManager(api);
@@ -817,11 +937,11 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
   // STRICT run cap: every search (a first try, a retry, the repeat after a 401) is claimed here BEFORE its await, so three workers can
   // never overshoot it, and retries come out of the same cap as everything else.
   let spent = 0;
-  let retriesLeft = retryAllowance(plan.calls);
+  let retriesLeft = retryAllowance(plan.calls + firstBudget);
 
   /** Reserve one call in the database (atomically) before it is made. Throws StopRun at the run cap, the retry allowance or the daily cap. */
   async function reserve(retry: boolean): Promise<void> {
-    if (spent >= plan.cap) throw new StopRun("cap");
+    if (spent >= cap) throw new StopRun("cap");
     if (retry) {
       if (retriesLeft <= 0) throw new StopRun("retries");
       retriesLeft--;
@@ -935,6 +1055,7 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
     if (!items.length) {
       b.emptied++; // an empty result keeps the old rows until the bound
       if (f.kind === "item" && counted(f)) summary.feedsEmpty++;
+      if (f.kind === "item") itemEmptied.add(f.feed);
       return;
     }
     await db.replaceFeed(f.feed, items, new Date(at)); // one transaction: the feed's rows are REPLACED, never appended
@@ -967,6 +1088,14 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
     await Promise.all(workers);
   }
 
+  // 0. The clicked-first pass: what visitors click to buy, refreshed every run (EBAY_CLICKED_FIRST).
+  if (firstList.length) {
+    buckets.items.planned += firstList.length;
+    buckets.items.clickedSearched += firstList.length;
+    summary.feedsPlanned += firstList.filter(counted).length;
+    await runFeeds(firstList);
+  }
+
   // 1. The fixed feeds (chase, sealed, types, sets): the strips every page shows.
   await runFeeds(plan.feeds.filter((f) => f.bucket !== "items"));
 
@@ -983,7 +1112,7 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
       if (freshItems(ix.marketplace) >= Math.max(50, Math.floor(ix.products.length * 0.25))) buckets.sweep.fresh++;
       else todo.push(ix);
     }
-    let left = Math.min(plan.sweepBudget, plan.cap - spent);
+    let left = Math.min(plan.sweepBudget, cap - spent);
     for (let i = 0; i < todo.length && !stop && left > 0; i++) {
       const ix = todo[i];
       buckets.sweep.planned++;
@@ -1066,25 +1195,38 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
 
   // 3. Per-product searches for what the sweep did not cover, with what is left of the cap: the hot-set products of the US, UK and EU
   //    first (any type, any price), then the eligible keys, most valuable first (perProductFeeds: the plan's own order).
-  const wantItems = !opts.only || opts.only.includes("items");
-  const perProduct = wantItems ? perProductFeeds(rows, plan.keys, today) : [];
-  const notFresh = perProduct.filter((f) => !fresh?.has(f.feed));
-  const open = notFresh.filter((f) => !swept.has(f.feed));
-  buckets.items.covered = notFresh.length - open.length;
+  const notFresh = perProduct.filter((f) => !fresh?.has(f.feed) && !firstDone.has(f.feed)); // the clicked-first pass's are counted there
+  const uncovered = notFresh.filter((f) => !swept.has(f.feed));
+  buckets.items.covered = notFresh.length - uncovered.length;
+  // The empty-search cache: a product eBay had nothing for lately is not searched again yet (its strip shows the search link).
+  const nowMs = now();
+  const open = opts.force ? uncovered : uncovered.filter((f) => !emptyCached(f.feed, empty, nowMs, (f.clicks ?? 0) > 0));
+  buckets.items.cachedEmpty = uncovered.length - open.length;
   const hotFeeds = perProduct.filter((f) => f.hot);
   summary.hotItems.keys = hotFeeds.length;
   summary.hotItems.fresh = hotFeeds.filter((f) => fresh?.has(f.feed)).length;
   summary.hotItems.covered = hotFeeds.filter((f) => !fresh?.has(f.feed) && swept.has(f.feed)).length;
   if (stop && wantItems) summary.feedsPlanned += plan.feeds.filter((f) => f.bucket === "items" && counted(f)).length; // the run stopped first: that work is unfinished, not absent
   if (!stop && wantItems) {
-    const room = Math.max(0, plan.cap - spent);
+    const room = Math.max(0, cap - spent);
     const take = Math.min(itemCallsFromEnv(env), Math.max(0, room - retryAllowance(Math.min(room, open.length))));
     const list = open.slice(0, take);
-    buckets.items.planned = list.length;
+    buckets.items.planned += list.length;
     summary.feedsPlanned += list.filter(counted).length;
     summary.hotItems.searched = list.filter((f) => f.hot).length;
+    buckets.items.clickedSearched += list.filter((f) => (f.clicks ?? 0) > 0).length;
     await runFeeds(list);
     summary.hotItems.refreshed = list.filter((f) => f.hot && itemWritten.has(f.feed)).length;
+  }
+
+  // The cache: what came back empty is recorded; anything that has listings again (sweep or own search) is forgotten.
+  if (!dry) {
+    try {
+      await db.markEmpty?.([...itemEmptied], new Date(now()));
+      await db.clearEmpty?.([...swept, ...itemWritten].filter((f) => empty.has(f)));
+    } catch {
+      /* the cache is an optimisation: never fail the import for it */
+    }
   }
 
   if (stop) summary.stopped = (stop as StopRun).why;
@@ -1096,7 +1238,7 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
       continue;
     }
     if (b === "items") {
-      r.skipped = plan.byBucket.items.wanted - plan.byBucket.items.fresh - r.covered - r.refreshed - r.failed - r.emptied;
+      r.skipped = plan.byBucket.items.wanted - plan.byBucket.items.fresh - r.covered - r.cachedEmpty - r.refreshed - r.failed - r.emptied;
       continue;
     }
     r.skipped = plan.byBucket[b].wanted - plan.byBucket[b].feeds - plan.byBucket[b].fresh + (r.planned - r.refreshed - r.failed - r.emptied);
