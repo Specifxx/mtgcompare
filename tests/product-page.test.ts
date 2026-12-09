@@ -57,7 +57,7 @@ const offer = (store: string, priceCents: number, inStock = true, extra: Partial
 
 // ─── The price table ──────────────────────────────────────────────────────────
 
-test("the table: every row of the ranked list (eBay's at its rank) in the server HTML, no collapsed group, one red button, every store link", () => {
+test("the long table (owner, 2026-12-09): eBay pinned, the cheapest ten stores in the server HTML, the tools bar, \"Show all N\", one red button", () => {
   // 14 in stock, 3 not checked recently, 6 sold out: 23 stores + the eBay row
   const offers = [
     ...Array.from({ length: 14 }, (_, i) => offer(`open${i}`, 5000 + i * 100)),
@@ -66,26 +66,38 @@ test("the table: every row of the ranked list (eBay's at its rank) in the server
   ];
   const html = render(React.createElement(OfferTable, { offers, region: "us", preorder: false, ebay: { slug: "x-bundle", query: "X Bundle", floor: null, packs: 9 } }));
   const details = html.split("<details").slice(1);
-  assert.equal(details.length, 1, "no row group: only 'How these prices work'");
-  assert.match(details[0], /How these prices work/);
-  assert.doesNotMatch(html, /Show \d+ more|sold out or not checked<\/summary>/);
+  assert.equal(details.length, 1, "no <details> row group: only 'How these prices work'");
   const rows = [...html.matchAll(/<li data-offer-row=""[^>]*>/g)].map((m) => m[0]);
-  assert.equal(rows.length, 24, "every row is visible in the HTML");
-  assert.ok(html.slice(0, html.indexOf("<details")).match(/<li data-offer-row=""/g)!.length === 24, "all of them before 'How these prices work'");
-  assert.equal(rows.findIndex((r) => r.includes('data-ad="listings-offer-row"')), 0, "the eBay row is the first row, above the 23 stores (owner, 2026-12-02)");
-  // one red button, on the cheapest open row; the other open rows btn-soft, the closed ones btn-ghost
-  assert.equal([...html.matchAll(/class="btn-primary/g)].length, 1, "only the cheapest store wears the filled orange button; the eBay ad's is the ink one (Fiverr review F7, 2026-11-17)");
+  assert.equal(rows.length, 11, "the eBay row and the ten cheapest in-stock stores");
+  assert.equal(rows.findIndex((r) => r.includes('data-ad="listings-offer-row"')), 0, "the eBay row is the first row (owner, 2026-12-02)");
+  // the tools bar sits between the pinned rows and the stores, with the count and the price range the Product markup states
+  assert.ok(html.indexOf("data-row-tools") > html.indexOf('data-ad="listings-offer-row"'));
+  assert.ok(html.indexOf("data-row-tools") < html.indexOf("open0.example"));
+  assert.match(html, /placeholder="Find a store \(23\)"/);
+  assert.match(html, /14 in stock · \$50\.00 to \$63\.00/);
+  assert.match(html, /aria-pressed="true"[^>]*>(<svg[\s\S]*?<\/svg>)?In stock<\/button>/, "In stock is on by default");
+  assert.match(html, /Show all 14 in-stock stores/);
+  // one red button, on the cheapest open row; the other shown rows btn-soft
+  assert.equal([...html.matchAll(/class="btn-primary/g)].length, 1);
   const a = links(html);
   assert.ok(a.find((l) => l.href === "https://open0.example/p")!.cls.startsWith("btn-primary"));
   assert.ok(a.find((l) => l.href === "https://open5.example/p")!.cls.startsWith("btn-soft"));
-  assert.ok(a.find((l) => l.href === "https://sold0.example/p")!.cls.startsWith("btn-ghost"));
-  for (const o of offers) assert.ok(a.some((l) => l.href === o.url), `${o.store}'s link is in the server HTML`);
+  // the cheapest ten in price order are in the server HTML; the dearer and the closed ones wait behind the fold (drawn in the browser)
+  for (let i = 0; i < 10; i++) assert.ok(a.some((l) => l.href === `https://open${i}.example/p`), `open${i} in the HTML`);
+  for (const o of offers.slice(10)) assert.ok(!a.some((l) => l.href === o.url), `${o.store} folded`);
   for (const l of a.filter((l) => l.href.includes("ebay."))) assert.equal(l.rel, REL_SPONSORED);
-  // the footer keeps the short version; the long one is in the details, whole
   assert.match(html, /eBay, TCGplayer and Amazon first, then the stores, cheapest first\./);
   assert.match(html, /No store pays to rank\./);
   assert.match(html, /The eBay row is an ad\./);
   assert.match(html, /<details class="group\/how mt-3 text-xs text-muted">/);
+});
+
+test("a table under FOLD_FROM stores is drawn whole, with no tools (as before)", () => {
+  const offers = Array.from({ length: 12 }, (_, i) => offer(`s${i}`, 5000 + i * 100, i < 9));
+  const html = render(React.createElement(OfferTable, { offers, region: "us", preorder: false, ebay: { slug: "x", query: "X", floor: null, packs: null } }));
+  assert.equal([...html.matchAll(/<li data-offer-row=""/g)].length, 13);
+  assert.doesNotMatch(html, /data-row-tools|Show all/);
+  for (const o of offers) assert.ok(links(html).some((l) => l.href === o.url));
 });
 
 test("the split comes after ranking (mechanics, with an explicit small `visible`): the eBay row keeps its place; by default nothing is hidden", () => {
@@ -105,7 +117,9 @@ test("the split comes after ranking (mechanics, with an explicit small `visible`
   // the shape the ad plan counts: every row visible, no summaries
   assert.deepEqual(tableShape(12, 10), { visible: 13, moreOpen: 0, moreClosed: 0, summaries: 0 });
   assert.deepEqual(tableShape(3, 1), { visible: 4, moreOpen: 0, moreClosed: 0, summaries: 0 });
-  assert.deepEqual(tableShape(30, 8), { visible: 31, moreOpen: 0, moreClosed: 0, summaries: 0 });
+  // a long table folds (lib/row-filter.ts): eBay, TCGplayer and the open stores up to TOP_STORES, then the tools bar and the fold line
+  assert.deepEqual(tableShape(30, 8), { visible: 9, moreOpen: 0, moreClosed: 22, summaries: 2 });
+  assert.deepEqual(tableShape(60, 40), { visible: 12, moreOpen: 29, moreClosed: 20, summaries: 2 });
   assert.equal(moreOpenLabel([{ key: "a" }, { key: "ebay" }]), "Show 1 more in-stock store");
   assert.equal(moreOpenLabel([{ key: "a" }, { key: "tcgplayer" }]), "Show 2 more in-stock offers", "a marketplace is not a store");
   assert.equal(moreOpenLabel([{ key: "ebay" }]), "Show eBay too");
@@ -249,10 +263,11 @@ test("sold-out ad plan: the strip after the table, the alternatives and the fact
   }
 });
 
-test("in-stock ad plan counts every row (all visible), and more rows never take a unit away", () => {
+test("in-stock ad plan counts the rows the table draws (a long one folds at ten stores), and more rows never take a unit away", () => {
   const shape = tableShape(30, 20);
-  assert.equal(shape.summaries, 0);
-  assert.deepEqual(productAdPlan({ offerRows: 30, summaries: shape.summaries, elsewhere: 3, related: 8 }), { tableGroup: true, preFooter: true }, "a 31-row table is long enough for both");
+  assert.deepEqual(shape, { visible: 12, moreOpen: 9, moreClosed: 10, summaries: 2 });
+  assert.deepEqual(productAdPlan({ offerRows: shape.visible - 1, summaries: shape.summaries, elsewhere: 3, related: 8 }).tableGroup, true, "the strip after a folded table still fits");
+  assert.deepEqual(productAdPlan({ offerRows: 30, summaries: 0, elsewhere: 3, related: 8 }), { tableGroup: true, preFooter: true }, "a 31-row table is long enough for both");
   assert.deepEqual(productAdPlan({ offerRows: 9, elsewhere: 6, related: 8 }), { tableGroup: true, preFooter: false }, "ten rows: no pre-footer strip (density)");
   for (let rows = 1; rows < 40; rows++) {
     const a = productAdPlan({ offerRows: rows, elsewhere: 3, related: 8 });
