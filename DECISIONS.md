@@ -3807,3 +3807,15 @@ store rows (most 143). This reverses the 2026-10-24 "all rows visible" call for 
   and a count line with the in-stock range (keeps the Product markup's offerCount, lowPrice and highPrice on the page).
 - A row is full (not lean) when it is in the first FULL_ROWS by price OR by price + shipping. One `rows_tool` event a visit per tool.
 
+## 2026-12-09: the product share image shows the product (owner)
+
+Bill: Reddit link thumbnails must show the actual product, as the Legacy and Radiance thumbnails do on Rift Compare. The product
+page's og:image (`/og/p/<region>/<slug>`) was a price bar chart or a text card with grey placeholder rows: no product anywhere.
+Now, whenever the product's photo is one satori can draw (`drawablePhoto`: TCGplayer's renditions, or a .jpg/.jpeg/.png file),
+the route draws `lib/og/photo-card.tsx`: the photo on a white plate on the left (TCGplayer's 1000-pixel square, Shopify at 700
+wide, 6 s timeout, PNG or JPEG only), and on the right the logo, the product name, the cheapest in-stock store price with the
+store's name, the store count and the import's own median. Real prices only: the same in-stock store offers the page ranks,
+marketplaces (TCGplayer), eBay and Amazon never; no store in stock means no price on the card. A photo that fails falls back to
+the old cards, never a broken image. Cost: unchanged in kind. The route is still `force-dynamic`, drawn only when someone shares a
+link, and held a day by the CDN (one photo fetch and one render per shared product per day, no ISR, nothing prerendered);
+the PNG is larger with a photo (~0.3 to 0.6 MB), a few dozen a day at most. `tests/og-photo.test.ts`. A photo the route wanted and could not fetch holds its fallback card one minute (`s-maxage=60`, no SWR), never the day: Reddit freezes the first thumbnail it gets (Fable review). The price label says "Cheapest store price today" so pre-orders read right.
