@@ -52,7 +52,7 @@ import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
 import { productPage, setTcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
-import { thumb } from "@/lib/images";
+import { drawablePhoto, thumb } from "@/lib/images";
 import { packsFor } from "@/lib/packs";
 import { cheapestPerPackByType } from "@/lib/per-pack";
 import { openWhere, productDescription, productIntro, quickFacts, releaseChip, valueCheck } from "@/lib/product-copy";
@@ -196,16 +196,17 @@ export async function generateMetadata({ params }: { params: { region: string; s
     ...meta,
     // " | MTG Compare" only where the whole title still fits in 65 characters (title.absolute otherwise)
     title,
-    // With a real price gap here, the share card draws it (app/og/p/[region]/[slug], lib/share-link.ts); else the photo.
+    // The share card (app/og/p/[region]/[slug]) whenever there is a photo or a real price gap: since 2026-12-09 (owner: Reddit
+    // thumbnails must show the product) it draws the product's own photo with the cheapest in-stock store price (lib/og/photo-card.tsx).
     openGraph: {
       ...meta.openGraph,
-      ...(gap
-        ? { images: [{ url: `/og/p/${r.region}/${p.slug}`, width: 1200, height: 630, alt: `${p.name}: ${shareText(p.name, gap, (c) => money(c, r.market))}` }] }
+      ...(gap || drawablePhoto(p.imageUrl)
+        ? { images: [{ url: `/og/p/${r.region}/${p.slug}`, width: 1200, height: 630, alt: gap ? `${p.name}: ${shareText(p.name, gap, (c) => money(c, r.market))}` : p.name }] }
         : image
           ? { images: [{ url: image, width: 1200, ...(square ? { height: 1200 } : {}), alt: p.name }] }
           : {}),
     },
-    ...(gap ? { twitter: { card: "summary_large_image", images: [`/og/p/${r.region}/${p.slug}`] } } : {}),
+    ...(gap || drawablePhoto(p.imageUrl) ? { twitter: { card: "summary_large_image", images: [`/og/p/${r.region}/${p.slug}`] } } : {}),
     other: {
       "og:type": "product",
       ...(cheapest ? { "product:price:amount": (cheapest.priceCents / 100).toFixed(2), "product:price:currency": r.currency } : {}),

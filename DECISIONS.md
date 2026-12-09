@@ -3791,3 +3791,17 @@ the sweep. With four runs (`MTG_EBAY_DAILY_CAP` 3,000+): the two sweep runs buy 
 pass; the two pulses buy only items, clicked first (`MTG_EBAY_CLICKED_FIRST`, default 400, at most two thirds of the run), then the
 uncovered products (`EBAY_ITEM_CALLS` lifted to the rest of the run). With two runs (the old 1,500) nothing changes: 70/30, both
 with a 100-call clicked-first pass. Baseline to hold (8 Dec): 3,376 item feeds.
+
+
+## 2026-12-09: the product share image shows the product (owner)
+
+Bill: Reddit link thumbnails must show the actual product, as the Legacy and Radiance thumbnails do on Rift Compare. The product
+page's og:image (`/og/p/<region>/<slug>`) was a price bar chart or a text card with grey placeholder rows: no product anywhere.
+Now, whenever the product's photo is one satori can draw (`drawablePhoto`: TCGplayer's renditions, or a .jpg/.jpeg/.png file),
+the route draws `lib/og/photo-card.tsx`: the photo on a white plate on the left (TCGplayer's 1000-pixel square, Shopify at 700
+wide, 6 s timeout, PNG or JPEG only), and on the right the logo, the product name, the cheapest in-stock store price with the
+store's name, the store count and the import's own median. Real prices only: the same in-stock store offers the page ranks,
+marketplaces (TCGplayer), eBay and Amazon never; no store in stock means no price on the card. A photo that fails falls back to
+the old cards, never a broken image. Cost: unchanged in kind. The route is still `force-dynamic`, drawn only when someone shares a
+link, and held a day by the CDN (one photo fetch and one render per shared product per day, no ISR, nothing prerendered);
+the PNG is larger with a photo (~0.3 to 0.6 MB), a few dozen a day at most. `tests/og-photo.test.ts`.

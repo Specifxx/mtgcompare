@@ -34,3 +34,9 @@ export function thumbSet(url: string | null | undefined, widths: number[]): stri
 
 /** Grid cards: a phone shows two across, a desktop four of ~280px. */
 export const CARD_SIZES = "(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw";
+
+/** A photo the share card can draw (satori reads PNG and JPEG only): TCGplayer's renditions, or a file named .jpg, .jpeg or .png. */
+export function drawablePhoto(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return /tcgplayer-cdn\.tcgplayer\.com\/product\//.test(url) || /\.(jpe?g|png)(\?|$)/i.test(url);
+}
