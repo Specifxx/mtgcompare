@@ -85,6 +85,6 @@ test("only the quick view provides the test: the product page's own table and ev
 test("the `order` test is retired: paid rows go by price (owner, 2026-11-17), still above the stores", () => {
   const s = src("components/EbayStrip.tsx");
   assert.doesNotMatch(s, /useAb\(\)\?\.order/);
-  const slots = s.slice(s.indexOf("const slots: Slot[] = ["), s.indexOf("const split = splitRows(slots);"));
-  assert.ok(slots.indexOf("...pinSlots") >= 0 && slots.indexOf("...pinSlots") < slots.indexOf("...rows.map("), "paid rows first, stores after");
+  const slots = s.slice(s.indexOf("const slots: Slot[] = ["), s.indexOf("// maxRows: the first N slots"));
+  assert.ok(slots.indexOf("...pinSlots") >= 0 && slots.indexOf("...pinSlots") < slots.indexOf("...storeRows.map("), "paid rows first, stores after");
 });

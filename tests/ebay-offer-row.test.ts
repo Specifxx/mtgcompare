@@ -11,7 +11,7 @@ import { EBAY_CAMPAIGN_ID, PLACEMENTS, REL_SPONSORED } from "../src/lib/affiliat
 import type { OfferView } from "../src/lib/data";
 import { displayPacksFromCards, EBAY_CAN_BE_BEST, FULL_ROWS, deliveredTotalCents, ebayFloorFor, ebayMayBeBest, ebayRowNote, listingCents, listingDeliveredCents, pickListing, rowPacks, statedPacks, wrongPackCount } from "../src/lib/ebay-offer-row";
 import { OfferTable, offerRowsData } from "../src/components/OfferTable";
-import { PIN_OUTLINE } from "../src/components/OfferRows";
+import { PIN_OUTLINE, StoreRow } from "../src/components/OfferRows";
 import { BestPriceCard, type BestPriceCardProps } from "../src/components/BestPriceCard";
 
 (globalThis as unknown as { React: typeof React }).React = React;
@@ -275,14 +275,22 @@ test("an eBay listing more than 25% under the stores' median is never the best p
   assert.equal(ebayMayBeBest(100, ebayFloorFor(75000, "USD", null, 0)), true);
 });
 
-test("page weight (site review X1, 2026-11-10): every store row stays in the HTML; past FULL_ROWS a row is lean in the data and the markup", () => {
+test("page weight (site review X1 2026-11-10; folded 2026-12-09): a long table's server HTML holds the cheapest ten stores; past FULL_ROWS a row is lean in the data and the markup", () => {
   const offers = Array.from({ length: FULL_ROWS + 5 }, (_, i) => offer(`store${i}`, 5000 + i * 100, i % 3 !== 2));
   const html = render(React.createElement(OfferTable, { offers, region: "us", preorder: false, ebay: { slug: "x-etb", query: "X Elite Trainer Box", floor: null, packs: null } }));
-  for (const o of offers) assert.ok(html.includes(o.url.replace(/&/g, "&amp;")) || html.includes(encodeURIComponent(o.url)), `${o.store}'s link is in the HTML`);
-  assert.equal(html.match(/data-lean=""/g)?.length, 5, "the five rows past FULL_ROWS are lean");
-  for (const lean of html.match(/<li data-offer-row="" data-lean[\s\S]*?<\/li>/g) ?? [])
-    assert.doesNotMatch(lean, /data-store-vote|ce-cart-add|shipping|pack/, "a lean row: store, stock, price, button");
+  assert.equal(html.match(/<li data-offer-row=""/g)?.length, 11, "the eBay row and ten stores, not 26 rows");
+  const has = (o: OfferView) => html.includes(o.url.replace(/&/g, "&amp;")) || html.includes(encodeURIComponent(o.url));
+  for (const o of offers.filter((o) => o.inStock).slice(0, 10)) assert.ok(has(o), `${o.store}'s link is in the HTML`);
+  assert.ok(!has(offers[FULL_ROWS + 4]), "a dear store waits behind Show all");
   assert.doesNotMatch(html, /style="/, "no inline styles in the table (StoreVote, StockPill and Flag are classes)");
+  // the rows past FULL_ROWS (drawn after "Show all") stay lean: data without title or cart, markup with store, stock, price, button
+  const { rows } = offerRowsData({ offers, region: "us" });
+  // full: the first FULL_ROWS by price AND by price + shipping (open first), so the open rows past FULL_ROWS by price stay full
+  assert.ok(rows.filter((r) => r.lean).length >= 1);
+  assert.ok(rows.filter((r) => r.lean).every((r) => !r.open), "only sold-out rows past FULL_ROWS are lean here");
+  const lean = render(React.createElement("ul", null, React.createElement(StoreRow, { d: rows.find((r) => r.lean)!, preorder: false })));
+  assert.match(lean, /data-lean=""/);
+  assert.doesNotMatch(lean, /data-store-vote|ce-cart-add|shipping|pack/, "a lean row: store, stock, price, button");
 });
 
 // Owner, 2026-12-02: the best price is decided on delivered totals, in the ranking the visitor is looking at.

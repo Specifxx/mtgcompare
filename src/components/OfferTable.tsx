@@ -14,6 +14,7 @@ import { offerStock } from "@/lib/sealed-offers";
 import { OfferRowsWithEbay } from "./EbayStrip";
 import { usd, type TcgplayerMatch } from "./Marketplaces";
 import { Chevron, ShippingToggle, StoreRows, type StoreRowData } from "./OfferRows";
+import { rankRows } from "@/lib/shipping-rank";
 
 // The region's offers, ranked (in the US that includes TCGplayer's, badged as a marketplace), and, with `ebay`, ONE eBay row among
 // them: the product's lowest-priced own eBay listing, ranked by its price among the stores you can buy from now, tinted, labelled "Ad",
@@ -154,14 +155,25 @@ export function offerRowsData({
   // renders the rows from it. Passing data, not rendered rows, keeps the page's RSC payload small: a row is ~350 bytes of data where
   // its element tree was ~1.5 KB, on top of the same row in the HTML.
   let rank = 0;
+  // The rows that stay full: the first FULL_ROWS by price AND the first FULL_ROWS by price + shipping, so the long table's cheapest ten
+  // (lib/row-filter.ts) are full rows in either ranking the visitor picks (2026-12-09).
+  const ships = storeOffers.map((o) => (o.marketplace ? null : shippingCell(o.store, r.market, o.priceCents, (c) => money(c, r.market))));
+  const fullByTotal = new Set(
+    rankRows(
+      storeOffers.map((o, i) => ({ i, open: offerStock(o, now) === "open", cents: o.priceCents, ship: ships[i] })),
+      "total",
+    )
+      .slice(0, FULL_ROWS)
+      .map((x) => x.i),
+  );
   const rows: StoreRowData[] = storeOffers.map((o, i) => {
     const state = offerStock(o, now);
     const link = offerLink(o.store, o.url, region, placement);
     const open = state === "open";
     // Past FULL_ROWS a row is drawn lean (OfferRows.tsx LeanRow), so its data drops what only the full row draws (site review X1):
     // the listing's title, the cart line, the per-pack price and the shipping text (its cents stay: "Price + shipping" ranks by them).
-    const ship = o.marketplace ? null : shippingCell(o.store, r.market, o.priceCents, (c) => money(c, r.market));
-    if (i >= FULL_ROWS) {
+    const ship = ships[i];
+    if (i >= FULL_ROWS && !fullByTotal.has(i)) {
       return {
         ...(numbered && open ? { rank: ++rank } : {}),
         ...(bestLabel && o === cheapestOpen ? { badge: bestLabel } : {}),

@@ -3792,6 +3792,20 @@ pass; the two pulses buy only items, clicked first (`MTG_EBAY_CLICKED_FIRST`, de
 uncovered products (`EBAY_ITEM_CALLS` lifted to the rest of the run). With two runs (the old 1,500) nothing changes: 70/30, both
 with a 100-call clicked-first pass. Baseline to hold (8 Dec): 3,376 item feeds.
 
+## 2026-12-09: Long price lists: the cheapest ten, then the tools (ported from DexCompare)
+
+Owner, 9 Dec: "some items have 100+ price rows … optimise and allow users to filter whilst keeping our eBay, Amazon and TCGplayer ones
+visible". The same change as DexCompare's entry of the same date (Specifxx/CompareEmpire, apps/dexcompare-sealed/DECISIONS.md), on
+the same code (`lib/row-filter.ts`, `components/RowFilter.tsx`, EbayStrip.tsx OfferRowsWithEbay). Here 195 product-markets have 50+
+store rows (most 143). This reverses the 2026-10-24 "all rows visible" call for long tables only.
+
+- eBay, TCGplayer and Amazon stay pinned on top, never filtered or folded; their order, tags and Best price rules are unchanged.
+- From 13 store rows (`FOLD_FROM`) the table shows the cheapest ten open stores (`TOP_STORES`) in the visitor's ranking, then
+  "Show all N in-stock stores"; sold-out and not-checked stores are a further tap. Shorter tables are drawn whole; the quick view
+  keeps its 10-row cap.
+- Tools bar between the pinned rows and the stores: "Find a store (N)", In stock (on by default), Free shipping (only where measured),
+  and a count line with the in-stock range (keeps the Product markup's offerCount, lowPrice and highPrice on the page).
+- A row is full (not lean) when it is in the first FULL_ROWS by price OR by price + shipping. One `rows_tool` event a visit per tool.
 
 ## 2026-12-09: the product share image shows the product (owner)
 
