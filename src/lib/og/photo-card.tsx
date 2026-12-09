@@ -53,7 +53,7 @@ export interface PhotoCard {
   best: { price: string; store: string } | null;
   /** "29 US stores compared" */
   compared: string;
-  /** Small pills along the bottom; with a price, the first is the green "in stock" one. */
+  /** Small pills along the bottom; with a price, the first is the green "checked daily" one. */
   chips: string[];
 }
 
@@ -99,7 +99,7 @@ export function photoCard({ photo, name, best, compared, chips }: PhotoCard): Im
             <div style={{ display: "flex", fontSize: size, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1.5 }}>{title}</div>
             {best ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: MUTED }}>Cheapest in stock today</div>
+                <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: MUTED }}>Cheapest store price today</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
                   <div style={{ display: "flex", padding: "6px 22px", borderRadius: 20, background: BRAND, color: "#ffffff", fontSize: 76, fontWeight: 800, letterSpacing: -2 }}>
                     {best.price}

@@ -26,7 +26,7 @@ test("the plate asks for a rendition big enough and only draws PNG or JPEG", asy
 test("the photo card draws a 1200x630 PNG", async () => {
   // A 1x1 white PNG.
   const photo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
-  const res = photoCard({ photo, name: "Test Booster Box", best: { price: "$1.00", store: "A Store" }, compared: "3 US stores in stock", chips: ["In stock, checked daily"] });
+  const res = photoCard({ photo, name: "Test Booster Box", best: { price: "$1.00", store: "A Store" }, compared: "3 US stores in stock", chips: ["Checked daily"] });
   const buf = Buffer.from(await res.arrayBuffer());
   assert.equal(buf.subarray(1, 4).toString(), "PNG");
   assert.equal(buf.readUInt32BE(16), 1200);
@@ -40,6 +40,10 @@ test("the share card's price is the cheapest in-stock store, never a marketplace
   assert.doesNotMatch(route, /amazon|ebay/i);
   assert.match(route, /export const dynamic = "force-dynamic";/);
   assert.match(route, /Vercel-CDN-Cache-Control/);
+  // A photo that failed is never held for the day (Reddit freezes the first thumbnail it gets).
+  assert.match(route, /const MISSED = "public, s-maxage=60";/);
+  assert.match(route, /const missed = !!p && drawablePhoto\(p\.imageUrl\) && !photo;/);
+  assert.match(route, /"Vercel-CDN-Cache-Control", missed \? MISSED : CDN/);
   const page = read("src/app/[region]/p/[slug]/page.tsx");
   assert.match(page, /gap \|\| drawablePhoto\(p\.imageUrl\)/);
 });

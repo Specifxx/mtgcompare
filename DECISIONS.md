@@ -3804,4 +3804,4 @@ store's name, the store count and the import's own median. Real prices only: the
 marketplaces (TCGplayer), eBay and Amazon never; no store in stock means no price on the card. A photo that fails falls back to
 the old cards, never a broken image. Cost: unchanged in kind. The route is still `force-dynamic`, drawn only when someone shares a
 link, and held a day by the CDN (one photo fetch and one render per shared product per day, no ISR, nothing prerendered);
-the PNG is larger with a photo (~0.3 to 0.6 MB), a few dozen a day at most. `tests/og-photo.test.ts`.
+the PNG is larger with a photo (~0.3 to 0.6 MB), a few dozen a day at most. `tests/og-photo.test.ts`. A photo the route wanted and could not fetch holds its fallback card one minute (`s-maxage=60`, no SWR), never the day: Reddit freezes the first thumbnail it gets (Fable review). The price label says "Cheapest store price today" so pre-orders read right.
