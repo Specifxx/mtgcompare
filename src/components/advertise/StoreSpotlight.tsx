@@ -7,7 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 // visitor is in the store's own market and the store has this product in stock here. It names the store, shows the store's own
 // line and links to that store's row for this product. It is an ad and says so: never a price row, never the best price, never
 // a change of order (the table above stays sorted by price for everyone). Nothing shows and no space is held otherwise.
-// Views and clicks are counted on RiftCompare (/spotlight/seen, /spotlight/go) for the store's report.
+// Views and clicks are counted on RiftCompare by beacon (/spotlight/seen, /spotlight/go) for the store's report; the link itself
+// goes straight to the store, never through a redirect, so it never depends on RiftCompare being up.
 // Self-contained and self-styled, so the same file runs on DexCompare, MTG Compare and OP Compare.
 
 interface Spot { id: string; store: string; name: string; line: string | null; region: string; startsAt: string; endsAt: string }
@@ -51,9 +52,18 @@ function tagged(url: string, site: string): string {
   }
 }
 
-/** Through RiftCompare's counter, which sends the visitor straight on, and only to the store's own site. */
-function goUrl(api: string, id: string, to: string): string {
-  return `${api}/api/sister-ads/spotlight/go?id=${encodeURIComponent(id)}&to=${encodeURIComponent(to)}`;
+/** Fire-and-forget POST to RiftCompare's counters. Never blocks or changes where a link goes. */
+function beacon(url: string) {
+  try {
+    if (!navigator.sendBeacon?.(url)) fetch(url, { method: "POST", keepalive: true, mode: "no-cors" }).catch(() => {});
+  } catch {
+    /* counting is optional */
+  }
+}
+
+/** A click, for the store's report. The link itself goes straight to the store, so it works whether or not this arrives. */
+function countClick(api: string, id: string) {
+  beacon(`${api}/api/sister-ads/spotlight/go?id=${encodeURIComponent(id)}`);
 }
 
 /** One view per spotlight per tab, so the store's report counts people, not reloads. Nothing about the visitor is sent. */
@@ -62,8 +72,7 @@ function countView(api: string, id: string) {
     const k = `ss-seen:${id}`;
     if (sessionStorage.getItem(k)) return;
     sessionStorage.setItem(k, "1");
-    const url = `${api}/api/sister-ads/spotlight/seen?id=${encodeURIComponent(id)}`;
-    if (!navigator.sendBeacon?.(url)) fetch(url, { method: "POST", keepalive: true, mode: "no-cors" }).catch(() => {});
+    beacon(`${api}/api/sister-ads/spotlight/seen?id=${encodeURIComponent(id)}`);
   } catch {
     /* counting is optional */
   }
@@ -115,6 +124,10 @@ export function StoreSpotlight({ site, market, rows, api = "https://riftcompare.
 
   if (!shown) return null;
   const { s, url } = shown;
+  const click = () => {
+    event("spotlight_click", s);
+    countClick(api, s.id);
+  };
   return (
     <aside className="ss-box" aria-label="Advertisement" data-store-spotlight>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -125,7 +138,7 @@ export function StoreSpotlight({ site, market, rows, api = "https://riftcompare.
         </span>
         {s.line && <span className="ss-l" style={{ display: "block" }}>{s.line}</span>}
       </span>
-      <a className="ss-b" href={goUrl(api, s.id, url)} target="_blank" rel="sponsored nofollow noopener" onClick={() => event("spotlight_click", s)}>
+      <a className="ss-b" href={url} target="_blank" rel="sponsored nofollow noopener" onClick={click} onAuxClick={(e) => e.button === 1 && click()}>
         View at {s.name}
       </a>
     </aside>
