@@ -35,6 +35,8 @@ export interface FilterableRow {
   host: string;
   open: boolean;
   ship?: { max: number } | null;
+  /** The item price, to keep the cheapest open store in a folded list (review, 2026-12-09). */
+  cents?: number;
 }
 
 export const folds = (stores: number): boolean => stores >= FOLD_FROM;
@@ -67,6 +69,19 @@ export interface Shown<T> {
   applied: RowFilter;
 }
 
+/**
+ * The first `n` rows in the given (ranked) order, always including the open row with the lowest item price: under "Price + shipping"
+ * a store whose shipping is unknown ranks after every measured one, and the lowest price the title, the meta and the count line state
+ * must never be folded away (Fable review, 2026-12-09: 187 of 2,110 folded Dex tables hid it). It takes the last place, order kept.
+ */
+export function withCheapest<T extends FilterableRow>(rows: readonly T[], n: number): T[] {
+  const head = rows.slice(0, n);
+  let low: T | null = null;
+  for (const r of rows) if (r.open && r.cents != null && r.cents > 0 && (low == null || r.cents < (low.cents as number))) low = r;
+  if (!low || head.includes(low) || n < 1) return head;
+  return [...head.slice(0, n - 1), low];
+}
+
 /** The rows the table draws for a filter, given the rows in their ranked order. */
 export function applyFilter<T extends FilterableRow>(rows: readonly T[], f: RowFilter, expanded: boolean): Shown<T> {
   const open = rows.filter((r) => r.open).length;
@@ -78,7 +93,7 @@ export function applyFilter<T extends FilterableRow>(rows: readonly T[], f: RowF
   // A search or a free-shipping filter shows every match; the plain list folds at TOP_STORES.
   const narrowed = q !== "" || applied.free;
   const fold = folds(rows.length) && !expanded && !narrowed;
-  const shown = fold ? matching.slice(0, TOP_STORES) : matching;
+  const shown = fold ? withCheapest(matching, TOP_STORES) : matching;
   return { shown, hidden: matching.length - shown.length, matches: matching.length, open, closedHidden, anyFree, applied };
 }
 
@@ -124,13 +139,14 @@ export function openRange(rows: readonly { open: boolean; cents: number; price: 
   return { n: open.length, low: lo.price, high: hi.price };
 }
 
-// The visitor's choice of chips, kept between pages (never the search words: they belong to one product).
+// The visitor's In stock choice, kept between pages. Never the search words or Free shipping: they narrow one product's list, and a
+// remembered Free shipping opened the next product at 2 of 76 stores (Fable review, 2026-12-09).
 export const FILTER_STORE = "rowfilter1";
 
 export function parseStored(raw: string | null): Pick<RowFilter, "stock" | "free"> | null {
   if (!raw) return null;
   const m = /^s([01])f([01])$/.exec(raw);
-  return m ? { stock: m[1] === "1", free: m[2] === "1" } : null;
+  return m ? { stock: m[1] === "1", free: false } : null;
 }
 
-export const serialise = (f: Pick<RowFilter, "stock" | "free">): string => `s${f.stock ? 1 : 0}f${f.free ? 1 : 0}`;
+export const serialise = (f: Pick<RowFilter, "stock" | "free">): string => `s${f.stock ? 1 : 0}f0`;

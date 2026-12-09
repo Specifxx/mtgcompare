@@ -58,7 +58,8 @@ test("labels, the count line (the Product markup's offerCount and range) and the
   assert.equal(countLabel(v, false, range), "2 in stock · $159 to $250");
   assert.equal(countLabel({ ...v, applied: { ...v.applied, q: "x" }, matches: 3 }, false, range), "3 matches");
   assert.equal(openRange([row("a", false)]), null);
-  assert.deepEqual(parseStored(serialise({ stock: false, free: true })), { stock: false, free: true });
+  assert.deepEqual(parseStored(serialise({ stock: false, free: true })), { stock: false, free: false }, "Free shipping is never remembered between products (review, 2026-12-09)");
+  assert.deepEqual(parseStored("s1f1"), { stock: true, free: false }, "an old saved s1f1 opens with Free shipping off");
   assert.equal(parseStored("junk"), null);
 });
 
@@ -67,4 +68,18 @@ test("the pinned rows are outside the filter: eBay, TCGplayer and Amazon slots c
   assert.match(s, /const tools = maxRows == null && folds\(rows\.length\)/);
   assert.match(s, /list\(shown\.slice\(0, pinSlots\.length\)\)[\s\S]*<RowTools[\s\S]*list\(shown\.slice\(pinSlots\.length\)\)/);
   assert.match(s, /applyFilter\(rows, filter, expanded\)/, "only the store rows are filtered");
+});
+
+test("a folded list always shows the open store with the lowest item price, in the last place, ranked order kept (review, 2026-12-09)", () => {
+  // ranked by price + shipping: the cheapest item (unknown shipping) ranks last
+  const rows = [...Array.from({ length: 14 }, (_, i) => row(`s${i}`, true, false, 38000 + i * 100)), { ...row("cheap", true, false, 37000), ship: null }];
+  const v = applyFilter(rows, DEFAULT_FILTER, false);
+  assert.equal(v.shown.length, TOP_STORES);
+  assert.deepEqual(v.shown.map((r) => r.name), [...Array.from({ length: TOP_STORES - 1 }, (_, i) => `s${i}`), "cheap"]);
+  assert.equal(v.hidden, 5);
+  // already in the ten: nothing changes; a sold-out cheaper row is not pulled in
+  const plain = Array.from({ length: 14 }, (_, i) => row(`s${i}`, true, false, 1000 + i));
+  assert.deepEqual(applyFilter(plain, DEFAULT_FILTER, false).shown.map((r) => r.name), plain.slice(0, 10).map((r) => r.name));
+  const closed = [...plain, row("gone", false, false, 1)];
+  assert.ok(!applyFilter(closed, { ...DEFAULT_FILTER, stock: false }, false).shown.some((r) => r.name === "gone"));
 });
