@@ -142,6 +142,14 @@ async function main() {
   fs.mkdirSync(path.dirname(pricedPath), { recursive: true });
   fs.writeFileSync(pricedPath, serializePricedSets(pricedSets));
   console.log(`[export] ${Object.keys(pricedSets).length} sets priced by a store somewhere (data/sets/priced.json)`);
+  // The eBay quota board (RiftCompare's Empire HQ, src/lib/hq/ebay-quota.ts; Fable review 2026-12-09) reads this site's calls of its
+  // newest Pacific quota day from here: { day, calls }. Counts only. Both publishers (the sealed and the eBay import) export it.
+  try {
+    const last = await prisma.ebayCallDay.findFirst({ orderBy: { day: "desc" }, select: { day: true, total: true } });
+    if (last) fs.writeFileSync(path.join(dir, "ebay-usage.json"), `${JSON.stringify({ day: last.day, calls: last.total })}\n`);
+  } catch (e) {
+    console.warn(`[export] EbayCallDay unreadable (${(e as Error).message.slice(0, 120)}); no ebay-usage.json.`);
+  }
   console.log(`[export] wrote ${files.size} files (${(bytes / 1e6).toFixed(1)} MB) to ${path.relative(process.cwd(), dir)}:`, Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length])));
   await prisma.$disconnect();
 }

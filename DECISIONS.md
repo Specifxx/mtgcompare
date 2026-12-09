@@ -3782,6 +3782,16 @@ the best strategic way that maximises the quota?" MotorCompare was paused that d
 - **Four runs** (08:37 45%, 13:37 15%, 19:37 25%, 02:37 15%) once the cap is 3,000+; until then the two old runs (70/30) and a
   100-call clicked pass. The ceiling in code is 4,200 (`MAX_DAILY_CAP`).
 
+## 2026-12-09: eBay pulses buy only what visitors click; sweep runs skip the clicked-first pass (Fable review)
+
+The Fable review measured on DexCompare (8 Dec) that GitHub starts scheduled runs 8 to 12 hours late, so slot times are nominal
+and nothing may depend on run order (shares key off the cron string; the per-Pacific-day counter holds the cap), and that the
+clicked-first pass in a sweep run mostly re-bought products the sweep covers for free while fixed feeds bought in every run cut
+the sweep. With four runs (`MTG_EBAY_DAILY_CAP` 3,000+): the two sweep runs buy the fixed feeds and the sweep with no clicked-first
+pass; the two pulses buy only items, clicked first (`MTG_EBAY_CLICKED_FIRST`, default 400, at most two thirds of the run), then the
+uncovered products (`EBAY_ITEM_CALLS` lifted to the rest of the run). With two runs (the old 1,500) nothing changes: 70/30, both
+with a 100-call clicked-first pass. Baseline to hold (8 Dec): 3,376 item feeds.
+
 ## 2026-12-09 — Collector pulse removed
 
 Read 9 Dec (Vercel, production): 26 answers (buy 15, skip 7, hold 4) from about 12 devices, all on 6 to 8 Dec, against
