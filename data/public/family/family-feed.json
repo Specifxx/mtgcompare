@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-09T05:21:14.206Z",
+ "generatedAt": "2026-12-09T08:59:59.220Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -268,15 +268,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Nauctis: The Sunken Realm Premium Edition Commander Deck: Blood in the Water",
-   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-premium-edition-commander-deck-blood-in-the-water",
-   "cents": 7997,
+   "title": "Secret Lair Drop: Secret Lair x Masters of the Universe: Allies and Enemies of Eternia - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-masters-of-the-universe-allies-and-enemies-of-eternia-non-f",
+   "cents": 4373,
    "currency": "USD",
-   "store": "Larry's Game Store",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733591_in_1000x1000.jpg",
-   "refCents": 14995,
+   "store": "Black Vault Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/715717_in_1000x1000.jpg",
+   "refCents": 6997,
    "refLabel": "median store price",
-   "savingPct": 47
+   "savingPct": 38
   },
   {
    "kind": "deal",

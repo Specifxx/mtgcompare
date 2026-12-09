@@ -1,10 +1,10 @@
 {
  "format": 1,
- "generatedAt": "2026-12-09T05:21:06.457Z",
+ "generatedAt": "2026-12-09T08:59:50.842Z",
  "source": "DATABASE_URL",
  "counts": {
   "Product": 1806,
-  "Offer": 56749,
+  "Offer": 56750,
   "ProductStat": 5674,
   "StoreStat": 851,
   "EbayListing": 9551
@@ -693,7 +693,7 @@
   "tcgdragon": "2026-12-09T05:08:46.237Z",
   "tcgmanavault": "2026-12-09T05:08:46.237Z",
   "tcgplatform": "2026-12-09T05:08:46.237Z",
-  "tcgplayer": "2026-12-09T05:08:46.237Z",
+  "tcgplayer": "2026-12-09T08:58:22.012Z",
   "tcgroupau": "2026-12-09T05:08:46.237Z",
   "tcgstar": "2026-12-09T05:08:46.237Z",
   "tcgtavern": "2026-12-09T05:08:46.237Z",

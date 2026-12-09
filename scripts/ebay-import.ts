@@ -35,10 +35,11 @@
 // listing counts as finished, an empty fixed feed does not; the sweep is reported on its own; feedsShortfall).
 process.env.MTGCOMPARE_SCRIPT = "1";
 
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { prisma } from "../src/lib/db";
 import { keysPresent, realDeps, type EbayEnv } from "../src/lib/ebay-api";
-import { BREAKER_EMPTY, BREAKER_FAILURES, BUCKETS, feedsShortfall, runImport, type Bucket, type CapEnv } from "../src/lib/ebay-import";
+import { BREAKER_EMPTY, BREAKER_FAILURES, BUCKETS, feedsShortfall, runImport, type Bucket, type CapEnv, clickScores } from "../src/lib/ebay-import";
 import { capacityReport, runReport } from "../src/lib/ebay-report";
 import { prismaImportDb } from "../src/lib/ebay-store";
 
@@ -72,8 +73,18 @@ async function main() {
     return;
   }
 
+  // Visitors' buy clicks (data/demand.json, refreshed daily by the sealed import): the products they click get their own search
+  // first (the clicked-first pass, EBAY_CLICKED_FIRST). A missing or unreadable file only means the old order.
+  let clicks = new Map<string, number>();
+  try {
+    clicks = clickScores(JSON.parse(readFileSync(path.join(process.cwd(), "data", "demand.json"), "utf8")));
+  } catch {
+    console.log("::warning::data/demand.json could not be read: per-product searches keep the value order.");
+  }
+  console.log(`Buy clicks: ${clicks.size} products visitors clicked in the last 28 days come first.`);
+
   const summary = await runImport(
-    { db: prismaImportDb(prisma), api: realDeps(), env: process.env as CapEnv, log: (l) => console.log(l) },
+    { db: prismaImportDb(prisma), api: realDeps(), env: process.env as CapEnv, log: (l) => console.log(l), clicks },
     { dryRun: dry, only, maxCalls, force: flag("force") },
   );
 

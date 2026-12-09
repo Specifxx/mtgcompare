@@ -3767,6 +3767,31 @@ for visitors in the store's own market and only where that store has the product
 tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
 MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).
 
+## 2026-12-09 — eBay: the Cyberpunk app's keyset, four runs a day, clicked products first
+
+Owner: "can we give dexcompare and mtgcompare these spare calls and have their ebay prices update even more frequently please in
+the best strategic way that maximises the quota?" MotorCompare was paused that day, leaving the Cyberpunk app's keyset nearly idle
+(Cyberpunk Compare ~500 a day; BandaiCompare 0 since it merged into TCG Prices).
+
+- **One keyset per site.** MTG Compare moves from RiftCompare's keyset to the Cyberpunk app's (the owner's `set-ebay-quota-moves.ps1`
+  swaps `EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET` and sets `MTG_EBAY_DAILY_CAP=4200` together). Calls are never pooled across eBay
+  applications (API Licence Agreement 3.3). RiftCompare gets MTG's 1,500 back on its own keyset (it spends to eBay's live remaining).
+- **Clicked first** (ported from DexCompare): `data/demand.json` buy clicks order the per-product searches, an empty-search cache
+  (`EbayEmptyFeed`: 7 days, 2 for a clicked product) stops repeat misses, and each run spends up to 250 calls first on the clicked
+  products not refreshed in the last two hours, most earning first (clicks × price × market weight).
+- **Four runs** (08:37 45%, 13:37 15%, 19:37 25%, 02:37 15%) once the cap is 3,000+; until then the two old runs (70/30) and a
+  100-call clicked pass. The ceiling in code is 4,200 (`MAX_DAILY_CAP`).
+
+## 2026-12-09: eBay pulses buy only what visitors click; sweep runs skip the clicked-first pass (Fable review)
+
+The Fable review measured on DexCompare (8 Dec) that GitHub starts scheduled runs 8 to 12 hours late, so slot times are nominal
+and nothing may depend on run order (shares key off the cron string; the per-Pacific-day counter holds the cap), and that the
+clicked-first pass in a sweep run mostly re-bought products the sweep covers for free while fixed feeds bought in every run cut
+the sweep. With four runs (`MTG_EBAY_DAILY_CAP` 3,000+): the two sweep runs buy the fixed feeds and the sweep with no clicked-first
+pass; the two pulses buy only items, clicked first (`MTG_EBAY_CLICKED_FIRST`, default 400, at most two thirds of the run), then the
+uncovered products (`EBAY_ITEM_CALLS` lifted to the rest of the run). With two runs (the old 1,500) nothing changes: 70/30, both
+with a 100-call clicked-first pass. Baseline to hold (8 Dec): 3,376 item feeds.
+
 ## 2026-12-09: Long price lists: the cheapest ten, then the tools (ported from DexCompare)
 
 Owner, 9 Dec: "some items have 100+ price rows … optimise and allow users to filter whilst keeping our eBay, Amazon and TCGplayer ones
