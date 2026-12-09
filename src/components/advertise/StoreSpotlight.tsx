@@ -38,13 +38,16 @@ function isStore(url: string, store: string): boolean {
   return !!h && (h === store || h.endsWith(`.${store}`));
 }
 
-/** The store's row, tagged so the store sees these visits in its own analytics. */
-function tagged(url: string, site: string): string {
+/** Our domain, as the store sees it in its analytics (utm_source). */
+const DOMAIN: Record<string, string> = { dex: "dexcompare.io", mtg: "mtgcompare.app", op: "opcompare.app" };
+
+/** A link to the store, tagged so the store sees these visits (and their orders) in its own analytics. Never re-tags. */
+function tagged(url: string, site: string, medium = "spotlight"): string {
   try {
     const u = new URL(url);
     if (!u.searchParams.has("utm_source")) {
-      u.searchParams.set("utm_source", site);
-      u.searchParams.set("utm_medium", "spotlight");
+      u.searchParams.set("utm_source", DOMAIN[site] ?? site);
+      u.searchParams.set("utm_medium", medium);
     }
     return u.toString();
   } catch {
@@ -76,6 +79,20 @@ function countView(api: string, id: string) {
   } catch {
     /* counting is optional */
   }
+}
+
+/** The store a clicked link goes to, if it is a live spotlight store: its own URL, or one carried in an outbound link's query. */
+function storeOf(href: string, stores: string[]): { store: string; direct: boolean } | null {
+  for (const st of stores) if (isStore(href, st)) return { store: st, direct: true };
+  try {
+    for (const v of new URL(href).searchParams.values()) {
+      if (!/^https?:\/\//i.test(v)) continue;
+      for (const st of stores) if (isStore(v, st)) return { store: st, direct: false };
+    }
+  } catch {
+    /* not a URL */
+  }
+  return null;
 }
 
 function event(name: string, s: Spot) {
@@ -115,6 +132,34 @@ export function StoreSpotlight({ site, market, rows, api = "https://riftcompare.
     }
     return null;
   }, [feed, market, rows, site]);
+
+  // TRAFFIC WE SEND EACH SPOTLIGHT STORE (owner, 2026-12-09: "track the amount of traffic that we're sending them"): a click
+  // on any of a live spotlight store's own price rows on this page is counted on RiftCompare (/api/sister-ads/store-click, by
+  // store, site and month; nothing about the visitor), and a direct link to the store gains utm_source=<our domain> so the store
+  // sees the visit, and its order, in its own analytics. The link still goes exactly where it says; this never blocks it.
+  useEffect(() => {
+    const now = Date.now();
+    const stores = [...new Set((feed ?? []).filter((s) => s && typeof s.store === "string" && Date.parse(s.startsAt) <= now && now < Date.parse(s.endsAt)).map((s) => s.store))];
+    if (!stores.length) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.type === "auxclick" && e.button !== 1) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a) return;
+      const hit = storeOf(a.href, stores);
+      if (!hit) return;
+      beacon(`${api}/api/sister-ads/store-click?site=${encodeURIComponent(site)}&host=${encodeURIComponent(hit.store)}`);
+      if (hit.direct && !a.closest("[data-store-spotlight]")) {
+        const t = tagged(a.href, site, "referral");
+        if (t !== a.href) a.href = t;
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("auxclick", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("auxclick", onClick, true);
+    };
+  }, [api, feed, site]);
 
   useEffect(() => {
     if (!shown) return;
