@@ -4,7 +4,7 @@ on:
   push:
     branches: [claude/og-live-check]
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -29,7 +29,12 @@ jobs:
               grep -i "x-vercel-cache\|cache-control" out/ih$i-$n.txt || true
             done
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: og
-          path: out/*.png
+          path: repo
+          ref: claude/og-live-check
+      - name: Commit the images to this branch
+        run: |
+          mkdir -p repo/og-live && cp out/*.png repo/og-live/
+          cd repo && git config user.name og-check && git config user.email og-check@users.noreply.github.com
+          git add og-live && git commit -m "og live images" && git push
