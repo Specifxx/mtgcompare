@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
+import { SpotlightSignup } from "@/components/advertise/SpotlightSignup";
+import { adSite } from "@/lib/advertise/packages";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // ADVERTISE WITH US (owner, 2026-12-07): the companies' page. Static; the forms talk to RiftCompare's shared service,
@@ -18,6 +20,9 @@ export default function AdvertisePage() {
   return (
     <div className="page max-w-4xl py-12">
       <AdvertiseKit site="mtg" contactEmail={CONTACT_EMAIL} origin={SITE_URL} />
+      <div className="adv" style={{ ["--adv-accent" as string]: adSite("mtg")?.accent }}>
+        <SpotlightSignup contactEmail={CONTACT_EMAIL} />
+      </div>
     </div>
   );
 }
