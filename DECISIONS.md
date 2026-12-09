@@ -3758,3 +3758,11 @@ bar (2 clicks per 100 viewers, or A$20 a week outside a sale); switch `PHONE_TCG
 Review of the 2026-12-08 strip (Fable, the owner's big-change rule): the empty box the server sends was 301px (315px from sm) and the
 drawn strip 309px (323px), because the note under the banner has an 8px top margin the placeholder lacked; everything below moved 8px
 when the page hydrated. The placeholder now carries the same margin (`tests/phone-tcg-ads.test.ts`). Nothing else changes.
+## Store spotlight under the product price table (2026-12-09)
+
+Owner, 9 Dec ("create that feature on our website and a method for him to pay"). A store that bought the Store spotlight on
+RiftCompare's shared ad service (TCGEmpire `lib/sister-ads/spotlight.ts`, its own feed `/api/sister-ads/mtg/spotlights`) gets ONE
+labelled box under this product's price table (`components/advertise/StoreSpotlight.tsx`, the same file on Dex and OP), only
+for visitors in the store's own market and only where that store has the product in stock here. It links to that store's row,
+tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
+MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).

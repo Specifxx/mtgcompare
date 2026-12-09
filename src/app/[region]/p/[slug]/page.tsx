@@ -1,3 +1,4 @@
+import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
 import { Flag } from "@/components/Flag";
 import { DiscordCta } from "@/components/DiscordCta";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
@@ -746,6 +747,10 @@ export default async function ProductPage({ params }: { params: { region: string
           <div className="card px-6 py-8 text-muted">
             None of the {r.adjective} stores we track list {p.name} right now.
           </div>
+        )}
+        {/* A store's paid spotlight (owner, 2026-12-09): under the table, never in it; only where that store has it in stock here. */}
+        {p.offers.length > 0 && (
+          <StoreSpotlight site="mtg" market={r.market} rows={p.offers.filter((o) => !o.marketplace).map((o) => ({ url: o.url, inStock: o.inStock }))} />
         )}
         {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
         {p.offers.length > 0 && (
