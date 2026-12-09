@@ -71,6 +71,12 @@ on:
     # The evening refresh (owner, 2026-12-03): the same 1,500-a-day share split 1,050 morning + 450 evening, so the listings
     # buyers see are at most ~12 h old. Live on the site minutes after the run ("Publish it live"), no release needed.
     - cron: "37 19 * * *"
+    # Four runs a day once MTG Compare is on the Cyberpunk app's keyset (owner, 2026-12-09: "give dexcompare and mtgcompare these
+    # spare calls and have their ebay prices update even more frequently ... in the best strategic way"): two pulses between the
+    # full run and the evening refresh, so what visitors click to buy (the clicked-first pass) is re-searched about every six hours.
+    # The pulses run only when MTG_EBAY_DAILY_CAP is 3,000 or more (set-ebay-quota-moves.ps1 sets 4,200 when it moves the keys).
+    - cron: "37 13 * * *"
+    - cron: "37 2 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -102,6 +108,8 @@ concurrency:
 
 jobs:
   import:
+    # A pulse (13:37, 02:37) is skipped while the daily cap is the old 1,500 (Rift's keyset): it would only re-buy the fixed feeds.
+    if: ${{ (github.event.schedule != '37 13 * * *' && github.event.schedule != '37 2 * * *') || fromJSON(vars.MTG_EBAY_DAILY_CAP || '1500') >= 3000 }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -180,9 +188,13 @@ jobs:
           # The eBay keys exist ONLY in this step's environment.
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-          EBAY_DAILY_CAP: ${{ vars.EBAY_DAILY_CAP || '1500' }}
-          EBAY_RUN_CAP: ${{ github.event.schedule == '37 19 * * *' && '450' || vars.EBAY_RUN_CAP || '1050' }}
-          EBAY_SWEEP_CALLS: ${{ github.event.schedule == '37 19 * * *' && '330' || vars.EBAY_SWEEP_CALLS || '850' }}
+          # The day's calls: 1,500 on RiftCompare's keyset; 4,200 on the Cyberpunk app's (2026-12-09: its 5,000 less Cyberpunk
+          # Compare's 600 and a 200 reserve; BandaiCompare's share there is 0 since it merged into TCG Prices). The repository variable
+          # MTG_EBAY_DAILY_CAP is set by set-ebay-quota-moves.ps1 together with the keys, so the cap never rises on the old keyset.
+          DAILY: ${{ vars.MTG_EBAY_DAILY_CAP || '1500' }}
+          SCHEDULE: ${{ github.event.schedule }}
+          # Calls each run spends first on the clicked products' own searches (most earning first; ebay-import.ts, clicked-first pass).
+          FIRST: ${{ vars.MTG_EBAY_CLICKED_FIRST || '250' }}
           EBAY_ITEM_CALLS: ${{ vars.EBAY_ITEM_CALLS || '40' }}
           EBAY_LISTING_MAX_AGE_HOURS: ${{ vars.EBAY_LISTING_MAX_AGE_HOURS }}
           ONLY: ${{ inputs.only }}
@@ -191,6 +203,20 @@ jobs:
           PROBE: ${{ inputs.probe }}
         run: |
           if [ "$PROBE" = "true" ]; then npx tsx scripts/ebay-sweep-probe.ts --pages 2 --max-calls 60; exit 0; fi
+          # Each run's share of the daily cap. Four runs (3,000+ a day): 08:37 full sweep 45%, 13:37 pulse 15%, 19:37 evening 25%,
+          # 02:37 pulse 15% (the last run of eBay's day gets what is left). Two runs (the old 1,500): 70% morning, 30% evening.
+          if [ "$DAILY" -ge 3000 ]; then
+            case "$SCHEDULE" in "37 8 * * *") PCT=45 ;; "37 19 * * *") PCT=25 ;; *) PCT=15 ;; esac
+          else
+            case "$SCHEDULE" in "37 19 * * *") PCT=30 ;; *) PCT=70 ;; esac
+            FIRST=$(( FIRST < 100 ? FIRST : 100 )) # the old share keeps most of its sweep
+          fi
+          export EBAY_DAILY_CAP="$DAILY"
+          export EBAY_RUN_CAP=$(( DAILY * PCT / 100 ))
+          export EBAY_CLICKED_FIRST=$(( FIRST < EBAY_RUN_CAP / 3 ? FIRST : EBAY_RUN_CAP / 3 ))
+          # The fixed feeds take about 265; the sweep gets the rest, and whatever it leaves goes to the per-product searches.
+          SW=$(( EBAY_RUN_CAP - EBAY_CLICKED_FIRST - 265 )); export EBAY_SWEEP_CALLS=$(( SW > 0 ? SW : 0 ))
+          echo "Daily cap $EBAY_DAILY_CAP; this run ($PCT%): cap $EBAY_RUN_CAP, clicked first $EBAY_CLICKED_FIRST, sweep $EBAY_SWEEP_CALLS."
           args=()
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
