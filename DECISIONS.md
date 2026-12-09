@@ -3791,3 +3791,10 @@ the sweep. With four runs (`MTG_EBAY_DAILY_CAP` 3,000+): the two sweep runs buy 
 pass; the two pulses buy only items, clicked first (`MTG_EBAY_CLICKED_FIRST`, default 400, at most two thirds of the run), then the
 uncovered products (`EBAY_ITEM_CALLS` lifted to the rest of the run). With two runs (the old 1,500) nothing changes: 70/30, both
 with a 100-call clicked-first pass. Baseline to hold (8 Dec): 3,376 item feeds.
+
+## 2026-12-09 — Collector pulse removed
+
+Read 9 Dec (Vercel, production): 26 answers (buy 15, skip 7, hold 4) from about 12 devices, all on 6 to 8 Dec, against
+2,437 product-page visitors from 5 to 9 Dec: 1.07%, under the 2% keep bar set on 26 Nov, and far from the 10 answers a
+product needs before a split can show. The box came off the product page (one fewer question a visit); RiftCompare's
+`/api/sentiment` stays but nothing calls it. Not ported to TCG Prices or DexCompare.
