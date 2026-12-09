@@ -72,7 +72,7 @@ export interface Shown<T> {
 /**
  * The first `n` rows in the given (ranked) order, always including the open row with the lowest item price: under "Price + shipping"
  * a store whose shipping is unknown ranks after every measured one, and the lowest price the title, the meta and the count line state
- * must never be folded away (Fable review, 2026-12-09: 187 of 2,110 folded Dex tables hid it). It takes the last place, order kept.
+ * must never be folded away (Fable review, 2026-12-09: 102 of 2,084 folded Dex tables hid it). It takes the last place, order kept.
  */
 export function withCheapest<T extends FilterableRow>(rows: readonly T[], n: number): T[] {
   const head = rows.slice(0, n);
