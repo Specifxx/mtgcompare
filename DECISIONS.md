@@ -3766,3 +3766,19 @@ labelled box under this product's price table (`components/advertise/StoreSpotli
 for visitors in the store's own market and only where that store has the product in stock here. It links to that store's row,
 tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
 MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).
+
+## 2026-12-09: Long price lists: the cheapest ten, then the tools (ported from DexCompare)
+
+Owner, 9 Dec: "some items have 100+ price rows … optimise and allow users to filter whilst keeping our eBay, Amazon and TCGplayer ones
+visible". The same change as DexCompare's entry of the same date (Specifxx/CompareEmpire, apps/dexcompare-sealed/DECISIONS.md), on
+the same code (`lib/row-filter.ts`, `components/RowFilter.tsx`, EbayStrip.tsx OfferRowsWithEbay). Here 195 product-markets have 50+
+store rows (most 143). This reverses the 2026-10-24 "all rows visible" call for long tables only.
+
+- eBay, TCGplayer and Amazon stay pinned on top, never filtered or folded; their order, tags and Best price rules are unchanged.
+- From 13 store rows (`FOLD_FROM`) the table shows the cheapest ten open stores (`TOP_STORES`) in the visitor's ranking, then
+  "Show all N in-stock stores"; sold-out and not-checked stores are a further tap. Shorter tables are drawn whole; the quick view
+  keeps its 10-row cap.
+- Tools bar between the pinned rows and the stores: "Find a store (N)", In stock (on by default), Free shipping (only where measured),
+  and a count line with the in-stock range (keeps the Product markup's offerCount, lowPrice and highPrice on the page).
+- A row is full (not lean) when it is in the first FULL_ROWS by price OR by price + shipping. One `rows_tool` event a visit per tool.
+

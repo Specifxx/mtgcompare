@@ -323,7 +323,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const ebayQ = ebayQuery(p.name, tcgplayer);
 
   const plan = best
-    ? productAdPlan({ offerRows: p.offers.length, summaries: shape.summaries, elsewhere: elsewhere.length, related: grid.length, rail: p.setCode ? 0 : alternatives.length })
+    ? productAdPlan({ offerRows: shape.visible - 1, summaries: shape.summaries, elsewhere: elsewhere.length, related: grid.length, rail: p.setCode ? 0 : alternatives.length })
     : null;
   const soldPlan = best ? null : soldOutAdPlan({ visibleRows: shape.visible, summaries: shape.summaries, alternatives: alternatives.length, elsewhere: elsewhere.length, related: grid.length });
   const stripAt: "table" | "bottom" | null = plan ? (plan.tableGroup ? "table" : plan.preFooter ? "bottom" : null) : soldPlan!.strip;
