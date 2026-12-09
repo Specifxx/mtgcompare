@@ -3781,3 +3781,10 @@ the best strategic way that maximises the quota?" MotorCompare was paused that d
   products not refreshed in the last two hours, most earning first (clicks × price × market weight).
 - **Four runs** (08:37 45%, 13:37 15%, 19:37 25%, 02:37 15%) once the cap is 3,000+; until then the two old runs (70/30) and a
   100-call clicked pass. The ceiling in code is 4,200 (`MAX_DAILY_CAP`).
+
+## 2026-12-09 — Collector pulse removed
+
+Read 9 Dec (Vercel, production): 26 answers (buy 15, skip 7, hold 4) from about 12 devices, all on 6 to 8 Dec, against
+2,437 product-page visitors from 5 to 9 Dec: 1.07%, under the 2% keep bar set on 26 Nov, and far from the 10 answers a
+product needs before a split can show. The box came off the product page (one fewer question a visit); RiftCompare's
+`/api/sentiment` stays but nothing calls it. Not ported to TCG Prices or DexCompare.

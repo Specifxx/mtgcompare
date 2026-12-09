@@ -38,9 +38,9 @@ test("the strip offers the daily check-in and a clear invite link, through the g
 
 test("the product page carries the strip under the price table, after the community questions", () => {
   const page = read("src/app/[region]/p/[slug]/page.tsx");
-  const pulse = page.indexOf("<CollectorPulse");
+  const table = page.indexOf("<OfferTable");
   const gw = page.indexOf('<GiveawayStrip surface="product"');
-  assert.ok(pulse > 0 && gw > pulse, "strip sits after the collector pulse");
+  assert.ok(table > 0 && gw > table, "strip sits under the price table");
   assert.equal((page.match(/<GiveawayStrip/g) ?? []).length, 1);
 });
 

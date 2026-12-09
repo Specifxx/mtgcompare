@@ -31,7 +31,6 @@ import { amazonLiveFor } from "@/lib/amazon-live";
 import { amazonCarries } from "@/lib/amazon";
 import { ReportPrice } from "@/components/ReportForms";
 import { PriceAlert } from "@/components/premium/PriceAlert";
-import { CollectorPulse } from "@/components/CollectorPulse";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
 import { RestockAlert } from "@/components/premium/RestockAlert";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
@@ -780,8 +779,6 @@ export default async function ProductPage({ params }: { params: { region: string
             Suggest a store
           </Link>
         </p>
-        {/* Collector pulse (2026-11-26, community plan): buying / holding / skipping, the split shown from 10 answers. */}
-        <CollectorPulse productId={p.id} productName={p.name} className="mt-6" />
         {/* The giveaway (owner, 2026-11-26): inline under the table, never beside a buy button or above a price; nothing at all once it closes. */}
         <GiveawayStrip surface="product" className="mt-6" />
         {riftHref && (
