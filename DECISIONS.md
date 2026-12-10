@@ -3846,3 +3846,16 @@ Read placement `amazon-accessory` on 24 Dec; remove it if under 20 clicks a week
 The owner picked "MTG 100→400" on 10 Dec. The US Creators API limit is revenue-based since ~8 Dec and has refused nothing,
 while 163 MTG US products waited for an ASIN at 100 a day. Other regions stay at 100. If 429s start, MTG is cut first
 (ops/amazon-rate-limits.md in the project files).
+
+
+## 2026-12-10: eBay runs are paced by the Pacific clock, not by which cron fired
+
+Fable's day-after check of the 9 Dec quota move: on Pacific 9 Dec DexCompare spent 1,417 of its 4,800 calls and MTG Compare 1,718 of
+4,200, because each run took a fixed share of the day keyed off its cron string (45/15/25/15%) and GitHub fired those crons 12 to 15
+hours late or not at all: the 45% run never came, and a late "37 19" run landed in the next Pacific day. A lost run's share was lost.
+Now every run asks `scripts/ebay-pace.ts` (`src/lib/ebay-pace.ts`) for its size: the day's target line (daily cap x (Pacific hours
+gone + 6) / 24) less what the persisted counter says today used, at most 2,400 a run. A late run catches up, a missed run costs
+nothing, and `reserve()` still enforces the daily cap. The cron string now decides only the run's SHAPE (sweep or pulse); a pulse
+handed more than a quarter of the day runs as a sweep, since a sweep page feeds dozens of products. Two more pulse crons ("7 5",
+"7 23") give more chances to run; they cost nothing extra. If the pace cannot be read the run keeps its old fixed share.
+Tests: `tests/ebay-pace.test.ts`.

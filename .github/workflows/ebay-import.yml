@@ -83,6 +83,11 @@ on:
     # The pulses run only when MTG_EBAY_DAILY_CAP is 3,000 or more (set-ebay-quota-moves.ps1 sets 4,200 when it moves the keys).
     - cron: "37 13 * * *"
     - cron: "37 2 * * *"
+    # Two more pulses since 2026-12-10 (Fable's day-after check: GitHub fired these crons 12-15 h late or not at all, and a missed
+    # run's share was lost). Every run is now PACED by the Pacific clock (scripts/ebay-pace.ts, src/lib/ebay-pace.ts), so more
+    # chances to run cost nothing: a run spends only up to the day's target line, and the reserved daily counter holds the cap.
+    - cron: "7 5 * * *"
+    - cron: "7 23 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -221,7 +226,7 @@ jobs:
             case "$SCHEDULE" in
               "37 8 * * *") PCT=45; FIRST=0 ;;
               "37 19 * * *") PCT=25; FIRST=0 ;;
-              "37 13 * * *"|"37 2 * * *") PCT=15; PULSE=true ;;
+              "37 13 * * *"|"37 2 * * *"|"7 5 * * *"|"7 23 * * *") PCT=15; PULSE=true ;;
               *) PCT=15; FIRST=0 ;;
             esac
           else
@@ -230,6 +235,21 @@ jobs:
           fi
           export EBAY_DAILY_CAP="$DAILY"
           export EBAY_RUN_CAP=$(( DAILY * PCT / 100 ))
+          # PACED since 2026-12-10 (Fable's check of Pacific 9 Dec: Dex spent 1,417 of 4,800 and MTG 1,718 of 4,200 because late or
+          # missing runs lost their fixed share): the run may spend the day's target line (cap x (Pacific hours gone + 6) / 24) less
+          # what today has used, at most 2,400. A late run catches up; a missed one costs nothing. The fixed share above is only the
+          # fallback if the pace cannot be read. A pulse handed a big catch-up (over a quarter of the day) runs as a sweep instead,
+          # because a sweep page feeds dozens of products and a per-product search feeds one.
+          if [ "$DAILY" -ge 3000 ]; then
+          PACED="$(npx tsx scripts/ebay-pace.ts || true)"
+          if printf '%s' "$PACED" | grep -Eq '^[0-9]+$'; then
+            export EBAY_RUN_CAP="$PACED"; PCT="paced"
+            if [ "$PULSE" = "true" ] && [ "$EBAY_RUN_CAP" -gt $(( DAILY / 4 )) ]; then PULSE=false; FIRST=0; fi
+          else
+            echo "::warning::Could not read today's eBay calls to pace this run; it keeps its fixed $PCT% share."
+          fi
+          if [ "$EBAY_RUN_CAP" -le 0 ]; then echo "Paced: today's calls are already at the target line; nothing to spend this run."; exit 0; fi
+          fi
           if [ "$PULSE" = "true" ] && [ -z "$ONLY" ]; then
             ONLY=items
             MAXF=$(( EBAY_RUN_CAP * 2 / 3 ))
