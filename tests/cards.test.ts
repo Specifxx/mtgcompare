@@ -6,6 +6,8 @@ import {
   INDEX_START,
   MIN_INDEX_CENTS,
   cardIndexable,
+  cardInGoogle,
+  CARD_PAGES_IN_GOOGLE,
   cardSlug,
   cardTitle,
   cardValue,
@@ -269,7 +271,8 @@ test("a card page: one h1, eBay first then TCGplayer, tagged and sponsored, TCGp
   const meta = mod.generateMetadata({ params });
   assert.ok(String(meta.title).length + " | MTG Compare".length <= 60);
   assert.equal(meta.alternates?.canonical, "https://mtgcompare.app/card-prices/foundations/fixture-mythic-101");
-  assert.equal(meta.robots, undefined, "a released card is indexable");
+  // Out of Google since 2026-12-10 (CARD_PAGES_IN_GOOGLE): even a released card is noindex,follow.
+  assert.deepEqual(meta.robots, CARD_PAGES_IN_GOOGLE ? undefined : { index: false, follow: true }, "a released card follows CARD_PAGES_IN_GOOGLE");
   const low = mod.generateMetadata({ params: { set: "foundations", card: "fixture-rare-202" } });
   assert.deepEqual(low.robots, { index: false, follow: true }, "not released yet: noindex");
 });
@@ -409,4 +412,17 @@ test("next.config.js: /cards/name/<name> reaches its route; every other old /car
   for (const url of ["/cards/name/bedlam", "/cards/Name/Bedlam"]) assert.ok(pathToRegexp(rw!.source, [], { strict: true, sensitive: false }).test(url), url);
   for (const url of ["/cards", "/cards/type/planeswalker", "/cards/name", "/cards/name/bedlam/printings", "/cards/abc"]) assert.equal(hit(url)?.destination, "/us/sealed", url);
   assert.equal(hit("/card/abc")?.destination, "/us/sealed");
+});
+
+test("card pages are out of Google before the December 2026 core update (owner, 2026-12-10); the release count is untouched", () => {
+  assert.equal(CARD_PAGES_IN_GOOGLE, false);
+  const released = row(1, MIN_INDEX_CENTS, 1);
+  assert.equal(cardIndexable(released), true);
+  assert.equal(cardInGoogle(released), false);
+  assert.equal(cardInGoogle(released, true), true);
+  assert.equal(cardInGoogle(row(1, MIN_INDEX_CENTS, 0), true), false);
+  const page = fs.readFileSync("src/app/(site)/card-prices/[set]/[card]/page.tsx", "utf8");
+  assert.match(page, /noindex: !cardInGoogle\(c\)/);
+  assert.match(fs.readFileSync("src/app/sitemap.ts", "utf8"), /cardInGoogle/);
+  assert.match(fs.readFileSync("src/app/sitemap.xml/route.ts", "utf8"), /if \(!CARD_PAGES_IN_GOOGLE\) return 0/);
 });

@@ -6,7 +6,7 @@ sealed product, compared across independent stores in AU, US, UK, CA, NZ, EU and
 no card database, no accounts, no Premium, no price history (price alerts run on RiftCompare's shared service).
 **Single-card price pages came back on 2026-11-17 (owner: "we want all the cards"):** `/card-prices/<set>/<card>`, TCGplayer's market price only, no store prices, from
 `scripts/card-import.ts` into `data/cards/` (`src/lib/cards.ts`). Every card has a page; Google sees only released ones (`ix`), and the back-catalogue release is held
-until `INDEX_HOLD_UNTIL` (2027-01-15, December core update). Sealed is still the site's main job. Read `README.md`, then `DEPLOY.md`, then `DECISIONS.md`. The old
+until `INDEX_HOLD_UNTIL` (2027-01-15, December core update), and since 2026-12-10 no card page is shown to Google at all (`CARD_PAGES_IN_GOOGLE`, owner). Sealed is still the site's main job. Read `README.md`, then `DEPLOY.md`, then `DECISIONS.md`. The old
 singles site is in git history before 2026-10-21; nothing of it is on `main`.
 
 ## Data: on GitHub, never a database read from a page

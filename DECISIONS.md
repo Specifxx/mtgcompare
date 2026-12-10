@@ -3859,3 +3859,15 @@ nothing, and `reserve()` still enforces the daily cap. The cron string now decid
 handed more than a quarter of the day runs as a sweep, since a sweep page feeds dozens of products. Two more pulse crons ("7 5",
 "7 23") give more chances to run; they cost nothing extra. If the pace cannot be read the run keeps its old fixed share.
 Tests: `tests/ebay-pace.test.ts`.
+
+## 2026-12-10: Card pages out of Google before the December core update
+
+Owner, 10 Dec (decision card: "Take MTG's 12,248 card pages out of Google before the core update?" → "Pull them now"). The 12,248
+released `/card-prices/<set>/<card>` pages earned about no impression or click in the 90 days to 8 Dec and left the sitemap 96% unseen
+(TCGEmpire `gsc-trend`, 10 Dec), the profile Google demoted on TCG Prices in November's update. MTG is the second Google earner, so
+the risk is not worth carrying into the December update. `CARD_PAGES_IN_GOOGLE = false` (`lib/cards.ts`): every card page is
+noindex,follow, the card sitemap files are empty and left out of the index; the pages stay live and linked, robots.txt still lets
+search engines read them (so the noindex is seen), and `ix` keeps counting releases for the hub's lists and search. The `/card-prices`
+hub and set price lists keep their rules. This is the recovery kit's first MTG step (TCGEmpire `docs/core-update-playbook.md`), done
+before the rollout. Turn it back on only with the owner, after the update has settled (judge on real numbers, as for
+`INDEX_HOLD_UNTIL`). Tests: `tests/cards.test.ts`.

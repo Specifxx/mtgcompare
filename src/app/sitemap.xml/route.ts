@@ -1,4 +1,4 @@
-import { readSets } from "@/lib/cards";
+import { CARD_PAGES_IN_GOOGLE, readSets } from "@/lib/cards";
 import { CARDS_PER_SITEMAP, CARDS_SITEMAP_ID, SITEMAP_IDS } from "@/lib/sitemap";
 import { SITE_URL } from "@/lib/site";
 
@@ -10,6 +10,7 @@ export const dynamic = "force-static";
 
 /** How many card sitemap files have URLs today (lib/sitemap.ts cardsSitemap): the rest are declared but not listed. */
 function cardFiles(): number {
+  if (!CARD_PAGES_IN_GOOGLE) return 0;
   const released = readSets().sets.reduce((n, s) => n + s.indexed, 0);
   return Math.ceil(released / CARDS_PER_SITEMAP);
 }

@@ -180,6 +180,19 @@ export function cardIndexable(c: Pick<CardRow, "p" | "ix">): boolean {
   return c.ix === 1 && (cardValue(c.p) ?? 0) >= MIN_INDEX_CENTS;
 }
 
+/**
+ * CARD PAGES OUT OF GOOGLE (owner, 2026-12-10, before the December 2026 core update; DECISIONS.md): the 12,248 released card pages
+ * earned about no impression or click in 90 days and left the sitemap 96% unseen, the profile Google demoted on TCG Prices in
+ * November. While this is false every card page is noindex,follow and out of the sitemap; the pages stay live and linked, `ix`
+ * keeps counting releases (the hub's and sealed sets' "most valuable cards" and search still read `cardIndexable`), and the
+ * /card-prices hub and set price lists keep their own rules. Turn it back on only with the owner, after the update has settled.
+ */
+export const CARD_PAGES_IN_GOOGLE = false;
+/** Is this card page shown to Google (indexable, in the sitemap)? */
+export function cardInGoogle(c: Pick<CardRow, "p" | "ix">, on: boolean = CARD_PAGES_IN_GOOGLE): boolean {
+  return on && cardIndexable(c);
+}
+
 export function slugify(s: string): string {
   return s
     .replace(/æ/gi, "ae").replace(/œ/gi, "oe")
