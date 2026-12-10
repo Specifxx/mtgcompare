@@ -3829,3 +3829,12 @@ header on every region page and the landing page: the rails' sealed picks, most 
 height reserved in the server HTML (CLS 0), never fixed, no Amazon. The page's heading still starts in the first screen. The lower
 strip now runs from md to the rails' width only, so a phone sees one TCGplayer block. Placement only, no copy or URL change (Google's
 spam update runs to about 22 Dec). Read with the 22 Dec phone-tcg read: `phone-tcg-top` clicks per 1,000 phone visitors.
+
+## 2026-12-10: "Protect your pulls": Amazon card-care picks under the price table (ported from DexCompare)
+
+Owner, 10 Dec: more Amazon clicks and conversion. An Amazon click earned A$0.55 in the 30 days to 9 Dec (eBay A$0.39, TCGplayer
+A$0.36) and 274 of 290 US items ordered were not the linked item: Amazon pays on the whole 24-hour basket. Four exact product-name
+searches (penny sleeves, toploaders, Dragon Shield matte sleeves, Vault X binder) in one card under an in-stock, non-pre-order
+product's price table: the region's tag, `ascsubtag=mtg-<region>-amazon-accessory`, rel sponsored, "Ad", the Associates statement,
+no price. US, UK and Canada only; never in the quick view, a strip, the dock or a pop-up. `tests/amazon-accessories.test.ts`.
+Read placement `amazon-accessory` on 24 Dec; remove it if under 20 clicks a week. DexCompare: CompareEmpire PR 532.

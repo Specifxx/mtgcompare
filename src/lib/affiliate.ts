@@ -112,6 +112,7 @@ export const PLACEMENTS = [
   "amazon-set", // set page: the same line
   "amazon-deals", // /[region]/deals: the same line
   "amazon-guide", // a guide: a product row's "Check price on Amazon AU" link
+  "amazon-accessory", // product page: the "Protect your pulls" card-care picks under the price table (2026-12-10, lib/amazon-accessories.ts)
   "tcgplayer-bf-mode", // the one-day Black Friday bar under the header (lib/bf-mode.ts, owner 2026-11-27)
   "tcgplayer-sale-popup", // TCGplayer's sale card, once a visit while its sale runs (components/TcgSalePopup.tsx, owner 2026-11-27)
   "tcgplayer-offer-bar", // the offer calendar bar's TCGplayer link, after the sale (components/BfModeBar.tsx, lib/offer-calendar.ts, owner 2026-11-28)
