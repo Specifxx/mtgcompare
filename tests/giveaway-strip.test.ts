@@ -8,13 +8,15 @@ const read = (f: string) => readFileSync(f, "utf8");
 const strip = read("src/components/giveaway/GiveawayStrip.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 test("the strip shows the rules' own numbers, never its own", () => {
-  assert.match(strip, /ENTRY_POINTS \+ BONUS_POINTS/);
+  assert.match(strip, /startShown\(\)/);
+  assert.match(strip, /bonusShown\(\)/);
   assert.match(strip, /CHECKIN_POINTS/);
   assert.match(strip, /REFERRAL_POINTS/);
   assert.doesNotMatch(strip, /\+(5|25|40|50)\b/, "point values come from lib/giveaway.ts");
   const lib = read("src/lib/giveaway.ts");
   assert.match(lib, /ENTRY_POINTS = 10;/);
-  assert.match(lib, /BONUS_POINTS = 40;/);
+  assert.match(lib, /BONUS_POINTS = 190;/); // owner 2026-12-10: Premium 200 from the next rounds
+  assert.match(lib, /DEC_BONUS_POINTS = 40;/);
   assert.match(lib, /CHECKIN_POINTS = 5;/);
   assert.match(lib, /REFERRAL_POINTS = 25;/);
 });

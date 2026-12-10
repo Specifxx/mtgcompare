@@ -21,7 +21,24 @@ export const GIVEAWAY = {
 };
 
 export const ENTRY_POINTS = 10;
-export const BONUS_POINTS = 40;
+/**
+ * Premium's extra, which a free account gets too by watching a price or claiming it (no purchase necessary). Owner, 2026-12-10:
+ * "premium members get 200 entries", from the rounds that open 15 Dec 2026 (Sydney): 190 + the 10 for entering = 200, and every
+ * free account can still reach the same 200 free. The December 2026 rounds keep their published 40 to their close.
+ */
+export const BONUS_POINTS = 190;
+/** The bonus the December 2026 rounds opened with (a published rule is never changed mid-round). */
+export const DEC_BONUS_POINTS = 40;
+/** When the 190 bonus starts: the moment the December rounds close and the next ones open (15 Dec 2026, 00:00 Sydney). */
+export const BONUS_190_FROM = "2026-12-14T13:00:00Z";
+/** The bonus to show in copy today: 40 while the December rounds run, 190 after. */
+export function bonusShown(now: Date = new Date()): number {
+  return now.getTime() < Date.parse(BONUS_190_FROM) ? DEC_BONUS_POINTS : BONUS_POINTS;
+}
+/** Entering plus the bonus, as shown today: 50 in December, 200 after (what Premium starts on, and every free account can reach). */
+export function startShown(now: Date = new Date()): number {
+  return ENTRY_POINTS + bonusShown(now);
+}
 export const PREMIUM_START_POINTS = ENTRY_POINTS + BONUS_POINTS;
 export const CHECKIN_POINTS = 5;
 export const REFERRAL_POINTS = 25;

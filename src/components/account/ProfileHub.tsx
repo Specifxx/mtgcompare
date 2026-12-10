@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { startShown } from "@/lib/giveaway";
 import { ACCOUNT_SITE as S } from "@/lib/account-site";
 import { ProfileCard, type ProfileData } from "@/components/account/ProfileCard";
 import { writeAvatarCache } from "@/components/account/avatars";
@@ -164,7 +165,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
     },
     { key: "alert", done: alerts.length > 0, title: "Set your first price alert", body: `Open any of the ${S.things} we compare and press “Alert me”.`, action: "Find a product", href: S.browse ?? "/" },
     { key: "own", done: items.length > 0, title: "Add something you own", body: "Press “I own this” on a product page to start your collection.", action: "Open collection", href: "/collection" },
-    ...(giveawayOpen ? [{ key: "giveaway", done: !!me?.entered, href: "/giveaway", title: "Enter the giveaway", body: `${S.giveaway!.title}: 50 points free.`, action: "Enter free" }] : []),
+    ...(giveawayOpen ? [{ key: "giveaway", done: !!me?.entered, href: "/giveaway", title: "Enter the giveaway", body: `${S.giveaway!.title}: ${startShown()} points free.`, action: "Enter free" }] : []),
     ...(S.discord
       ? [{ key: "discord", done: !!marked.discord, href: S.discord, external: true, title: "Join the deals Discord", body: "Restocks and new lows from every store, the moment we see them.", action: "Join", onClick: () => { markStep("discord"); setMarked(readSteps()); } }]
       : []),
@@ -196,7 +197,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
             icon={<GiftArt />}
             label="Giveaway points"
             value={gw.s === "loading" ? "…" : me?.entered ? (me.points ?? 0).toLocaleString("en-AU") : giveawayOpen ? "Enter free" : "–"}
-            sub={me?.entered ? (me.checkedInToday ? "Checked in today ✓" : "Check in for +5 today") : giveawayOpen ? "50 points to start" : "Next one soon"}
+            sub={me?.entered ? (me.checkedInToday ? "Checked in today ✓" : "Check in for +5 today") : giveawayOpen ? `${startShown()} points to start` : "Next one soon"}
           />
         )}
         <Tile
@@ -225,7 +226,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
               )}
             </div>
             {!me.entered ? (
-              <a href="/giveaway" className="btn-primary min-h-11 w-full px-5 sm:w-auto">Enter free · 50 points</a>
+              <a href="/giveaway" className="btn-primary min-h-11 w-full px-5 sm:w-auto">Enter free · {startShown()} points</a>
             ) : !me.checkedInToday ? (
               <button type="button" disabled={busy} onClick={checkIn} className="btn-primary min-h-11 w-full px-5 sm:w-auto">
                 {busy ? "Checking in…" : "Check in · +5"}
