@@ -24,6 +24,10 @@ import {
   REFERRAL_POINTS,
   STAR_FRIEND_CHECKINS,
   STAR_REFERRAL_POINTS,
+  BONUS_190_FROM,
+  LINK_POINTS,
+  MAX_SHARES,
+  SHARE_POINTS,
 } from "@/lib/giveaway";
 import { GiveawayEnter } from "@/components/giveaway/GiveawayEnter";
 import { GiveawayCountdown } from "@/components/giveaway/GiveawayCountdown";
@@ -48,6 +52,9 @@ const WAYS = [
   { pts: `+${ENTRY_POINTS}`, title: "Enter", text: "Sign in free and press Enter. That's your first 10 tickets." },
   { pts: `+${bonusShown()}`, title: "Free bonus", text: "One tap for every account. Premium members get it automatically." },
   { pts: `+${CHECKIN_POINTS}`, title: "Check in daily", text: "One tap a day while the giveaway is open. It adds up fast." },
+  ...(Date.now() >= Date.parse(BONUS_190_FROM)
+    ? [{ pts: `+${SHARE_POINTS}`, title: "Share it", text: `A public post about the giveaway with a link to it and #giveaway: +${SHARE_POINTS} a platform, up to ${MAX_SHARES}. A nofollow link from your own site or blog: +${LINK_POINTS}.`, tone: "text-orange-400" }]
+    : []),
   { pts: `+${REFERRAL_POINTS}`, title: "Invite friends", text: `Each friend who joins with your link and confirms their email, up to ${MAX_REFERRALS}. ${STAR_REFERRAL_POINTS} for a friend who takes Premium or checks in on ${STAR_FRIEND_CHECKINS} days.` },
   { pts: "+1", title: "Help the community", text: "Each deal you vote hot or cold or flag as gone, and each collector pulse answer, signed in on any of our card sites. Up to 5 a day." },
 ];
@@ -173,6 +180,16 @@ export default function GiveawayPage() {
             can receive the same {bonusShown()} points, free, by pressing &quot;Claim the free bonus&quot; (or by watching a price on RiftCompare).
             Buying anything, by you or a friend you invite, never gives more points than free activity can.
           </li>
+          {Date.now() >= Date.parse(BONUS_190_FROM) && (
+            <li>
+              <strong>Sharing.</strong> An entrant who posts about this giveaway can paste the link to their public post on this page. A post on X,
+              Instagram, TikTok, Threads, Bluesky, YouTube or Facebook that links to the giveaway or names our site and says #giveaway earns {SHARE_POINTS}{" "}
+              points, once a platform, up to {MAX_SHARES}; a post on the entrant&apos;s own blog, site or forum earns {LINK_POINTS} points once if its link to us
+              is marked rel=&quot;nofollow&quot;, &quot;sponsored&quot; or &quot;ugc&quot;. We read each post once when it is pasted. A post we cannot read
+              counts on trust and is checked by hand if it belongs to the winner: a fake, private or deleted post voids the win and the prize is redrawn.
+              Reddit posts, purchases, tagging other people and copied posts earn nothing. Sharing is free, like every other way to earn points.
+            </li>
+          )}
           <li>
             <strong>Who can enter.</strong> Anyone aged 18 or over (or the age of majority where they live, if that is higher), anywhere in the world,
             except where this draw is prohibited or restricted by law, where it is void. Not open to anyone involved in running our sites, or their

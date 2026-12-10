@@ -31,6 +31,10 @@ export const BONUS_POINTS = 190;
 export const DEC_BONUS_POINTS = 40;
 /** When the 190 bonus starts: the moment the December rounds close and the next ones open (15 Dec 2026, 00:00 Sydney). */
 export const BONUS_190_FROM = "2026-12-14T13:00:00Z";
+/** Sharing a post (RiftCompare lib/giveaway.ts, owner 2026-12-10): a social post, up to MAX_SHARES platforms, and a nofollow link from the entrant's own site. */
+export const SHARE_POINTS = 20;
+export const MAX_SHARES = 3;
+export const LINK_POINTS = 50;
 /** The bonus to show in copy today: 40 while the December rounds run, 190 after. */
 export function bonusShown(now: Date = new Date()): number {
   return now.getTime() < Date.parse(BONUS_190_FROM) ? DEC_BONUS_POINTS : BONUS_POINTS;
