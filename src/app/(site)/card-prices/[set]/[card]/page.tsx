@@ -8,7 +8,7 @@ import { AuDirectRow } from "@/components/AuDirectRow";
 import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
 import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayRetailer, tcgplayerAffiliateUrl } from "@/lib/affiliate";
-import { CARDS_HUB, cardImage, cardIndexable, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
+import { CARDS_HUB, cardImage, cardInGoogle, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
 import { FINISH, cardRead, ordinal, times } from "@/lib/card-read";
 import { shortDate } from "@/lib/hub-copy";
 import { breadcrumbJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
@@ -50,7 +50,7 @@ export function generateMetadata({ params }: { params: { set: string; card: stri
     description: describe(set, c),
     path: cardPath(set.slug, c.s),
     image: cardImage(c.id, 1000),
-    noindex: !cardIndexable(c),
+    noindex: !cardInGoogle(c),
   });
 }
 

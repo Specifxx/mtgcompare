@@ -7,7 +7,7 @@ import { routeRaw } from "@/lib/public-data/route";
 import { activeStoreKeys } from "@/lib/hub-data";
 import { detailIndexed, MIN_HUB_PRODUCTS, productInSitemap } from "@/lib/index-tiers";
 import { readPriceHistory } from "@/lib/price-history";
-import { cardIndexable, readSet, readSets } from "@/lib/cards";
+import { cardInGoogle, readSet, readSets } from "@/lib/cards";
 import { cardsSitemap, CARDS_SITEMAP_ID, regionOfSitemapId, SITEMAP_IDS, STATIC_SITEMAP_ID, regionSitemap, sitemapChanges, staticSitemap, type SitemapChanges } from "@/lib/sitemap";
 import { REGION_LIST, type Market } from "@/lib/regions";
 import { thinSections } from "@/lib/section-thin";
@@ -45,7 +45,7 @@ export default async function sitemap({ id }: { id: number }): Promise<MetadataR
     if (n >= CARDS_SITEMAP_ID) {
       const { sets, generatedAt } = readSets();
       const day = generatedAt ? new Date(`${generatedAt.slice(0, 10)}T00:00:00Z`) : null;
-      return cardsSitemap(n, sets, (set) => readSet(set).filter(cardIndexable).map((c) => c.s), day);
+      return cardsSitemap(n, sets, (set) => readSet(set).filter((c) => cardInGoogle(c)).map((c) => c.s), day);
     }
     const r = regionOfSitemapId(n);
     if (!r) return [];
