@@ -760,8 +760,8 @@ export default async function ProductPage({ params }: { params: { region: string
             Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline decoration-line underline-offset-2 hover:text-ink">How we compare</Link>
           </p>
         )}
-        {/* Amazon card-care picks (owner, 2026-12-10: more Amazon clicks; lib/amazon-accessories.ts): US, UK and Canada only, never on a pre-order. */}
-        {p.offers.length > 0 && !pre && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} className="mt-5 max-w-3xl" />}
+        {/* Amazon card-care picks (owner, 2026-12-10: more Amazon clicks; lib/amazon-accessories.ts): US, UK and Canada only, only while a store has it in stock (never on a sold-out page), never on a pre-order. */}
+        {best && !pre && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} className="mt-5 max-w-3xl" />}
         {/* The test kit's t1 (lib/xp.ts, retention): the weekly price drops email under the table, for half of the visitors. */}
         {weeklyBoxLive() && (
           <>
