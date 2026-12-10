@@ -3838,3 +3838,9 @@ searches (penny sleeves, toploaders, Dragon Shield matte sleeves, Vault X binder
 product's price table: the region's tag, `ascsubtag=mtg-<region>-amazon-accessory`, rel sponsored, "Ad", the Associates statement,
 no price. US, UK and Canada only; never in the quick view, a strip, the dock or a pop-up. `tests/amazon-accessories.test.ts`.
 Read placement `amazon-accessory` on 24 Dec; remove it if under 20 clicks a week. DexCompare: CompareEmpire PR 532.
+
+## 2026-12-10: Amazon US searchItems 100 → 400 a day (owner)
+
+The owner picked "MTG 100→400" on 10 Dec. The US Creators API limit is revenue-based since ~8 Dec and has refused nothing,
+while 163 MTG US products waited for an ASIN at 100 a day. Other regions stay at 100. If 429s start, MTG is cut first
+(ops/amazon-rate-limits.md in the project files).

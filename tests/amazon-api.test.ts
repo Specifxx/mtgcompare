@@ -101,3 +101,13 @@ test("a priced Amazon row links Amazon's vended URL unchanged, so the sale count
   assert.equal(amazonVendedUrl("us", "B0199980K4", vended.replace("https:", "http:")), null);
   assert.equal(amazonVendedUrl("us", "B0199980K4", undefined), null);
 });
+
+test("Amazon searchItems budget: US 400 (owner, 2026-12-10), others 100, the env var only lowers it", async () => {
+  const { searchBudget, SEARCH_BUDGET } = await import("../scripts/amazon-asins");
+  assert.equal(SEARCH_BUDGET.us, 400);
+  assert.equal(searchBudget("us", {}), 400);
+  assert.equal(searchBudget("uk" as never, {}), 100);
+  assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "5000" }), 400);
+  assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "50" }), 50);
+  assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "0" }), 0);
+});
