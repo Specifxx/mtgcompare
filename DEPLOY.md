@@ -283,6 +283,7 @@ compact "search" CTA and the in-feed tile report under the strip's own placement
 | `listings-inline` | the in-page ad block (components/InlineAds.tsx): its eBay tiles, below a page's main content, browser-only (owner 2026-11-13, replacing the side rails) |
 | `gutter-ebay` | the gutter columns (owner 2026-11-25): an eBay column in the left side of a 1440px+ window; heavy sites only, so unused on MTG Compare |
 | `gutter-tcg` | the gutter columns: the TCGplayer column in the right side of a 1440px+ window |
+| `phone-tcg-top` | The phone top strip (owner, 2026-12-10): the same sealed picks in a compact row under the header, below 768px, so a phone sees it without scrolling |
 | `phone-tcg` | The phone TCGplayer strip (owner, 2026-12-08): the side rails' sealed picks, most popular first, in the in-page ad spots of a window under 1440px |
 | `listings-dock`, `tcgplayer-strip-dock` | the phone dock (components/AdDock.tsx, owner 2026-11-06): below 1280px, where the rails do not fit, one 64px bar along the foot of the screen with the rails' tiles (one at a time on a phone, eBay and TCGplayer taking turns; both side by side from 640px). Browser only, never on the first screen, never beside another unit, the footer, the buy bar or a dialog, ✕ hides it for the visit |
 | `tcgplayer-hot-nudge` | the Hot 100 buy prompt (components/HotBuyNudge.tsx, lib/hot-nudge.ts, 2026-11-20): a visit that landed on a Hot 100 from reddit.com, 50/50, after 8 s and a scroll, once a visit and 3 a week, ✕ closes it; its one paid link, a TCGplayer search for the week's #1 riser |
