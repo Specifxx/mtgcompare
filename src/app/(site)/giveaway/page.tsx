@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  BONUS_POINTS,
+  bonusShown,
   CHECKIN_POINTS,
   ENTRY_POINTS,
   CLAIM_REMINDER_DAYS,
@@ -20,7 +20,7 @@ import {
   GIVEAWAY_SITE_NAME,
   LEADERBOARD_URL,
   MAX_REFERRALS,
-  PREMIUM_START_POINTS,
+  startShown,
   REFERRAL_POINTS,
   STAR_FRIEND_CHECKINS,
   STAR_REFERRAL_POINTS,
@@ -46,7 +46,7 @@ export function generateMetadata(): Metadata {
 
 const WAYS = [
   { pts: `+${ENTRY_POINTS}`, title: "Enter", text: "Sign in free and press Enter. That's your first 10 tickets." },
-  { pts: `+${BONUS_POINTS}`, title: "Free bonus", text: "One tap for every account. Premium members get it automatically." },
+  { pts: `+${bonusShown()}`, title: "Free bonus", text: "One tap for every account. Premium members get it automatically." },
   { pts: `+${CHECKIN_POINTS}`, title: "Check in daily", text: "One tap a day while the giveaway is open. It adds up fast." },
   { pts: `+${REFERRAL_POINTS}`, title: "Invite friends", text: `Each friend who joins with your link and confirms their email, up to ${MAX_REFERRALS}. ${STAR_REFERRAL_POINTS} for a friend who takes Premium or checks in on ${STAR_FRIEND_CHECKINS} days.` },
   { pts: "+1", title: "Help the community", text: "Each deal you vote hot or cold or flag as gone, and each collector pulse answer, signed in on any of our card sites. Up to 5 a day." },
@@ -113,7 +113,7 @@ export default function GiveawayPage() {
           ))}
         </div>
         <p className="mt-3 text-sm text-muted">
-          Premium members start on {PREMIUM_START_POINTS} points, and every free account can reach exactly the same {PREMIUM_START_POINTS}: paying never
+          Premium members start on {startShown()} points, and every free account can reach exactly the same {startShown()}: paying never
           buys more chances than free.
         </p>
       </section>
@@ -169,8 +169,8 @@ export default function GiveawayPage() {
             .
           </li>
           <li>
-            <strong>No purchase necessary.</strong> Entry is free. Premium members receive a {BONUS_POINTS}-point bonus automatically; every free account
-            can receive the same {BONUS_POINTS} points, free, by pressing &quot;Claim the free bonus&quot; (or by watching a price on RiftCompare).
+            <strong>No purchase necessary.</strong> Entry is free. Premium members receive a {bonusShown()}-point bonus automatically; every free account
+            can receive the same {bonusShown()} points, free, by pressing &quot;Claim the free bonus&quot; (or by watching a price on RiftCompare).
             Buying anything, by you or a friend you invite, never gives more points than free activity can.
           </li>
           <li>
@@ -181,7 +181,7 @@ export default function GiveawayPage() {
           <li>
             <strong>How to enter.</strong> Between now and {G.closesText}, sign in to a free account (Google or an emailed link) with a confirmed email
             address and press &quot;Enter the giveaway&quot; on this page. One account per person. Each account earns {ENTRY_POINTS} points for
-            entering, a {BONUS_POINTS}-point bonus (rule 2), {CHECKIN_POINTS} points for each day it checks in on this page while the giveaway is open
+            entering, a {bonusShown()}-point bonus (rule 2), {CHECKIN_POINTS} points for each day it checks in on this page while the giveaway is open
             (one a day, by Sydney date), and {REFERRAL_POINTS} points for each friend who creates a new account with its invite link during the
             giveaway and confirms their email, up to {MAX_REFERRALS} friends. A friend counts {STAR_REFERRAL_POINTS} points instead of {REFERRAL_POINTS} once they also have Premium or have checked in on {STAR_FRIEND_CHECKINS} days of this giveaway, so a friend&apos;s free activity counts exactly as much as a friend&apos;s purchase. While the giveaway is open, an account signed in on any of our card sites also earns community points: 1 for each deal it votes hot or cold or flags as gone, 1 for each collector pulse answer and 3 for each pull log, each counted once, at most 5 a day (Sydney date). Points made with more than one account by the same person, invites to your
             own or fake accounts, and points made by automated means are void, and we may remove them.

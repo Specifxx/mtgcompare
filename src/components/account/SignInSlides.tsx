@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { startShown } from "@/lib/giveaway";
 import { track } from "@vercel/analytics";
 import { ACCOUNT_SITE as S } from "@/lib/account-site";
 import { trackPremium } from "@/lib/premium-member";
@@ -40,7 +41,7 @@ export function signInSlides(): Slide[] {
       key: "giveaway",
       kicker: `Free giveaway · ${g.closesShort}`,
       title: g.title,
-      body: "Sign in free for 50 points. Add 5 every day you check in and 25 for each friend you invite.",
+      body: `Sign in free for ${startShown()} points. Add 5 every day you check in and 25 for each friend you invite.`,
       cta: "Sign in and enter",
       next: "/giveaway",
       // eslint-disable-next-line @next/next/no-img-element
