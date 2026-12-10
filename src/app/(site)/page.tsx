@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SignInSlides } from "@/components/account/SignInSlides";
 import { RailTilesProvider } from "@/components/RailTiles";
+import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
 import { Icon } from "@/components/Icon";
 import { SoftSideAds } from "@/components/SideAds";
@@ -67,6 +68,8 @@ export default async function Landing() {
   const [initialPicks, tcgTiles] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => [])]);
   return (
     <div className="home-flow">
+      {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
+      <PhoneTopAd region={X_DEFAULT_REGION} tiles={gutterTiles} className="mt-3" />
       <div className="home-new page pt-4">
         <NewCardsStrip />
       </div>

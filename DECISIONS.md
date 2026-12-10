@@ -3819,3 +3819,13 @@ marketplaces (TCGplayer), eBay and Amazon never; no store in stock means no pric
 the old cards, never a broken image. Cost: unchanged in kind. The route is still `force-dynamic`, drawn only when someone shares a
 link, and held a day by the CDN (one photo fetch and one render per shared product per day, no ISR, nothing prerendered);
 the PNG is larger with a photo (~0.3 to 0.6 MB), a few dozen a day at most. `tests/og-photo.test.ts`. A photo the route wanted and could not fetch holds its fallback card one minute (`s-maxage=60`, no SWR), never the day: Reddit freezes the first thumbnail it gets (Fable review). The price label says "Cheapest store price today" so pre-orders read right.
+
+## Phone ads at the top, in the first screen (2026-12-10)
+
+Owner: "Mobile phone ads for our websites must be near the top … not near the bottom … should appear without having to scroll."
+The phone TCGplayer strip of 2026-12-08 sat under each page's content (y 2,100 to 10,000 px at 390px), so phones saw it only after
+scrolling. Below md (768px) it is now a compact 116px row (`components/PhoneTopAd.tsx`, placement `phone-tcg-top`) directly under the
+header on every region page and the landing page: the rails' sealed picks, most popular first, small Ad pill, rel sponsored, its
+height reserved in the server HTML (CLS 0), never fixed, no Amazon. The page's heading still starts in the first screen. The lower
+strip now runs from md to the rails' width only, so a phone sees one TCGplayer block. Placement only, no copy or URL change (Google's
+spam update runs to about 22 Dec). Read with the 22 Dec phone-tcg read: `phone-tcg-top` clicks per 1,000 phone visitors.
