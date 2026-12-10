@@ -7524,6 +7524,17 @@
     ]
   },
   {
+    "key": "grownupkids",
+    "name": "Grown Up Kids",
+    "base": "https://grownupkidsshop.com",
+    "market": "US",
+    "platform": "shopify",
+    "country": "US",
+    "collections": [
+      "trading-cards"
+    ]
+  },
+  {
     "key": "guardiangamingvt",
     "name": "Guardian Cards & Comics",
     "base": "https://guardiangamingvt.com",
