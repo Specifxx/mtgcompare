@@ -12,7 +12,7 @@
 import { useEffect, useState } from "react";
 import { REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
-import { money } from "@/lib/format";
+import { tcgAdConverted, tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { thumb } from "@/lib/images";
 import type { Region } from "@/lib/regions";
 import { OutboundLink } from "./OutboundLink";
@@ -68,20 +68,20 @@ function useWide(): boolean {
 function GutterAdsOn({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) {
   const wide = useWide();
   if (!wide) return null;
-  const us = region === "us";
   const items: Item[] = tiles.slice(0, GUTTER_TILES).map((t) => ({
     key: `t${t.slug}`,
     href: tcgplayerAffiliateUrl(t.url, region, TCG),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,
     title: t.name,
-    price: us ? money(t.priceCents, "US") : `US${money(t.priceCents, "US")}`,
+    price: tcgAdPrice(t.priceCents, region, t.fx),
   }));
   const { left, right } = splitSides(items);
   if (left.length < 1 || right.length < 1) return null;
+  const note = tcgAdConverted(region, tiles[0]?.fx) ? TCG_FX_NOTE : undefined;
   return (
     <>
-      <Rail side="left" items={left} />
-      <Rail side="right" items={right} />
+      <Rail side="left" items={left} note={note} />
+      <Rail side="right" items={right} note={note} />
     </>
   );
 }
@@ -92,10 +92,10 @@ export function SoftGutterAds({ tiles }: { tiles: TcgplayerTile[] }) {
   return <GutterAds key={region} region={region} tiles={tiles} />;
 }
 
-function Rail({ side, items }: { side: "left" | "right"; items: Item[] }) {
+function Rail({ side, items, note }: { side: "left" | "right"; items: Item[]; note?: string }) {
   return (
     <div className={`gutter-ads gutter-ads-${side}`} data-ad="gutter">
-      <p className="gutter-ad-label">Ad</p>
+      <p className="gutter-ad-label" title={note}>Ad</p>
       <ul role="list" className="gutter-list">
         {items.map((t) => (
           <li key={t.key}>

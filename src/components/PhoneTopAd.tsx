@@ -41,7 +41,7 @@ export function PhoneTopAd({ region, tiles = [], className = "" }: { region: Reg
           <span className="ad-pill">Ad</span>
           <span className="min-w-0 flex-1 truncate text-xs font-bold text-ink">
             Popular sealed on TCG<span className="text-[#1f6fe5]">player</span>
-            {region !== "us" && <span className="font-normal text-muted"> · US$</span>}
+            {region !== "us" && <span className="font-normal text-muted"> · ≈ from US$</span>}
           </span>
           <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TOP} className="shrink-0 text-xs font-semibold text-ink underline-offset-2 hover:underline">
             Shop →
