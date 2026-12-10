@@ -237,7 +237,7 @@ export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
 const PHONE: Placement = "phone-tcg";
 /** Hidden where the rails show: the same width as GUTTER_MIN (a literal, so Tailwind's scanner sees the class; tests pin them equal). */
-export const PHONE_TCG_HIDE = "min-[1440px]:hidden";
+export const PHONE_TCG_HIDE = "max-md:hidden min-[1440px]:hidden";
 export const PHONE_TCG_UNTIL = GUTTER_MIN;
 
 /** The strip's tiles: the given sealed tiles in their order (most popular first), up to PHONE_TCG_MAX, placement phone-tcg; none under two. Pure. */
