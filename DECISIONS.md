@@ -3840,3 +3840,9 @@ no price. US, UK and Canada only; never in the quick view, a strip, the dock or 
 Read placement `amazon-accessory` on 24 Dec; remove it if under 20 clicks a week. DexCompare: CompareEmpire PR 532.
 - Review fix, same day: the card showed on a sold-out page too (the table still lists the sold-out rows, so `p.offers.length > 0`
   was true). It now needs an in-stock store offer (`best`), as the entry above says.
+
+## 2026-12-10: Amazon US searchItems 100 → 400 a day (owner)
+
+The owner picked "MTG 100→400" on 10 Dec. The US Creators API limit is revenue-based since ~8 Dec and has refused nothing,
+while 163 MTG US products waited for an ASIN at 100 a day. Other regions stay at 100. If 429s start, MTG is cut first
+(ops/amazon-rate-limits.md in the project files).

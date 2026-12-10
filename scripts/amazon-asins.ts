@@ -5,7 +5,7 @@
 // data/amazon/asins-<region>.json (ASINs may be stored; prices never are) and ride the publish commit; a miss is retried
 // after 30 days. Without credentials it does nothing; a store whose account has no API access yet (403) ends that region
 // quietly and the next still runs. data/amazon/status-<region>.json says what the last run did.
-//   npx tsx scripts/amazon-asins.ts            AMAZON_SEARCH_BUDGET=100 (owner, 2026-11-19: the network's Amazon API allowance is shared, mostly ScentCompare's) a region by default
+//   npx tsx scripts/amazon-asins.ts            searchItems a day: US 400 (owner, 2026-12-10), other regions 100 (owner, 2026-11-19: the allowance is shared); AMAZON_SEARCH_BUDGET can only lower it
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { amazonFor } from "../src/lib/amazon";
@@ -32,6 +32,14 @@ export const amazonQuery = (name: string) => {
   return (MTG_WORD.test(t) ? t : `MTG ${t}`).replace(/\s+/g, " ").trim();
 };
 
+/** searchItems calls a region a day: US 400 (owner, 2026-12-10; 100 from 2026-11-19), others 100. The env var can only lower it. */
+export const SEARCH_BUDGET: Partial<Record<Region, number>> = { us: 400 };
+export const searchBudget = (r: Region, env: Record<string, string | undefined> = process.env) => {
+  const cap = SEARCH_BUDGET[r] ?? 100;
+  const asked = Number(env.AMAZON_SEARCH_BUDGET);
+  return env.AMAZON_SEARCH_BUDGET?.trim() && Number.isFinite(asked) && asked >= 0 ? Math.min(cap, asked) : cap;
+};
+
 async function region(r: Region) {
   const store = amazonFor(r);
   if (!store || !MARKETS[r]) return;
@@ -43,7 +51,7 @@ async function region(r: Region) {
     status({ state: "off" });
     return console.log(`Amazon ASINs ${r}: no AMAZON_CREATORS_* credentials yet, skipped.`);
   }
-  const budget = Math.min(100, Number(process.env.AMAZON_SEARCH_BUDGET || 100));
+  const budget = searchBudget(r);
   const today = new Date().toISOString().slice(0, 10);
   const known: AsinFile = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
   const products = regionProducts(r);
