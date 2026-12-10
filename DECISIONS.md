@@ -3838,3 +3838,5 @@ searches (penny sleeves, toploaders, Dragon Shield matte sleeves, Vault X binder
 product's price table: the region's tag, `ascsubtag=mtg-<region>-amazon-accessory`, rel sponsored, "Ad", the Associates statement,
 no price. US, UK and Canada only; never in the quick view, a strip, the dock or a pop-up. `tests/amazon-accessories.test.ts`.
 Read placement `amazon-accessory` on 24 Dec; remove it if under 20 clicks a week. DexCompare: CompareEmpire PR 532.
+- Review fix, same day: the card showed on a sold-out page too (the table still lists the sold-out rows, so `p.offers.length > 0`
+  was true). It now needs an in-stock store offer (`best`), as the entry above says.

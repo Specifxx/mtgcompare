@@ -47,8 +47,8 @@ test("the block: Ad label, statement, sponsored links, no price; nothing outside
   assert.equal(renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "eu", page: "/eu/p/x" })), "");
 });
 
-test("placed under the price table only, never on a pre-order, never in the quick view or a dock", () => {
+test("placed under the price table only, never on a sold-out page or a pre-order, never in the quick view or a dock", () => {
   const page = src("app/[region]/p/[slug]/page.tsx");
-  assert.match(page, /p\.offers\.length > 0 && !pre && <AmazonAccessories/);
+  assert.match(page, /\{best && !pre && <AmazonAccessories/, "only while a store has it in stock: never on a sold-out page");
   for (const f of ["components/QuickView.tsx", "components/EbayStrip.tsx"]) assert.doesNotMatch(src(f), /AmazonAccessories/);
 });
