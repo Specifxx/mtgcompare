@@ -12,6 +12,7 @@ import { publicRowsBy } from "./public-data/store";
 import { routeRaw } from "./public-data/route";
 import { HOME_DEMAND, rankCards } from "./home-demand";
 import { CLICK_WEIGHT, demandOf, rankItems, type RankFacts } from "./home-rank";
+import { readTcgMarket } from "./tcg-market";
 
 export interface ProductCardData {
   slug: string;
@@ -560,6 +561,17 @@ export interface TcgplayerTile {
   imageUrl: string;
   priceCents: number;
   url: string;
+  /** US$ → each currency (the import's day rates, lib/tcg-market.ts) so the tile can show the visitor's currency (lib/ad-price.ts). */
+  fx?: Record<string, number>;
+}
+
+/** The day's US$ rates for the ad tiles; undefined when the file is missing (the tile then shows US$). */
+function adFx(): Record<string, number> | undefined {
+  try {
+    return readTcgMarket()?.fx;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -594,7 +606,8 @@ export async function tcgplayerTiles(opts: { setCode?: string; exclude?: string;
     perSet.set(r.product.setCode, n + 1);
     picked.push(r);
   }
-  return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url }));
+  const fx = adFx();
+  return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, fx }));
 }
 
 /**
@@ -622,12 +635,13 @@ export async function railTcgplayerTiles(take = 10): Promise<TcgplayerTile[]> {
     const [views, clicks] = demandOf(facts(r), HOME_DEMAND);
     return views + clicks * CLICK_WEIGHT;
   };
+  const fx = adFx();
   return rankItems([...one.values()], facts, HOME_DEMAND, { explore: false })
     .map((r) => ({ r, p: pop(r) }))
     .sort((a, b) => b.p - a.p)
     .map(({ r }) => r)
     .slice(0, take)
-    .map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url }));
+    .map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, fx }));
 }
 
 /** A set's TCGplayer tiles, topped up with the newest sets' so a small set still gets a full strip (no product twice). */

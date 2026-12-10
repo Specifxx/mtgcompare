@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ebayRetailerForHref, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import { formatPrice } from "@/lib/ebay-context";
-import { money } from "@/lib/format";
+import { tcgAdPrice } from "@/lib/ad-price";
 import { thumb } from "@/lib/images";
 import type { Region } from "@/lib/regions";
 import { useListings } from "./EbayStrip";
@@ -77,8 +77,7 @@ function DockAds({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) 
   const boxes = useListings({ region, context: "type:play-booster-boxes", placement, min: 1, eager: true }).state;
   const collectors = useListings({ region, context: "type:collector-booster-boxes", placement, min: 1, eager: true }).state;
   const items = state.status === "ready" ? mergeListings([state, boxes, collectors]) : [];
-  const us = region === "us";
-  const price = (cents: number) => (us ? money(cents, "US") : `US${money(cents, "US")}`);
+  const price = (t: TcgplayerTile) => tcgAdPrice(t.priceCents, region, t.fx);
   const tcgBrand = (
     <span className="font-black tracking-tight text-ink" aria-label="TCGplayer">
       TCG<span className="text-[#1f6fe5]">player</span>
@@ -99,8 +98,8 @@ function DockAds({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) 
     sides.push({
       key: "tcgplayer",
       items: tiles.slice(0, MAX_TILES).map((t) => (
-        <OutboundLink key={t.slug} href={tcgplayerAffiliateUrl(t.url, region, tcgPlacement)} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={tcgPlacement} className={DOCK_LINK} title={`${t.name} · ${price(t.priceCents)}`}>
-          <DockTile img={thumb(t.imageUrl, 100) ?? t.imageUrl} alt={t.name} brand={tcgBrand} title={t.name} price={price(t.priceCents)} cta="View" plate />
+        <OutboundLink key={t.slug} href={tcgplayerAffiliateUrl(t.url, region, tcgPlacement)} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={tcgPlacement} className={DOCK_LINK} title={`${t.name} · ${price(t)}`}>
+          <DockTile img={thumb(t.imageUrl, 100) ?? t.imageUrl} alt={t.name} brand={tcgBrand} title={t.name} price={price(t)} cta="View" plate />
           <span className="sr-only">, on TCGplayer</span>
         </OutboundLink>
       )),
