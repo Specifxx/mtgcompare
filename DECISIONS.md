@@ -3967,3 +3967,10 @@ interstitials) for this test only; those rules stand again when it ends.
   hidden `role=dialog aria-modal=true` and the takeover waited for it. #446 counts only a dialog the visitor can see. #446's
   `[urgent]` build was skipped by the 8-hour floor, so this note ships it with `[owner-now]`: the owner asked for the test to
   start "immediately", and the first release would otherwise sit live doing nothing until tonight's data release.
+
+- Review (same day, separate thread; the owner's big-change rule): live pass on mtgcompare.app at 390, 768 and desktop (opens once a
+  visit, 8 s then 2.5 s; close, Escape and outside locked 5 s; holds while typing and under the quick view; not on /premium; tiles
+  eBay only with campaign 5339155912 and `mtg-<market>-<feed>`; events sent). Three fixes: a page without a region in its path
+  (blog, guides, card prices) used US listings for everyone and now uses the visitor's picked region (`takeoverRegion`); it no
+  longer opens in a background tab (the five seconds ran unseen and counted a `shown`); and the Ad label and close button stay at
+  the top of the panel while the tiles scroll (a phone showed neither way out mid-scroll). No release marker: rides the next one.

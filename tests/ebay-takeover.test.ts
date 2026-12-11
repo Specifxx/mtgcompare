@@ -11,6 +11,7 @@ import {
   takeoverContexts,
   takeoverOn,
   takeoverPathAllowed,
+  takeoverRegion,
   type TakeoverTile,
 } from "../src/lib/ebay-takeover";
 
@@ -66,6 +67,12 @@ test("never on checkout, account or form pages", () => {
   assert.equal(pageKind("/uk/p/x"), "product");
 });
 
+test("the region: the page's own, else the visitor's pick, else the US", () => {
+  assert.equal(takeoverRegion("au", "uk"), "au");
+  assert.equal(takeoverRegion(null, "uk"), "uk", "a blog or card-prices page shows the visitor's own eBay");
+  assert.equal(takeoverRegion(null, null), "us");
+});
+
 test("close times are bucketed", () => {
   assert.equal(closeBucket(5100), "5");
   assert.equal(closeBucket(8000), "6-10");
@@ -76,6 +83,8 @@ test("close times are bucketed", () => {
 test("the component: never while typing, eBay only, same for every visitor (no user-agent check), counted", () => {
   const src = readFileSync("src/components/EbayTakeover.tsx", "utf8");
   assert.match(src, /visitorBusy\(\)/);
+  assert.match(src, /visibilityState !== "visible"/, "never opens in a background tab");
+  assert.match(src, /position: "sticky"/, "the close button stays on screen while the listings scroll");
   assert.doesNotMatch(src, /userAgent|navigator\.webdriver|googlebot/i, "no cloaking");
   assert.doesNotMatch(src, /amazon/i);
   assert.match(src, /rel="sponsored nofollow noopener"/);

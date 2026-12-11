@@ -70,6 +70,14 @@ export function takeoverPathAllowed(path: string): boolean {
   return !NEVER.test(path.split("?")[0]);
 }
 
+/**
+ * Whose eBay the tiles come from: the page's own region, else (a page without one: the blog, guides, card prices) the region the
+ * visitor picked, else the US. Before the 2026-12-11 review every such page showed US listings to everyone.
+ */
+export function takeoverRegion<R extends string>(pathRegion: R | null, saved: R | null): R | "us" {
+  return pathRegion ?? saved ?? "us";
+}
+
 /** The page kind, for the events: product, set, type, home or other. */
 export function pageKind(path: string): "product" | "set" | "type" | "home" | "other" {
   const seg = path.split("?")[0].split("/").filter(Boolean);
