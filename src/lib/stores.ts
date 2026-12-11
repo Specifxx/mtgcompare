@@ -14,7 +14,10 @@ export interface StoreConfig {
   name: string;
   base: string; // https origin, no trailing slash
   market: Market;
-  platform: "shopify" | "woocommerce" | "bigcommerce" | "shopware" | "tcgplayer";
+  platform: "shopify" | "woocommerce" | "bigcommerce" | "shopware" | "googlefeed" | "tcgplayer";
+  // "googlefeed" only: the https URL of the Google Shopping XML feed the shop sent us (lib/google-shopping-feed.ts). Its
+  // collections are ["*"]: the whole feed, read strictly (a title must say Magic). Added by hand, never by the probe.
+  feed?: string;
   // ISO country sent as Shopify's ?country= so a Markets-enabled store prices
   // in its own currency (see shopifyMeta in feeds.ts). The shop's home country
   // from /meta.json; for EU stores it is the store's own eurozone country.

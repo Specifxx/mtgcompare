@@ -8,6 +8,7 @@ import { REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
 import { isPickupOnly, pickupText } from "./pickup-only";
 import { inviteOnlyUrl, inviteText, isInviteOnly } from "./invite-only";
 import { decodeEntities } from "./sealed-title";
+import type { GoogleFeedItem } from "./google-shopping-feed";
 
 export interface FeedVariant {
   // Shopify's variant id (other platforms leave it out): the cart link's key (lib/checkout-link.ts).
@@ -302,4 +303,20 @@ export async function readWooCategory(
     if (data.length < 100) break;
   }
   return { handle: slug, ok: true, products };
+}
+
+// ── Google Shopping feed (lib/google-shopping-feed.ts) ──────────────────────
+
+/** One Google Shopping feed item as a listing. A pre-order counts as buyable (as a Shopify pre-order does); a back-order does not. */
+export function feedItemProduct(i: GoogleFeedItem): FeedProduct {
+  return {
+    id: i.id,
+    title: decodeEntities(i.title),
+    url: i.link,
+    imageUrl: i.imageUrl,
+    variants: [{ priceCents: i.priceCents, available: i.availability === "in_stock" || i.availability === "preorder" }],
+    currency: i.currency,
+    pickupOnly: isPickupOnly(pickupText([i.title, i.productType])),
+    inviteOnly: isInviteOnly(inviteText([i.title, i.productType])) || inviteOnlyUrl(i.link),
+  };
 }
