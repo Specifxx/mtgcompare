@@ -8,14 +8,19 @@
 // only reads the feed honestly:
 //
 // - robots.txt of the FEED's host is obeyed under RFC 9309: the longest matching rule wins, `*` and `$` wildcards count,
-//   Allow wins a tie, every `User-agent: *` group is merged. A missing robots.txt (any 4xx) allows; one we cannot read
-//   (5xx, timeout, network) allows nothing, so the feed is not read that run.
-// - One request for robots.txt and one for the feed. A 401, 403 or 429 is a stop for the run, never retried or worked
-//   around. The feed is read at most once per run, with an honest User-Agent that names the site.
+//   Allow wins a tie. A group that names our own bot (the User-Agent's product token) is the one we obey; with none, every
+//   `User-agent: *` group, merged. A missing robots.txt (404, 410 and the other 4xx) allows; one we cannot read (5xx,
+//   timeout, network) allows nothing, so the feed is not read that run.
+// - One request for robots.txt and one for the feed. A 401, 403 or 429 on either is a stop for the run, never retried or
+//   worked around. The feed is read at most once per run, with an honest User-Agent that names the site.
 // - The feed must state its currency on every price; an item priced in another currency than the market's fails the whole
 //   read (the caller keeps yesterday's rows), as a Shopify store that changed currency does. Prices are never converted.
 // - Only new items (g:condition absent or "new"); a link off the shop's own host is dropped (a feed never sends a buyer
 //   elsewhere); a sale price counts only inside its stated window.
+// - An item's facts are its OWN child elements only: the <g:price> inside <g:shipping> (the delivery charge) or
+//   <g:loyalty_program> (a members' price) is never the product's price. An item the file cuts off is not read.
+// - A shop's files are not trusted to be well formed: every scan here is linear in the file's size (no regular expression
+//   runs over the feed or over a robots.txt rule), and both downloads stop at their size cap.
 
 export type FeedAvailability = "in_stock" | "preorder" | "backorder" | "out_of_stock";
 
@@ -43,6 +48,8 @@ export interface GoogleFeedRead {
 }
 
 const MAX_FEED_BYTES = 25 * 1024 * 1024;
+const MAX_ROBOTS_BYTES = 512 * 1024; // RFC 9309 2.5: at least 500 KiB is parsed; the rest of a longer file is not
+const MAX_DEPTH = 32; // elements nested deeper than this inside one item: not a product feed, the item is not read
 const TIMEOUT_MS = 30_000;
 
 // ── XML helpers (a Google feed is flat: no nested product structure we need) ──────────────────────────────────────────
@@ -61,23 +68,99 @@ export function decodeXml(s: string): string {
     });
 }
 
-/** The text of the first <tag> (with or without the g: prefix) in one item; null when absent or empty. */
-function field(chunk: string, tag: string): string | null {
-  for (const name of [`g:${tag}`, tag]) {
-    const re = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i");
-    const m = re.exec(chunk);
-    if (m) {
-      const v = decodeXml(m[1]).replace(/\s+/g, " ").trim();
-      if (v) return v;
-    }
-  }
-  return null;
+interface RawItem {
+  fields: Map<string, string>; // an item's own child elements: lower-case name (with its g: prefix) → first non-empty text
+  href: string | null; // Atom's <link href="…"/>
 }
 
-/** Atom's <link href="…"/> when the item has no text link. */
-function atomLink(chunk: string): string | null {
-  const m = /<link\b[^>]*\bhref="([^"]+)"/i.exec(chunk);
-  return m ? decodeXml(m[1]).trim() : null;
+function clean(raw: string): string {
+  return decodeXml(raw).replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Every complete <item>/<entry> of the file with its OWN child elements, in one pass over the text (indexOf only, so a
+ * malformed or hostile file costs its length, never more). A nested element's children (g:shipping's g:price) are not the
+ * item's; an item the file ends inside, or one nested past MAX_DEPTH, is not returned.
+ */
+function scanItems(xml: string): RawItem[] {
+  const out: RawItem[] = [];
+  let cur: RawItem | null = null;
+  let stack: string[] = [];
+  let fieldStart = 0;
+  let pos = 0;
+  for (;;) {
+    const lt = xml.indexOf("<", pos);
+    if (lt < 0) break;
+    if (xml.startsWith("<![CDATA[", lt)) {
+      const e = xml.indexOf("]]>", lt + 9);
+      if (e < 0) break;
+      pos = e + 3;
+      continue;
+    }
+    if (xml.startsWith("<!--", lt)) {
+      const e = xml.indexOf("-->", lt + 4);
+      if (e < 0) break;
+      pos = e + 3;
+      continue;
+    }
+    const gt = xml.indexOf(">", lt + 1);
+    if (gt < 0) break;
+    pos = gt + 1;
+    const c = xml[lt + 1];
+    if (c === "?" || c === "!") continue;
+    const closing = c === "/";
+    let n = lt + (closing ? 2 : 1);
+    const nameStart = n;
+    while (n < gt && xml[n] !== "/" && xml.charCodeAt(n) > 32) n++;
+    const name = xml.slice(nameStart, n).toLowerCase();
+    if (!name) continue; // "a < b" in a text, not a tag
+    const isItem = name === "item" || name === "entry";
+    const selfClosing = xml[gt - 1] === "/";
+    if (!cur) {
+      if (!closing && isItem && !selfClosing) {
+        cur = { fields: new Map(), href: null };
+        stack = [];
+      }
+      continue;
+    }
+    if (closing) {
+      const at = stack.lastIndexOf(name);
+      if (at < 0) {
+        if (isItem) {
+          out.push(cur);
+          cur = null;
+        }
+        continue;
+      }
+      if (at === 0 && !cur.fields.has(name)) {
+        const v = clean(xml.slice(fieldStart, lt));
+        if (v) cur.fields.set(name, v);
+      }
+      stack.length = at;
+      continue;
+    }
+    if (stack.length === 0) {
+      fieldStart = gt + 1;
+      if (name === "link" && cur.href == null) {
+        const tag = xml.slice(n, gt);
+        const h = tag.indexOf('href="');
+        const e = h < 0 ? -1 : tag.indexOf('"', h + 6);
+        if (e > 0) cur.href = decodeXml(tag.slice(h + 6, e)).trim() || null;
+      }
+    }
+    if (selfClosing) continue;
+    if (stack.length >= MAX_DEPTH) {
+      cur = null; // read on from the next <item>
+      continue;
+    }
+    stack.push(name);
+  }
+  return out;
+}
+
+/** An item's own <g:tag>, else its plain <tag>; null when absent or empty. */
+function field(item: RawItem, tag: string): string | null {
+  return item.fields.get(`g:${tag}`) ?? item.fields.get(tag) ?? null;
 }
 
 /** "13.99 EUR", "13,99 EUR", "EUR 13.99", "1.299,00 EUR", "1,299.00 USD" → cents and the stated currency; null when no ISO code. */
@@ -86,8 +169,10 @@ export function parseFeedPrice(raw: string | null): { cents: number; currency: s
   const t = raw.trim();
   const code = /\b([A-Z]{3})\b/.exec(t)?.[1];
   if (!code) return null; // the feed spec requires the code; a price without one is never guessed
-  let num = t.replace(/\b[A-Z]{3}\b/, "").replace(/[^\d.,]/g, "");
-  if (!num) return null;
+  // What is left beside the code must be one plain number (a currency sign may lead it): "1e5", "-5", "5 - 10" are not prices.
+  const rest = t.replace(/\b[A-Z]{3}\b/, "").trim();
+  if (!/^[$€£¥]?\s?\d[\d.,' \u00a0]*$/.test(rest) || rest.length > 24) return null;
+  let num = rest.replace(/[^\d.,]/g, "");
   const lastDot = num.lastIndexOf(".");
   const lastComma = num.lastIndexOf(",");
   if (lastComma > lastDot) {
@@ -95,7 +180,10 @@ export function parseFeedPrice(raw: string | null): { cents: number; currency: s
     num = /,\d{1,2}$/.test(num) ? num.replace(/\./g, "").replace(",", ".") : num.replace(/,/g, "");
   } else {
     num = num.replace(/,/g, "");
-    if (/^\d{1,3}(\.\d{3})+$/.test(num)) num = num.replace(/\./g, ""); // "1.299" / "1.299.000" in a European feed: thousands marks
+    // One dot and exactly three digits after it ("1.299", "12.345") is 1,299 in a European feed and 1.299 in a US one: a
+    // thousandfold doubt, so it is no price. Two or more such groups ("1.299.000") can only be thousands marks.
+    if (/^\d{1,3}\.\d{3}$/.test(num)) return null;
+    if (/^\d{1,3}(\.\d{3}){2,}$/.test(num)) num = num.replace(/\./g, "");
   }
   const value = Number(num);
   if (!Number.isFinite(value) || value <= 0) return null;
@@ -134,7 +222,9 @@ export function saleActive(window: string | null, now = new Date()): boolean {
 
 function hostOf(u: string): string | null {
   try {
-    return new URL(u).host.toLowerCase().replace(/^www\./, "");
+    const url = new URL(u);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null; // a buy link is a web page
+    return url.host.toLowerCase().replace(/^www\./, "");
   } catch {
     return null;
   }
@@ -147,17 +237,16 @@ function onHost(link: string, shopHost: string): boolean {
 }
 
 /**
- * Every item of a Google Shopping feed, normalised. Pure (tests/google-shopping-feed.test.ts). `shopBase` is the shop's
+ * Every complete item of a Google Shopping feed, normalised. Pure (tests/google-shopping-feed.test.ts). `shopBase` is the shop's
  * origin: a link off its host is dropped. Items with no usable price or a used/refurbished condition are counted, not kept.
  */
 export function parseGoogleShoppingFeed(xml: string, shopBase: string, now = new Date()): { items: GoogleFeedItem[]; skipped: GoogleFeedRead["skipped"] } {
   const shopHost = hostOf(shopBase) ?? "";
   const skipped = { otherCondition: 0, offHost: 0, noPrice: 0 };
   const items: GoogleFeedItem[] = [];
-  const chunks = xml.split(/<(?:item|entry)(?=[\s>])[^>]*>/i).slice(1).map((c) => c.split(/<\/(?:item|entry)>/i)[0]);
-  for (const chunk of chunks) {
+  for (const chunk of scanItems(xml)) {
     const title = field(chunk, "title");
-    const link = field(chunk, "link") ?? atomLink(chunk);
+    const link = field(chunk, "link") ?? chunk.href;
     if (!title || !link) continue;
     if (!onHost(link, shopHost)) {
       skipped.offHost++;
@@ -202,41 +291,71 @@ export interface RobotsRule {
   pattern: string;
 }
 
-/** The rules of every `User-agent: *` group, merged (RFC 9309 2.2.1). A file with no `*` group has no rules for us. */
-export function parseRobots(text: string): RobotsRule[] {
-  const rules: RobotsRule[] = [];
+/** The product token of a User-Agent ("DexCompareBot" of "DexCompareBot/1.0 (+https://…)"), lower case: our name in a robots.txt. */
+export function robotsToken(userAgent: string): string {
+  return (/^[A-Za-z_-]+/.exec(userAgent.trim())?.[0] ?? "").toLowerCase();
+}
+
+/**
+ * The rules that bind us (RFC 9309 2.2.1): those of every group naming `agent` (our product token), merged; when no group
+ * names it, those of every `User-agent: *` group. A file with neither has no rules for us.
+ */
+export function parseRobots(text: string, agent = "*"): RobotsRule[] {
+  const token = agent.toLowerCase();
+  const own: RobotsRule[] = [];
+  const any: RobotsRule[] = [];
+  let named = false;
   let agents: string[] = [];
   let inRules = false;
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/#.*$/, "").trim();
-    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
-    if (!m) continue;
-    const key = m[1].toLowerCase();
-    const value = m[2].trim();
+  for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n|\r/)) {
+    const hash = raw.indexOf("#");
+    const line = (hash < 0 ? raw : raw.slice(0, hash)).trim();
+    const colon = line.indexOf(":");
+    if (colon < 1) continue;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
     if (key === "user-agent") {
       if (inRules) {
         agents = [];
         inRules = false;
       }
-      agents.push(value.toLowerCase());
+      const a = value.toLowerCase();
+      agents.push(a);
+      if (token !== "*" && a === token) named = true;
       continue;
     }
     if (key !== "allow" && key !== "disallow") continue;
     inRules = true;
-    if (!agents.includes("*") || !value) continue; // an empty Disallow allows everything: no rule
-    rules.push({ allow: key === "allow", pattern: value });
+    if (!value) continue; // an empty Disallow allows everything: no rule
+    const rule = { allow: key === "allow", pattern: value };
+    if (token !== "*" && agents.includes(token)) own.push(rule);
+    if (agents.includes("*")) any.push(rule);
   }
-  return rules;
+  return named ? own : any;
 }
 
-function patternMatches(pattern: string, path: string): boolean {
+/** "%2f" and "%2F" are one octet (RFC 9309 2.2.2). */
+function upperEscapes(s: string): string {
+  return s.replace(/%[0-9a-f]{2}/gi, (m) => m.toUpperCase());
+}
+
+/** Does a robots.txt path pattern (`*` any run of characters, a final `$` the end) match from the start of `path`? Linear: no regular expression. */
+function patternMatches(rawPattern: string, rawPath: string): boolean {
+  const pattern = upperEscapes(rawPattern);
+  const path = upperEscapes(rawPath);
   const anchored = pattern.endsWith("$");
-  const body = anchored ? pattern.slice(0, -1) : pattern;
-  const re = body
-    .split("*")
-    .map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*");
-  return new RegExp(`^${re}${anchored ? "$" : ""}`).test(path);
+  const parts = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+  if (!path.startsWith(parts[0])) return false;
+  let pos = parts[0].length;
+  if (parts.length === 1) return !anchored || pos === path.length;
+  for (let i = 1; i < parts.length - 1; i++) {
+    const at = path.indexOf(parts[i], pos);
+    if (at < 0) return false;
+    pos = at + parts[i].length;
+  }
+  const last = parts[parts.length - 1];
+  if (anchored) return path.length - last.length >= pos && path.endsWith(last);
+  return path.indexOf(last, pos) >= 0;
 }
 
 /** RFC 9309: the most specific (longest) matching rule decides; Allow wins a tie; no matching rule allows. `path` includes the query. */
@@ -257,7 +376,8 @@ export interface FeedFetchOptions {
   now?: Date;
 }
 
-async function fetchText(url: string, o: FeedFetchOptions): Promise<{ status: number; text: string | null }> {
+/** One GET, read as text up to `maxBytes`. Past the cap: null with status 413, or the part read so far when `keepPart` (robots.txt). */
+async function fetchText(url: string, o: FeedFetchOptions, maxBytes: number, keepPart = false): Promise<{ status: number; text: string | null }> {
   try {
     const res = await (o.fetchImpl ?? fetch)(url, {
       headers: { "User-Agent": o.userAgent, Accept: "application/xml, text/xml, application/rss+xml, text/plain;q=0.8, */*;q=0.5" },
@@ -267,9 +387,27 @@ async function fetchText(url: string, o: FeedFetchOptions): Promise<{ status: nu
     });
     if (!res.ok) return { status: res.status, text: null };
     const len = Number(res.headers.get("content-length"));
-    if (Number.isFinite(len) && len > MAX_FEED_BYTES) return { status: 413, text: null };
-    const text = await res.text();
-    return { status: res.status, text: text.length > MAX_FEED_BYTES ? null : text };
+    if (!keepPart && Number.isFinite(len) && len > maxBytes) return { status: 413, text: null };
+    if (!res.body) {
+      const text = await res.text();
+      return text.length <= maxBytes ? { status: res.status, text } : keepPart ? { status: res.status, text: text.slice(0, maxBytes) } : { status: 413, text: null };
+    }
+    // Stream it, so a file with no (or a false) Content-Length still stops at the cap instead of filling memory.
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let text = "";
+    let bytes = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return keepPart ? { status: res.status, text } : { status: 413, text: null };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return { status: res.status, text: text + decoder.decode() };
   } catch {
     return { status: 0, text: null };
   }
@@ -289,12 +427,14 @@ export async function readGoogleShoppingFeed(feedUrl: string, shopBase: string, 
     return { ok: false, items: [], error: `not a feed URL: ${feedUrl}`, skipped: empty() };
   }
   if (url.protocol !== "https:") return { ok: false, items: [], error: "feed is not https", skipped: empty() };
-  const robots = await fetchText(`${url.origin}/robots.txt`, o);
+  const robots = await fetchText(`${url.origin}/robots.txt`, o, MAX_ROBOTS_BYTES, true);
+  // A refusal is a refusal on any path: the shop's server told this client no (or to slow down), so the feed is not asked for.
+  if (robots.status === 401 || robots.status === 403 || robots.status === 429) return { ok: false, items: [], error: `blocked: HTTP ${robots.status} for robots.txt of ${url.host}, stopped for this run`, skipped: empty() };
   if (robots.status === 0 || robots.status >= 500) return { ok: false, items: [], error: `robots.txt of ${url.host} unreadable (${robots.status || "network"}): nothing read`, skipped: empty() };
-  if (robots.text != null && !robotsPathAllowed(parseRobots(robots.text), url.pathname + url.search)) {
+  if (robots.text != null && !robotsPathAllowed(parseRobots(robots.text, robotsToken(o.userAgent)), url.pathname + url.search)) {
     return { ok: false, items: [], error: `robots.txt of ${url.host} disallows ${url.pathname}${url.search}`, skipped: empty() };
   }
-  const feed = await fetchText(url.href, o);
+  const feed = await fetchText(url.href, o, MAX_FEED_BYTES);
   if (feed.status === 401 || feed.status === 403 || feed.status === 429) return { ok: false, items: [], error: `blocked: HTTP ${feed.status} from ${url.host}, stopped for this run`, skipped: empty() };
   if (feed.text == null) return { ok: false, items: [], error: `feed unreadable (${feed.status === 413 ? "over 25 MB" : feed.status || "network"})`, skipped: empty() };
   if (!/<(?:rss|feed)\b/i.test(feed.text)) return { ok: false, items: [], error: "not an RSS or Atom feed (an HTML page or a challenge?)", skipped: empty() };

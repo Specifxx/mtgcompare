@@ -7,6 +7,7 @@ import {
   parseRobots,
   readGoogleShoppingFeed,
   robotsPathAllowed,
+  robotsToken,
   saleActive,
 } from "../src/lib/google-shopping-feed";
 import { feedItemProduct } from "../src/lib/feeds";
@@ -74,7 +75,7 @@ test("price: the stated ISO code is required; comma and dot decimals both read; 
   assert.deepEqual(parseFeedPrice("EUR 13.99"), { cents: 1399, currency: "EUR" });
   assert.deepEqual(parseFeedPrice("1.299,00 EUR"), { cents: 129900, currency: "EUR" });
   assert.deepEqual(parseFeedPrice("1,299.00 USD"), { cents: 129900, currency: "USD" });
-  assert.deepEqual(parseFeedPrice("1.299 EUR"), { cents: 129900, currency: "EUR" });
+  assert.equal(parseFeedPrice("1.299 EUR"), null, "1,299 or 1.299: a thousandfold doubt is no price");
   assert.deepEqual(parseFeedPrice("1,299 AUD"), { cents: 129900, currency: "AUD" });
   assert.equal(parseFeedPrice("24.99"), null);
   assert.equal(parseFeedPrice("0.00 EUR"), null);
@@ -207,4 +208,113 @@ test("read: unreadable robots reads nothing; 403/429 stop; wrong currency, HTML 
   assert.equal(html.ok, false);
   const http = await readGoogleShoppingFeed("http://cdn.bangerpack.com/shopping-en.xml", "https://bangerpack.com", "EUR", { ...UA, fetchImpl: fakeFetch({}) });
   assert.equal(http.ok, false);
+});
+
+// ── Review, 2026-12-11: what a feed nobody vetted can hold ───────────────────
+
+const rss = (items: string) => `<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Shop</title><link>https://s.example</link>${items}</channel></rss>`;
+const one = (inner: string) => parseGoogleShoppingFeed(rss(`<item><g:id>1</g:id><title>Booster Box</title><link>https://s.example/p/1</link>${inner}</item>`), "https://s.example", NOW);
+
+test("parse: the price inside g:shipping or g:loyalty_program is never the product's price", () => {
+  const shipFirst = one(`<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping><g:price>120.00 USD</g:price>`);
+  assert.equal(shipFirst.items[0].priceCents, 12000, "the delivery charge listed first is not the price");
+  const member = one(`<g:loyalty_program><g:program_label>club</g:program_label><g:price>90.00 USD</g:price></g:loyalty_program><g:price>120.00 USD</g:price>`);
+  assert.equal(member.items[0].priceCents, 12000, "a members' price is not the price");
+  const shipOnly = one(`<g:shipping><g:price>4.99 USD</g:price></g:shipping>`);
+  assert.equal(shipOnly.items.length, 0, "an item with only a delivery charge has no price");
+  assert.equal(shipOnly.skipped.noPrice, 1);
+  const html = one(`<description>Great <b>box<br> of cards</description><g:price>120.00 USD</g:price>`);
+  assert.equal(html.items[0].priceCents, 12000, "unbalanced HTML in a description does not hide the fields after it");
+});
+
+test("parse: an item the file cuts off is not read; a hostile file costs its length, no more", () => {
+  const cut = parseGoogleShoppingFeed(rss(`<item><title>A</title><link>https://s.example/a</link><g:price>5.00 USD</g:price></item>`) .replace("</channel></rss>", "") + `<item><title>B</title><link>https://s.example/b</link><g:price>5`, "https://s.example", NOW);
+  assert.deepEqual(cut.items.map((i) => i.title), ["A"], "a price cut mid-number is never read");
+  const t0 = Date.now();
+  parseGoogleShoppingFeed("<rss>" + "<item ".repeat(200_000), "https://s.example", NOW);
+  parseGoogleShoppingFeed("<rss><item>" + "<title ".repeat(200_000), "https://s.example", NOW);
+  parseGoogleShoppingFeed("<rss><item>" + "<a>".repeat(200_000) + "</item>", "https://s.example", NOW);
+  parseGoogleShoppingFeed("<rss><item><title>" + "<![CDATA[".repeat(200_000), "https://s.example", NOW);
+  robotsPathAllowed(parseRobots("User-agent: *\nDisallow: /" + "*a".repeat(60) + "$\n"), "/" + "a".repeat(200) + "b");
+  assert.ok(Date.now() - t0 < 2000, "linear scans only");
+  const deep = parseGoogleShoppingFeed(rss(`<item><title>A</title><link>https://s.example/a</link><g:price>5.00 USD</g:price>${"<x>".repeat(40)}</item><item><title>B</title><link>https://s.example/b</link><g:price>6.00 USD</g:price></item>`), "https://s.example", NOW);
+  assert.deepEqual(deep.items.map((i) => i.title), ["B"], "an item nested absurdly deep is dropped, the next one is read");
+});
+
+test("parse: a buy link is an http(s) page on the shop's host, whatever the feed says", () => {
+  const links = ["https://s.example/ok", "https://www.s.example/ok2", "https://shop.s.example/ok3", "ftp://s.example/x", "javascript:alert(1)//s.example", "https://s.example@evil.example/x", "https://evil.example/?u=s.example", "https://evils.example/x", "https://s.example.evil.example/x", "//s.example/x"];
+  const { items, skipped } = parseGoogleShoppingFeed(rss(links.map((l, i) => `<item><g:id>${i}</g:id><title>T${i}</title><link>${l.replace(/&/g, "&amp;")}</link><g:price>5.00 USD</g:price></item>`).join("")), "https://www.s.example", NOW);
+  assert.deepEqual(items.map((i) => i.link), links.slice(0, 3));
+  assert.equal(skipped.offHost, 7);
+});
+
+test("price: a number that could be a thousand times off, or is not one plain number, is no price", () => {
+  assert.equal(parseFeedPrice("12.345 USD"), null, "12.345 or 12,345: never guessed");
+  assert.equal(parseFeedPrice("0.999 USD"), null);
+  assert.deepEqual(parseFeedPrice("1.299.000 IDR"), { cents: 129900000, currency: "IDR" });
+  assert.deepEqual(parseFeedPrice("$13.99 USD"), { cents: 1399, currency: "USD" });
+  assert.deepEqual(parseFeedPrice("1 299,00 EUR"), { cents: 129900, currency: "EUR" });
+  for (const bad of ["1e5 USD", "-5 USD", "5 - 10 USD", "13.99 USD USD", "13.99 eur", "from 13.99 EUR", "1.5.5 USD"]) assert.equal(parseFeedPrice(bad), null, bad);
+});
+
+test("sale price: never above the regular price, never in another currency, never from a half-stated window", () => {
+  const price = (inner: string) => one(inner).items[0];
+  assert.equal(price(`<g:price>10.00 USD</g:price><g:sale_price>12.00 USD</g:sale_price>`).priceCents, 1000);
+  const mixed = price(`<g:price>10.00 USD</g:price><g:sale_price>5.00 EUR</g:sale_price>`);
+  assert.deepEqual([mixed.priceCents, mixed.currency], [1000, "USD"]);
+  assert.equal(price(`<g:price>10.00 USD</g:price><g:sale_price>8.00 USD</g:sale_price><g:sale_price_effective_date>2026-12-01T00:00Z</g:sale_price_effective_date>`).priceCents, 1000, "a start with no end");
+  assert.equal(price(`<g:price>10.00 USD</g:price><g:sale_price>8.00 USD</g:sale_price><g:sale_price_effective_date>2026-12-24T00:00Z/2026-12-01T00:00Z</g:sale_price_effective_date>`).priceCents, 1000, "a window that ends before it starts");
+  assert.equal(price(`<g:price>10.00 USD</g:price><g:sale_price>8.00 USD</g:sale_price>`).priceCents, 800, "no window: the sale is on");
+});
+
+test("availability: only in stock and preorder are ever buyable", () => {
+  const states = ["in stock", "In Stock", "in_stock", "preorder", "pre-order", "backorder", "limited availability", "", "out of stock", "discontinued"];
+  const { items } = parseGoogleShoppingFeed(rss(states.map((a, i) => `<item><g:id>${i}</g:id><title>T</title><link>https://s.example/${i}</link><g:price>5.00 USD</g:price><g:availability>${a}</g:availability></item>`).join("")), "https://s.example", NOW);
+  assert.deepEqual(items.map(feedItemProduct).map((p) => p.variants[0].available), [true, true, true, true, true, false, false, false, false, false]);
+});
+
+test("robots: a group naming our own bot is the one we obey; percent escapes compare without case", () => {
+  const txt = "User-agent: FeedBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n";
+  assert.equal(robotsToken("FeedBot/1.0 (+https://site.example; hi@site.example)"), "feedbot");
+  assert.equal(robotsPathAllowed(parseRobots(txt, "feedbot"), "/feed.xml"), false, "a shop that names our bot and says no is obeyed");
+  assert.equal(robotsPathAllowed(parseRobots(txt, "otherbot"), "/feed.xml"), true);
+  assert.equal(robotsPathAllowed(parseRobots("User-agent: *\nDisallow: /\n\nUser-agent: feedbot\nDisallow: /private\n", "feedbot"), "/feed.xml"), true, "our own group replaces the * group (RFC 9309 2.2.1)");
+  assert.equal(robotsPathAllowed(parseRobots("﻿USER-AGENT: *\r\nCrawl-delay: 5\r\nDISALLOW: /feed # ours\r\n"), "/feed.xml"), false, "BOM, CRLF, case, comments and other keys");
+  assert.equal(robotsPathAllowed(parseRobots("User-agent: *\nDisallow: /a%2fb\n"), "/a%2Fb/feed.xml"), false);
+});
+
+test("read: a robots.txt that refuses us (401/403/429) stops the run before the feed is asked for; our own group is obeyed", async () => {
+  const url = "https://cdn.s.example/feed.xml";
+  const body = rss(`<item><title>A</title><link>https://s.example/a</link><g:price>5.00 USD</g:price></item>`);
+  for (const status of [401, 403, 429]) {
+    const seen: string[] = [];
+    const r = await readGoogleShoppingFeed(url, "https://s.example", "USD", { userAgent: "FeedBot/1.0", now: NOW, fetchImpl: fakeFetch({ "https://cdn.s.example/robots.txt": { status }, [url]: { status: 200, body } }, seen) });
+    assert.equal(r.ok, false);
+    assert.match(r.error!, /blocked/);
+    assert.deepEqual(seen, ["https://cdn.s.example/robots.txt"], "the feed is never requested");
+  }
+  const named = await readGoogleShoppingFeed(url, "https://s.example", "USD", { userAgent: "FeedBot/1.0", now: NOW, fetchImpl: fakeFetch({ "https://cdn.s.example/robots.txt": { status: 200, body: "User-agent: feedbot\nDisallow: /\n" }, [url]: { status: 200, body } }) });
+  assert.equal(named.ok, false);
+  assert.match(named.error!, /disallows/);
+  const gone = await readGoogleShoppingFeed(url, "https://s.example", "USD", { userAgent: "FeedBot/1.0", now: NOW, fetchImpl: fakeFetch({ "https://cdn.s.example/robots.txt": { status: 410 }, [url]: { status: 200, body } }) });
+  assert.equal(gone.ok, true, "a robots.txt that is gone allows");
+});
+
+test("read: one item in another currency fails the whole read; a feed past the size cap is not parsed", async () => {
+  const url = "https://cdn.s.example/feed.xml";
+  const mixed = rss(`<item><title>A</title><link>https://s.example/a</link><g:price>5.00 USD</g:price></item><item><title>B</title><link>https://s.example/b</link><g:price>5.00 EUR</g:price></item>`);
+  const r = await readGoogleShoppingFeed(url, "https://s.example", "USD", { userAgent: "FeedBot/1.0", now: NOW, fetchImpl: fakeFetch({ [url]: { status: 200, body: mixed } }) });
+  assert.equal(r.ok, false);
+  assert.equal(r.items.length, 0);
+  // 26 MB with no Content-Length: the download stops at the cap.
+  const chunk = new TextEncoder().encode("x".repeat(1024 * 1024));
+  let sent = 0;
+  const endless = (async (input: string | URL | Request) => {
+    if (String(input).endsWith("/robots.txt")) return new Response("", { status: 404 });
+    return new Response(new ReadableStream({ pull(c) { sent++ < 40 ? c.enqueue(chunk) : c.close(); } }), { status: 200 });
+  }) as typeof fetch;
+  const big = await readGoogleShoppingFeed(url, "https://s.example", "USD", { userAgent: "FeedBot/1.0", now: NOW, fetchImpl: endless });
+  assert.equal(big.ok, false);
+  assert.match(big.error!, /over 25 MB/);
+  assert.ok(sent < 30, "stopped reading at the cap");
 });
