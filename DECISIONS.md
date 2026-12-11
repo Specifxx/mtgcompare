@@ -3927,3 +3927,10 @@ member whose Premium is a pass (`source: "pass"`) sees "Your Premium pass", the 
 (there is nothing to bill), and can add time; a cached membership stops the minute its end passes (`stillActive`). The plan
 notes no longer say "after your 14 free days": checkout has charged at once since 3 Dec. The funnel event keeps its name
 `premium_trial_click` so the reads stay comparable.
+
+## 2026-12-11: A pass holder can subscribe from the member card, and a repeat purchase shows its new end
+
+Review of the one-off passes (same day). The shared Premium service always let a pass holder subscribe, but the member card had
+no button for it: it now offers "Subscribe for US$4.99 a month or US$39.99 a year" under "Add more time". After paying while
+already Premium (more pass time, or a plan), the page reloaded at once on the cached end and could show the old one for up to an
+hour; it now waits for the new end or source. A cache written before the `source` field is asked again, as the comment said.

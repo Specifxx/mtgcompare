@@ -53,7 +53,7 @@ export function readStored(): StoredPremium | null {
   try {
     const v = JSON.parse(localStorage.getItem(PREMIUM_STORE_KEY) || "null") as Partial<StoredPremium> | null;
     if (!v || typeof v.t !== "string" || !v.t) return null;
-    return { t: v.t, premium: v.premium === true && stillActive(typeof v.until === "string" ? v.until : null), until: typeof v.until === "string" ? v.until : null, source: parseSource(v.source), who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
+    return { t: v.t, premium: v.premium === true && stillActive(typeof v.until === "string" ? v.until : null), until: typeof v.until === "string" ? v.until : null, source: "source" in v ? parseSource(v.source) : undefined, who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
   } catch {
     return null;
   }
