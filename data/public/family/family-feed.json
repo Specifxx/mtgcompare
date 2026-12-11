@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-11T10:52:07.433Z",
+ "generatedAt": "2026-12-11T18:57:32.718Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,13 +212,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes Bundle",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
-   "cents": 3499,
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2999,
    "currency": "USD",
-   "store": "Burbank Sportscards",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6995,
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5995,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -240,29 +240,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Dominaria United Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/dominaria-united-draft-booster-pack",
-   "cents": 499,
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
+   "cents": 3499,
    "currency": "USD",
-   "store": "Collectors Emporium NY",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
-   "refCents": 923,
+   "store": "Burbank Sportscards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6748,
    "refLabel": "median store price",
-   "savingPct": 46
+   "savingPct": 48
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Lorwyn Eclipsed 60-Card Theme Deck - Pirates",
-   "url": "https://mtgcompare.app/us/p/lorwyn-eclipsed-60-card-theme-deck-pirates",
-   "cents": 1495,
+   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
+   "cents": 7399,
    "currency": "USD",
-   "store": "Lazarus Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/656330_in_1000x1000.jpg",
-   "refCents": 2399,
+   "store": "Wulf Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
+   "refCents": 13000,
    "refLabel": "median store price",
-   "savingPct": 38
+   "savingPct": 43
   },
   {
    "kind": "deal",
