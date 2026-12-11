@@ -112,9 +112,9 @@ test("the root layout runs the boot script in <head> and mounts XpRoot; the prod
   assert.match(layout, /__html: XP_BOOT_SCRIPT/);
   assert.match(layout, /<XpRoot \/>/);
   const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
-  for (const id of ["r1", "g1", "t1"]) assert.match(page, new RegExp(`<XpSeen id="${id}" />`));
-  assert.match(page, /<XpShow id="g1" arm="a" inline>/);
-  assert.match(page, /<XpShow id="g1" arm="b" inline>/);
+  for (const id of ["r1", "t1"]) assert.match(page, new RegExp(`<XpSeen id="${id}" />`));
+  // g1 stopped 11 Dec 2026 (arm b lost by 55%): only today's words remain, nothing counted.
+  assert.doesNotMatch(page, /<XpSeen id="g1" \/>|<XpShow id="g1"/);
   const tr = readFileSync(new URL("../src/lib/track.ts", import.meta.url), "utf8");
   assert.match(tr, /"xp",/);
 });
@@ -129,10 +129,12 @@ test("the boot script makes Vercel's event queue before anything else runs, so a
   assert.equal(JSON.stringify(win.vaq), JSON.stringify([["event", { name: "xp" }]]));
 });
 
-test("wave 2: h1 is counted on every product grid and drawn on every in-stock tile; s1 wraps the sold-listings link", () => {
+test("h1 won and shipped (11 Dec 2026): every in-stock tile carries View deals, no test; s1 wraps the sold-listings link", () => {
   const grid = readFileSync(new URL("../src/components/ProductGrid.tsx", import.meta.url), "utf8");
-  assert.equal((grid.match(/<XpSeen id="h1" \/>/g) ?? []).length, 2);
-  assert.match(readFileSync(new URL("../src/components/ProductCard.tsx", import.meta.url), "utf8"), /<XpShow id="h1" arm="b" inline>/);
+  assert.doesNotMatch(grid, /<XpSeen id="h1"/);
+  const card = readFileSync(new URL("../src/components/ProductCard.tsx", import.meta.url), "utf8");
+  assert.match(card, /\{open && <span className="btn-primary mt-2 flex w-full py-1.5">View deals<\/span>\}/);
+  assert.doesNotMatch(card, /XpShow/);
   const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /<XpShow id="s1" arm="on">\s*<EbaySoldLink/);
   assert.match(page, /<XpSeen id="s1" \/>/);
