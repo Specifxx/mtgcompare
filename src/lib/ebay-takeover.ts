@@ -1,0 +1,149 @@
+// THE eBAY TAKEOVER TEST (owner, 2026-12-11: "a crazy intrusive ad for eBay on MTG Compare … very hard to escape … you have to wait
+// 5 seconds to close it … on your mobile phone … on your PC … a bunch of products from eBay … tailored to the user … run this for 2
+// weeks, for every user … see how much revenue we can get from this … deploy it immediately").
+//
+// A deliberate, owner-ordered exception to the standing pop-up rules (one prompt a visit, corner cards only, no interstitials;
+// lib/prompt-slot.ts, components/TcgSalePopup.tsx, DECISIONS.md 2026-12-11) for THIS test only. What still holds:
+//   • never while the visitor is typing (lib/visitor-busy.ts) and never on top of another open dialog;
+//   • eBay only, never Amazon; every tile is eBay's affiliate URL EXACTLY as the daily import stored it (EPN campaign 5339155912,
+//     customid mtg-<market>-<feed>), labelled Ad, rel sponsored; prices are the listings' own, with their age, never converted;
+//   • no new eBay API call: it reads the same CDN-cached /api/ebay/<region>?c=… feeds every strip reads;
+//   • the SAME code for every visitor and every crawler. NO user-agent check, no bot exemption: hiding it from Googlebot would be
+//     cloaking. Known risk, stated to the owner: Google demotes intrusive interstitials on phones, and a core update is rolling
+//     out (Dec 2026), so MTG Compare's Google traffic may fall while this runs. To soften it without breaking the spec, a visit's
+//     FIRST page waits FIRST_PAGE_MS (a search visitor sees the page they came for first), later pages LATER_PAGE_MS.
+//
+// RiftCompare is the control (owner, 2026-12-11: "Rift compare is like the control where we don't do any tests at all"): every MTG
+// visitor gets this, so the read is MTG before/after against Rift over the same days, plus the events below.
+//
+// Pure: no React, no fetch, no storage, so the rules are tested (tests/ebay-takeover.test.ts). DexCompare's TCGplayer twin reuses
+// the shape: TAKEOVER window/switch, takeoverContexts → mergeTiles, CLOSE_LOCK_MS.
+//
+// OFF SWITCHES (any one stops it): TAKEOVER_ON = false here; the Vercel variable NEXT_PUBLIC_EBAY_TAKEOVER=off (takes effect at the
+// next build); or the clock: it ends by itself at TAKEOVER.end (25 Dec 2026 00:00 UTC).
+
+export const TAKEOVER_ON = true;
+export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 25, 0, 0) };
+
+/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. */
+export const CLOSE_LOCK_MS = 5000;
+/** A visit's first page: the page the visitor came for shows first. */
+export const FIRST_PAGE_MS = 8000;
+/** Any later page of the visit, if it has not shown yet. */
+export const LATER_PAGE_MS = 2500;
+/** At most this many tiles (2 columns on a phone, 4 on a desktop). */
+export const MAX_TILES = 8;
+/** Fewer listings than this and it does not open (recorded "empty"). */
+export const MIN_TILES = 4;
+/** At most this many tiles from any one personal feed, so the hot listings always get some of the grid. */
+export const PER_PERSONAL = 3;
+
+export const SHOWN_KEY = "mtg-takeover-shown"; // sessionStorage: once a visit
+export const NEXT_KEY = "mtg-takeover-next"; // sessionStorage: the "came back to another page after seeing it" event was sent
+export const PAGES_KEY = "mtg-takeover-pages"; // sessionStorage: pages seen this visit
+
+export function takeoverOn(now = Date.now(), env: string | undefined = process.env.NEXT_PUBLIC_EBAY_TAKEOVER): boolean {
+  if (!TAKEOVER_ON) return false;
+  if ((env ?? "").trim().toLowerCase() === "off") return false;
+  return now >= TAKEOVER.start && now < TAKEOVER.end;
+}
+
+export const openDelay = (firstPage: boolean) => (firstPage ? FIRST_PAGE_MS : LATER_PAGE_MS);
+
+/** Where a context came from: the page they are on, products they viewed, or the hottest sealed listings. */
+export type TileSource = "page" | "viewed" | "hot";
+export interface TakeoverContext {
+  context: string;
+  source: TileSource;
+}
+
+const SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+const REGION_SEG = /^(?:au|nz|us|sg|uk|ca|eu)$/;
+
+/**
+ * Pages it never opens on: where a visitor is paying us, signing in, or writing to us (Premium checkout, account, cart, the
+ * advertiser and store forms, contact and feedback). Interrupting those costs more than an eBay click earns.
+ */
+const NEVER = /^\/(?:premium|account|cart|advertise|list-your-store|contact|feedback|watches|collection|out|api)(?:\/|$)/;
+export function takeoverPathAllowed(path: string): boolean {
+  return !NEVER.test(path.split("?")[0]);
+}
+
+/** The page kind, for the events: product, set, type, home or other. */
+export function pageKind(path: string): "product" | "set" | "type" | "home" | "other" {
+  const seg = path.split("?")[0].split("/").filter(Boolean);
+  if (seg.length === 0 || (seg.length === 1 && REGION_SEG.test(seg[0]))) return "home";
+  if (seg[1] === "p") return "product";
+  if (seg[1] === "sets") return "set";
+  if (seg[1] === "type") return "type";
+  return "other";
+}
+
+/**
+ * THE ALGORITHM (simple on purpose): what is this visitor into?
+ *   1. the page they are on (a product's own listings, a set's or a product type's sealed listings);
+ *   2. the products they viewed on this site in their region (components/Recent.tsx keeps the slugs in their own browser), newest
+ *      first, up to three;
+ *   3. the region's hottest sealed: the high-end "chase" feed, then generic sealed Magic.
+ * Region comes from the path, so every tile is on their own eBay with local sellers (lib/ebay-context.ts MARKETPLACE_OF_REGION).
+ * Each item context cascades on the server (item → type → sealed), so a product with no listings of its own still answers.
+ */
+export function takeoverContexts(path: string, recent: readonly string[]): TakeoverContext[] {
+  const seg = path.split("?")[0].split("/").filter(Boolean);
+  const out: TakeoverContext[] = [];
+  const add = (context: string, source: TileSource) => {
+    if (!out.some((c) => c.context === context)) out.push({ context, source });
+  };
+  const slug = seg[2] && SLUG.test(seg[2]) ? seg[2] : null;
+  if (slug && seg[1] === "p") add(`item:${slug}`, "page");
+  else if (slug && seg[1] === "sets") add(`set:${slug}`, "page");
+  else if (slug && seg[1] === "type") add(`type:${slug}`, "page");
+  for (const s of recent.filter((x) => SLUG.test(x)).slice(0, 3)) add(`item:${s}`, "viewed");
+  add("chase", "hot");
+  add("sealed", "hot");
+  return out;
+}
+
+export interface TakeoverTile {
+  id: string;
+  href: string;
+  image: string;
+  title: string;
+  /** eBay's price as returned, spelled (never converted). */
+  price: string;
+  cents: number;
+  currency: string;
+  ship: string;
+  source: TileSource;
+  /** When eBay's data was read (ms), for the tile's age line. */
+  fetchedAtMs: number;
+}
+
+/**
+ * The grid, from each context's listings in the order takeoverContexts gave: the personal feeds first (at most PER_PERSONAL
+ * each), then the hot feeds fill the rest, then anything personal left over. One listing appears once.
+ */
+export function mergeTiles(lists: readonly (readonly TakeoverTile[])[], max = MAX_TILES): TakeoverTile[] {
+  const out: TakeoverTile[] = [];
+  const seen = new Set<string>();
+  const push = (t: TakeoverTile) => {
+    if (out.length < max && !seen.has(t.id)) {
+      seen.add(t.id);
+      out.push(t);
+    }
+  };
+  for (const l of lists) if (l[0]?.source !== "hot") l.slice(0, PER_PERSONAL).forEach(push);
+  for (const l of lists) if (l[0]?.source === "hot") l.forEach(push);
+  for (const l of lists) l.forEach(push);
+  return out;
+}
+
+/** Seconds the pop-up was open before it was closed, in buckets the reader can count: 5, 6-10, 11-30, 31+. */
+export function closeBucket(ms: number): string {
+  const s = Math.round(ms / 1000);
+  if (s <= 5) return "5";
+  if (s <= 10) return "6-10";
+  if (s <= 30) return "11-30";
+  return "31+";
+}

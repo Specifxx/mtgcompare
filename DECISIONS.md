@@ -3934,3 +3934,32 @@ Review of the one-off passes (same day). The shared Premium service always let a
 no button for it: it now offers "Subscribe for US$4.99 a month or US$39.99 a year" under "Add more time". After paying while
 already Premium (more pass time, or a plan), the page reloaded at once on the cached end and could show the old one for up to an
 hour; it now waits for the new end or source. A cache written before the `source` field is asked again, as the comment said.
+
+## 2026-12-11: The eBay takeover test, every visitor, 11 to 25 December
+
+Owner (11 Dec): "a crazy intrusive ad for eBay on MTG Compare … very hard to escape … you have to wait 5 seconds to close it …
+on your mobile phone … on your PC … a bunch of products from eBay … tailored to the user … run this for 2 weeks, for every user
+… see how much revenue we can get … deploy it immediately", and "Rift Compare is like the control where we don't do any tests at
+all". A deliberate, time-boxed exception to the pop-up rules of 23 Nov and 3 Dec (one prompt a visit, corner cards only, no
+interstitials) for this test only; those rules stand again when it ends.
+
+- `components/EbayTakeover.tsx`, rules in `lib/ebay-takeover.ts`: a full-screen pop-up with a dark backdrop, once a visit, up to
+  eight live eBay listings. ✕, Escape, a tap outside and "No thanks" do nothing for 5 s (the ✕ counts down). The visit's first
+  page waits 8 s (the page a search visitor came for shows first), later pages 2.5 s. Never while typing, never over another
+  open dialog, never on Premium, account, cart, advertiser, store-listing, contact or feedback pages. It takes the visit's prompt
+  slot, so the other prompts stand down.
+- Tailored, simply: the page's own product, set or type listings, then up to three products the visitor viewed (the
+  Recently viewed slugs in their own browser), then the region's chase and sealed feeds. Personal feeds give at most three tiles
+  each, hot listings fill the rest. Region from the path, so the listings are on their own eBay with local sellers.
+- eBay only, never Amazon. Each tile is eBay's affiliate URL exactly as the daily import stored it (campaign 5339155912, customid
+  `mtg-<market>-<feed>`), labelled Ad, rel sponsored, with eBay's own price and the age of our check. No new eBay API call: it
+  reads the CDN-cached `/api/ebay/<region>` feeds.
+- Not cloaked: no user-agent check, no bot exemption. Googlebot gets exactly what visitors get. KNOWN RISK, told to the owner:
+  Google demotes intrusive interstitials on phones and the December core update is rolling out, so organic traffic may drop.
+- Events: `takeover` {k: shown | empty | close | click | next} (never sampled) and buy_click placement `ebay-takeover`. Read
+  shown, clicks per shown, close time buckets, and `next` per shown (did they carry on browsing). The money read: EPN earnings
+  for customids `mtg-*` 11-25 Dec against 27 Nov-10 Dec, with RiftCompare's `rc-*` over the same days as the control; the harm
+  read: MTG's Vercel bounce rate, pages per visit and Search Console clicks against the two weeks before, Rift alongside. The
+  A/B wave on MTG (8-22 Dec) runs under it in both arms alike.
+- Off: `TAKEOVER_ON = false` in `lib/ebay-takeover.ts`, or the Vercel variable `NEXT_PUBLIC_EBAY_TAKEOVER=off` and a rebuild.
+  It stops by itself on 25 Dec 2026 00:00 UTC.
