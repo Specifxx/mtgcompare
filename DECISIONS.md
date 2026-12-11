@@ -3967,3 +3967,10 @@ interstitials) for this test only; those rules stand again when it ends.
   hidden `role=dialog aria-modal=true` and the takeover waited for it. #446 counts only a dialog the visitor can see. #446's
   `[urgent]` build was skipped by the 8-hour floor, so this note ships it with `[owner-now]`: the owner asked for the test to
   start "immediately", and the first release would otherwise sit live doing nothing until tonight's data release.
+
+## 2026-12-11: The eBay takeover is paused for the Google core update
+
+Owner (11 Dec, an hour after it went live): "for the one or two days of the google core update make sure we get rid of any ads or
+anything that will affect the page ranks of our sites". `TAKEOVER_ON = false` in `lib/ebay-takeover.ts`; the code, events and
+tests stay. To resume once the rollout settles: set it back to true and push `TAKEOVER.end` later by the days it was off, so the
+test still gets its two weeks.
