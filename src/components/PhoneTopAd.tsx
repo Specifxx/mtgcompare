@@ -16,8 +16,10 @@ import type { Region } from "@/lib/regions";
 import { OutboundLink } from "./OutboundLink";
 import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
 import { useRailTiles } from "./RailTiles";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
-export const PHONE_TOP_ON = true;
+/** Off while the core update rolls out (lib/core-quiet.ts); the strip is back below the content on phones meanwhile. */
+export const PHONE_TOP_ON = !CORE_QUIET;
 const TOP: Placement = "phone-tcg-top";
 /** The strip's height on a phone: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;

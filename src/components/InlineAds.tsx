@@ -14,6 +14,7 @@ import { OutboundLink } from "./OutboundLink";
 import { GUTTER_MIN } from "./GutterAds";
 import { useRailTiles } from "./RailTiles";
 import { interleave } from "./AdDock";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
 // The in-page ad banners (owner, 2026-11-14: "separate, big ad banners for TCGplayer and eBay … at the top of a page, directly under the
 // hero", replacing the one small mixed row of tiles of 2026-11-13). TWO banners side by side from md (stacked on a phone), each its own
@@ -236,7 +237,7 @@ export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
 const PHONE: Placement = "phone-tcg";
 /** Hidden where the rails show: the same width as GUTTER_MIN (a literal, so Tailwind's scanner sees the class; tests pin them equal). */
-export const PHONE_TCG_HIDE = "max-md:hidden min-[1440px]:hidden";
+export const PHONE_TCG_HIDE = CORE_QUIET ? "min-[1440px]:hidden" : "max-md:hidden min-[1440px]:hidden";
 export const PHONE_TCG_UNTIL = GUTTER_MIN;
 
 /** The strip's tiles: the given sealed tiles in their order (most popular first), up to PHONE_TCG_MAX, placement phone-tcg; none under two. Pure. */
