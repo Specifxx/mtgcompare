@@ -48,7 +48,7 @@ export default function Methodology() {
         <h2 id="earn">How the site earns</h2>
         <p>
           Some links are affiliate links (eBay Partner Network, TCGplayer through Impact, Amazon Associates), marked &ldquo;Ad&rdquo; or &ldquo;Paid link&rdquo;. If you buy through one we may
-          earn a commission at no extra cost to you. Stores do not pay to be listed or to rank. Full detail: <Link href="/affiliate-disclosure">Affiliate disclosure</Link>.
+          earn a commission at no extra cost to you. Stores do not pay to be listed or to rank. A store we already list can buy the Store spotlight, a box labelled Ad under the price table; it never changes the order of the stores and is never called the cheapest. Full detail: <Link href="/affiliate-disclosure">Affiliate disclosure</Link>.
         </p>
 
         <h2 id="independent">Independence</h2>

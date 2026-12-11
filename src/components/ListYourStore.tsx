@@ -28,6 +28,7 @@ export function ListYourStore({
   showTitle = true,
   children,
   badge,
+  spotlightHref,
 }: {
   /** the site's name, e.g. "Gundam Compare" */
   site: string;
@@ -55,6 +56,8 @@ export function ListYourStore({
   children?: ReactNode;
   /** the site's plain-HTML "compared on" badge (lib/embed.ts storeBadge), offered to stores already listed (2026-11-08) */
   badge?: string;
+  /** where the Store spotlight form is (the site's /advertise#store-spotlight); left out on a site that does not offer it */
+  spotlightHref?: string;
 }) {
   const count = storeCount && storeCount >= 5 ? `${storeCount} stores` : "stores";
   return (
@@ -62,7 +65,7 @@ export function ListYourStore({
       {showTitle ? <h1 style={{ fontSize: "1.9rem", fontWeight: 800, margin: "8px 0 12px" }}>List your store on {site}</h1> : null}
       <p style={p}>
         {site} compares prices for {what} across {count} in {markets}, and sends buyers straight to the store with the best price.
-        Listing is free, there is no contract and no fee, and you never pay to rank: prices are sorted by price only.
+        Listing is free and stays free, there is no contract and no fee, and you never pay to rank: prices are sorted by price only.
       </p>
 
       <h2 style={h2}>What your store gets</h2>
@@ -76,7 +79,8 @@ export function ListYourStore({
       <ul style={ul}>
         <li><strong>A shop we can read.</strong> {platforms} work straight away; most other platforms with a public product feed do too. We read your public product listing once a day, gently, and respect robots.txt.</li>
         <li><strong>{what.charAt(0).toUpperCase() + what.slice(1)} in your own currency,</strong> with clear product titles. A listing we cannot match exactly is left out rather than guessed{pricesRule ? `, and ${pricesRule}` : ""}.</li>
-        <li><strong>An established store.</strong> A business name, contact details and your own shipping and refund policies on your site. Every store is checked before it is listed and every week after: <a href={howHref}>how we pick stores</a>.</li>
+        <li><strong>An established store.</strong> A business name, contact details and your own shipping and refund policies on your site, and a shop that has been trading for at least three months. Every store is checked before it is listed and every week after: <a href={howHref}>how we pick stores</a>. Paying us never skips a check.</li>
+        <li><strong>A link back to us.</strong> Once you are listed, please add a small link to {site} in your footer within 14 days (our badge, or any plain link). We keep listings for the shops that link to us.</li>
         {children}
       </ul>
 
@@ -98,6 +102,27 @@ export function ListYourStore({
         <p style={{ ...p, opacity: 0.8 }}>
           Not a store owner, just know a good shop? <a href={suggestHref}>Suggest a store</a> instead.
         </p>
+      ) : null}
+
+      {/* Free listing, paid Spotlight (owner, 2026-12-11): the listing is never paid for; the one paid extra is the Store
+          spotlight, an Ad-labelled box under the price table that never changes the order of stores. */}
+      {spotlightHref ? (
+        <>
+          <h2 style={h2}>Want to stand out? The Store spotlight</h2>
+          <p style={p}>
+            Once you are listed, you can add a box labelled Ad under the price table, with your shop&apos;s name, one line in your own
+            words and a link to your product, on every product page where you have the item in stock, for shoppers in your market.
+            It runs on all our card price sites together.
+          </p>
+          <ul style={ul}>
+            <li><strong>Your first four weeks are free.</strong> After that it is US$49 per four weeks, paid by card through a link we email you.</li>
+            <li>Nothing renews by itself: stop any time by not paying the next link. Before each paid period we send you how often your box was shown and clicked.</li>
+            <li>It never changes where you rank. Every table stays sorted by price for everyone, and the box is never called the cheapest.</li>
+          </ul>
+          <p style={p}>
+            <a href={spotlightHref}>Apply for the Store spotlight</a>
+          </p>
+        </>
       ) : null}
 
       {/* The badge for stores already listed (competitor scan, 2026-11-08): plain HTML and an ordinary link, no iframe,

@@ -3871,3 +3871,14 @@ search engines read them (so the noindex is seen), and `ix` keeps counting relea
 hub and set price lists keep their rules. This is the recovery kit's first MTG step (TCGEmpire `docs/core-update-playbook.md`), done
 before the rollout. Turn it back on only with the owner, after the update has settled (judge on real numbers, as for
 `INDEX_HOLD_UNTIL`). Tests: `tests/cards.test.ts`.
+
+## 2026-12-11: Free listing, paid Store spotlight on all eight card sites
+
+Owner (card, 11 Dec): stores that ask to be listed are listed free (after the usual checks) and asked for a link back; the one
+paid extra is the Store spotlight, now on all eight card sites together (DexCompare, MTG Compare, OP Compare, RiftCompare,
+TCG Prices, Lorcana, Gundam and Cyberpunk Compare), US$49 per four weeks after four free weeks, same price as before. No
+one-time listing fee: "stores pay to be included" would need its own disclosure and would cut coverage. Paying never skips a
+check, the box is labelled Ad, sits under the price table, never changes the order and is never called the cheapest. The
+List your store page now says so (free listing, three months of trading, a shop we can read, link back within 14 days, the
+Spotlight and its form), and the how-we-make-money copy names the Spotlight. RiftCompare's shared service
+(`lib/sister-ads/spotlight.ts` `SPOTLIGHT_SITES`) holds the list; every site's box is the same `StoreSpotlight.tsx`.

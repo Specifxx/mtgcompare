@@ -9,7 +9,8 @@ import { useEffect, useMemo, useState } from "react";
 // a change of order (the table above stays sorted by price for everyone). Nothing shows and no space is held otherwise.
 // Views and clicks are counted on RiftCompare by beacon (/spotlight/seen, /spotlight/go) for the store's report; the link itself
 // goes straight to the store, never through a redirect, so it never depends on RiftCompare being up.
-// Self-contained and self-styled, so the same file runs on DexCompare, MTG Compare and OP Compare.
+// Self-contained and self-styled, so the same file runs on every site that draws it (Dex, MTG, OP, Rift, TCG Prices, Lorcana,
+// Gundam, Cyberpunk; owner, 2026-12-11).
 
 interface Spot { id: string; store: string; name: string; line: string | null; region: string; startsAt: string; endsAt: string }
 export interface SpotlightRow { url: string; inStock: boolean }
@@ -39,7 +40,16 @@ function isStore(url: string, store: string): boolean {
 }
 
 /** Our domain, as the store sees it in its analytics (utm_source). */
-const DOMAIN: Record<string, string> = { dex: "dexcompare.io", mtg: "mtgcompare.app", op: "opcompare.app" };
+const DOMAIN: Record<string, string> = {
+  dex: "dexcompare.io",
+  mtg: "mtgcompare.app",
+  op: "opcompare.app",
+  rift: "riftcompare.com",
+  tcgprices: "tcgprices.app",
+  lorcana: "lorcanacompare.com",
+  gundam: "gundamcompare.com",
+  cyberpunk: "cyberpunkcompare.com",
+};
 
 /** A link to the store, tagged so the store sees these visits (and their orders) in its own analytics. Never re-tags. */
 function tagged(url: string, site: string, medium = "spotlight"): string {
