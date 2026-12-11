@@ -25,7 +25,9 @@ test("it hands over to the rails at exactly their width, is TCGplayer only, labe
   const { GUTTER_MIN } = await import("../src/components/GutterAds");
   assert.equal(PHONE_TCG_ON, true);
   assert.equal(PHONE_TCG_UNTIL, GUTTER_MIN);
-  assert.equal(PHONE_TCG_HIDE, `max-md:hidden min-[${GUTTER_MIN}px]:hidden`);
+  const { CORE_QUIET } = await import("../src/lib/core-quiet");
+  // Core update quiet mode (2026-12-11): phones get the lower strip back while the top strip is off.
+  assert.equal(PHONE_TCG_HIDE, CORE_QUIET ? `min-[${GUTTER_MIN}px]:hidden` : `max-md:hidden min-[${GUTTER_MIN}px]:hidden`);
   const s = code("src/components/InlineAds.tsx");
   const strip = s.slice(s.indexOf("function PhoneTcgAds"));
   assert.match(strip, /useRailTiles\(\)/, "the rails' own sealed picks");
@@ -43,7 +45,7 @@ test("it hands over to the rails at exactly their width, is TCGplayer only, labe
 
 test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", () => {
   const s = code("src/components/PhoneTopAd.tsx");
-  assert.match(s, /PHONE_TOP_ON = true/);
+  assert.match(s, /PHONE_TOP_ON = !CORE_QUIET;/);
   assert.match(s, /md:hidden/, "phones only; the lower strip takes over from md");
   assert.match(s, /PHONE_TOP_H = 116/);
   assert.match(s, /style=\{\{ height: PHONE_TOP_H \}\}/, "same height before and after it draws (CLS 0)");
