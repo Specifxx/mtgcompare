@@ -42,9 +42,13 @@ export function PremiumPanel() {
       setWelcome(true);
       history.replaceState(null, "", location.pathname);
       // Stripe's webhook lands within seconds; ask again so the page shows the new membership.
+      // A member who was already Premium (a pass holder adding time, or subscribing) waits for the new end to show, so the
+      // page never reloads on the old one while the webhook is still on its way.
+      const before = readStored();
       const again = (n: number) =>
         refreshPremium(true).then((info) => {
-          if (info?.premium) location.reload();
+          const changed = !before?.premium || info?.until !== before.until || info?.source !== before.source;
+          if (info?.premium && (changed || n === 0)) location.reload();
           else if (n > 0) setTimeout(() => again(n - 1), 3000);
         });
       again(5);
@@ -57,23 +61,23 @@ export function PremiumPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.status === "loading"]);
 
-  async function subscribe() {
+  async function subscribe(as: Plan = plan) {
     const cur = readStored();
-    trackPremium("premium_trial_click", { plan, signed_in: !!cur, feature: lockedFrom() });
+    trackPremium("premium_trial_click", { plan: as, signed_in: !!cur, feature: lockedFrom() });
     if (!cur) {
-      location.href = `/account?next=${encodeURIComponent(`/premium?plan=${plan}`)}`;
+      location.href = `/account?next=${encodeURIComponent(`/premium?plan=${as}`)}`;
       return;
     }
     setBusy(true);
     setNote("");
-    const r = await startCheckout(cur.t, plan);
+    const r = await startCheckout(cur.t, as);
     if ("url" in r) {
-      trackPremium("premium_checkout_open", { plan, feature: lockedFrom() });
+      trackPremium("premium_checkout_open", { plan: as, feature: lockedFrom() });
       location.href = r.url;
       return;
     }
     setBusy(false);
-    if (r.signIn) location.href = `/account?next=${encodeURIComponent(`/premium?plan=${plan}`)}`;
+    if (r.signIn) location.href = `/account?next=${encodeURIComponent(`/premium?plan=${as}`)}`;
     else setNote(r.message);
   }
 
@@ -120,6 +124,19 @@ export function PremiumPanel() {
         </div>
         {note && <p className="px-6 pb-4 text-sm text-red-600" aria-live="polite">{note}</p>}
         {v.info.source === "pass" && <PassOffers heading="Add more time" />}
+        {v.info.source === "pass" && (
+          <p className="border-t border-line px-6 py-4 sm:px-8 text-sm text-muted" data-pass-subscribe>
+            Want Premium to keep going?{" "}
+            <button type="button" className="font-semibold underline" disabled={busy} onClick={() => subscribe("monthly")}>
+              Subscribe for {PLANS.monthly.price} a month
+            </button>
+            {" or "}
+            <button type="button" className="font-semibold underline" disabled={busy} onClick={() => subscribe("annual")}>
+              {PLANS.annual.price} a year
+            </button>
+            . Billed from today, cancel any time.
+          </p>
+        )}
       </div>
     );
   }
@@ -155,7 +172,7 @@ export function PremiumPanel() {
             </li>
           ))}
         </ul>
-        <button type="button" onClick={subscribe} disabled={busy || v.status === "loading"} className="btn-primary mt-6 w-full justify-center py-3 text-base">
+        <button type="button" onClick={() => subscribe()} disabled={busy || v.status === "loading"} className="btn-primary mt-6 w-full justify-center py-3 text-base">
           {busy ? "Opening secure checkout…" : "Get Premium"}
         </button>
         <p className="mt-2 text-center text-xs text-muted">Secure checkout by Stripe · cancel any time</p>
