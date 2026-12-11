@@ -75,6 +75,17 @@ async function loadContext(region: Region, c: TakeoverContext): Promise<Takeover
   }
 }
 
+/** Another dialog the visitor can SEE (the quick view, the phone menu). The cart drawer is always in the page, hidden: it does not count. */
+function otherDialogOpen(): boolean {
+  for (const el of document.querySelectorAll<HTMLElement>("dialog[open], [role='dialog'][aria-modal='true']")) {
+    if (el.closest("[data-ebay-takeover]")) continue;
+    const st = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0 && r.width > 0 && r.height > 0) return true;
+  }
+  return false;
+}
+
 export function EbayTakeover() {
   const pathname = usePathname() ?? "/";
   const [tiles, setTiles] = useState<TakeoverTile[]>([]);
@@ -107,7 +118,7 @@ export function EbayTakeover() {
     const tryOpen = async () => {
       if (dead || session(SHOWN_KEY) || !takeoverOn() || !takeoverPathAllowed(window.location.pathname)) return;
       // Never while typing, never over another open dialog (the quick view, the phone menu).
-      if (visitorBusy() || document.querySelector("dialog[open], [role='dialog'][aria-modal='true']")) {
+      if (visitorBusy() || otherDialogOpen()) {
         timer = window.setTimeout(tryOpen, 1500);
         return;
       }
