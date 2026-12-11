@@ -217,7 +217,7 @@ test("Secret Lair drops: by name, foil and non-foil apart, volumes apart, never 
   // "Secret Lair x Final Fantasy", "x Fallout", "x The Hobbit": a drop, not the set.
   assert.equal(identify("Secret Lair Drop: Secret Lair x Fallout: Rad - Traditional Foil Edition", {}) && key("Secret Lair Drop: Secret Lair x Fallout: Rad - Traditional Foil Edition").split("|")[1], "-");
   assert.equal(key("Secret Lair Drop: Secret Lair x The Hobbit: Desolation - Traditional Foil Edition").split("|")[0], "secret-lair");
-  assert.equal(key("Secret Lair Commander Deck: Odds and Ends"), "secret-lair|-|ends-odds");
+  assert.equal(key("Secret Lair Commander Deck: Odds and Ends"), "secret-lair|-|ends-nonfoil-odds");
   // Japanese-language drops are another edition.
   assert.equal(key("Secret Lair Drop Series - Secret Lair x Hatsune Miku: Winter Diva - Japanese"), "REJECT:foreign");
 });
@@ -279,7 +279,7 @@ test("a strict collection needs Magic in the title, or a product word only Magic
   assert.equal(key("MTG Bloomburrow Bundle", true), "blb|bundle");
   assert.equal(key("Bloomburrow - Play Booster Box", true), "blb|play-booster-box");
   assert.equal(key("Bloomburrow Commander Deck - Family Matters", true), "commander-deck|blb|family-matters");
-  assert.equal(key("Secret Lair x Uncharted", true), "secret-lair|-|uncharted");
+  assert.equal(key("Secret Lair x Uncharted", true), "secret-lair|-|nonfoil-uncharted");
 });
 
 test("store notes and filler never change the identity", () => {
@@ -746,4 +746,14 @@ test("Foundations Starter Collection: the spellbook box and the Italian store's 
   assert.equal(key("Foundations Fondamenti Beginner Box ENG/ITA"), "REJECT:foreign");
   assert.equal(key("Foundations: Fondamenti Beginner Box (ENG/IT)"), "REJECT:foreign");
   assert.equal(key("MTG - Foundations \\ Fondamenti - Play Booster Display ENG/ITA"), "REJECT:foreign");
+});
+
+test("Secret Lair drop with no foil word is its non-foil edition (2026-12-11: duplicate Dune pages)", () => {
+  // The same product as the "Non-Foil" title, named by the drop alone (axionnow, gameshack vs bangerpack, tcgplayer).
+  assert.equal(key("Secret Lair x Dune: Balance of Power"), key("Secret Lair x Dune: Balance of Power - Non-Foil Edition"));
+  assert.equal(key("Secret Lair x Dune: The Balance of Power"), key("Secret Lair Drop: Secret Lair x Dune: Balance of Power - Non-Foil Edition"));
+  assert.equal(key("Secret Lair x Dune: Deserts of Arrakis"), key("MTG Secret Lair x Dune: The Deserts of Arrakis (Non-Foil)"));
+  // A foil edition stays its own product.
+  assert.notEqual(key("Secret Lair x Dune: Balance of Power - Foil Edition"), key("Secret Lair x Dune: Balance of Power"));
+  assert.notEqual(key("Secret Lair: Happy Little Gathering Foil Edition"), key("Secret Lair: Happy Little Gathering"));
 });

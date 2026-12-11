@@ -555,9 +555,11 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
   // A Collector's Edition Commander deck (the same 100 cards in foil) is a different product from the deck.
   if (type === "commander-deck" && /\bcollector'?s?\s*edition\b|\bcollectors?\s*ed\b/.test(t)) markers.push("collector");
   if (type === "secret-lair") {
-    // Foil and non-foil editions of a drop are different products. A title naming neither stays apart from both.
-    if (/\bnon\s*-?\s*foil\b|\bregular\s*edition\b|\bnon\s*-?\s*foil\s*edition\b/.test(t)) markers.push("nonfoil");
-    else if (/\b(?:rainbow|traditional|galaxy|etched|textured|step|halo|surge)?\s*foil\b/.test(t)) markers.push("foil");
+    // Foil and non-foil editions of a drop are different products. A title naming only the drop is its non-foil edition: TCGplayer
+    // and the stores list every drop's plain edition as "Non-Foil Edition", and a foil one always says "Foil" (2026-12-11: "The
+    // Balance of Power" and "Balance of Power (Non-Foil)" were two pages of one product, split by this rule).
+    if (/\b(?:rainbow|traditional|galaxy|etched|textured|step|halo|surge)?\s*foil\b/.test(t) && !/\bnon\s*-?\s*foil\b/.test(t)) markers.push("foil");
+    else markers.push("nonfoil");
     t = t.replace(/\b(?:non\s*-?\s*foil|regular|rainbow|traditional|galaxy|etched|textured|halo|surge)\b|\bfoil\b/g, " ");
     t = t.replace(/\bsecret\s*lair\b|\bdrop\s*series\b|\bsuperdrop\b|\bdrops?\b/g, " ");
   }
