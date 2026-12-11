@@ -3184,6 +3184,18 @@
     ]
   },
   {
+    "key": "bangerpack",
+    "name": "Bangerpack",
+    "base": "https://bangerpack.com",
+    "market": "EU",
+    "platform": "googlefeed",
+    "country": "SE",
+    "collections": [
+      "*"
+    ],
+    "feed": "https://cdn.bangerpack.com/shopping-en.xml"
+  },
+  {
     "key": "baruzcard",
     "name": "Baruzcard.it",
     "base": "https://baruzcard.it",
