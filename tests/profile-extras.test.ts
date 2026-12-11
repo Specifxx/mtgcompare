@@ -38,3 +38,9 @@ test("the profile card shrinks the photo here and saves extras to the shared acc
   assert.match(card, /only you ever see it/);
   assert.doesNotMatch(card, /FormData|multipart/);
 });
+
+test("the name sits under the cover from sm up, and a photo the canvas can't export gets our own message", () => {
+  const card = readFileSync("src/components/account/ProfileCard.tsx", "utf8");
+  assert.match(card, /pb-1 sm:mt-11">\s*<h1 id="profile-h"/); // a light cover made the top half of the name unreadable
+  assert.match(card, /catch \{[^}]*That photo couldn't be read/s);
+});

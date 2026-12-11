@@ -52,8 +52,13 @@ async function shrinkPhoto(file: File): Promise<string> {
     ctx.fillRect(0, 0, UPLOAD_PX, UPLOAD_PX);
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, UPLOAD_PX, UPLOAD_PX);
-    const webp = c.toDataURL("image/webp", 0.82);
-    return webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", 0.85);
+    try {
+      const webp = c.toDataURL("image/webp", 0.82);
+      return webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", 0.85);
+    } catch {
+      // A drawing the browser won't let a canvas export (an SVG with embedded content): say so in our words, not the browser's.
+      throw new Error("That photo couldn't be read. Try another one.");
+    }
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -225,7 +230,7 @@ export function ProfileCard({ info, onProfile, editSignal = 0 }: { info: StoredP
   return (
     <section id="profile" className="card scroll-mt-24 overflow-hidden" aria-labelledby="profile-h">
       <div className={`h-20 sm:h-24 ${shownCover ? "" : "signin-panel"}`} style={shownCover ? { background: shownCover } : undefined} />
-      <div className="-mt-9 flex flex-col items-start gap-3 px-5 sm:-mt-10 sm:flex-row sm:items-end sm:gap-4 sm:px-6">
+      <div className="-mt-9 flex flex-col items-start gap-3 px-5 sm:-mt-10 sm:flex-row sm:items-start sm:gap-4 sm:px-6">
         <button
           type="button"
           onClick={() => setEditing(true)}
@@ -235,7 +240,7 @@ export function ProfileCard({ info, onProfile, editSignal = 0 }: { info: StoredP
           <Avatar pick={shownPick} photo={p?.photo} upload={shownUpload} who={p?.handle || info.who} size={80} />
           <span aria-hidden className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-surface bg-brand text-xs text-brand-ink transition group-hover:scale-110">✎</span>
         </button>
-        <div className="w-full min-w-0 flex-1 pb-1">
+        <div className="w-full min-w-0 flex-1 pb-1 sm:mt-11">
           <h1 id="profile-h" className="page-title truncate">{name}</h1>
           <p className="text-sm text-muted">
             {info.who ? info.who : "Signed in"}
@@ -248,7 +253,7 @@ export function ProfileCard({ info, onProfile, editSignal = 0 }: { info: StoredP
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2 pb-1">
+        <div className="flex flex-wrap gap-2 pb-1 sm:mt-12">
           {member ? (
             <span className="profile-premium-pill inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold">★ Premium{untilLine(info.until) ? ` · until ${untilLine(info.until)}` : ""}</span>
           ) : (
