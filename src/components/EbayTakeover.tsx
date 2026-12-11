@@ -7,7 +7,7 @@
 //   every event carries v=2 from version 2 (none = version 1, 11 Dec 05:25-08:15 UTC)
 //   k=shown   {n, mine, page, first, nth}  it opened: tiles, personal tiles, page kind, 1 on the visit's first page, show number
 //   k=empty   {page}                   due but fewer than MIN_TILES listings: not shown
-//   k=close   {t, via, nth}            closed: seconds-open bucket (5 | 6-10 | 11-30 | 31+; v2 cannot close before 8 s), via x | esc | outside | keep
+//   k=close   {t, via, nth}            closed: seconds-open bucket (5 | 6-10 | 11-30 | 31+; v2 cannot close before 8 s, v1 and v3 before 5 s), via x | esc | outside | keep
 //   k=click   {pos, src, cents, cur}   a tile: its place in the grid, where it came from (page | viewed | hot), its eBay price
 //   k=next    {}                       a visitor who saw it went on to another page in the same visit (the harm read)
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.

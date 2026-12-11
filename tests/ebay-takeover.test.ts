@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   CLOSE_LOCK_MS,
+  TAKEOVER_VERSION,
   FIRST_PAGE_MS,
   LATER_PAGE_MS,
   MAX_PER_VISIT,
@@ -32,7 +33,8 @@ test("it runs 11-25 Dec 2026 only, and the Vercel variable switches it off", () 
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 25 Dec");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
-  assert.equal(CLOSE_LOCK_MS, 8000, "v2 (owner, 11 Dec 08:00 UTC): 8 seconds");
+  assert.equal(CLOSE_LOCK_MS, 5000, "v3 (owner, 11 Dec 08:35 UTC): 5 seconds");
+  assert.equal(TAKEOVER_VERSION, 3);
 });
 
 test("the grid is tailored: the page, then products viewed, then the region's hottest sealed", () => {
