@@ -30,12 +30,26 @@ export const TAKEOVER_ON = true;
 export const PAUSED_HOURS = 2;
 export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 25, 0, 0) + PAUSED_HOURS * 3600e3 };
 
-/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. */
-export const CLOSE_LOCK_MS = 5000;
-/** A visit's first page: the page the visitor came for shows first. */
-export const FIRST_PAGE_MS = 8000;
-/** Any later page of the visit, if it has not shown yet. */
-export const LATER_PAGE_MS = 2500;
+// ── VERSION 2, MORE OFTEN AND HARDER TO SKIP (owner, 2026-12-11 08:00 UTC: "Can we make the ads even more intrusive and show up
+// more frequently"). Every event carries v=2 from this release; v absent = version 1 (11 Dec 05:25-08:15 UTC: once a visit, 5 s
+// lock, first page 8 s, later pages 2.5 s). What still holds: it can always be closed once the countdown ends (a real ✕, Escape, a
+// tap outside, "No thanks"), nothing makes a visitor click an ad by accident, no redirects, the back button is left alone, never
+// while typing, never on checkout or form pages, eBay only and tagged, and the core-update off switch above.
+export const TAKEOVER_VERSION = 2;
+/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000. */
+export const CLOSE_LOCK_MS = 8000;
+/** A visit's first page: the page the visitor came for shows first. v1: 8000. */
+export const FIRST_PAGE_MS = 6000;
+/** A later page of the visit that is due. v1: 2500. */
+export const LATER_PAGE_MS = 2000;
+/** It shows again on every PAGE_EVERY-th page view after the last show (v1: once a visit). */
+export const PAGE_EVERY = 2;
+/** A visitor still on the same page this long after closing it sees it again. */
+export const REPEAT_AFTER_MS = 60_000;
+/** Never two shows closer than this, whatever the pages. */
+export const MIN_GAP_MS = 30_000;
+/** A ceiling a visit (one tab session). */
+export const MAX_PER_VISIT = 8;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer listings than this and it does not open (recorded "empty"). */
@@ -43,7 +57,41 @@ export const MIN_TILES = 4;
 /** At most this many tiles from any one personal feed, so the hot listings always get some of the grid. */
 export const PER_PERSONAL = 3;
 
-export const SHOWN_KEY = "mtg-takeover-shown"; // sessionStorage: once a visit
+/** This visit's shows so far (sessionStorage STATE_KEY). page = the visit's page number of the last show; closedAt = ms. */
+export interface TakeoverState {
+  shows: number;
+  lastPage: number;
+  closedAt: number;
+}
+export const EMPTY_STATE: TakeoverState = { shows: 0, lastPage: 0, closedAt: 0 };
+
+export function parseState(raw: string | null): TakeoverState {
+  try {
+    const v = JSON.parse(raw ?? "") as Partial<TakeoverState>;
+    const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? x : 0);
+    return { shows: n(v.shows), lastPage: n(v.lastPage), closedAt: n(v.closedAt) };
+  } catch {
+    return { ...EMPTY_STATE };
+  }
+}
+
+/**
+ * When it next opens on this page (ms from now), or null for not on this page. `page` is the visit's page number (1 = the first).
+ * First show: on the visit's first page it is on. After that: on every PAGE_EVERY-th page after the last show, or on the same page
+ * REPEAT_AFTER_MS after it was closed; never within MIN_GAP_MS of the last close, never more than MAX_PER_VISIT a visit.
+ */
+export function nextOpenIn(s: TakeoverState, page: number, now: number, open = false): number | null {
+  if (open || s.shows >= MAX_PER_VISIT) return null;
+  if (s.shows === 0) return page <= 1 ? FIRST_PAGE_MS : LATER_PAGE_MS;
+  if (!s.closedAt) return null; // still open on another page, or never closed: wait for the close
+  const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
+  if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
+  if (page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
+  return null;
+}
+
+export const STATE_KEY = "mtg-takeover-state"; // sessionStorage: TakeoverState (v2)
+export const SHOWN_KEY = "mtg-takeover-shown"; // sessionStorage: the page of the visit's first show ("-": that page had too few listings)
 export const NEXT_KEY = "mtg-takeover-next"; // sessionStorage: the "came back to another page after seeing it" event was sent
 export const PAGES_KEY = "mtg-takeover-pages"; // sessionStorage: pages seen this visit
 
@@ -53,7 +101,6 @@ export function takeoverOn(now = Date.now(), env: string | undefined = process.e
   return now >= TAKEOVER.start && now < TAKEOVER.end;
 }
 
-export const openDelay = (firstPage: boolean) => (firstPage ? FIRST_PAGE_MS : LATER_PAGE_MS);
 
 /** Where a context came from: the page they are on, products they viewed, or the hottest sealed listings. */
 export type TileSource = "page" | "viewed" | "hot";

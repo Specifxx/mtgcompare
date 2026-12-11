@@ -4,6 +4,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   CLOSE_LOCK_MS,
+  FIRST_PAGE_MS,
+  LATER_PAGE_MS,
+  MAX_PER_VISIT,
+  MIN_GAP_MS,
+  REPEAT_AFTER_MS,
+  nextOpenIn,
+  parseState,
   TAKEOVER,
   TAKEOVER_ON,
   PAUSED_HOURS,
@@ -25,7 +32,7 @@ test("it runs 11-25 Dec 2026 only, and the Vercel variable switches it off", () 
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 25 Dec");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
-  assert.equal(CLOSE_LOCK_MS, 5000);
+  assert.equal(CLOSE_LOCK_MS, 8000, "v2 (owner, 11 Dec 08:00 UTC): 8 seconds");
 });
 
 test("the grid is tailored: the page, then products viewed, then the region's hottest sealed", () => {
@@ -95,4 +102,31 @@ test("the component: never while typing, eBay only, same for every visitor (no u
   assert.match(src, /Ad · eBay/);
   assert.match(readFileSync("src/app/layout.tsx", "utf8"), /<EbayTakeover \/>/);
   assert.match(readFileSync("src/lib/track.ts", "utf8"), /"takeover",/);
+});
+
+test("v2 frequency: first page, then every 2nd page, again after a minute on the same page, capped", () => {
+  const now = 10_000_000;
+  const none = parseState(null);
+  assert.equal(nextOpenIn(none, 1, now), FIRST_PAGE_MS);
+  assert.equal(nextOpenIn(none, 3, now), LATER_PAGE_MS, "a visit whose first pages had no listings");
+  assert.equal(nextOpenIn(none, 1, now, true), null, "never while it is open");
+  const shownOn2 = { shows: 1, lastPage: 2, closedAt: 0 };
+  assert.equal(nextOpenIn(shownOn2, 3, now), null, "not until it was closed");
+  const closed = { shows: 1, lastPage: 2, closedAt: now - 5000 };
+  assert.equal(nextOpenIn(closed, 3, now), null, "the very next page is free");
+  assert.equal(nextOpenIn(closed, 4, now), MIN_GAP_MS - 5000, "two pages on, but not within 30 s of the close");
+  assert.equal(nextOpenIn({ ...closed, closedAt: now - 120_000 }, 4, now), LATER_PAGE_MS);
+  assert.equal(nextOpenIn(closed, 2, now), REPEAT_AFTER_MS - 5000, "same page: again a minute after the close");
+  assert.equal(nextOpenIn({ ...closed, shows: MAX_PER_VISIT }, 10, now), null);
+  assert.deepEqual(parseState("garbage"), { shows: 0, lastPage: 0, closedAt: 0 });
+});
+
+test("v2: the way out is always real once the countdown ends", () => {
+  const src = readFileSync("src/components/EbayTakeover.tsx", "utf8");
+  assert.match(src, /onClick=\{\(\) => close\("x"\)\}/);
+  assert.match(src, /close\("esc"\)/);
+  assert.match(src, /close\("outside"\)/);
+  assert.match(src, /close\("keep"\)/);
+  assert.doesNotMatch(src, /history\.(pushState|replaceState)|popstate|location\.(href|assign|replace)\s*=|window\.open\(/, "no redirects, no back-button trap");
+  assert.match(src, /v: TAKEOVER_VERSION/);
 });
