@@ -659,8 +659,6 @@ export default async function ProductPage({ params }: { params: { region: string
                   }
                 />
               </div>
-              {/* The test kit's g1 (lib/xp.ts): the card's store button words. Counted wherever the top is a store's. */}
-              {!best.marketplace && <XpSeen id="g1" />}
               {/* The test kit's r1: "Also on TCGplayer" (Ad) when the best price is a store that pays nothing (components/TcgAlso.tsx). */}
               {tcgAlso && (
                 <>
@@ -949,12 +947,7 @@ export default async function ProductPage({ params }: { params: { region: string
 }
 
 
-/** The test kit's g1 (lib/xp.ts): today's words for the control, "View deal at <store>" for arm b, both in the HTML. */
+/** The best-price button's words. A/B g1 (lib/xp.ts) tried "View deal at <store>"; it lost by 55% and was stopped 11 Dec 2026. */
 function g1Label(now: string, store: string) {
-  return (
-    <>
-      <XpShow id="g1" arm="a" inline>{`${now} ${store}`}</XpShow>
-      <XpShow id="g1" arm="b" inline>{`View deal at ${store}`}</XpShow>
-    </>
-  );
+  return <>{`${now} ${store}`}</>;
 }

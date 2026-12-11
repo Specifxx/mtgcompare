@@ -40,21 +40,24 @@ export const XP_TESTS: readonly XpTest[] = [
   { id: "r1", arms: ["off", "on"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
   // g1 GROWTH: the best-price card's store button says "View deal at <store>" (b) instead of today's words (a). The quick view's
   //    TCGplayer button test found "View deal" beat "Buy now" by 13% at p 0.005 (ab1 cta, 20 Nov to 3 Dec). Goal: buy clicks per visit.
-  { id: "g1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // g1 STOPPED 11 Dec 2026 (owner, focus plan): arm b lost by 55% (buy 8.1% vs 18.1% here). Everyone gets "a".
+  { id: "g1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-11T05:00:00Z" },
   // t1 RETENTION: the weekly price drops email box on the product page, under the price table (on), against none (off).
   //    Goals: sign-ups per visit, then coming back on a later day (back / first), read 14 days after the end.
   { id: "t1", arms: ["off", "on"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
   // WAVE 2 (owner, 2026-12-07: "a series of more A/B testings"):
   // h1 GROWTH: every in-stock product tile carries a "View deals" button (b) under its price, against today's tile (a). Same action
   //    as tapping the tile (the quick view); the question is whether a visible button gets more people to a store. Goal: buy.
-  { id: "h1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // h1 ENDED 11 Dec 2026 (owner, focus plan): arm b won (buy 17.3% vs 6.5% here, p 0.000); shipped in components/ProductCard.tsx.
+  { id: "h1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-11T05:00:00Z" },
   // s1 REVENUE: the product page's "See recent eBay sales" link (on, shipped 7 Dec) against none (off): does it add paid clicks or only
   //    move people off the price table? Goal: paid clicks per visit, then eBay clicks.
   { id: "s1", arms: ["on", "off"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
   // a1 RETENTION (Owned Audience, cleared by Product & UX 7 Dec): the product page's ONE price alert control, today's words (a) against
   //    "Email me if it drops below <today's lowest -5%>" with that price prefilled (b). Only where the product has a price today.
   //    The after-buy alert card it replaces showed 352 times for 0 alerts. Goal: signup per visit; guard: buy must not fall.
-  { id: "a1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // a1 ENDED 11 Dec 2026 (owner, focus plan): 4 vs 0 sign-ups, too few to read. Everyone gets "a" (today's words).
+  { id: "a1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-11T05:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

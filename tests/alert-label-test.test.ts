@@ -5,12 +5,12 @@ import { XP_TESTS } from "../src/lib/xp";
 import { targetUnder, suggestTarget } from "../src/components/PriceAlertForm";
 
 // The a1 label test (2026-12-07, cleared by Product & UX): one alert control, two wordings, no new prompt.
-test("a1 runs 8-22 Dec with today's words as the control", () => {
+test("a1 ran 8-11 Dec (ended early, too few sign-ups to read) with today's words as the control", () => {
   const t = XP_TESTS.find((x) => x.id === "a1");
   assert.ok(t);
   assert.deepEqual(t!.arms, ["a", "b"]);
   assert.equal(t!.start, "2026-12-08T00:00:00Z");
-  assert.equal(t!.end, "2026-12-22T00:00:00Z");
+  assert.equal(t!.end, "2026-12-11T05:00:00Z");
 });
 
 test("arm b starts 5% under today's price, rounded down to a whole unit", () => {
