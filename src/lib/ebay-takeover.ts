@@ -35,9 +35,11 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // lock, first page 8 s, later pages 2.5 s). What still holds: it can always be closed once the countdown ends (a real ✕, Escape, a
 // tap outside, "No thanks"), nothing makes a visitor click an ad by accident, no redirects, the back button is left alone, never
 // while typing, never on checkout or form pages, eBay only and tagged, and the core-update off switch above.
-export const TAKEOVER_VERSION = 2;
-/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000. */
-export const CLOSE_LOCK_MS = 8000;
+// VERSION 3 (owner, 2026-12-11 08:35 UTC: "Make it a 5 second timer pls"): the close lock goes back to 5 s; everything else of
+// version 2 (frequency, look) stays. Events carry v=3 from this release, so v=2 reads 8 s lock and v=3 reads 5 s lock.
+export const TAKEOVER_VERSION = 3;
+/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
+export const CLOSE_LOCK_MS = 5000;
 /** A visit's first page: the page the visitor came for shows first. v1: 8000. */
 export const FIRST_PAGE_MS = 6000;
 /** A later page of the visit that is due. v1: 2500. */

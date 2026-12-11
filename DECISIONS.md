@@ -4000,3 +4000,10 @@ Owner (11 Dec, 08:00 UTC): "Can we make the ads even more intrusive and show up 
 What still holds: a real ✕, Escape, a tap outside and "No thanks" all close it once the countdown ends; nothing makes a visitor
 click an ad by accident; no redirects; the back button is untouched; never while typing, never on checkout or form pages; eBay
 only, tagged; the core-update off switch and its 4-hourly watch.
+
+## 2026-12-11 — MTG eBay takeover: close lock back to 5 seconds (version 3)
+
+Owner, 08:35 UTC: "Make it a 5 second timer pls". `CLOSE_LOCK_MS` 8000 → 5000; everything else of version 2 (every 2nd page,
+same page again 60 s after a close, 30 s minimum gap, up to 8 a visit, the bolder look) stays. `TAKEOVER_VERSION` 3, so the
+`takeover` events read apart: v absent = v1 (5 s lock, once a visit), v=2 = 8 s lock, v=3 = 5 s lock with v2's frequency.
+Released at once with `[owner-now]` on the owner's word.
