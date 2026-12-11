@@ -25,6 +25,22 @@ export interface StoredPremium {
   until: string | null;
   who: string;
   checkedAt: number;
+  /** Where the Premium comes from (RiftCompare lib/premium-pass.ts): a one-off pass just ends, a lifetime never does. */
+  source?: PremiumSource;
+}
+
+/** "pass" = a one-off Day/Week/Month pass (ends, never renews, no billing to manage); "lifetime" = Founder; else a plan. */
+export type PremiumSource = "pass" | "lifetime" | "subscription" | null;
+
+function parseSource(v: unknown): PremiumSource {
+  return v === "pass" || v === "lifetime" || v === "subscription" ? v : null;
+}
+
+/** A cached "member" stops counting the moment its end passes (a pass ends to the minute), whatever the cache's age. */
+function stillActive(until: string | null): boolean {
+  if (!until) return true;
+  const t = Date.parse(until);
+  return Number.isNaN(t) || t > Date.now();
 }
 
 /** The token in a `#t=<token>` fragment, or null. Tokens are three base64url parts. */
@@ -37,7 +53,7 @@ export function readStored(): StoredPremium | null {
   try {
     const v = JSON.parse(localStorage.getItem(PREMIUM_STORE_KEY) || "null") as Partial<StoredPremium> | null;
     if (!v || typeof v.t !== "string" || !v.t) return null;
-    return { t: v.t, premium: v.premium === true, until: typeof v.until === "string" ? v.until : null, who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
+    return { t: v.t, premium: v.premium === true && stillActive(typeof v.until === "string" ? v.until : null), until: typeof v.until === "string" ? v.until : null, source: parseSource(v.source), who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
   } catch {
     return null;
   }
@@ -52,7 +68,7 @@ export function writeStored(v: StoredPremium | null): void {
   }
 }
 
-export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string } | { kind: "invalid" } | { kind: "error" };
+export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string; source: PremiumSource } | { kind: "invalid" } | { kind: "error" };
 
 /** Ask RiftCompare what this token is worth right now. "invalid" = sign in again; "error" = could not tell (keep what we had). */
 export async function checkToken(token: string): Promise<CheckResult> {
@@ -64,8 +80,8 @@ export async function checkToken(token: string): Promise<CheckResult> {
       credentials: "omit",
     });
     if (r.status === 401) return { kind: "invalid" };
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string };
-    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "" } : { kind: "error" };
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string; source?: unknown };
+    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "", source: parseSource(j.source) } : { kind: "error" };
   } catch {
     return { kind: "error" };
   }
@@ -75,14 +91,16 @@ export async function checkToken(token: string): Promise<CheckResult> {
 export async function refreshPremium(force = false): Promise<StoredPremium | null> {
   const cur = readStored();
   if (!cur) return null;
-  if (!force && Date.now() - cur.checkedAt < PREMIUM_RECHECK_MS) return cur;
+  // Ask again early when a member's end has passed (a pass ran out) or the cache predates the source field.
+  const expired = !!cur.until && !stillActive(cur.until);
+  if (!force && !expired && !(cur.premium && cur.source === undefined) && Date.now() - cur.checkedAt < PREMIUM_RECHECK_MS) return cur;
   const res = await checkToken(cur.t);
   if (res.kind === "invalid") {
     writeStored(null);
     return null;
   }
   if (res.kind === "error") return cur;
-  const next = { t: cur.t, premium: res.premium, until: res.until, who: res.who, checkedAt: Date.now() };
+  const next = { t: cur.t, premium: res.premium, until: res.until, who: res.who, source: res.source, checkedAt: Date.now() };
   writeStored(next);
   return next;
 }

@@ -3,17 +3,13 @@
 import { useEffect, useState } from "react";
 import { PREMIUM_SERVICE, readStored, trackPremium } from "@/lib/premium-member";
 
-// The Premium price ladder test (owner, 2026-11-26; RiftCompare DECISIONS.md "A Week Pass and a Founder Lifetime, as a
-// test on the sister sites' Premium pages"), 7 to 21 Dec 2026. The shared Premium service decides who is offered what
-// (half of signed-in members, never anyone already paying, Founder only for accounts at least 14 days old while seats
-// last) and answers [] to everyone else, so outside the test or for arm A this renders nothing. Two one-off purchases
-// under the subscription card, charged once, never renewed. Prices come from the service's answer, never from here.
-type Pass = { kind: "week" | "founder"; label: string; left: number | null };
-
-const COPY: Record<Pass["kind"], { title: string; line: string; cta: string }> = {
-  week: { title: "Week Pass", line: "Every Premium feature for 7 days. Charged once, never renews.", cta: "Get a Week Pass" },
-  founder: { title: "Founder Lifetime", line: "Premium for good, one payment.", cta: "Become a Founder" },
-};
+// One-off Premium passes (owner, 2026-12-11: "once-off premium access, like one day premium access for like $1 … like gym
+// memberships"; RiftCompare DECISIONS.md "One-off Premium passes for everyone, and no trials anywhere"). A Day, Week or Month
+// pass, charged once, never renewed, nothing to cancel; time is added to the end of what is left. The shared Premium service
+// decides who is offered what (never a subscriber; the Founder Lifetime only in its own test) and sends each pass's title,
+// price and line, so a price changes there only, never here. Signed out, the open passes come from the public list and the
+// button signs in first.
+type Pass = { kind: string; label: string; title: string; line: string; cta: string; left: number | null };
 
 async function call(path: string, body: unknown): Promise<{ status: number; j: Record<string, unknown> }> {
   try {
@@ -29,27 +25,43 @@ async function call(path: string, body: unknown): Promise<{ status: number; j: R
   }
 }
 
-export function PassOffers() {
+function clean(list: unknown): Pass[] {
+  if (!Array.isArray(list)) return [];
+  return (list as Partial<Pass>[])
+    .filter((p) => p && typeof p.kind === "string" && typeof p.label === "string" && typeof p.title === "string")
+    .map((p) => ({ kind: p.kind!, label: p.label!, title: p.title!, line: p.line ?? "", cta: p.cta ?? `Get a ${p.title}`, left: typeof p.left === "number" ? p.left : null }));
+}
+
+export function PassOffers({ heading = "Rather not subscribe? Buy a pass" }: { heading?: string }) {
   const [passes, setPasses] = useState<Pass[]>([]);
-  const [busy, setBusy] = useState<Pass["kind"] | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
 
   useEffect(() => {
     const cur = readStored();
-    if (!cur) return;
-    call("status", { token: cur.t }).then(({ j }) => {
-      const list = Array.isArray(j.passes) ? (j.passes as Pass[]).filter((p) => p && (p.kind === "week" || p.kind === "founder")) : [];
+    setSignedIn(!!cur);
+    const got = cur
+      ? call("status", { token: cur.t }).then(({ j }) => clean(j.passes))
+      : fetch(`${PREMIUM_SERVICE}/api/sister-premium/passes`, { credentials: "omit" })
+          .then((r) => r.json())
+          .then((j: { passes?: unknown }) => clean(j.passes))
+          .catch(() => [] as Pass[]);
+    got.then((list) => {
       setPasses(list);
-      if (list.length) trackPremium("premium_pass_shown", { passes: list.map((p) => p.kind).join(",") });
+      if (list.length) trackPremium("premium_pass_shown", { passes: list.map((p) => p.kind).join(","), signed_in: !!cur });
     });
   }, []);
 
-  async function buy(kind: Pass["kind"]) {
+  async function buy(kind: string) {
     const cur = readStored();
-    if (!cur) return;
+    trackPremium("premium_pass_click", { pass: kind, signed_in: !!cur });
+    if (!cur) {
+      location.href = `/account?next=${encodeURIComponent("/premium#passes")}`;
+      return;
+    }
     setBusy(kind);
     setNote("");
-    trackPremium("premium_pass_click", { pass: kind });
     const { j } = await call("pass", { token: cur.t, pass: kind });
     if (typeof j.url === "string") {
       trackPremium("premium_checkout_open", { plan: `pass-${kind}` });
@@ -62,21 +74,22 @@ export function PassOffers() {
 
   if (!passes.length) return null;
   return (
-    <div className="border-t border-line px-6 py-5 sm:px-8" data-pass-offers>
-      <p className="text-sm font-semibold">Rather not subscribe?</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+    <div id="passes" className="border-t border-line px-6 py-5 sm:px-8" data-pass-offers>
+      <p className="text-sm font-semibold">{heading}</p>
+      <p className="mt-1 text-xs text-muted">Every Premium feature for a set time. Charged once, never renews, nothing to cancel.</p>
+      <div className={`mt-3 grid gap-3 ${passes.length > 3 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
         {passes.map((p) => (
           <div key={p.kind} className="rounded-xl border border-line p-4">
             <p className="flex items-baseline justify-between gap-2">
-              <span className="font-semibold">{COPY[p.kind].title}</span>
+              <span className="font-semibold">{p.title}</span>
               <span className="font-display text-xl font-bold">{p.label}</span>
             </p>
             <p className="mt-1 text-sm text-muted">
-              {COPY[p.kind].line}
+              {p.line}
               {p.kind === "founder" && p.left !== null ? ` ${p.left} of 100 places left.` : ""}
             </p>
             <button type="button" className="btn-ghost mt-3 w-full justify-center" disabled={busy !== null} onClick={() => buy(p.kind)}>
-              {busy === p.kind ? "Opening secure checkout…" : COPY[p.kind].cta}
+              {busy === p.kind ? "Opening secure checkout…" : signedIn ? p.cta : "Sign in to buy"}
             </button>
           </div>
         ))}
@@ -84,4 +97,21 @@ export function PassOffers() {
       {note && <p className="mt-3 text-sm text-red-600" aria-live="polite">{note}</p>}
     </div>
   );
+}
+
+/** "Ends in 5 h 12 min": a pass's time left, updated each minute, so a member always sees exactly when it stops. */
+export function PassTimeLeft({ until }: { until: string | null }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  if (now === null || !until) return null;
+  const left = Date.parse(until) - now;
+  if (!(left > 0)) return <>ended</>;
+  const d = Math.floor(left / 86_400_000);
+  const h = Math.floor((left % 86_400_000) / 3_600_000);
+  const m = Math.floor((left % 3_600_000) / 60_000);
+  return <>ends in {d > 0 ? `${d} d ${h} h` : h > 0 ? `${h} h ${m} min` : `${Math.max(1, m)} min`}</>;
 }
