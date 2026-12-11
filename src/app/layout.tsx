@@ -26,6 +26,7 @@ import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { XpRoot } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { EbayPopArm } from "@/components/EbayPopArm";
+import { EbayTakeover } from "@/components/EbayTakeover";
 import { NavBoost } from "@/components/NavBoost";
 
 // Font display is optional, not swap: both faces are preloaded, so a warm visit renders in them from the first paint, and a slow
@@ -105,6 +106,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <XpRoot />
         {/* The eBay stand-out A/B (lib/ebay-pop.ts, 2026-11-19): sets <html data-ebaypop> in the browser. */}
         <EbayPopArm />
+        {/* The eBay takeover test (owner, 2026-12-11; lib/ebay-takeover.ts): 11-25 Dec, every visitor once a visit, off switches there. */}
+        <EbayTakeover />
       </body>
     </html>
   );
