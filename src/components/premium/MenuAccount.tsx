@@ -4,7 +4,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePremium } from "./usePremium";
 
 // The top of the phone menu (owner, 2026-11-19: sign-in and Premium visible on every site): the account (Sign in, or Account), Premium
-// with its trial for anyone who is not a member, and the theme switch (the header gives its place to Sign in on phones).
+// with Premium for anyone who is not a member, and the theme switch (the header gives its place to Sign in on phones).
 export function MenuAccount({ onNavigate }: { onNavigate: () => void }) {
   const v = usePremium();
   const signedIn = v.status === "member" || v.status === "free";

@@ -5,12 +5,12 @@ import { useEffect, useState } from "react";
 import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, untilLine, writeStored } from "@/lib/premium-member";
 import { usePremium } from "./usePremium";
 import { lockedFrom } from "@/lib/feature-lock";
-import { PassOffers } from "./PassOffers";
+import { PassOffers, PassTimeLeft } from "./PassOffers";
 
 type Plan = "monthly" | "annual";
 const PLANS: Record<Plan, { price: string; per: string; note: string }> = {
-  monthly: { price: "US$4.99", per: "/month", note: "Billed monthly after your 14 free days" },
-  annual: { price: "US$39.99", per: "/year", note: "US$3.33 a month, billed yearly after 14 free days (save 33%)" },
+  monthly: { price: "US$4.99", per: "/month", note: "Billed monthly" },
+  annual: { price: "US$39.99", per: "/year", note: "US$3.33 a month, billed yearly (save 33%)" },
 };
 
 const FEATURES = [
@@ -57,7 +57,7 @@ export function PremiumPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.status === "loading"]);
 
-  async function trial() {
+  async function subscribe() {
     const cur = readStored();
     trackPremium("premium_trial_click", { plan, signed_in: !!cur, feature: lockedFrom() });
     if (!cur) {
@@ -93,18 +93,33 @@ export function PremiumPanel() {
     return (
       <div className="card overflow-hidden">
         <div className="bg-brand-soft px-6 py-4">
-          <p className="font-display text-lg font-bold">{welcome ? "Welcome to Premium!" : "You're a Premium member"}</p>
+          <p className="font-display text-lg font-bold">{welcome ? "Welcome to Premium!" : v.info.source === "pass" ? "Your Premium pass" : "You're a Premium member"}</p>
           <p className="text-sm text-muted">
             {v.info.who ? `Signed in as ${v.info.who}` : "Signed in"}
-            {untilLine(v.info.until) ? ` · current period ends ${untilLine(v.info.until)}` : ""}
+            {v.info.source === "lifetime" ? (
+              " · Founder Lifetime: Premium for good, nothing renews"
+            ) : v.info.source === "pass" ? (
+              <>
+                {" · "}
+                {untilLine(v.info.until) ? `pass ends ${untilLine(v.info.until)}, ` : ""}
+                <PassTimeLeft until={v.info.until} />. It doesn&apos;t renew: nothing to cancel.
+              </>
+            ) : untilLine(v.info.until) ? (
+              ` · current period ends ${untilLine(v.info.until)}`
+            ) : (
+              ""
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-3 p-6">
           <Link href="/watches" className="btn-primary">My watches</Link>
-          <button type="button" className="btn-ghost" disabled={busy} onClick={billing}>Manage billing</button>
+          {v.info.source !== "pass" && v.info.source !== "lifetime" && (
+            <button type="button" className="btn-ghost" disabled={busy} onClick={billing}>Manage billing</button>
+          )}
           <button type="button" className="btn-ghost" onClick={() => { writeStored(null); location.reload(); }}>Sign out</button>
         </div>
         {note && <p className="px-6 pb-4 text-sm text-red-600" aria-live="polite">{note}</p>}
+        {v.info.source === "pass" && <PassOffers heading="Add more time" />}
       </div>
     );
   }
@@ -140,13 +155,13 @@ export function PremiumPanel() {
             </li>
           ))}
         </ul>
-        <button type="button" onClick={trial} disabled={busy || v.status === "loading"} className="btn-primary mt-6 w-full justify-center py-3 text-base">
+        <button type="button" onClick={subscribe} disabled={busy || v.status === "loading"} className="btn-primary mt-6 w-full justify-center py-3 text-base">
           {busy ? "Opening secure checkout…" : "Get Premium"}
         </button>
         <p className="mt-2 text-center text-xs text-muted">Secure checkout by Stripe · cancel any time</p>
         {note && <p className="mt-3 text-sm text-red-600" aria-live="polite">{note}</p>}
       </div>
-      {v.status === "free" && <PassOffers />}
+      {v.status !== "loading" && <PassOffers />}
       <div className="border-t border-line bg-bg px-6 py-3 text-sm">
         {v.status === "free" ? (
           <span className="text-muted">
