@@ -3980,3 +3980,10 @@ test still gets its two weeks.
   (blog, guides, card prices) used US listings for everyone and now uses the visitor's picked region (`takeoverRegion`); it no
   longer opens in a background tab (the five seconds ran unseen and counted a `shown`); and the Ad label and close button stay at
   the top of the panel while the tiles scroll (a phone showed neither way out mid-scroll). No release marker: rides the next one.
+
+## 2026-12-11: The eBay takeover is back on; off only while the core update is actually rolling
+
+Owner (11 Dec, 07:28 UTC): "switch it off only for the core update but why can't U turn it on now". Google's Search Status
+Dashboard showed the December core update pre-announced, not started. `TAKEOVER_ON = true` again; the two hours it was off are
+`PAUSED_HOURS`, added to the end so the test keeps its 14 days. When the dashboard shows the update started, it goes off again at
+once, and back on when the dashboard shows it complete, adding those hours.
