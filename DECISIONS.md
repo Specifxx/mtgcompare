@@ -3871,3 +3871,35 @@ search engines read them (so the noindex is seen), and `ix` keeps counting relea
 hub and set price lists keep their rules. This is the recovery kit's first MTG step (TCGEmpire `docs/core-update-playbook.md`), done
 before the rollout. Turn it back on only with the owner, after the update has settled (judge on real numbers, as for
 `INDEX_HOLD_UNTIL`). Tests: `tests/cards.test.ts`.
+
+## 2026-12-11: Google Shopping feed reader (platform "googlefeed")
+
+Shops whose storefront has no public product JSON (a custom Next.js shop, OpenCart, Squarespace behind a bot wall) keep offering
+the Google Shopping XML feed they already send Google (Bangerpack, PullGold, Card Critter, Mugi; Topaz, Cardarium and Parfumbella
+were asked for one). `src/lib/google-shopping-feed.ts` reads it. It is self-contained (no imports) and byte-identical in
+DexCompare and MTG Compare, so another site copies it as is.
+
+- A store with `platform: "googlefeed"` carries `feed` (the https feed URL) and `collections: ["*"]`: the whole feed, read
+  strictly, so a title must name the game. The title matcher still decides every listing; a feed GTIN is kept, not matched on.
+- robots.txt of the FEED's host is obeyed under RFC 9309 (`*` and `$` wildcards, longest rule wins, Allow wins a tie). A group
+  naming our own bot (the User-Agent's product token) is the one obeyed; with none, every `*` group merged. A missing robots
+  (404, 410, other 4xx) allows; a 5xx or network failure reads nothing that run. The storefront reader (`scrape-http.ts`
+  `robotsAllows`) still matches prefixes only: check wildcard rules by hand when adding a Shopify or Woo store.
+- One robots request and one feed request a run, with an honest User-Agent naming the site and contact address. A 401, 403 or
+  429 on EITHER stops the read for the run, never retried or worked around. An HTML page (a challenge) or a feed over 25 MB
+  fails the read.
+- Every item must state its currency; one item in another currency than the market fails the read (yesterday's rows stay).
+  Prices are never converted. Only `new` items; a link off the shop's own host (or its subdomains) is dropped; a sale price counts
+  only inside its `sale_price_effective_date`. `in stock` and `preorder` are buyable; `backorder` and `out of stock` are not.
+- A feed store is added to `src/data/stores.json` by hand after the usual vetting (a shop under 3 months: ask the owner; never a
+  second storefront of a listed shop). The probe never adds or rewrites one.
+
+**Review the same day (Fable, before the first feed store).** Four things the first version got wrong, each now a test:
+(1) it took the first `<g:price>` anywhere in an item, so a feed that lists `<g:shipping>` (or `<g:loyalty_program>`) before
+the price showed the delivery charge as the product's price; an item's facts are now its OWN child elements only, and an item
+the file cuts off is not read. (2) A robots.txt rule with many `*` hung the import (a backtracking regular expression), and so
+could a malformed feed; every scan is now linear, with no regular expression over the feed or a rule, and both downloads stop
+at their cap while streaming. (3) A robots.txt group naming our bot was ignored and a 401/403/429 for robots.txt was read as
+"no robots"; see above. (4) "1.299 EUR" was read as 1,299: a lone dot with three digits is a thousandfold doubt and is now no
+price, as is anything that is not one plain number ("1e5", "-5"); links must be http(s). Still by design: the feed's redirect
+is followed without a second robots read, and the title matcher alone decides what a listing is.
