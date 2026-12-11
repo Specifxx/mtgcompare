@@ -4007,3 +4007,9 @@ Owner, 08:35 UTC: "Make it a 5 second timer pls". `CLOSE_LOCK_MS` 8000 → 5000;
 same page again 60 s after a close, 30 s minimum gap, up to 8 a visit, the bolder look) stays. `TAKEOVER_VERSION` 3, so the
 `takeover` events read apart: v absent = v1 (5 s lock, once a visit), v=2 = 8 s lock, v=3 = 5 s lock with v2's frequency.
 Released at once with `[owner-now]` on the owner's word.
+
+## 2026-12-11 — MTG eBay takeover test shortened to 5 days
+
+Owner, 09:16 UTC: "Let's make the intrusive ads test 5 days please. I think 2 weeks is too long". `TAKEOVER.end` moves from
+25 Dec to 16 Dec 2026 00:00 UTC, plus `PAUSED_HOURS` (any core-update pause still extends it hour for hour). Released at once
+with `[owner-now]`. The read compares 11-16 Dec with the 5 days before, Rift alongside as the control.

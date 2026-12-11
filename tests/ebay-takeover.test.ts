@@ -1,4 +1,4 @@
-// The eBay takeover test (owner, 2026-12-11; lib/ebay-takeover.ts): every visitor, once a visit, 11-25 Dec, 5-second close lock.
+// The eBay takeover test (owner, 2026-12-11; lib/ebay-takeover.ts): every visitor, once a visit, 11-16 Dec (5 days), 5-second close lock.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,12 +25,12 @@ import {
   type TakeoverTile,
 } from "../src/lib/ebay-takeover";
 
-test("it runs 11-25 Dec 2026 only, and the Vercel variable switches it off", () => {
-  assert.equal(TAKEOVER.end - TAKEOVER.start, 14 * 24 * 3600e3 + PAUSED_HOURS * 3600e3, "14 days plus every hour it was paused");
+test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it off", () => {
+  assert.equal(TAKEOVER.end - TAKEOVER.start, 5 * 24 * 3600e3 + PAUSED_HOURS * 3600e3, "5 days plus every hour it was paused");
   // Paused for the Google core update (owner, 11 Dec): the switch wins over the window.
   assert.equal(takeoverOn(TAKEOVER.start + 1, undefined), TAKEOVER_ON);
   assert.equal(takeoverOn(TAKEOVER.start - 1, undefined), false);
-  assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 25 Dec");
+  assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Dec");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
   assert.equal(CLOSE_LOCK_MS, 5000, "v3 (owner, 11 Dec 08:35 UTC): 5 seconds");
