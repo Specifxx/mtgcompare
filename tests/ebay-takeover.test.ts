@@ -6,6 +6,7 @@ import {
   CLOSE_LOCK_MS,
   TAKEOVER,
   TAKEOVER_ON,
+  PAUSED_HOURS,
   closeBucket,
   mergeTiles,
   pageKind,
@@ -17,7 +18,7 @@ import {
 } from "../src/lib/ebay-takeover";
 
 test("it runs 11-25 Dec 2026 only, and the Vercel variable switches it off", () => {
-  assert.equal(TAKEOVER.end - TAKEOVER.start, 14 * 24 * 3600e3);
+  assert.equal(TAKEOVER.end - TAKEOVER.start, 14 * 24 * 3600e3 + PAUSED_HOURS * 3600e3, "14 days plus every hour it was paused");
   // Paused for the Google core update (owner, 11 Dec): the switch wins over the window.
   assert.equal(takeoverOn(TAKEOVER.start + 1, undefined), TAKEOVER_ON);
   assert.equal(takeoverOn(TAKEOVER.start - 1, undefined), false);

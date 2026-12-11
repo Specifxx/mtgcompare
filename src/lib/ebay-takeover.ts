@@ -22,10 +22,13 @@
 // OFF SWITCHES (any one stops it): TAKEOVER_ON = false here; the Vercel variable NEXT_PUBLIC_EBAY_TAKEOVER=off (takes effect at the
 // next build); or the clock: it ends by itself at TAKEOVER.end (25 Dec 2026 00:00 UTC).
 
-// OFF 11 Dec 2026 ~05:45 UTC (owner: "for the one or two days of the google core update make sure we get rid of any ads or anything that
-// will affect the page ranks"). To bring it back after the rollout: set true, and move TAKEOVER.end later by the days it was off.
-export const TAKEOVER_ON = false;
-export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 25, 0, 0) };
+// CORE UPDATE PAUSES (owner, 11 Dec: off ONLY while Google's core update is actually rolling out, "why can't U turn it on now").
+// Log: off 11 Dec 05:50 UTC to 07:40 UTC (the update was only pre-announced). The end moves later by every hour it is off, so the
+// test keeps its 14 days. When the Search Status Dashboard shows the update STARTED: set false and release at once; when it shows
+// it COMPLETED: set true, add the hours off to PAUSED_HOURS, release.
+export const TAKEOVER_ON = true;
+export const PAUSED_HOURS = 2;
+export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 25, 0, 0) + PAUSED_HOURS * 3600e3 };
 
 /** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. */
 export const CLOSE_LOCK_MS = 5000;
