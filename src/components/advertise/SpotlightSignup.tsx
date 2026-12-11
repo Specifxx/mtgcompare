@@ -4,9 +4,10 @@ import { useState } from "react";
 
 // STORE SPOTLIGHT SIGN-UP (owner, 2026-12-09; DECISIONS.md "Store spotlight"). The /advertise page's offer to stores: a labelled
 // box with the store's name and one line under the price table, on every product page in its market where it has the item in
-// stock, across DexCompare, MTG Compare and OP Compare. New stores get four weeks free; then US$49 per four weeks, paid by card
+// stock, across all eight card price sites (owner, 2026-12-11: free listing + paid Spotlight). New stores get four weeks free; then US$49 per four weeks, paid by card
 // through a Stripe link we email; nothing renews by itself. Both forms post to RiftCompare's shared service, which acknowledges
-// by email and tells the owner. Self-contained; the same file in the Dex, MTG and OP repos. Sits inside the page's `.adv` block.
+// by email and tells the owner. Self-contained; the same file in every repo that offers it (Dex, MTG, OP, Rift, TCG Prices,
+// Lorcana, Gundam, Cyberpunk). Sits inside the page's `.adv` block.
 
 type Kind = "apply" | "feedback";
 const REGIONS: { key: string; name: string }[] = [
@@ -60,14 +61,16 @@ export function SpotlightSignup({ contactEmail, api = "https://riftcompare.com" 
       <h2 id="store-spotlight-h">For card shops: the Store spotlight</h2>
       <p>
         Your shop&apos;s name and one line of your own, in a box labelled Ad right under the price table, on every product page
-        where you have the item in stock, for visitors in your market. It links straight to your listing. It runs on DexCompare,
-        MTG Compare and OP Compare together.
+        where you have the item in stock, for visitors in your market. It links straight to your listing. It runs on all eight of
+        our card price sites together: DexCompare, MTG Compare, RiftCompare, OP Compare, TCG Prices, Lorcana Compare, Gundam
+        Compare and Cyberpunk Compare.
       </p>
       <ul>
-        <li><strong>US${SPOTLIGHT_PRICE_USD} per four weeks</strong> for all three sites. New stores get their first four weeks free.</li>
+        <li><strong>US${SPOTLIGHT_PRICE_USD} per four weeks</strong> for all eight sites. New stores get their first four weeks free.</li>
         <li>Before each paid period we email you how many times your box was shown and clicked, with a card link through Stripe. Your card is held, and charged only when the weeks are booked.</li>
         <li>Nothing renews by itself. Stop any time by not paying the next link.</li>
         <li>The box never changes the order of stores. Every table stays sorted by price for everyone.</li>
+        <li>Your listing itself stays free, and paying never skips our store checks: only stores we already list can run a spotlight.</li>
       </ul>
       <div className="adv-form">
         {note && <p className="adv-note" role="status">{note}</p>}

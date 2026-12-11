@@ -21,6 +21,7 @@ export default function ListYourStorePage() {
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { label: "List your store" }]} />
       <div className="prose-dex mt-6">
         <ListYourStore
+          spotlightHref="/advertise#store-spotlight"
           badge={storeBadge(SITE_URL, SITE_NAME, "Magic sealed")}
           site={SITE_NAME}
           what="Magic sealed product"
