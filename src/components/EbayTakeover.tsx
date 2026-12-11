@@ -1,12 +1,13 @@
 "use client";
 // The eBay takeover test (owner, 2026-12-11; every rule and the off switches are in lib/ebay-takeover.ts, the why in DECISIONS.md).
-// A full-screen pop-up of live eBay Magic listings picked for this visitor, once a visit, that cannot be closed for its first five
-// seconds. Same code for every visitor and every crawler (no user-agent check: no cloaking). Never while typing.
+// A full-screen pop-up of live eBay Magic listings picked for this visitor. Version 2 (owner, 11 Dec 08:00 UTC, "more intrusive and
+// more frequently"): every 2nd page and again after a minute on the same page, 8-second lock (lib/ebay-takeover.ts nextOpenIn). Same code for every visitor and every crawler (no user-agent check: no cloaking). Never while typing.
 //
 // Events (one Vercel event, `takeover`, never sampled; read in Vercel Web Analytics → Events → takeover, grouped by k):
-//   k=shown   {n, mine, page, first}  it opened: tiles, how many were personal, page kind, 1 on the visit's first page
+//   every event carries v=2 from version 2 (none = version 1, 11 Dec 05:25-08:15 UTC)
+//   k=shown   {n, mine, page, first, nth}  it opened: tiles, personal tiles, page kind, 1 on the visit's first page, show number
 //   k=empty   {page}                   due but fewer than MIN_TILES listings: not shown
-//   k=close   {t, via}                 closed: seconds-open bucket (5 | 6-10 | 11-30 | 31+), via x | esc | outside | keep
+//   k=close   {t, via, nth}            closed: seconds-open bucket (5 | 6-10 | 11-30 | 31+; v2 cannot close before 8 s), via x | esc | outside | keep
 //   k=click   {pos, src, cents, cur}   a tile: its place in the grid, where it came from (page | viewed | hot), its eBay price
 //   k=next    {}                       a visitor who saw it went on to another page in the same visit (the harm read)
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.
@@ -20,10 +21,13 @@ import {
   NEXT_KEY,
   PAGES_KEY,
   SHOWN_KEY,
+  STATE_KEY,
+  TAKEOVER_VERSION,
   closeBucket,
   mergeTiles,
-  openDelay,
+  nextOpenIn,
   pageKind,
+  parseState,
   takeoverContexts,
   takeoverOn,
   takeoverPathAllowed,
@@ -38,7 +42,7 @@ import type { Region } from "@/lib/regions";
 
 function send(props: Record<string, string | number>): void {
   try {
-    track("takeover", props);
+    track("takeover", { ...props, v: TAKEOVER_VERSION });
   } catch {
     /* analytics never gets in the way */
   }
@@ -102,6 +106,7 @@ export function EbayTakeover() {
   const [open, setOpen] = useState(false);
   const [left, setLeft] = useState(CLOSE_LOCK_MS);
   const openedAt = useRef(0);
+  const nthRef = useRef(1);
   const panel = useRef<HTMLDivElement>(null);
   // The page's own region; on a page without one (the blog, guides, card prices) the region the visitor picked, so "near you" is true.
   const pathRegion = parseRegion(pathname.split("/")[1]);
@@ -118,54 +123,64 @@ export function EbayTakeover() {
     }
   }, [pathname]);
 
+  // Bumped on every close, so the next show (same page after a minute, or a later page) is scheduled from the close.
+  const [closes, setCloses] = useState(0);
   useEffect(() => {
-    if (!takeoverOn() || !takeoverPathAllowed(pathname) || session(SHOWN_KEY)) return;
+    if (open || !takeoverOn() || !takeoverPathAllowed(pathname)) return;
+    const page = Number(session(PAGES_KEY) ?? 1);
+    const wait = nextOpenIn(parseState(session(STATE_KEY)), page, Date.now());
+    if (wait == null) return;
     watchTyping();
     let dead = false;
     let timer = 0;
-    const first = Number(session(PAGES_KEY) ?? 1) <= 1;
     const region = takeoverRegion(pathRegion, savedRegion());
     regionRef.current = region;
     const contexts = takeoverContexts(pathname, readRecent(region));
-    // Read the listings straight away (CDN-cached, no eBay call), so the pop-up opens complete when it is due.
+    // Read the listings ahead (CDN-cached, no eBay call), so the pop-up opens complete when it is due.
     const ready = Promise.all(contexts.map((c) => loadContext(region, c))).then((lists) => mergeTiles(lists));
     const tryOpen = async () => {
-      if (dead || session(SHOWN_KEY) || !takeoverOn() || !takeoverPathAllowed(window.location.pathname)) return;
+      if (dead || !takeoverOn() || !takeoverPathAllowed(window.location.pathname)) return;
       // Never while typing, never over another open dialog (the quick view, the phone menu), and never in a tab the visitor is
-      // not looking at: the five seconds must be seen, and a "shown" must be a pop-up somebody saw.
+      // not looking at: the countdown must be seen, and a "shown" must be a pop-up somebody saw.
       if (visitorBusy() || otherDialogOpen() || document.visibilityState !== "visible") {
         timer = window.setTimeout(tryOpen, 1500);
         return;
       }
       const got = await ready;
-      if (dead || session(SHOWN_KEY)) return;
+      const st = parseState(session(STATE_KEY));
+      if (dead || nextOpenIn(st, page, Date.now()) == null) return;
       if (got.length < MIN_TILES) {
-        session(SHOWN_KEY, "-");
+        if (!session(SHOWN_KEY)) session(SHOWN_KEY, "-");
         send({ k: "empty", page: pageKind(pathname) });
         return;
       }
-      session(SHOWN_KEY, pathname);
+      const nth = st.shows + 1;
+      session(STATE_KEY, JSON.stringify({ shows: nth, lastPage: page, closedAt: 0 }));
+      if (!session(SHOWN_KEY) || session(SHOWN_KEY) === "-") session(SHOWN_KEY, pathname);
       // It takes the visit's one prompt slot, so the sign-in slide, rating card and return nudge stand down this visit.
       session("ce_prompt_slot", "ebay-takeover");
+      nthRef.current = nth;
       setTiles(got);
       openedAt.current = Date.now();
       setLeft(CLOSE_LOCK_MS);
       setOpen(true);
-      send({ k: "shown", n: got.length, mine: got.filter((t) => t.source !== "hot").length, page: pageKind(pathname), first: first ? 1 : 0 });
+      send({ k: "shown", n: got.length, mine: got.filter((t) => t.source !== "hot").length, page: pageKind(pathname), first: page <= 1 ? 1 : 0, nth });
     };
-    timer = window.setTimeout(tryOpen, openDelay(first));
+    timer = window.setTimeout(tryOpen, wait);
     return () => {
       dead = true;
       window.clearTimeout(timer);
     };
-    // Once per page: a client-side page change re-arms it (it still shows at most once a visit).
-  }, [pathname, pathRegion]);
+  }, [pathname, pathRegion, open, closes]);
 
   const close = useCallback(
     (via: string) => {
       if (Date.now() - openedAt.current < CLOSE_LOCK_MS) return;
-      send({ k: "close", t: closeBucket(Date.now() - openedAt.current), via });
+      send({ k: "close", t: closeBucket(Date.now() - openedAt.current), via, nth: nthRef.current });
+      const st = parseState(session(STATE_KEY));
+      session(STATE_KEY, JSON.stringify({ ...st, closedAt: Date.now() }));
       setOpen(false);
+      setCloses((c) => c + 1);
     },
     [],
   );
@@ -199,7 +214,7 @@ export function EbayTakeover() {
   const mine = tiles.some((t) => t.source !== "hot");
   const oldest = Math.min(...tiles.map((t) => t.fetchedAtMs));
   const onTile = (t: TakeoverTile, pos: number) => {
-    send({ k: "click", pos: pos + 1, src: t.source, cents: t.cents, cur: t.currency });
+    send({ k: "click", pos: pos + 1, src: t.source, cents: t.cents, cur: t.currency, nth: nthRef.current });
     try {
       track("buy_click", { retailer: ebayRetailerForHref(t.href, regionRef.current), placement: "ebay-takeover" });
     } catch {
@@ -216,7 +231,7 @@ export function EbayTakeover() {
       onClick={(e) => {
         if (e.target === e.currentTarget) close("outside");
       }}
-      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
+      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
     >
       <div
         ref={panel}
@@ -224,13 +239,13 @@ export function EbayTakeover() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ebay-takeover-h"
-        style={{ position: "relative", width: "100%", maxWidth: 920, maxHeight: "100%", overflowY: "auto", background: "#fff", color: "#18181b", borderRadius: 18, boxShadow: "0 24px 80px rgba(0,0,0,.45)", padding: "18px 16px 16px", outline: "none" }}
+        style={{ position: "relative", width: "100%", maxWidth: 1040, maxHeight: "100%", overflowY: "auto", background: "#fff", color: "#18181b", borderRadius: 18, border: "4px solid #f5af02", boxShadow: "0 24px 80px rgba(0,0,0,.55)", padding: "18px 16px 16px", outline: "none" }}
       >
         {/* The label and the close button stay at the top of the panel while the listings scroll under them (a phone shows two of
             the four rows), so once the five seconds are up the way out is always on screen. */}
         <div style={{ position: "sticky", top: -18, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "-18px -16px 0", padding: "10px 10px 8px 16px", background: "#fff", borderRadius: "18px 18px 0 0" }}>
           <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, minWidth: 0 }}>
-            <span style={{ flex: "none", background: "#fde68a", color: "#713f12", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 800 }}>Ad · eBay</span>
+            <span style={{ flex: "none", background: "#e53238", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>Ad · eBay</span>
             <span style={{ color: "#71717a", fontSize: 12 }}>Paid links: we may earn a commission</span>
           </p>
           <button
@@ -243,8 +258,8 @@ export function EbayTakeover() {
             {locked ? `Close in ${secs}` : "✕"}
           </button>
         </div>
-        <h2 id="ebay-takeover-h" style={{ margin: "4px 0 2px", fontSize: 24, lineHeight: 1.2, fontWeight: 900 }}>
-          {mine ? "Picked for you on eBay right now" : "Hot Magic sealed on eBay right now"}
+        <h2 id="ebay-takeover-h" style={{ margin: "4px 0 2px", fontSize: "clamp(24px, 4.5vw, 34px)", lineHeight: 1.1, fontWeight: 900, letterSpacing: "-.01em" }}>
+          {mine ? "🔥 Picked for you on eBay right now" : "🔥 Hot Magic sealed on eBay right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
           Live eBay listings near you, from our latest eBay check ({formatAge(Date.now() - oldest)}). Prices are eBay&apos;s own and can change.
@@ -269,7 +284,7 @@ export function EbayTakeover() {
         >
           {locked ? `Keep browsing MTG Compare in ${secs}…` : "No thanks, keep browsing MTG Compare"}
         </button>
-        <style>{`.ebay-tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}@media(min-width:768px){.ebay-tk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.ebay-tk-grid a{display:flex;flex-direction:column;gap:4px;border:1px solid #e4e4e7;border-radius:14px;padding:10px;color:#18181b;text-decoration:none;min-width:0;background:#fff}.ebay-tk-grid a:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.15)}.ebay-tk-grid img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;border-radius:10px;background:#f8fafc}.ebay-tk-grid b{font-size:13px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}.ebay-tk-price{font-size:17px;font-weight:800}.ebay-tk-ship{font-size:12px;color:#52525b}.ebay-tk-cta{margin-top:4px;text-align:center;background:#2563eb;color:#fff;border-radius:999px;padding:7px 8px;font-size:13px;font-weight:700}`}</style>
+        <style>{`.ebay-tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}@media(min-width:768px){.ebay-tk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.ebay-tk-grid a{display:flex;flex-direction:column;gap:4px;border:2px solid #e4e4e7;border-radius:14px;padding:10px;color:#18181b;text-decoration:none;min-width:0;background:#fff}.ebay-tk-grid a:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.15)}.ebay-tk-grid img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;border-radius:10px;background:#f8fafc}.ebay-tk-grid b{font-size:13px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}.ebay-tk-price{font-size:21px;font-weight:900;color:#b91c1c}.ebay-tk-ship{font-size:12px;color:#52525b}.ebay-tk-cta{margin-top:6px;text-align:center;background:#2563eb;color:#fff;border-radius:999px;padding:10px 8px;font-size:15px;font-weight:800}`}</style>
       </div>
     </div>
   );

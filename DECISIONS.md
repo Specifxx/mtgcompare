@@ -3987,3 +3987,16 @@ Owner (11 Dec, 07:28 UTC): "switch it off only for the core update but why can't
 Dashboard showed the December core update pre-announced, not started. `TAKEOVER_ON = true` again; the two hours it was off are
 `PAUSED_HOURS`, added to the end so the test keeps its 14 days. When the dashboard shows the update started, it goes off again at
 once, and back on when the dashboard shows it complete, adding those hours.
+
+## 2026-12-11: eBay takeover version 2, more often and harder to skip
+
+Owner (11 Dec, 08:00 UTC): "Can we make the ads even more intrusive and show up more frequently". From this release
+(`TAKEOVER_VERSION = 2`; every `takeover` event carries `v: 2`, version 1 events have no `v`, so the two read apart):
+- the close lock is 8 seconds (was 5); the first page waits 6 s (was 8), a due later page 2 s;
+- it shows again on every second page after the last show, and again on the same page a minute after it was closed (was once a
+  visit); never two shows within 30 s of a close, at most 8 a visit (`nextOpenIn`, tested); `shown`, `close` and `click` carry
+  `nth`, the show's number in the visit;
+- bolder: darker backdrop, eBay-yellow frame, red Ad label, a bigger heading, bigger red prices and buttons.
+What still holds: a real ✕, Escape, a tap outside and "No thanks" all close it once the countdown ends; nothing makes a visitor
+click an ad by accident; no redirects; the back button is untouched; never while typing, never on checkout or form pages; eBay
+only, tagged; the core-update off switch and its 4-hourly watch.
