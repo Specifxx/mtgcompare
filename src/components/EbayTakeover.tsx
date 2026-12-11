@@ -27,6 +27,7 @@ import {
   takeoverContexts,
   takeoverOn,
   takeoverPathAllowed,
+  takeoverRegion,
   type TakeoverContext,
   type TakeoverTile,
 } from "@/lib/ebay-takeover";
@@ -75,6 +76,15 @@ async function loadContext(region: Region, c: TakeoverContext): Promise<Takeover
   }
 }
 
+/** The region the visitor picked (RegionSwitcher and RegionSuggest keep it in their own browser), or null. */
+function savedRegion(): Region | null {
+  try {
+    return parseRegion(localStorage.getItem("mtg-region"));
+  } catch {
+    return null;
+  }
+}
+
 /** Another dialog the visitor can SEE (the quick view, the phone menu). The cart drawer is always in the page, hidden: it does not count. */
 function otherDialogOpen(): boolean {
   for (const el of document.querySelectorAll<HTMLElement>("dialog[open], [role='dialog'][aria-modal='true']")) {
@@ -93,7 +103,9 @@ export function EbayTakeover() {
   const [left, setLeft] = useState(CLOSE_LOCK_MS);
   const openedAt = useRef(0);
   const panel = useRef<HTMLDivElement>(null);
-  const region: Region = parseRegion(pathname.split("/")[1]) ?? "us";
+  // The page's own region; on a page without one (the blog, guides, card prices) the region the visitor picked, so "near you" is true.
+  const pathRegion = parseRegion(pathname.split("/")[1]);
+  const regionRef = useRef<Region>(pathRegion ?? "us");
 
   // Count the visit's pages, and send `next` once when a visitor who saw it opens another page.
   useEffect(() => {
@@ -112,13 +124,16 @@ export function EbayTakeover() {
     let dead = false;
     let timer = 0;
     const first = Number(session(PAGES_KEY) ?? 1) <= 1;
+    const region = takeoverRegion(pathRegion, savedRegion());
+    regionRef.current = region;
     const contexts = takeoverContexts(pathname, readRecent(region));
     // Read the listings straight away (CDN-cached, no eBay call), so the pop-up opens complete when it is due.
     const ready = Promise.all(contexts.map((c) => loadContext(region, c))).then((lists) => mergeTiles(lists));
     const tryOpen = async () => {
       if (dead || session(SHOWN_KEY) || !takeoverOn() || !takeoverPathAllowed(window.location.pathname)) return;
-      // Never while typing, never over another open dialog (the quick view, the phone menu).
-      if (visitorBusy() || otherDialogOpen()) {
+      // Never while typing, never over another open dialog (the quick view, the phone menu), and never in a tab the visitor is
+      // not looking at: the five seconds must be seen, and a "shown" must be a pop-up somebody saw.
+      if (visitorBusy() || otherDialogOpen() || document.visibilityState !== "visible") {
         timer = window.setTimeout(tryOpen, 1500);
         return;
       }
@@ -144,7 +159,7 @@ export function EbayTakeover() {
       window.clearTimeout(timer);
     };
     // Once per page: a client-side page change re-arms it (it still shows at most once a visit).
-  }, [pathname, region]);
+  }, [pathname, pathRegion]);
 
   const close = useCallback(
     (via: string) => {
@@ -186,7 +201,7 @@ export function EbayTakeover() {
   const onTile = (t: TakeoverTile, pos: number) => {
     send({ k: "click", pos: pos + 1, src: t.source, cents: t.cents, cur: t.currency });
     try {
-      track("buy_click", { retailer: ebayRetailerForHref(t.href, region), placement: "ebay-takeover" });
+      track("buy_click", { retailer: ebayRetailerForHref(t.href, regionRef.current), placement: "ebay-takeover" });
     } catch {
       /* never in the way */
     }
@@ -211,20 +226,24 @@ export function EbayTakeover() {
         aria-labelledby="ebay-takeover-h"
         style={{ position: "relative", width: "100%", maxWidth: 920, maxHeight: "100%", overflowY: "auto", background: "#fff", color: "#18181b", borderRadius: 18, boxShadow: "0 24px 80px rgba(0,0,0,.45)", padding: "18px 16px 16px", outline: "none" }}
       >
-        <button
-          type="button"
-          onClick={() => close("x")}
-          disabled={locked}
-          aria-label={locked ? `You can close this in ${secs} seconds` : "Close"}
-          style={{ position: "absolute", top: 10, right: 10, minWidth: 40, height: 40, padding: "0 12px", borderRadius: 999, border: "1px solid #e4e4e7", background: locked ? "#f4f4f5" : "#fff", color: locked ? "#71717a" : "#18181b", fontSize: 14, fontWeight: 700, cursor: locked ? "not-allowed" : "pointer", fontVariantNumeric: "tabular-nums" }}
-        >
-          {locked ? `Close in ${secs}` : "✕"}
-        </button>
-        <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, paddingRight: 110 }}>
-          <span style={{ background: "#fde68a", color: "#713f12", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 800 }}>Ad · eBay</span>
-          <span style={{ color: "#71717a", fontSize: 12 }}>Paid links: we may earn a commission</span>
-        </p>
-        <h2 id="ebay-takeover-h" style={{ margin: "10px 0 2px", fontSize: 24, lineHeight: 1.2, fontWeight: 900 }}>
+        {/* The label and the close button stay at the top of the panel while the listings scroll under them (a phone shows two of
+            the four rows), so once the five seconds are up the way out is always on screen. */}
+        <div style={{ position: "sticky", top: -18, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "-18px -16px 0", padding: "10px 10px 8px 16px", background: "#fff", borderRadius: "18px 18px 0 0" }}>
+          <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, minWidth: 0 }}>
+            <span style={{ flex: "none", background: "#fde68a", color: "#713f12", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 800 }}>Ad · eBay</span>
+            <span style={{ color: "#71717a", fontSize: 12 }}>Paid links: we may earn a commission</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => close("x")}
+            disabled={locked}
+            aria-label={locked ? `You can close this in ${secs} seconds` : "Close"}
+            style={{ flex: "none", minWidth: 40, height: 40, padding: "0 12px", borderRadius: 999, border: "1px solid #e4e4e7", background: locked ? "#f4f4f5" : "#fff", color: locked ? "#71717a" : "#18181b", fontSize: 14, fontWeight: 700, cursor: locked ? "not-allowed" : "pointer", fontVariantNumeric: "tabular-nums" }}
+          >
+            {locked ? `Close in ${secs}` : "✕"}
+          </button>
+        </div>
+        <h2 id="ebay-takeover-h" style={{ margin: "4px 0 2px", fontSize: 24, lineHeight: 1.2, fontWeight: 900 }}>
           {mine ? "Picked for you on eBay right now" : "Hot Magic sealed on eBay right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>

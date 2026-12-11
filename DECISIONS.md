@@ -3974,3 +3974,9 @@ Owner (11 Dec, an hour after it went live): "for the one or two days of the goog
 anything that will affect the page ranks of our sites". `TAKEOVER_ON = false` in `lib/ebay-takeover.ts`; the code, events and
 tests stay. To resume once the rollout settles: set it back to true and push `TAKEOVER.end` later by the days it was off, so the
 test still gets its two weeks.
+- Review (same day, separate thread; the owner's big-change rule): live pass on mtgcompare.app at 390, 768 and desktop (opens once a
+  visit, 8 s then 2.5 s; close, Escape and outside locked 5 s; holds while typing and under the quick view; not on /premium; tiles
+  eBay only with campaign 5339155912 and `mtg-<market>-<feed>`; events sent). Three fixes: a page without a region in its path
+  (blog, guides, card prices) used US listings for everyone and now uses the visitor's picked region (`takeoverRegion`); it no
+  longer opens in a background tab (the five seconds ran unseen and counted a `shown`); and the Ad label and close button stay at
+  the top of the panel while the tiles scroll (a phone showed neither way out mid-scroll). No release marker: rides the next one.
