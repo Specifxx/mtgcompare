@@ -22,7 +22,9 @@
 // OFF SWITCHES (any one stops it): TAKEOVER_ON = false here; the Vercel variable NEXT_PUBLIC_EBAY_TAKEOVER=off (takes effect at the
 // next build); or the clock: it ends by itself at TAKEOVER.end (25 Dec 2026 00:00 UTC).
 
-export const TAKEOVER_ON = true;
+// OFF 11 Dec 2026 ~05:45 UTC (owner: "for the one or two days of the google core update make sure we get rid of any ads or anything that
+// will affect the page ranks"). To bring it back after the rollout: set true, and move TAKEOVER.end later by the days it was off.
+export const TAKEOVER_ON = false;
 export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 25, 0, 0) };
 
 /** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. */

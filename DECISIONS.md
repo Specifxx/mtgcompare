@@ -3968,6 +3968,12 @@ interstitials) for this test only; those rules stand again when it ends.
   `[urgent]` build was skipped by the 8-hour floor, so this note ships it with `[owner-now]`: the owner asked for the test to
   start "immediately", and the first release would otherwise sit live doing nothing until tonight's data release.
 
+## 2026-12-11: The eBay takeover is paused for the Google core update
+
+Owner (11 Dec, an hour after it went live): "for the one or two days of the google core update make sure we get rid of any ads or
+anything that will affect the page ranks of our sites". `TAKEOVER_ON = false` in `lib/ebay-takeover.ts`; the code, events and
+tests stay. To resume once the rollout settles: set it back to true and push `TAKEOVER.end` later by the days it was off, so the
+test still gets its two weeks.
 - Review (same day, separate thread; the owner's big-change rule): live pass on mtgcompare.app at 390, 768 and desktop (opens once a
   visit, 8 s then 2.5 s; close, Escape and outside locked 5 s; holds while typing and under the quick view; not on /premium; tiles
   eBay only with campaign 5339155912 and `mtg-<market>-<feed>`; events sent). Three fixes: a page without a region in its path

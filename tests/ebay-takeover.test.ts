@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   CLOSE_LOCK_MS,
   TAKEOVER,
+  TAKEOVER_ON,
   closeBucket,
   mergeTiles,
   pageKind,
@@ -17,7 +18,8 @@ import {
 
 test("it runs 11-25 Dec 2026 only, and the Vercel variable switches it off", () => {
   assert.equal(TAKEOVER.end - TAKEOVER.start, 14 * 24 * 3600e3);
-  assert.equal(takeoverOn(TAKEOVER.start + 1, undefined), true);
+  // Paused for the Google core update (owner, 11 Dec): the switch wins over the window.
+  assert.equal(takeoverOn(TAKEOVER.start + 1, undefined), TAKEOVER_ON);
   assert.equal(takeoverOn(TAKEOVER.start - 1, undefined), false);
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 25 Dec");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
