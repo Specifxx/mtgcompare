@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 // PROFILE PICTURES (owner, 2026-11-30: "having a profile picture could be good as well"). The same file on every card site of the
 // shared account. A member picks one of these drawings, or the photo their Google or Discord account gave us; the pick is kept by
 // the shared account (RiftCompare lib/avatars.ts, the same ids) so it follows them to every site. Our own drawings only: no
-// uploads, no outside art. With nothing picked, the photo shows when there is one, else the first letter of their name.
+// outside art. Since 2026-12-11 a member may also use their own photo ("upload", lib/profile-extras.ts), shown only to them. With nothing picked, the photo shows when there is one, else the first letter of their name.
 
 export const AVATAR_PRESETS = ["penny", "dragon", "flame", "bolt", "crown", "gem", "moon", "star", "leaf", "wave", "shield", "comet"] as const;
 export type AvatarPreset = (typeof AVATAR_PRESETS)[number];
-export type AvatarPick = AvatarPreset | "photo" | null;
+export type AvatarPick = AvatarPreset | "photo" | "upload" | null;
 
 const w = { fill: "#fff" };
 const s = { fill: "none", stroke: "#fff", strokeWidth: 3.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -143,17 +143,25 @@ function initialOf(who: string): string {
 }
 
 /** The member's picture: their pick, else their photo, else their initial. Square with rounded corners, `size` in px. */
-export function Avatar({ pick, photo, who, size = 72, fluid = false, className = "" }: { pick: AvatarPick; photo?: string | null; who: string; size?: number; fluid?: boolean; className?: string }) {
+export function Avatar({ pick, photo, upload, who, size = 72, fluid = false, className = "" }: { pick: AvatarPick; photo?: string | null; upload?: string | null; who: string; size?: number; fluid?: boolean; className?: string }) {
   const box = `relative grid shrink-0 place-items-center overflow-hidden rounded-[28%] ${className}`;
   // fluid: fills its cell (the picker's grid on a narrow phone), square.
   const dim = fluid ? { width: "100%", aspectRatio: "1 / 1" } : { width: size, height: size };
-  const preset = pick && pick !== "photo" ? AVATAR_ART[pick] : null;
+  const preset = pick && pick !== "photo" && pick !== "upload" ? AVATAR_ART[pick] : null;
   if (preset)
     return (
       <span className={box} style={{ ...dim, background: `linear-gradient(135deg, ${preset.from}, ${preset.to})` }} role="img" aria-label={preset.label}>
         <svg viewBox="0 0 64 64" className="h-[78%] w-[78%]" aria-hidden>
           {preset.art()}
         </svg>
+      </span>
+    );
+  // The member's own photo: a data URL from their account (lib/profile-extras.ts checkAvatarUpload), only ever drawn for them.
+  if (pick === "upload" && upload?.startsWith("data:image/"))
+    return (
+      <span className={box} style={dim}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={upload} alt="Your photo" width={size} height={size} className="h-full w-full object-cover" />
       </span>
     );
   // Here the pick is "photo" or nothing: either way the photo shows when the account has one.
