@@ -3963,3 +3963,7 @@ interstitials) for this test only; those rules stand again when it ends.
   A/B wave on MTG (8-22 Dec) runs under it in both arms alike.
 - Off: `TAKEOVER_ON = false` in `lib/ebay-takeover.ts`, or the Vercel variable `NEXT_PUBLIC_EBAY_TAKEOVER=off` and a rebuild.
   It stops by itself on 25 Dec 2026 00:00 UTC.
+- Same day, after the live check: the first release (#445) never opened, because the cart drawer is always in the page as a
+  hidden `role=dialog aria-modal=true` and the takeover waited for it. #446 counts only a dialog the visitor can see. #446's
+  `[urgent]` build was skipped by the 8-hour floor, so this note ships it with `[owner-now]`: the owner asked for the test to
+  start "immediately", and the first release would otherwise sit live doing nothing until tonight's data release.
