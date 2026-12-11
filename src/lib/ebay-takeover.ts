@@ -20,15 +20,16 @@
 // the shape: TAKEOVER window/switch, takeoverContexts → mergeTiles, CLOSE_LOCK_MS.
 //
 // OFF SWITCHES (any one stops it): TAKEOVER_ON = false here; the Vercel variable NEXT_PUBLIC_EBAY_TAKEOVER=off (takes effect at the
-// next build); or the clock: it ends by itself at TAKEOVER.end (25 Dec 2026 00:00 UTC).
+// next build); or the clock: it ends by itself at TAKEOVER.end (16 Dec 2026 00:00 UTC plus PAUSED_HOURS; owner 11 Dec 09:16 UTC:
+// "Let's make the intrusive ads test 5 days please. I think 2 weeks is too long" — was 25 Dec).
 
 // CORE UPDATE PAUSES (owner, 11 Dec: off ONLY while Google's core update is actually rolling out, "why can't U turn it on now").
 // Log: off 11 Dec 05:50 UTC to 07:40 UTC (the update was only pre-announced). The end moves later by every hour it is off, so the
-// test keeps its 14 days. When the Search Status Dashboard shows the update STARTED: set false and release at once; when it shows
+// test keeps its 5 days. When the Search Status Dashboard shows the update STARTED: set false and release at once; when it shows
 // it COMPLETED: set true, add the hours off to PAUSED_HOURS, release.
 export const TAKEOVER_ON = true;
 export const PAUSED_HOURS = 2;
-export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 25, 0, 0) + PAUSED_HOURS * 3600e3 };
+export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 16, 0, 0) + PAUSED_HOURS * 3600e3 };
 
 // ── VERSION 2, MORE OFTEN AND HARDER TO SKIP (owner, 2026-12-11 08:00 UTC: "Can we make the ads even more intrusive and show up
 // more frequently"). Every event carries v=2 from this release; v absent = version 1 (11 Dec 05:25-08:15 UTC: once a visit, 5 s
