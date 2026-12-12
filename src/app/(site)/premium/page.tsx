@@ -47,21 +47,25 @@ const FAQ: [string, string][] = [
 
 export default function PremiumPage() {
   return (
-    <div className="page max-w-4xl py-10">
+    <div className="page max-w-5xl py-6 sm:py-10">
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { label: "Premium" }]} />
-      <section className="mt-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#7a2ec4] to-[#3b0f6b] px-6 py-10 text-white sm:px-10">
-        <p className="text-xs font-bold uppercase tracking-widest text-white/80">Cancel any time</p>
-        <h1 className="page-title mt-2 text-white">
-          {SITE_NAME} <span className="text-amber-300">Premium</span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg text-white/90">
-          For collectors: watch what your Magic collection is worth, get told the moment a price drops or a box is back.
-          Comparing prices stays free for everyone.
-        </p>
-        <a href="#plans" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-6 font-bold text-[#4c1d95] shadow-lg hover:bg-white/90">
-          Get Premium
-        </a>
-      </section>
+      {/* THE PLAN IS ON THE FIRST SCREEN (owner, 2026-12-11: "the actual prices and plan and note that premium is increasing is
+          at the very top so people can see it without scrolling … it should look like how riftcompare does it"). The plan
+          card (the price-rise note, Monthly / Yearly / One-off pass, the price and the button) sits beside a short hero on a
+          desktop and straight under the title on a phone; the features and the comparison follow it. */}
+      <div id="plans" className="mt-4 grid scroll-mt-24 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-8">
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#7a2ec4] to-[#3b0f6b] px-5 py-4 text-white sm:px-10 sm:py-10">
+          <p className="hidden text-xs font-bold uppercase tracking-widest text-white/80 sm:block">Cancel any time</p>
+          <h1 className="page-title text-white sm:mt-2">
+            {SITE_NAME} <span className="text-amber-300">Premium</span>
+          </h1>
+          <p className="mt-3 hidden max-w-2xl text-lg text-white/90 sm:block">
+            For collectors: watch what your Magic collection is worth, get told the moment a price drops or a box is back.
+            Comparing prices stays free for everyone.
+          </p>
+        </section>
+        <PremiumPanel />
+      </div>
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TILES.map((t) => (
@@ -78,29 +82,26 @@ export default function PremiumPage() {
         ))}
       </ul>
 
-      <div id="plans" className="mt-10 grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <PremiumPanel />
-        <div>
-          <h2 className="font-display text-xl font-bold">Free and Premium</h2>
-          <table className="mt-3 w-full text-sm">
-            <thead>
-              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-                <th className="py-2 font-semibold"> </th>
-                <th className="py-2 font-semibold">Free</th>
-                <th className="py-2 font-semibold text-brand-strong">Premium</th>
+      <div className="mt-10">
+        <h2 className="font-display text-xl font-bold">Free and Premium</h2>
+        <table className="mt-3 w-full text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
+              <th className="py-2 font-semibold"> </th>
+              <th className="py-2 font-semibold">Free</th>
+              <th className="py-2 font-semibold text-brand-strong">Premium</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(([what, free, prem]) => (
+              <tr key={what} className="border-b border-line">
+                <th scope="row" className="py-2 pr-2 text-left font-medium">{what}</th>
+                <td className="py-2 pr-2 text-muted">{free}</td>
+                <td className="py-2 font-semibold">{prem}</td>
               </tr>
-            </thead>
-            <tbody>
-              {ROWS.map(([what, free, prem]) => (
-                <tr key={what} className="border-b border-line">
-                  <th scope="row" className="py-2 pr-2 text-left font-medium">{what}</th>
-                  <td className="py-2 pr-2 text-muted">{free}</td>
-                  <td className="py-2 font-semibold">{prem}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <div className="prose-dex mt-10">

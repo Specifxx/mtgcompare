@@ -32,11 +32,13 @@ function clean(list: unknown): Pass[] {
     .map((p) => ({ kind: p.kind!, label: p.label!, title: p.title!, line: p.line ?? "", cta: p.cta ?? `Get a ${p.title}`, left: typeof p.left === "number" ? p.left : null }));
 }
 
-export function PassOffers({ heading = "Rather not subscribe? Buy a pass" }: { heading?: string }) {
+/** The passes. `bare` draws just the rows, for the plan card's "One-off pass" tab; otherwise a headed block (a pass holder's "Add more time"). */
+export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare = false }: { heading?: string; bare?: boolean }) {
   const [passes, setPasses] = useState<Pass[]>([]);
   const [signedIn, setSignedIn] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const cur = readStored();
@@ -49,6 +51,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass" }: { h
           .catch(() => [] as Pass[]);
     got.then((list) => {
       setPasses(list);
+      setLoaded(true);
       if (list.length) trackPremium("premium_pass_shown", { passes: list.map((p) => p.kind).join(","), signed_in: !!cur });
     });
   }, []);
@@ -57,7 +60,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass" }: { h
     const cur = readStored();
     trackPremium("premium_pass_click", { pass: kind, signed_in: !!cur });
     if (!cur) {
-      location.href = `/account?next=${encodeURIComponent("/premium#passes")}`;
+      location.href = `/account?next=${encodeURIComponent("/premium?plan=passes")}`;
       return;
     }
     setBusy(kind);
@@ -72,31 +75,50 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass" }: { h
     setNote(typeof j.error === "string" ? j.error : "Couldn't open checkout. Try again.");
   }
 
-  if (!passes.length) return null;
+  if (!passes.length) return bare ? <p className="text-sm text-muted">{loaded ? "Passes aren't on sale for this account." : "Loading passes…"}</p> : null;
+  // Stacked rows, never side-by-side cards (owner, 2026-12-11: the three narrow cards squashed the price into the name and the
+  // button into three lines): the name and length on the left, one button carrying the price on the right.
+  const rows = (
+    <>
+      <ul className="grid gap-2">
+        {passes.map((p) => (
+          <li key={p.kind} className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
+            <span className="min-w-0">
+              <span className="block font-semibold">{p.title}</span>
+              <span className="block text-xs text-muted">
+                {passSpan(p.kind)}
+                {p.kind === "founder" && p.left !== null ? ` · ${p.left} of 100 left` : ""}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="btn-primary shrink-0 justify-center px-4 tabular-nums"
+              disabled={busy !== null}
+              onClick={() => buy(p.kind)}
+              aria-label={`${p.cta}, ${p.label}`}
+            >
+              {busy === p.kind ? "Opening…" : p.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-muted">Charged once, never renews, nothing to cancel.{signedIn ? "" : " You sign in first, then pay with Stripe."}</p>
+      {note && <p className="mt-3 text-sm text-red-600" aria-live="polite">{note}</p>}
+    </>
+  );
+  if (bare) return <div data-pass-offers>{rows}</div>;
   return (
     <div id="passes" className="border-t border-line px-6 py-5 sm:px-8" data-pass-offers>
       <p className="text-sm font-semibold">{heading}</p>
-      <p className="mt-1 text-xs text-muted">Every Premium feature for a set time. Charged once, never renews, nothing to cancel.</p>
-      <div className={`mt-3 grid gap-3 ${passes.length > 3 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
-        {passes.map((p) => (
-          <div key={p.kind} className="rounded-xl border border-line p-4">
-            <p className="flex items-baseline justify-between gap-2">
-              <span className="font-semibold">{p.title}</span>
-              <span className="font-display text-xl font-bold">{p.label}</span>
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              {p.line}
-              {p.kind === "founder" && p.left !== null ? ` ${p.left} of 100 places left.` : ""}
-            </p>
-            <button type="button" className="btn-ghost mt-3 w-full justify-center" disabled={busy !== null} onClick={() => buy(p.kind)}>
-              {busy === p.kind ? "Opening secure checkout…" : signedIn ? p.cta : "Sign in to buy"}
-            </button>
-          </div>
-        ))}
-      </div>
-      {note && <p className="mt-3 text-sm text-red-600" aria-live="polite">{note}</p>}
+      <p className="mb-3 mt-1 text-xs text-muted">Every Premium feature for a set time.</p>
+      {rows}
     </div>
   );
+}
+
+/** How long a pass lasts, in two words. */
+function passSpan(kind: string): string {
+  return kind === "day" ? "24 hours" : kind === "week" ? "7 days" : kind === "month" ? "30 days" : kind === "founder" ? "Premium for good" : "";
 }
 
 /** "Ends in 5 h 12 min": a pass's time left, updated each minute, so a member always sees exactly when it stops. */
