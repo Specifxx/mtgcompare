@@ -6,8 +6,11 @@ import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, u
 import { usePremium } from "./usePremium";
 import { lockedFrom } from "@/lib/feature-lock";
 import { PassOffers, PassTimeLeft } from "./PassOffers";
+import { PriceRiseNote } from "./PriceRiseNote";
 
 type Plan = "monthly" | "annual";
+// The plan card's tabs (owner, 2026-12-11: "another tab here that says one off passes"): the two plans, then the passes.
+type Tab = Plan | "passes";
 const PLANS: Record<Plan, { price: string; per: string; note: string }> = {
   monthly: { price: "US$4.99", per: "/month", note: "Billed monthly" },
   annual: { price: "US$39.99", per: "/year", note: "US$3.33 a month, billed yearly (save 33%)" },
@@ -29,7 +32,8 @@ const FEATURES = [
  */
 export function PremiumPanel() {
   const v = usePremium();
-  const [plan, setPlan] = useState<Plan>("annual");
+  const [tab, setTab] = useState<Tab>("annual");
+  const plan: Plan = tab === "monthly" ? "monthly" : "annual";
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [welcome, setWelcome] = useState(false);
@@ -37,7 +41,7 @@ export function PremiumPanel() {
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const p = q.get("plan");
-    if (p === "monthly" || p === "annual") setPlan(p);
+    if (p === "monthly" || p === "annual" || p === "passes") setTab(p);
     if (q.get("welcome") === "1") {
       setWelcome(true);
       history.replaceState(null, "", location.pathname);
@@ -142,43 +146,63 @@ export function PremiumPanel() {
   }
 
   const p = PLANS[plan];
+  const tabs: [Tab, string][] = [
+    ["monthly", "Monthly"],
+    ["annual", "Yearly −33%"],
+    ["passes", "One-off pass"],
+  ];
   return (
     <div className="card overflow-hidden">
-      <div className="p-6 sm:p-8">
-        <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-full border border-line bg-bg p-1 text-sm font-semibold">
-          {(["monthly", "annual"] as Plan[]).map((k) => (
+      <div className="p-5 sm:p-8">
+        <PriceRiseNote />
+        <div role="radiogroup" aria-label="Plan" className="flex w-full rounded-full border border-line bg-bg p-1 text-sm font-semibold">
+          {tabs.map(([k, label]) => (
             <button
               key={k}
               type="button"
               role="radio"
-              aria-checked={plan === k}
-              onClick={() => setPlan(k)}
-              className={`rounded-full px-4 py-1.5 transition-colors ${plan === k ? "bg-brand text-white" : "text-muted hover:text-ink"}`}
+              aria-checked={tab === k}
+              onClick={() => setTab(k)}
+              data-pass-tab={k === "passes" ? "" : undefined}
+              className={`flex-1 whitespace-nowrap rounded-full px-2 py-1.5 transition-colors ${tab === k ? "bg-brand text-white" : "text-muted hover:text-ink"}`}
             >
-              {k === "monthly" ? "Monthly" : "Yearly · save 33%"}
+              {label}
             </button>
           ))}
         </div>
-        <p className="mt-5 flex items-baseline gap-1">
-          <span className="font-display text-4xl font-bold">{p.price}</span>
-          <span className="text-muted">{p.per}</span>
-        </p>
-        <p className="mt-1 text-sm text-muted">{p.note}. Cancel any time.</p>
-        <ul className="mt-5 grid gap-2 text-sm">
-          {FEATURES.map((f) => (
-            <li key={f} className="flex gap-2">
-              <span aria-hidden className="font-bold text-brand-strong">✓</span>
-              {f}
-            </li>
-          ))}
-        </ul>
-        <button type="button" onClick={() => subscribe()} disabled={busy || v.status === "loading"} className="btn-primary mt-6 w-full justify-center py-3 text-base">
-          {busy ? "Opening secure checkout…" : "Get Premium"}
-        </button>
-        <p className="mt-2 text-center text-xs text-muted">Secure checkout by Stripe · cancel any time</p>
-        {note && <p className="mt-3 text-sm text-red-600" aria-live="polite">{note}</p>}
+        {tab === "passes" ? (
+          <div className="mt-5">
+            <p className="mb-3 text-sm text-muted">Every Premium feature for a set time. No subscription.</p>
+            {v.status !== "loading" ? <PassOffers bare /> : <p className="text-sm text-muted">Loading passes…</p>}
+          </div>
+        ) : (
+          <>
+            <p className="mt-5 flex items-baseline gap-1">
+              <span className="font-display text-4xl font-bold">{p.price}</span>
+              <span className="text-muted">{p.per}</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">{p.note}. Cancel any time.</p>
+            <button type="button" onClick={() => subscribe()} disabled={busy || v.status === "loading"} className="btn-primary mt-5 w-full justify-center py-3 text-base">
+              {busy ? "Opening secure checkout…" : "Get Premium"}
+            </button>
+            <p className="mt-2 text-center text-xs text-muted">
+              Secure checkout by Stripe · cancel any time ·{" "}
+              <button type="button" className="font-semibold text-brand-strong underline" onClick={() => setTab("passes")}>
+                or a one-off pass from US$0.99
+              </button>
+            </p>
+            {note && <p className="mt-3 text-sm text-red-600" aria-live="polite">{note}</p>}
+            <ul className="mt-5 grid gap-2 border-t border-line pt-4 text-sm">
+              {FEATURES.map((f) => (
+                <li key={f} className="flex gap-2">
+                  <span aria-hidden className="font-bold text-brand-strong">✓</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
-      {v.status !== "loading" && <PassOffers />}
       <div className="border-t border-line bg-bg px-6 py-3 text-sm">
         {v.status === "free" ? (
           <span className="text-muted">

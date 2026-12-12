@@ -4030,3 +4030,18 @@ shared account and the profile card on Rift, Dex, MTG and TCG Prices (`lib/profi
   `/api/community/profile`; the game and type show as chips under the name.
 - **"Your profile is N% done"** with the next thing to add and a "Finish my profile" button, until all five parts are set; then
   the new "Profile complete" badge. Nothing opens by itself.
+
+## 2026-12-11: The Premium plan card, its passes and the price-rise note are on the first screen
+
+- **Owner, 11 Dec:** "the actual prices and plan and note that premium is increasing is at the very top so people can see it
+  without scrolling … there should also be one off passes - it should look like how riftcompare does it"; "could be another
+  tab here that says one off passes, and also have the note that premium is increasing soon there".
+- **The card** (`PremiumPanel`): the price-rise note first (`PriceRiseNote`: Premium rises to US$5.99/month or US$49.99/year
+  for new subscribers on 1 January 2027, the shared service's decision of 8 Dec, RiftCompare DECISIONS.md; hidden from the
+  cutover, 31 Dec 13:00 UTC, on), then the tabs **Monthly / Yearly / One-off pass**, the price, the button, a "or a one-off
+  pass from US$0.99" link to the tab, then the features. `?plan=passes` opens the tab (the way back from signing in to buy).
+- **The passes** (`PassOffers`) are stacked rows, name and length on the left and one button carrying the price on the right:
+  the three side-by-side cards squashed the price into the name and the button into three lines in the card's column.
+- **The page** puts the card beside a short title on a desktop and straight under it on a phone; the sentence, features and
+  comparison follow it. A member still sees their own card. No trials, passes never renew, Premium keeps ads, the cheapest
+  price is never paywalled.
