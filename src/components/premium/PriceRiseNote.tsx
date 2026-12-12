@@ -9,9 +9,19 @@ import { useEffect, useState } from "react";
 // 31 Dec 2026 13:00 UTC, the same instant as RiftCompare's PREMIUM_RISE_CUTOVER_MS.
 export const PREMIUM_RISE_CUTOVER_MS = Date.UTC(2026, 11, 31, 13, 0, 0);
 
-export function PriceRiseNote() {
+/**
+ * True from the cutover on. False on the server and the first paint (the page is cached, so the HTML must not depend on the
+ * clock), then the visitor's own clock decides. The plan card reads it too: from that instant it shows the new prices, the ones
+ * the shared Premium service charges a new subscriber, never the old ones beside a button that now costs more.
+ */
+export function usePremiumRisen(): boolean {
   const [over, setOver] = useState(false);
   useEffect(() => setOver(Date.now() >= PREMIUM_RISE_CUTOVER_MS), []);
+  return over;
+}
+
+export function PriceRiseNote() {
+  const over = usePremiumRisen();
   if (over) return null;
   return (
     <div className="mb-4 rounded-lg border border-stale/40 bg-stale-soft px-3 py-2 text-[11px] leading-snug text-ink" data-price-rise>

@@ -6,7 +6,7 @@ import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, u
 import { usePremium } from "./usePremium";
 import { lockedFrom } from "@/lib/feature-lock";
 import { PassOffers, PassTimeLeft } from "./PassOffers";
-import { PriceRiseNote } from "./PriceRiseNote";
+import { PriceRiseNote, usePremiumRisen } from "./PriceRiseNote";
 
 type Plan = "monthly" | "annual";
 // The plan card's tabs (owner, 2026-12-11: "another tab here that says one off passes"): the two plans, then the passes.
@@ -14,6 +14,12 @@ type Tab = Plan | "passes";
 const PLANS: Record<Plan, { price: string; per: string; note: string }> = {
   monthly: { price: "US$4.99", per: "/month", note: "Billed monthly" },
   annual: { price: "US$39.99", per: "/year", note: "US$3.33 a month, billed yearly (save 33%)" },
+};
+// From the rise (PriceRiseNote: 1 January 2027, 00:00 Sydney) the shared Premium service charges a new subscriber these, so the
+// card shows these from the same instant. US$49.99 a year is US$4.17 a month, 30% under twelve months at US$5.99.
+const PLANS_RISEN: Record<Plan, { price: string; per: string; note: string }> = {
+  monthly: { price: "US$5.99", per: "/month", note: "Billed monthly" },
+  annual: { price: "US$49.99", per: "/year", note: "US$4.17 a month, billed yearly (save 30%)" },
 };
 
 const FEATURES = [
@@ -32,6 +38,8 @@ const FEATURES = [
  */
 export function PremiumPanel() {
   const v = usePremium();
+  const risen = usePremiumRisen();
+  const plans = risen ? PLANS_RISEN : PLANS;
   const [tab, setTab] = useState<Tab>("annual");
   const plan: Plan = tab === "monthly" ? "monthly" : "annual";
   const [busy, setBusy] = useState(false);
@@ -132,11 +140,11 @@ export function PremiumPanel() {
           <p className="border-t border-line px-6 py-4 sm:px-8 text-sm text-muted" data-pass-subscribe>
             Want Premium to keep going?{" "}
             <button type="button" className="font-semibold underline" disabled={busy} onClick={() => subscribe("monthly")}>
-              Subscribe for {PLANS.monthly.price} a month
+              Subscribe for {plans.monthly.price} a month
             </button>
             {" or "}
             <button type="button" className="font-semibold underline" disabled={busy} onClick={() => subscribe("annual")}>
-              {PLANS.annual.price} a year
+              {plans.annual.price} a year
             </button>
             . Billed from today, cancel any time.
           </p>
@@ -145,10 +153,10 @@ export function PremiumPanel() {
     );
   }
 
-  const p = PLANS[plan];
+  const p = plans[plan];
   const tabs: [Tab, string][] = [
     ["monthly", "Monthly"],
-    ["annual", "Yearly −33%"],
+    ["annual", risen ? "Yearly −30%" : "Yearly −33%"],
     ["passes", "One-off pass"],
   ];
   return (

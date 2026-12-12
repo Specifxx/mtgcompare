@@ -4045,3 +4045,9 @@ shared account and the profile card on Rift, Dex, MTG and TCG Prices (`lib/profi
 - **The page** puts the card beside a short title on a desktop and straight under it on a phone; the sentence, features and
   comparison follow it. A member still sees their own card. No trials, passes never renew, Premium keeps ads, the cheapest
   price is never paywalled.
+
+## 2026-12-12: Premium page review fixes (the plan stays on a phone's first screen; the card follows the price rise)
+
+Review of the 11 Dec change that put the plan card, the passes and the price-rise note at the top of `/premium` (owner: "at the very top so people can see it without scrolling"), run at 390px and 1440px.
+
+- **The plan card shows the new prices from the rise** (`usePremiumRisen`, `PLANS_RISEN`): from 31 Dec 2026 13:00 UTC the shared Premium service charges a new subscriber US$5.99 a month or US$49.99 a year, and the card kept saying US$4.99 and US$39.99 ("−33%") once the note had hidden itself. It now reads US$5.99, US$49.99, US$4.17 a month, "−30%" from the same instant. Still to do before then: the other places that spell the old price (`PREMIUM_PRICE_LINE`, the account hub line).
