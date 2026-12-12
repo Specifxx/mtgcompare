@@ -1,0 +1,21 @@
+{
+ "v": 1,
+ "format": 1,
+ "generatedAt": "2026-12-12T10:58:35.854Z",
+ "stamp": "20261212T105835Z-369bb8",
+ "files": [
+  "culled.json",
+  "ebay-listings.json",
+  "ebay-usage.json",
+  "family/family-cluster.json",
+  "family/family-feed.json",
+  "meta.json",
+  "offers.json",
+  "price-history.json",
+  "product-stats.json",
+  "products.json",
+  "store-stats.json",
+  "tcg-history.json",
+  "tcg-market.json"
+ ]
+}
