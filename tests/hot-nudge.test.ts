@@ -39,5 +39,6 @@ test("one paid link, TCGplayer; no eBay, no Amazon; dismissible; event allowed a
   assert.match(c, /Escape/);
   assert.match(c, /fromReddit\(document\.referrer\)/);
   assert.match(read("src/lib/track.ts"), /"hot_nudge"/);
-  assert.match(read("src/app/[region]/hot-100/page.tsx"), /<HotBuyNudge/);
+  // Retired 2026-12-12 (buy clickers 14 with it vs 19 without): the Hot 100 page no longer draws it.
+  assert.doesNotMatch(read("src/app/[region]/hot-100/page.tsx"), /<HotBuyNudge/);
 });

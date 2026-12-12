@@ -8,6 +8,10 @@ import { track as vaTrack } from "@vercel/analytics";
 import { CART_ADDED_EVENT, addLine, makeLine, onCartChange, readCart, setQty, writeCart, type CartAddInput } from "@/lib/cart-list";
 import { CartIcon } from "./CartIcon";
 
+// Off since 2026-12-12 (owner took the what-works audit's cuts): about 130 adds and 60 checkouts in 30 days across five sites,
+// and the 13-site A/B found no difference in buy clicks. Rows keep the plain buy button; lines already saved still show on /cart.
+export const CART_ADD_ON = false;
+
 export function CartAddButton({
   className = "",
   label = true,
@@ -25,7 +29,7 @@ export function CartAddButton({
     return onCartChange(sync);
   }, [id]);
 
-  if (!line) return null;
+  if (!CART_ADD_ON || !line) return null;
 
   const toggle = (e: React.MouseEvent) => {
     e.preventDefault();

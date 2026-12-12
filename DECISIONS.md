@@ -4051,3 +4051,14 @@ shared account and the profile card on Rift, Dex, MTG and TCG Prices (`lib/profi
 Review of the 11 Dec change that put the plan card, the passes and the price-rise note at the top of `/premium` (owner: "at the very top so people can see it without scrolling"), run at 390px and 1440px.
 
 - **The plan card shows the new prices from the rise** (`usePremiumRisen`, `PLANS_RISEN`): from 31 Dec 2026 13:00 UTC the shared Premium service charges a new subscriber US$5.99 a month or US$49.99 a year, and the card kept saying US$4.99 and US$39.99 ("−33%") once the note had hidden itself. It now reads US$5.99, US$49.99, US$4.17 a month, "−30%" from the same instant. Still to do before then: the other places that spell the old price (`PREMIUM_PRICE_LINE`, the account hub line).
+
+## 2026-12-12: Count Penny's taps; retire the Hot 100 nudge and the cart Add button
+
+Owner, 12 Dec ("Go ahead I'll take your recommendations", on the what-works audit). Recommendations only came with numbers:
+
+- **Penny** (components/MascotGuide.tsx) had `data-cta="mascot-example"` but nothing read it, so she had no data at all. Each example
+  tap now sends `mascot` {k: tap}. Read on 19 Dec against home-page visitors; she is removed if fewer than 2 in 100 tap her (the
+  same bar the ad placements had to pass on 3 Dec).
+- **Hot 100 buy nudge** retired: buy clickers 14 with it vs 19 without (feature audit, 4 Dec). The component and its tests stay.
+- **Cart "Add" button** off (`CART_ADD_ON`): about 130 adds and 60 checkouts in 30 days across five sites, and the 13-site A/B found
+  no difference in buy clicks. Lines already saved still show on /cart.

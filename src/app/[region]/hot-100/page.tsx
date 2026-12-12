@@ -4,7 +4,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Empty, Section } from "@/components/Section";
 import { StockRow } from "@/components/StockRow";
 import { ProductCard } from "@/components/ProductCard";
-import { HotBuyNudge } from "@/components/HotBuyNudge";
 import { tcgplayerSearchUrl } from "@/lib/affiliate";
 import { thumb } from "@/lib/images";
 import { stockHeadline } from "@/lib/stock";
@@ -148,21 +147,7 @@ export default async function Hot100Page({ params }: { params: { region: string 
       </nav>
       <p className="mt-6 max-w-3xl text-sm text-muted">Prices exclude shipping. One store listing or selling out can move the cheapest price, so a single week is a short window. This is what the shelves did, not a forecast.</p>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      {top1 && (
-        // The buy prompt (lib/hot-nudge.ts): drawn in the browser, Reddit landings only, 50/50; nothing in the server HTML.
-        <HotBuyNudge
-          top={{
-            slug: top1.card.slug,
-            region: r.region,
-            name: top1.card.name,
-            sub: top1.card.productType,
-            img: thumb(top1.card.imageUrl, 200) ?? null,
-            price: stockHeadline(top1.card, false).open ? money(top1.card.lowestPriceCents, r.market) : null,
-            pct: top1.row.pct,
-          }}
-          tcgHref={tcgplayerSearchUrl(top1.card.name, r.region, "tcgplayer-hot-nudge")}
-        />
-      )}
+      {/* The Reddit buy prompt (HotBuyNudge) was retired on 2026-12-12: buy clickers 14 with it vs 19 without. */}
     </div>
   );
 }
