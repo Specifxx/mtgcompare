@@ -10,6 +10,7 @@ const SENT: ReadonlySet<string> = new Set([
   "xp", // the test kit (lib/xp.ts, from 5 Dec): {k: "<test>:<arm>:<stage>"}, each stage once a visit
   "return_visit", // the retention programme's return beacon (lib/return-visit.ts, 2026-11-18): one per returning visitor a day
   "buy_click",
+  "mascot", // Penny's example taps (components/MascotGuide.tsx, 12-19 Dec 2026): {k: tap}; removed if under 2 per 100 home visitors
   "ebay_pop", // the eBay stand-out A/B (lib/ebay-pop.ts, 2026-11-19 to 3 Dec): one seen a visit, one first eBay click a visit
   "share",
   "share_visit",
