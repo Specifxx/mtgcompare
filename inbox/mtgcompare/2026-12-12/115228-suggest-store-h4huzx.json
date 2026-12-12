@@ -1,0 +1,15 @@
+{
+ "v": 1,
+ "at": "2026-12-12T11:52:28Z",
+ "site": "mtgcompare",
+ "kind": "suggest-store",
+ "page": "/list-your-store",
+ "product": null,
+ "store": "Loot & Lore",
+ "storeUrl": "lootnlore.co.uk",
+ "region": "UK",
+ "shown": null,
+ "actual": null,
+ "issue": "owner",
+ "note": "Store owner request. Platform: other. UK shop selling sealed Magic products. Our public XML feed includes Magic: The Gathering under product_type. https://lootnlore.co.uk/merchant-products.xml"
+}
