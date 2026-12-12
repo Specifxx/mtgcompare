@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-12T10:58:46.894Z",
+ "generatedAt": "2026-12-12T17:40:15.336Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2999,
+   "currency": "USD",
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5995,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Phyrexia: All Will Be One Jumpstart Booster Box",
    "url": "https://mtgcompare.app/us/p/phyrexia-all-will-be-one-jumpstart-booster-box",
    "cents": 10000,
@@ -267,20 +281,6 @@
   {
    "kind": "deal",
    "cluster": "cards",
-   "region": "US",
-   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
-   "cents": 7399,
-   "currency": "USD",
-   "store": "Wulf Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
-   "refCents": 13000,
-   "refLabel": "median store price",
-   "savingPct": 43
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
    "region": "UK",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-bundle",
@@ -303,20 +303,6 @@
    "store": "Mox in the Hole",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
    "refCents": 3498,
-   "refLabel": "median store price",
-   "savingPct": 43
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
-   "title": "Marvel Super Heroes Commander Deck - Doom Prevails (Collector's Edition)",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-doom-prevails-collectors-edition",
-   "cents": 8000,
-   "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675630_in_1000x1000.jpg",
-   "refCents": 13995,
    "refLabel": "median store price",
    "savingPct": 43
   },
@@ -352,15 +338,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
+   "title": "Secret Lair x Uncharted - Non-Foil Edition",
+   "url": "https://mtgcompare.app/uk/p/secret-lair-x-uncharted-non-foil-edition",
+   "cents": 2995,
+   "currency": "GBP",
+   "store": "Roll N Play",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657438_in_1000x1000.jpg",
+   "refCents": 4995,
+   "refLabel": "median store price",
+   "savingPct": 40
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
    "title": "Marvel Super Heroes Commander Deck - The Fantastic Four (Collector's Edition)",
    "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-the-fantastic-four-collectors-edition",
    "cents": 8000,
    "currency": "GBP",
    "store": "Mox in the Hole",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675629_in_1000x1000.jpg",
-   "refCents": 13495,
+   "refCents": 13245,
    "refLabel": "median store price",
-   "savingPct": 41
+   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -450,20 +450,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Marvel Super Heroes Bundle",
-   "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-bundle",
-   "cents": 2999,
-   "currency": "EUR",
-   "store": "CardyX",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 5997,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
    "title": "Teenage Mutant Ninja Turtles Bundle",
    "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-bundle",
    "cents": 2999,
@@ -529,6 +515,20 @@
    "refCents": 6247,
    "refLabel": "median store price",
    "savingPct": 44
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Avatar: The Last Airbender - Scene Box (The Black Sun Invasion)",
+   "url": "https://mtgcompare.app/eu/p/avatar-the-last-airbender-scene-box-the-black-sun-invasion",
+   "cents": 2290,
+   "currency": "EUR",
+   "store": "La Gilda di Busto",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648713_in_1000x1000.jpg",
+   "refCents": 4000,
+   "refLabel": "median store price",
+   "savingPct": 43
   },
   {
    "kind": "deal",
