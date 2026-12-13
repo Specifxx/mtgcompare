@@ -116,6 +116,7 @@ export const PLACEMENTS = [
   "tcgplayer-bf-mode", // the one-day Black Friday bar under the header (lib/bf-mode.ts, owner 2026-11-27)
   "tcgplayer-sale-popup", // TCGplayer's sale card, once a visit while its sale runs (components/TcgSalePopup.tsx, owner 2026-11-27)
   "tcgplayer-offer-bar", // the offer calendar bar's TCGplayer link, after the sale (components/BfModeBar.tsx, lib/offer-calendar.ts, owner 2026-11-28)
+  "tcgplayer-xmas-giftcard", // the gift guide's "Too late to post?" TCGplayer gift card link, US and CA, 1-24 Dec (content/guides/xmas-order-by.tsx, owner 2026-12-14)
   "tcgplayer-gift-popup", // the Christmas gift ideas in the TCGplayer card (components/TcgSalePopup.tsx, owner 2026-12-01)
   "product-tcg-also", // the test kit's r1 (lib/xp.ts, 5-19 Dec 2026): "Also on TCGplayer" under the best-price card
   "product-sold", // "See recent eBay sales" under the product page's price history: eBay's own sold listings (owner, 2026-12-07)

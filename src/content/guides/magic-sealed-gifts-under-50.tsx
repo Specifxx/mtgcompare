@@ -7,6 +7,7 @@ import { GUIDE_BY_SLUG } from "./index";
 import { GuideBody, guideHref, Lede, LiveBlock, Note, SetGroup, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection } from "./kit-more";
 import { GIFT_CAP, GIFT_TYPES } from "./more-data";
+import { xmasOrderBySection } from "./xmas-order-by";
 
 const GUIDE = GUIDE_BY_SLUG.get("magic-sealed-gifts-under-50")!;
 
@@ -32,6 +33,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       </Lede>
     ),
     sections: [
+      ...(xmasOrderBySection(r) ? [xmasOrderBySection(r)!] : []),
       {
         id: "gifts",
         title: `Under ${cap}, by kind`,

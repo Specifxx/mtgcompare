@@ -4078,3 +4078,13 @@ ChatGPT sent MTG Compare 58 visitors in the week to 13 Dec (Vercel referrers); `
 `ai_referral` event per session (assistant, landing path; `lib/ai-referral.ts`, which also reads Meta AI and `*.chatgpt.site`).
 Nothing is stored beyond sessionStorage; no URL, page or robots change. RiftCompare's Monday report counts AI visitors per site
 from Vercel's referrers. Read 3 Jan 2027. `tests/ai-referral.test.ts`.
+## Christmas send-by dates on the gift guide (owner, 2026-12-14)
+
+Owner: "position our sites with a good draw in strategy for last minute christmas gifts". From 1 to 24 December the gift
+guide (`magic-sealed-gifts-under-50`) opens with "Will it arrive by Christmas?" (`content/guides/xmas-order-by.tsx`,
+`lib/xmas-delivery.ts`, the same data file on every card site): the region's own national carrier's last recommended send
+dates (USPS, Canada Post, Royal Mail, Australia Post, NZ Post, read 13-14 Dec 2026, linked), order two working days earlier,
+and "too late to post?": the region's own stores (ask about collecting in person) and, in the US and Canada only,
+TCGplayer's emailed gift card that can be scheduled for Christmas morning (placement `tcgplayer-xmas-giftcard`, labelled
+Ad). EU and SG get the plain advice. From 14 December the home gift card reads "Last-minute gifts and send-by dates". No
+new URL or ad slot (core update pending). Set the dates again each year only from the carriers' pages.
