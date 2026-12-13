@@ -4062,3 +4062,11 @@ Owner, 12 Dec ("Go ahead I'll take your recommendations", on the what-works audi
 - **Hot 100 buy nudge** retired: buy clickers 14 with it vs 19 without (feature audit, 4 Dec). The component and its tests stay.
 - **Cart "Add" button** off (`CART_ADD_ON`): about 130 adds and 60 checkouts in 30 days across five sites, and the 13-site A/B found
   no difference in buy clicks. Lines already saved still show on /cart.
+
+## No pop-up ads for Premium members (owner, 2026-12-13)
+
+A paying member wrote in, angry that a TCGplayer pop-up kept coming back. Owner: Premium members (plans, passes, lifetime and
+granted Premium) never get a pop-up ad. `NoPopupsForPremium` wraps every pop-up surface (the takeover tests, the sale / eBay
+pop-up card, the deals pop-up, the floating phone dock) and renders it only once the browser knows the visitor is signed out or
+free. Price rows (eBay, Amazon, partners) and the in-content ad block still show to everyone: the 2026-12-02 "Premium sees all
+ads" rule now excludes pop-ups. /premium lists "No pop-up ads". Ad test reads (takeovers, pop-up arms) now exclude members.
