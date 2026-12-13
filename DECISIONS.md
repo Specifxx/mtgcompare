@@ -4070,3 +4070,14 @@ granted Premium) never get a pop-up ad. `NoPopupsForPremium` wraps every pop-up 
 pop-up card, the deals pop-up, the floating phone dock) and renders it only once the browser knows the visitor is signed out or
 free. Price rows (eBay, Amazon, partners) and the in-content ad block still show to everyone: the 2026-12-02 "Premium sees all
 ads" rule now excludes pop-ups. /premium lists "No pop-up ads". Ad test reads (takeovers, pop-up arms) now exclude members.
+
+## Christmas send-by dates on the gift guide (owner, 2026-12-14)
+
+Owner: "position our sites with a good draw in strategy for last minute christmas gifts". From 1 to 24 December the gift
+guide (`magic-sealed-gifts-under-50`) opens with "Will it arrive by Christmas?" (`content/guides/xmas-order-by.tsx`,
+`lib/xmas-delivery.ts`, the same data file on every card site): the region's own national carrier's last recommended send
+dates (USPS, Canada Post, Royal Mail, Australia Post, NZ Post, read 13-14 Dec 2026, linked), order two working days earlier,
+and "too late to post?": the region's own stores (ask about collecting in person) and, in the US and Canada only,
+TCGplayer's emailed gift card that can be scheduled for Christmas morning (placement `tcgplayer-xmas-giftcard`, labelled
+Ad). EU and SG get the plain advice. From 14 December the home gift card reads "Last-minute gifts and send-by dates". No
+new URL or ad slot (core update pending). Set the dates again each year only from the carriers' pages.
