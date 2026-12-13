@@ -39,6 +39,7 @@ import { track } from "@/lib/track";
 import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
 import { readRecent } from "@/components/Recent";
 import type { Region } from "@/lib/regions";
+import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 
 function send(props: Record<string, string | number>): void {
   try {
@@ -100,7 +101,7 @@ function otherDialogOpen(): boolean {
   return false;
 }
 
-export function EbayTakeover() {
+function EbayTakeoverShown() {
   const pathname = usePathname() ?? "/";
   const [tiles, setTiles] = useState<TakeoverTile[]>([]);
   const [open, setOpen] = useState(false);
@@ -287,5 +288,14 @@ export function EbayTakeover() {
         <style>{`.ebay-tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}@media(min-width:768px){.ebay-tk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.ebay-tk-grid a{display:flex;flex-direction:column;gap:4px;border:2px solid #e4e4e7;border-radius:14px;padding:10px;color:#18181b;text-decoration:none;min-width:0;background:#fff}.ebay-tk-grid a:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.15)}.ebay-tk-grid img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;border-radius:10px;background:#f8fafc}.ebay-tk-grid b{font-size:13px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}.ebay-tk-price{font-size:21px;font-weight:900;color:#b91c1c}.ebay-tk-ship{font-size:12px;color:#52525b}.ebay-tk-cta{margin-top:6px;text-align:center;background:#2563eb;color:#fff;border-radius:999px;padding:10px 8px;font-size:15px;font-weight:800}`}</style>
       </div>
     </div>
+  );
+}
+
+/** Never for Premium members (owner, 2026-12-13): see NoPopupsForPremium. */
+export function EbayTakeover() {
+  return (
+    <NoPopupsForPremium>
+      <EbayTakeoverShown />
+    </NoPopupsForPremium>
   );
 }

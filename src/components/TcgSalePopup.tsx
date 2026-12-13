@@ -18,6 +18,7 @@ import { BF_MODE, BF_PHASE_LABEL, bfHref, bfPhase, formatCountdown, lastChanceOn
 import { OFFER_CLOSE_DAYS, OFFER_PHASE_SHORT, offerCalendarOn, tcgOfferCopy, offerPhase, visitorOffset, type OfferPhase } from "@/lib/offer-calendar";
 import { tcgSaleOn } from "@/components/TcgSaleChip";
 import { MIN_TILES, loadPopupEbay, popupArm, popupClick, popupShown, usePopupMarket, type PopupTile } from "@/lib/popup-ab";
+import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 
 /** Phones only: the product page's best-price block (`#best`, the store's own "Buy at" button) is in the bottom 320 px of the
  *  screen, where the card's sheet sits. */
@@ -75,7 +76,7 @@ function claimSlot(slotKey: string, sale: boolean, last: boolean): boolean {
   }
 }
 
-export function TcgSalePopup({
+function TcgSalePopupShown({
   slotKey,
   dealsHref,
   offerHref,
@@ -476,5 +477,14 @@ export function TcgSalePopup({
       </a>
       <style>{`.tcg-sale-popup-links a{display:inline-block;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;text-decoration:none}.tcg-sale-popup-links a:hover{background:#e0e7ff}`}</style>
     </aside>
+  );
+}
+
+/** Never for Premium members (owner, 2026-12-13): see NoPopupsForPremium. */
+export function TcgSalePopup(props: Parameters<typeof TcgSalePopupShown>[0]) {
+  return (
+    <NoPopupsForPremium>
+      <TcgSalePopupShown {...props} />
+    </NoPopupsForPremium>
   );
 }

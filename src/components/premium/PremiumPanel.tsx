@@ -23,6 +23,8 @@ const PLANS_RISEN: Record<Plan, { price: string; per: string; note: string }> = 
 };
 
 const FEATURES = [
+  // Owner, 2026-12-13: Premium members never get a pop-up ad (NoPopupsForPremium); price rows and the in-page ad block stay.
+  "No pop-up ads",
   "A year of collection value history, and your collection as a spreadsheet",
   "Up to 200 price alerts (free: 25) and one-tap back-in-stock alerts",
   "Advanced filters on every product list: only products 10% or 20% or more under the median, and the % under median sort",
