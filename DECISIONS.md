@@ -4070,3 +4070,11 @@ granted Premium) never get a pop-up ad. `NoPopupsForPremium` wraps every pop-up 
 pop-up card, the deals pop-up, the floating phone dock) and renders it only once the browser knows the visitor is signed out or
 free. Price rows (eBay, Amazon, partners) and the in-content ad block still show to everyone: the 2026-12-02 "Premium sees all
 ads" rule now excludes pop-ups. /premium lists "No pop-up ads". Ad test reads (takeovers, pop-up arms) now exclude members.
+
+## 2026-12-13: an `ai_referral` event (owner: "get our prices cited in AI answers")
+
+ChatGPT sent MTG Compare 58 visitors in the week to 13 Dec (Vercel referrers); `VercelPageViews` already keeps ChatGPT's
+`utm_source`, but nothing said which page an assistant linked. `AiReferralTracker` (RiftCompare's and DexCompare's) now sends one
+`ai_referral` event per session (assistant, landing path; `lib/ai-referral.ts`, which also reads Meta AI and `*.chatgpt.site`).
+Nothing is stored beyond sessionStorage; no URL, page or robots change. RiftCompare's Monday report counts AI visitors per site
+from Vercel's referrers. Read 3 Jan 2027. `tests/ai-referral.test.ts`.

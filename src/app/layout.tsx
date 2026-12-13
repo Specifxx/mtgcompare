@@ -23,6 +23,7 @@ import "@/components/store-vote.css";
 import "@/components/vault/vault.css";
 import "@/components/site-reviews/site-reviews.css";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { AiReferralTracker } from "@/components/AiReferralTracker";
 import { XpRoot } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { EbayPopArm } from "@/components/EbayPopArm";
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PaidVisitTagger />
         <ShareArrival />
         <ReturnBeacon />
+        <AiReferralTracker />
         <XpRoot />
         {/* The eBay stand-out A/B (lib/ebay-pop.ts, 2026-11-19): sets <html data-ebaypop> in the browser. */}
         <EbayPopArm />
