@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-13T00:54:16.248Z",
+ "generatedAt": "2026-12-13T05:58:56.685Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -228,9 +228,9 @@
    "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
-   "cents": 3500,
+   "cents": 3499,
    "currency": "USD",
-   "store": "LA Sports Cards",
+   "store": "Burbank Sportscards",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
    "refCents": 6995,
    "refLabel": "median store price",
