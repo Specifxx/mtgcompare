@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 // AI answer engines (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended)
 // are ALLOWED since 2026-11-09 (owner: be found in AI answers). Pages are CDN-cached, so a crawl costs almost nothing.
 const BLOCKED_BOTS = [
-  "Bytespider", "meta-externalagent", "Meta-ExternalAgent",
+  "Bytespider",
   "MJ12bot", "DotBot", "PetalBot", "DataForSeoBot", "BLEXBot", "Barkrowler", "serpstatbot", "SeekportBot", "ImagesiftBot", "Timpibot",
   // Added 2026-10-22 (cost: each page a crawler renders is a billed function invocation, ~17,000 product URLs × a release a day):
   // SEO-tool crawlers and AI training crawlers, which send no visitors. Search engines and AI SEARCH crawlers (OAI-SearchBot,
@@ -21,7 +21,10 @@ const BLOCKED_BOTS = [
 // pages; the rest of the site stays open to them, and the AI search and user-fetch agents (OAI-SearchBot, ChatGPT-User,
 // Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) and every search engine keep the cards (2026-11-09 still holds there).
 // A crawler that matches its own group ignores "*", so the group repeats the "*" rules.
-export const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "Amazonbot", "cohere-ai", "AI2Bot", "Ai2Bot-Dolma"];
+// META AI (owner, 2026-12-13: "we need to get visitors from gemini, claude, muse, grok, etc. as well"): Meta's crawler, blocked since
+// 2026-10, now reads the site like the other training crawlers, so Meta AI and its Muse agent can cite our sealed pages; the card
+// pages stay off for it (it is a heavy crawler). meta-externalfetcher (a page fetched because a person asked Meta AI) is under "*".
+export const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "Amazonbot", "cohere-ai", "AI2Bot", "Ai2Bot-Dolma", "meta-externalagent", "Meta-ExternalAgent"];
 export const CARD_PAGES = "/card-prices/*/*";
 
 // QUERY-STRING URLS ARE NOT CRAWLED (2026-10-16). No page reads a query string
