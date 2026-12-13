@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-13T09:07:19.475Z",
+ "generatedAt": "2026-12-13T17:24:12.796Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,13 +198,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes - Beginner Box",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
-   "cents": 1499,
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2999,
    "currency": "USD",
-   "store": "Collector Store",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 2997,
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5995,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -254,15 +254,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
+   "title": "Marvel Super Heroes - Beginner Box",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
+   "cents": 1695,
    "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11999,
+   "store": "Poke-Collect",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
+   "refCents": 2997,
    "refLabel": "median store price",
-   "savingPct": 46
+   "savingPct": 43
   },
   {
    "kind": "deal",
