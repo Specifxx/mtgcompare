@@ -28,19 +28,32 @@ export const ACCESSORY_PICKS: readonly AccessoryPick[] = [
   { key: "toploaders", label: "Toploaders", note: "25 rigid 3x4 holders for the big pulls", query: "Ultra PRO Toploaders 3x4 Regular 25 Count" },
   { key: "matte-sleeves", label: "Matte deck sleeves", note: "Dragon Shield, 100 standard size", query: "Dragon Shield Matte Sleeves Standard Size 100" },
   { key: "zip-binder", label: "9-pocket zip binder", note: "Vault X, side-loading pages", query: "Vault X 9 Pocket Exo-Tec Zip Binder" },
+  { key: "magnetic-holders", label: "Magnetic holders", note: "35pt one-touch cases for the chase card", query: "Ultra PRO ONE-TOUCH Magnetic Card Holder 35pt" },
+  { key: "deck-box", label: "Deck box", note: "Ultimate Guard, holds 100 sleeved cards", query: "Ultimate Guard Boulder Deck Case 100+ Standard Size" },
 ];
+
+/**
+ * 2026-12-14 (owner: "we need more amazon clicks pls"): the card under the table got 0 clicks in its first three days (Vercel,
+ * 11-13 Dec); it sits far down the page. From 16 Dec 02:00 UTC, after the takeover test ends, the picks move up to a compact strip between the buy box and
+ * the price table (`amazon-accessory-top`), and the card under the table goes. Until 26 Dec it is worded as stocking stuffers
+ * (Christmas shopping), then "Protect your pulls". Ported from DexCompare.
+ */
+export const ACCESSORY_TOP_FROM = Date.UTC(2026, 11, 16, 2);
+export const ACCESSORY_XMAS_UNTIL = Date.UTC(2026, 11, 26, 13);
+export const accessoryTopLive = (now: number = Date.now()): boolean => now >= ACCESSORY_TOP_FROM;
+export const accessoryXmas = (now: number = Date.now()): boolean => now < ACCESSORY_XMAS_UNTIL;
 
 /** Regions shown the picks: Amazon converts for us there (US, UK, Canada). */
 export const ACCESSORY_REGIONS: ReadonlySet<Region> = new Set<Region>(["us", "uk", "ca"]);
 export const showsAccessories = (region: Region | null | undefined): boolean => !!region && ACCESSORY_REGIONS.has(region) && amazonFor(region) != null;
 
 /** The tagged exact-name search for a pick on the region's Amazon, or null where the picks are not shown. */
-export function accessoryUrl(region: Region, pick: AccessoryPick): string | null {
+export function accessoryUrl(region: Region, pick: AccessoryPick, placement: "amazon-accessory" | "amazon-accessory-top" = "amazon-accessory"): string | null {
   const a = amazonFor(region);
   if (!a || !showsAccessories(region)) return null;
   const u = new URL(`https://${a.host}/s`);
   u.searchParams.set("k", pick.query);
   u.searchParams.set("tag", a.tag);
-  u.searchParams.set("ascsubtag", `mtg-${region}-amazon-accessory`);
+  u.searchParams.set("ascsubtag", `mtg-${region}-${placement}`);
   return u.toString();
 }
