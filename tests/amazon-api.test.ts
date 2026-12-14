@@ -111,3 +111,9 @@ test("Amazon searchItems budget: US 400 (owner, 2026-12-10), others 100, the env
   assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "50" }), 50);
   assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "0" }), 0);
 });
+
+test("the build's getItems calls are capped at BUILD_CALLS (70), and AMAZON_BUILD_CALLS can only lower it", () => {
+  const src = readFileSync("scripts/fetch-amazon-prices.ts", "utf8");
+  assert.match(src, /const BUILD_CALLS = 70;/);
+  assert.match(src, /Math\.min\(BUILD_CALLS, Number\(process\.env\.AMAZON_BUILD_CALLS \|\| BUILD_CALLS\)\) \* 10/);
+});
