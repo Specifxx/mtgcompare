@@ -4109,3 +4109,18 @@ or beside the best price. "off" is the holdout (today's page). Placements `quiet
 Goal: paid clicks per visit; guard: buy. Read sequentially (owner, 14 Dec: "reduce our conversion time"): from day 3 a daily look
 calls it early only at p < 0.005, else p < 0.04 at the end (RiftCompare `lib/earnings/experiments.ts`). RiftCompare stays the
 untouched control site.
+
+## 2026-12-14: p1, "Open a virtual pack" on booster product pages (owner: "be bold … new formats, new concepts")
+
+Owner, 14 Dec: hidden opportunities need bold tests of new formats, not small copy changes. Our own Search Console shows why this
+one: across the network, tools and visual pages are the only non-brand pages that win clicks (Rift's pack simulator 8.9% CTR at
+position 4.9, its signature-card gallery 24%), while text answer pages at the same positions get under 1%. The test kit's p1
+(15-29 Dec, `lib/xp.ts`, `components/box-worth/PackOpener.tsx`, `lib/box-ev/opener.ts`): on the product page of a Play or
+Collector booster product (box, pack or case) of a set with Wizards' published odds (today TRK, ECL, EOE), the "on" arm gets a card
+under the buy box: one tap opens one virtual booster drawn from the same odds and TCGplayer US$ market prices as the box-worth page,
+cards turned over cheapest first, then "This pack: US$x · the average pack: US$y" and "Get the real box · from <price>", which jumps
+to this page's own price table. Nothing but the button is in the HTML: the odds and prices load on the tap from `/api/opener/<set>/
+<kind>` (CDN, a day). A US$1+ card and every rare or mythic carry a name and TCGplayer's picture; cheaper cards show their outcome's
+name. A game: nothing to pay, nothing to win, prices said to be before fees, never an eBay price, never converted. "off" is the
+holdout. Goal: buy clicks per visit; guard: paid. Sequential read (from day 3, p < 0.005 early; else p < 0.04). `pack_open`
+{k: open|again|prices|worth} counts the plays. If it wins: every set's odds as they are mapped, then Dex and TCG Prices.
