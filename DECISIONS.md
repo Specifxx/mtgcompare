@@ -4097,3 +4097,15 @@ Grok none. Every site had blocked Meta's crawler (meta-externalagent) for cost s
 (Sept 2026), was already sending visitors. It joins `TRAINING_BOTS`: the whole site except the card pages (`/card-prices/*/*`), as GPTBot and ClaudeBot. `lib/ai-referral.ts` also counts Duck.ai, Poe, Kimi, Qwen, Doubao and Manus. `tests/robots-ai.test.ts`.
 Grok fetches with ordinary browser strings, so robots.txt neither helps nor blocks it; Claude's search reads Brave's index; Gemini
 and AI Overviews read Google's; Copilot reads Bing's. Those are worked on through search, not robots.txt. Bytespider stays blocked.
+
+## 2026-12-14: q1, quiet paid text links on the product page (owner: "paid links in the most subtle of areas")
+
+Owner, 14 Dec, after the eBay takeover test: "experiment with another form of ads … sometimes we can have paid links in the most
+subtle of areas and people will be happy to click". The test kit's q1 (15-29 Dec, `lib/xp.ts`, `components/QuietLinks.tsx`): in
+the "on" arm the product page gets three plain text links where a reader already looks for "where else": an "On TCGplayer ↗" chip at
+the end of the jump links, "Also listed on TCGplayer and eBay" as Quick facts' last line, and one last sentence in About. TCGplayer's
+own product page (tagged) or its tagged search, eBay's tagged search; each rel sponsored and marked Ad, no price of ours, never above
+or beside the best price. "off" is the holdout (today's page). Placements `quiet-nav`, `quiet-facts`, `quiet-about`.
+Goal: paid clicks per visit; guard: buy. Read sequentially (owner, 14 Dec: "reduce our conversion time"): from day 3 a daily look
+calls it early only at p < 0.005, else p < 0.04 at the end (RiftCompare `lib/earnings/experiments.ts`). RiftCompare stays the
+untouched control site.

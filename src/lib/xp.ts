@@ -58,6 +58,12 @@ export const XP_TESTS: readonly XpTest[] = [
   //    The after-buy alert card it replaces showed 352 times for 0 alerts. Goal: signup per visit; guard: buy must not fall.
   // a1 ENDED 11 Dec 2026 (owner, focus plan): 4 vs 0 sign-ups, too few to read. Everyone gets "a" (today's words).
   { id: "a1", arms: ["a", "b"], start: "2026-12-08T00:00:00Z", end: "2026-12-11T05:00:00Z" },
+  // q1 REVENUE (owner, 2026-12-14: "sometimes we can have paid links in the most subtle of areas and people will be happy to click"):
+  //    quiet paid TEXT links on the product page (components/QuietLinks.tsx): an "On TCGplayer ↗" chip at the end of the jump links, a
+  //    last line in Quick facts ("Also listed on TCGplayer and eBay") and a last sentence in About, each tagged and marked Ad (on),
+  //    against today's page (off, the holdout). Goal: paid clicks per visit, then buy (the guard: quiet links must not cost store clicks).
+  //    Read SEQUENTIALLY (ops/ab-daily/RULES.md, 14 Dec): from day 3, a daily look calls it early at p < 0.005; else p < 0.04 at the end.
+  { id: "q1", arms: ["off", "on"], start: "2026-12-15T00:00:00Z", end: "2026-12-29T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

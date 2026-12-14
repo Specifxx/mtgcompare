@@ -49,11 +49,11 @@ test("the boot script tosses a fair, sticky coin and draws only the visitor's ar
     assert.equal(ls.get(`xp-${t.id}`), arm);
   }
   assert.ok(second > 880 && second < 1120, `split ${second}/2000`);
-  // outside the dates: no coin, no CSS (the control as the server drew it)
+  // outside every test's dates: no coin, no CSS (the control as the server drew it)
   const ls = new Map<string, string>();
   let appended = 0;
   runInNewContext(XP_BOOT_SCRIPT, {
-    Date: { now: () => Date.parse(t.end) + 1 },
+    Date: { now: () => Math.max(...XP_TESTS.map((x) => Date.parse(x.end))) + 1 },
     Math,
     localStorage: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v) },
     document: { createElement: () => ({ setAttribute() {} }), head: { appendChild: () => appended++ } },
@@ -138,4 +138,22 @@ test("h1 won and shipped (11 Dec 2026): every in-stock tile carries View deals, 
   const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /<XpShow id="s1" arm="on">\s*<EbaySoldLink/);
   assert.match(page, /<XpSeen id="s1" \/>/);
+});
+
+test("q1 quiet links: a holdout first, three tagged placements, every link in the on arm only, exposure on the product page", async () => {
+  const { XP_TESTS } = await import("../src/lib/xp");
+  const { PLACEMENTS } = await import("../src/lib/affiliate");
+  const q1 = XP_TESTS.find((t) => t.id === "q1")!;
+  assert.deepEqual([...q1.arms], ["off", "on"]);
+  for (const p of ["quiet-nav", "quiet-facts", "quiet-about"]) assert.ok((PLACEMENTS as readonly string[]).includes(p), p);
+  const page = readFileSync("src/app/[region]/p/[slug]/page.tsx", "utf8");
+  assert.ok(page.includes('<XpSeen id="q1" />'));
+  // every quiet link sits inside an XpShow q1 "on" block
+  const blocks = page.split('<XpShow id="q1" arm="on"').slice(1).map((b) => b.slice(0, b.indexOf("</XpShow>")));
+  const inside = blocks.join("\n");
+  for (const c of ["QuietNavChip", "QuietAbout", 'placement="quiet-facts"']) assert.ok(inside.includes(c), `${c} inside the on arm`);
+  const outside = page.split('<XpShow id="q1" arm="on"').map((b, i) => (i === 0 ? b : b.slice(b.indexOf("</XpShow>")))).join("");
+  assert.ok(!/<Quiet(NavChip|About|Link)\b/.test(outside), "no quiet link outside the on arm");
+  const comp = readFileSync("src/components/QuietLinks.tsx", "utf8");
+  assert.ok(comp.includes("REL_SPONSORED") && (comp.match(/>Ad</g) ?? []).length >= 1, "rel sponsored and an Ad mark");
 });

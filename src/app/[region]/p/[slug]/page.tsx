@@ -26,6 +26,7 @@ import { marketplaceOf } from "@/lib/ebay-context";
 import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { XpSeen, XpShow } from "@/components/Xp";
+import { QuietAbout, QuietLink, QuietNavChip, type QuietTarget } from "@/components/QuietLinks";
 import { TcgAlso } from "@/components/TcgAlso";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
@@ -48,7 +49,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { VaultAddButton } from "@/components/vault/VaultAddButton";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { RecentTracker } from "@/components/Recent";
-import { ebaySearchUrl, offerLink, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl } from "@/lib/affiliate";
+import { ebayRetailer, ebaySearchUrl, offerLink, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
 import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
 import { productPage, setTcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
@@ -325,6 +326,16 @@ export default async function ProductPage({ params }: { params: { region: string
   // highlighted "Shop <product> on eBay" button. Where the strip goes is the plan's call as for any product.
   const hot = isHotReleased(p.setCode);
   const ebayQ = ebayQuery(p.name, tcgplayer);
+  // The test kit's q1 (lib/xp.ts, 15-29 Dec 2026): quiet paid text links. TCGplayer's own page for the product when we know it (tagged),
+  // else its tagged search; eBay's tagged search. One placement per spot, so each spot's clicks can be told apart.
+  const quietTcg = (placement: Placement): QuietTarget => {
+    if (tcgplayer?.url) {
+      const href = tcgplayerAffiliateUrl(tcgplayer.url, r.region, placement);
+      if (href !== tcgplayer.url) return { href, retailer: TCGPLAYER_RETAILER };
+    }
+    return { href: tcgplayerSearchUrl(p.name, r.region, placement), retailer: TCGPLAYER_RETAILER };
+  };
+  const quietEbay = (placement: Placement): QuietTarget => ({ href: ebaySearchUrl(p.name, r.region, placement), retailer: ebayRetailer(r.region) });
 
   const plan = best
     ? productAdPlan({ offerRows: shape.visible - 1, summaries: shape.summaries, elsewhere: elsewhere.length, related: grid.length, rail: p.setCode ? 0 : alternatives.length })
@@ -544,6 +555,18 @@ export default async function ProductPage({ params }: { params: { region: string
             </div>
           ))}
         </dl>
+        <XpShow id="q1" arm="on">
+          <p className="border-t border-line px-5 py-3 text-sm leading-6 text-muted sm:px-6" data-quiet="facts">
+            Also listed on{" "}
+            <QuietLink to={quietTcg("quiet-facts")} placement="quiet-facts">
+              TCGplayer
+            </QuietLink>{" "}
+            and{" "}
+            <QuietLink to={quietEbay("quiet-facts")} placement="quiet-facts">
+              eBay
+            </QuietLink>
+          </p>
+        </XpShow>
       </div>
     </section>
   );
@@ -720,6 +743,12 @@ export default async function ProductPage({ params }: { params: { region: string
               </a>
             </li>
           ))}
+          {/* q1's chip: the li stays in both arms (a <ul> holds only <li>), empty in the holdout, at the end of the row. */}
+          <li>
+            <XpShow id="q1" arm="on" inline>
+              <QuietNavChip to={quietTcg("quiet-nav")} label="On TCGplayer" />
+            </XpShow>
+          </li>
         </ul>
       </nav>
 
@@ -820,6 +849,7 @@ export default async function ProductPage({ params }: { params: { region: string
         <EbaySoldLink region={r.region} query={ebayQ} placement="product-sold" className="mt-4" />
       </XpShow>
       <XpSeen id="s1" />
+      <XpSeen id="q1" />
 
       {/* eBay and TCGplayer are rows of the table now (pinned at its top), so an in-stock page has no separate marketplaces panel. Sold out
           everywhere, the callout still says so plainly and leads to the marketplaces and to what is in stock instead. */}
@@ -879,6 +909,9 @@ export default async function ProductPage({ params }: { params: { region: string
           {intro.map((t) => (
             <p key={t}>{t}</p>
           ))}
+          <XpShow id="q1" arm="on">
+            <QuietAbout name={heading} tcg={quietTcg("quiet-about")} ebay={quietEbay("quiet-about")} />
+          </XpShow>
         </div>
         <nav aria-label="Keep exploring" className="mt-6">
           <h3 className="eyebrow">Keep exploring</h3>
