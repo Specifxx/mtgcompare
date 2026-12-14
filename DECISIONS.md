@@ -4139,3 +4139,12 @@ Star Wars for Magic on 8 Dec 2026 for 2027, with no set name, date, products or 
 - Indexed in the US only (one copy in Google during the December core update); other regions noindex, follow, out of the sitemap.
   Linked from the release calendar while no Star Wars set exists. Events: `sw_alert_submit`, `alert_created` (surface star-wars),
   `sw_click` (target ub:<set> or set:<code>), all on a click, never on mount.
+
+## Amazon: the build prices up to 700 ASINs a region (2026-12-15)
+
+With 20 getItems calls per region, a build priced only 200 of the 642 known US ASINs, so most of our products' Amazon
+rows fell back to a search link. ScentCompare's Amazon test read red and its searches were cut to US 300 / other 150
+(Scent DECISIONS, 2026-12-15). Some of that freed headroom now goes to MTG: `BUILD_CALLS` is 70 (700 ASINs, about 70
+seconds a region, most-compared first). AMAZON_BUILD_CALLS can only lower it. searchItems stays at US 400 / other 100,
+because nothing is waiting to be searched. If the account's revenue-based limit starts answering 429, this is the first
+number to cut.
