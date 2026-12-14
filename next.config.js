@@ -65,6 +65,11 @@ const nextConfig = {
   // would match /au too and loop.
   async redirects() {
     return [
+      // The Vercel project alias mtgcompare.vercel.app 308s to https://mtgcompare.app (2026-12-14, AEO research: Google listed mtgcompare.vercel.app beside
+      // mtgcompare.app). Only the project's own alias: deployment URLs keep serving for the deploy probes, and /api/* is left
+      // alone so a webhook or eBay POST is never sent through a redirect.
+      { source: "/", has: [{ type: "host", value: "mtgcompare.vercel.app" }], destination: "https://mtgcompare.app/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "mtgcompare.vercel.app" }], destination: "https://mtgcompare.app/:path", permanent: true },
       // The old MTG Compare was a singles site (until 2026-10-21). Its US pages had no region prefix; its market pages were
       // /au, /uk, /ca, /eu, /sg, which still exist. Card, deck and member pages have no sealed equivalent: they go to the
       // sealed browse page of the market (US when none), so old links and Google's index land somewhere useful. Upper-case

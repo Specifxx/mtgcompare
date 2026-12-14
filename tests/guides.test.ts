@@ -235,7 +235,8 @@ function to(rules: Redirect[], path: string): string | undefined {
 }
 
 test("old MTG Compare blog and guide URLs: kept posts are served, dropped ones 308 to /blog", async () => {
-  const rules = await config.redirects();
+  // Host-only rules (the vercel.app alias) never answer on mtgcompare.app.
+  const rules = (await config.redirects()).filter((r) => !(r as { has?: unknown }).has);
   const APP = new URL("../src/app/", import.meta.url);
   assert.ok(existsSync(new URL("(site)/blog/page.tsx", APP)) && existsSync(new URL("(site)/blog/[slug]/page.tsx", APP)));
   for (const p of POSTS) assert.equal(to(rules, `/blog/${p.slug}`), undefined, `/blog/${p.slug} is served`);

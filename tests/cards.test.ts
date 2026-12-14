@@ -401,7 +401,8 @@ test("old /cards/name/<name> URLs 301 to that card's own page: indexable printin
 test("next.config.js: /cards/name/<name> reaches its route; every other old /cards URL still goes to sealed", async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const cfg = require("../next.config.js") as { redirects: () => Promise<{ source: string; destination: string }[]> };
-  const rules = await cfg.redirects();
+  // Host-only rules (the vercel.app alias) never answer on mtgcompare.app.
+  const rules = (await cfg.redirects()).filter((r) => !(r as { has?: unknown }).has);
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { pathToRegexp } = require("next/dist/compiled/path-to-regexp") as { pathToRegexp: (p: string, k?: unknown[], o?: object) => RegExp };
   const hit = (url: string) => rules.find((r) => pathToRegexp(r.source, [], { strict: true, sensitive: false }).test(url));
