@@ -62,6 +62,8 @@ import { openWhere, productDescription, productIntro, quickFacts, releaseChip, v
 import { guidesFor } from "@/content/guides";
 import { toolHref } from "@/content/tools";
 import { BOX_TYPE, boxValueHref, hasBoxValue } from "@/lib/box-ev/page-data";
+import { openerKind } from "@/lib/box-ev/opener";
+import { PackOpener } from "@/components/box-worth/PackOpener";
 import { prevNextSet } from "@/lib/hub-copy";
 import { setCountsGrouped } from "@/lib/hub-data";
 import { TYPE_ABOUT } from "@/lib/type-about";
@@ -462,6 +464,8 @@ export default async function ProductPage({ params }: { params: { region: string
   const hub = pre && set ? preorderPath(r.region, set.code) : null;
   // Box worth (lib/box-ev): a Play or Collector Booster Box of a set with Wizards' published odds links to what it opens to.
   const boxKind = set && hasBoxValue(set.code) ? (p.productType === BOX_TYPE.play ? "play" : p.productType === BOX_TYPE.collector ? "collector" : null) : null;
+  // The pack opener (test p1, lib/xp.ts): a Play or Collector booster product (box, pack or case) of a set with published odds.
+  const openKind = set && hasBoxValue(set.code) ? openerKind(p.productType) : null;
   const explore = [
     ...(boxKind && set ? [{ href: boxValueHref(r.region, set.slug, boxKind), label: `Is this box worth opening?` }] : []),
     ...(hub && set ? [{ href: hub, label: `${set.name} pre-orders, store by store` }] : []),
@@ -725,6 +729,23 @@ export default async function ProductPage({ params }: { params: { region: string
           {here?.lowestPriceCents != null && <XpSeen id="a1" />}
           {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}
           {here?.lowestPriceCents == null && <RestockAlert site={ALERT_SITE_KEY} productId={p.id} region={r.market} />}
+          {/* The test kit's p1 (15-29 Dec): "Open a virtual pack" (on) against today's page (off). Nothing but the button is in the HTML;
+              the odds and prices load on a tap (/api/opener). */}
+          {openKind && set && (
+            <>
+              <XpShow id="p1" arm="on">
+                <PackOpener
+                  setSlug={set.slug}
+                  setName={set.name}
+                  kind={openKind}
+                  isBox={/Box/.test(p.productType)}
+                  boxPrice={best ? `from ${money(best.priceCents, r.market)}` : null}
+                  worthHref={boxValueHref(r.region, set.slug, openKind)}
+                />
+              </XpShow>
+              <XpSeen id="p1" />
+            </>
+          )}
         </div>
       </div>
 

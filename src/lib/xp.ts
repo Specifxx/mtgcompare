@@ -64,6 +64,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    against today's page (off, the holdout). Goal: paid clicks per visit, then buy (the guard: quiet links must not cost store clicks).
   //    Read SEQUENTIALLY (ops/ab-daily/RULES.md, 14 Dec): from day 3, a daily look calls it early at p < 0.005; else p < 0.04 at the end.
   { id: "q1", arms: ["off", "on"], start: "2026-12-15T00:00:00Z", end: "2026-12-29T00:00:00Z" },
+  // p1 GROWTH (owner, 2026-12-14: "be bold and try new things, new formats, new concepts"): an "Open a virtual pack" card under the
+  //    buy box on the product page of a Play or Collector booster product of a set with Wizards' published odds (TRK, ECL, EOE;
+  //    components/box-worth/PackOpener.tsx): one tap draws a real-odds booster with TCGplayer prices and points back at the price
+  //    table (on), against today's page (off, the holdout). The question: does playing with the product make more people buy it?
+  //    Goal: buy clicks per visit, then paid (the guard). Read SEQUENTIALLY: from day 3, p < 0.005 calls it early; else p < 0.04.
+  //    Its own event `pack_open` {k: open|again|prices|worth} counts how many play.
+  { id: "p1", arms: ["off", "on"], start: "2026-12-15T00:00:00Z", end: "2026-12-29T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
