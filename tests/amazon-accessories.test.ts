@@ -39,7 +39,7 @@ test("the block: Ad label, statement, sponsored links, no price; nothing outside
   assert.match(html, />Ad</);
   assert.ok(html.includes(AMAZON_ASSOCIATE_STATEMENT));
   const links = [...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.com\/s[^"]*)"[^>]*rel="([^"]*)"/g)];
-  assert.equal(links.length, ACCESSORY_PICKS.length);
+  assert.equal(links.length, 4, "the card keeps the first four picks");
   for (const l of links) assert.equal(l[2], AMAZON_REL);
   assert.doesNotMatch(html.replace(/href="[^"]*"/g, ""), /[$£€]\s?\d|\d+\.\d{2}/, "no price of any kind");
   assert.doesNotMatch(html, /<h[1-6]/, "no heading: the page outline is unchanged");
@@ -49,6 +49,26 @@ test("the block: Ad label, statement, sponsored links, no price; nothing outside
 
 test("placed under the price table only, never on a sold-out page or a pre-order, never in the quick view or a dock", () => {
   const page = src("app/[region]/p/[slug]/page.tsx");
-  assert.match(page, /\{best && !pre && <AmazonAccessories/, "only while a store has it in stock: never on a sold-out page");
+  assert.match(page, /\{best && !pre && !topPicks && <AmazonAccessories/, "only while a store has it in stock: never on a sold-out page");
   for (const f of ["components/QuickView.tsx", "components/EbayStrip.tsx"]) assert.doesNotMatch(src(f), /AmazonAccessories/);
+});
+
+test("the strip (2026-12-16): top placement and sub-tag, six picks, Christmas wording until 26 Dec, card goes when the strip shows", async () => {
+  const { ACCESSORY_TOP_FROM, ACCESSORY_XMAS_UNTIL, accessoryTopLive, accessoryXmas } = await import("../src/lib/amazon-accessories");
+  assert.equal(accessoryTopLive(ACCESSORY_TOP_FROM - 1), false);
+  assert.equal(accessoryTopLive(ACCESSORY_TOP_FROM), true);
+  assert.equal(accessoryXmas(ACCESSORY_XMAS_UNTIL - 1), true);
+  assert.equal(accessoryXmas(ACCESSORY_XMAS_UNTIL), false);
+  const before = renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "us", page: "/us/p/x", variant: "strip", now: ACCESSORY_XMAS_UNTIL - 1 }));
+  const after = renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "us", page: "/us/p/x", variant: "strip", now: ACCESSORY_XMAS_UNTIL }));
+  assert.match(before, /Stocking stuffers/);
+  assert.match(after, /Protect your pulls/);
+  const links = [...before.matchAll(/href="(https:[^"]*)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, "&")));
+  assert.equal(links.length, ACCESSORY_PICKS.length);
+  for (const u of links) assert.equal(u.searchParams.get("ascsubtag"), "mtg-us-amazon-accessory-top");
+  assert.match(before, />Ad</);
+  assert.doesNotMatch(before.replace(/href="[^"]*"/g, ""), /[$£€]\s?\d|\d+\.\d{2}/, "no price");
+  assert.equal(renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "au", page: "/au/p/x", variant: "strip" })), "");
+  const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /\{best && !pre && topPicks && <AmazonAccessories[^>]*variant="strip"/);
 });
