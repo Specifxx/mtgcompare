@@ -3,6 +3,7 @@ import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
+import { STAR_WARS_PATH, starWarsSets } from "@/lib/star-wars";
 import { REGION_LIST, regionOrNotFound, type RegionInfo } from "@/lib/regions";
 import { releasesIndexed } from "@/lib/index-tiers";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -175,6 +176,15 @@ export default async function ReleasesPage({ params }: { params: { region: strin
           </ol>
         ) : (
           <Empty>No announced set is left to release. New ones appear here as soon as they are added.</Empty>
+        )}
+        {/* Announced without a date, so it has no row above (lib/star-wars.ts); gone once the set has its own row. */}
+        {!starWarsSets().length && (
+          <p className="mt-4 text-sm text-muted">
+            Also announced: Magic: The Gathering Star Wars, 2027, date not announced.{" "}
+            <Link href={`/${r.region}${STAR_WARS_PATH}`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+              What is confirmed, and a pre-order alert →
+            </Link>
+          </p>
         )}
       </section>
 

@@ -4124,3 +4124,18 @@ to this page's own price table. Nothing but the button is in the HTML: the odds 
 name. A game: nothing to pay, nothing to win, prices said to be before fees, never an eBay price, never converted. "off" is the
 holdout. Goal: buy clicks per visit; guard: paid. Sequential read (from day 3, p < 0.005 early; else p < 0.04). `pack_open`
 {k: open|again|prices|worth} counts the plays. If it wins: every set's odds as they are mapped, then Dex and TCG Prices.
+## 2026-12-14: the MTG x Star Wars hub and its pre-order alert
+
+Bill approved the untapped-demand research (14 Dec, "ok lets do it"); item 9 was a Star Wars hub. Lucasfilm and Wizards announced
+Star Wars for Magic on 8 Dec 2026 for 2027, with no set name, date, products or prices. `/<region>/star-wars` (lib/star-wars.ts):
+- No row in lib/sets.ts: a row needs a release date and Wizards has given only the year (stores already print "Ships August 2027";
+  that is their guess). When Scryfall lists the set, set discovery adds it and `starWarsSets()` finds it by name, so the product list
+  and the alert turn on by themselves. The page says "Date not announced" until then.
+- The alert is a restock watch on RiftCompare's shared service for the feed item `watch:star-wars` (lib/alert-feed.ts): no price
+  until a Star Wars product has an open offer in the region, then one email. Restock watches are never dropped for having no price;
+  they still end after six months (mid-June 2027 for today's sign-ups).
+- The page is useful today: what is confirmed (sourced), how many stores already list unfiled Star Wars pre-orders
+  (data/sets/unknown-preorders.json), and today's cheapest prices for the last six Universes Beyond sets.
+- Indexed in the US only (one copy in Google during the December core update); other regions noindex, follow, out of the sitemap.
+  Linked from the release calendar while no Star Wars set exists. Events: `sw_alert_submit`, `alert_created` (surface star-wars),
+  `sw_click` (target ub:<set> or set:<code>), all on a click, never on mount.

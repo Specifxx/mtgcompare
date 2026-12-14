@@ -16,6 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { floorCents, TYPE_BY_LABEL } from "./sealed-title";
+import { SETS, type MtgSet } from "./sets";
+import { starWarsSets, STAR_WARS_ALERT_ID, STAR_WARS_ALERT_NAME, STAR_WARS_PATH } from "./star-wars";
 
 export const ALERT_SITE_KEY = "mtg";
 
@@ -42,7 +44,7 @@ export function feedIsDeal(s: Pick<StatRow, "lowestPriceCents" | "medianOpenCent
 
 const read = <T,>(dir: string, file: string): T => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as T;
 
-export function buildAlertFeed(dir = path.join(process.cwd(), "data", "public"), now = new Date()): AlertFeed {
+export function buildAlertFeed(dir = path.join(process.cwd(), "data", "public"), now = new Date(), sets: readonly MtgSet[] = SETS): AlertFeed {
   const products = new Map(read<ProductRow[]>(dir, "products.json").map((p) => [p.id, p]));
   const stats = read<StatRow[]>(dir, "product-stats.json");
   const items: AlertFeed["items"] = {};
@@ -57,6 +59,18 @@ export function buildAlertFeed(dir = path.join(process.cwd(), "data", "public"),
       list.push({ n: p.name, u: `/${s.market.toLowerCase()}/p/${p.slug}`, r: s.market, p: s.lowestPriceCents, ref: s.medianOpenCents, ratio: s.lowestPriceCents / s.medianOpenCents });
       dealsByMarket.set(s.market, list);
     }
+  }
+  // The Star Wars hub's pre-order watch (lib/star-wars.ts): the cheapest open price of any product of a Star Wars set, per market.
+  // No such set or no open offer: no item, so every watch waits (a restock watch is never removed for having no price).
+  const sw = new Set(starWarsSets(sets).map((x) => x.code));
+  if (sw.size) {
+    const p: Record<string, number> = {};
+    for (const s of stats) {
+      const prod = products.get(s.productId);
+      if (!prod?.setCode || !sw.has(prod.setCode) || !s.lowestPriceCents || s.lowestPriceCents <= 0) continue;
+      if (!p[s.market] || s.lowestPriceCents < p[s.market]) p[s.market] = s.lowestPriceCents;
+    }
+    if (Object.keys(p).length) items[STAR_WARS_ALERT_ID] = { n: STAR_WARS_ALERT_NAME, u: `/{r}${STAR_WARS_PATH}`, p };
   }
   const deals: AlertFeed["deals"] = [];
   for (const list of dealsByMarket.values()) {

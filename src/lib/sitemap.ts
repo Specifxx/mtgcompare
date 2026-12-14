@@ -15,6 +15,7 @@ import { REGION_LIST, REGIONS, regionOfMarket, type Region, type RegionInfo } fr
 import { PRODUCT_TYPES } from "./sealed-title";
 import { SET_BY_CODE, SETS } from "./sets";
 import { SITE_URL } from "./site";
+import { STAR_WARS_PATH, starWarsIndexed } from "./star-wars";
 import { STORES } from "./stores";
 import { detailIndexed, releasesIndexed, typeCopyIndexable } from "./index-tiers";
 import { BOX_ODDS } from "../content/box-odds";
@@ -143,6 +144,8 @@ export function staticSitemap(
     out.push(url(`/${r.region}/back-in-stock`, m, "daily", 0.6));
     if (!skip.has("/price-moves")) out.push(url(`/${r.region}/price-moves`, m, "daily", 0.5));
     out.push(url(`/${r.region}/out-of-print`, m, "daily", 0.6));
+    // The MTG x Star Wars hub (lib/star-wars.ts): the US copy only; the other regions are noindex.
+    if (starWarsIndexed(r.region)) out.push(url(`/${r.region}${STAR_WARS_PATH}`, m, "daily", 0.6));
     // The Price Duel (lib/daily.ts): a new puzzle a day.
     out.push(url(`/${r.region}/daily`, m, "daily", 0.5));
     out.push(url(`/${r.region}/guides`, null, "weekly", 0.5));
