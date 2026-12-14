@@ -65,6 +65,10 @@ const nextConfig = {
   // would match /au too and loop.
   async redirects() {
     return [
+      // The old Vercel alias answered 200 with our canonical, so Google and AI answers listed it beside mtgcompare.app (AEO
+      // test, 14 Dec 2026). Only that exact host 308s to the same path on the canonical host; per-deployment *.vercel.app URLs
+      // and mtgcompare.app itself never match. Not a host change: mtgcompare.app was already the canonical.
+      { source: "/:path*", has: [{ type: "host", value: "mtgcompare.vercel.app" }], destination: "https://mtgcompare.app/:path*", permanent: true },
       // The old MTG Compare was a singles site (until 2026-10-21). Its US pages had no region prefix; its market pages were
       // /au, /uk, /ca, /eu, /sg, which still exist. Card, deck and member pages have no sealed equivalent: they go to the
       // sealed browse page of the market (US when none), so old links and Google's index land somewhere useful. Upper-case

@@ -404,7 +404,7 @@ test("next.config.js: /cards/name/<name> reaches its route; every other old /car
   const rules = await cfg.redirects();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { pathToRegexp } = require("next/dist/compiled/path-to-regexp") as { pathToRegexp: (p: string, k?: unknown[], o?: object) => RegExp };
-  const hit = (url: string) => rules.find((r) => pathToRegexp(r.source, [], { strict: true, sensitive: false }).test(url));
+  const hit = (url: string) => rules.find((r) => !(r as { has?: unknown }).has && pathToRegexp(r.source, [], { strict: true, sensitive: false }).test(url));
   for (const url of ["/cards/name/bedlam", "/cards/name/the-one-ring", "/cards/Name/Bedlam", "/CARDS/NAME/x"]) assert.equal(hit(url), undefined, url);
   // …and the rewrite, which matches case-insensitively too, hands every one of them to the redirect route (never a 404).
   const rw = (await (cfg as unknown as { rewrites: () => Promise<{ source: string; destination: string }[]> }).rewrites()).find((r) => r.source === "/cards/name/:name");

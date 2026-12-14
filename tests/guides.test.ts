@@ -228,6 +228,7 @@ const nextMatch = require("next/dist/shared/lib/router/utils/path-match") as {
 };
 function to(rules: Redirect[], path: string): string | undefined {
   for (const rule of rules) {
+    if ((rule as { has?: unknown }).has) continue; // host-only rules (the vercel.app alias) never match a request on mtgcompare.app
     const m = nextMatch.getPathMatch(rule.source, { strict: true, removeUnnamedParams: true, sensitive: false })(path);
     if (m) return rule.destination.replace(/:(\w+)/g, (_, k) => m[k] ?? `:${k}`);
   }
