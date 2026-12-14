@@ -117,8 +117,15 @@ export default async function TypePage({ params }: { params: { region: string; t
       {/* One line of facts, then the products (the minimal look, 2026-11-13): the intro and the facts sat between the headline
           and the grid; they are under it now, one line until opened (the fold at the end of the page). */}
       <p className="mt-3 text-sm text-muted">
-        <b className="text-ink">{openCount}</b> in stock
-        {from != null && <> from {money(from, r.market)}</>} · {byStores} listed by {r.adjective} stores
+        {from != null && open[0] && (
+          <>
+            The lowest in-stock price in {r.inName} is{" "}
+            <Link href={`/${r.region}/p/${open[0].slug}`} prefetch={false} className="font-semibold text-ink underline underline-offset-2 hover:text-brand">
+              {money(from, r.market)} {r.currency} for {open[0].name}
+            </Link>.{" "}
+          </>
+        )}
+        <b className="text-ink">{openCount}</b> in stock · {byStores} listed by {r.adjective} stores
         {tcgOnly > 0 && <>, {tcgOnly} more only on TCGplayer</>}
         {checked && (
           <>
