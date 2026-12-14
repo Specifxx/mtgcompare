@@ -1,5 +1,5 @@
 import Link from "@/components/Link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
@@ -20,6 +20,7 @@ import { offerStock, offerStockLabel } from "@/lib/sealed-offers";
 import { isPreorderSet } from "@/lib/release";
 import { pageMeta } from "@/lib/seo";
 import { fitDescription, seoCopy } from "@/lib/seo-titles";
+import { retiredStoreMarket } from "@/lib/retired-stores";
 import { isMarketplace, STORE_BY_KEY, storeHost, storesInMarket, type StoreConfig } from "@/lib/stores";
 import { Flag } from "@/components/Flag";
 import { StoreBadgeBox } from "@/components/StoreBadgeBox";
@@ -46,6 +47,8 @@ export function pageNumber(n: string): number {
 /** The store, if this region's: a store belongs to one region, and any other region's URL for it is a duplicate. */
 export function storeInRegion(key: string, r: RegionInfo): StoreConfig {
   const s = storeFor(key);
+  // A store we removed: its page moves to this region's store list for good, never a 404 (lib/retired-stores.ts).
+  if (!s && retiredStoreMarket(key)) permanentRedirect(`/${r.region}/stores`);
   if (!s || regionOfMarket(s.market)?.region !== r.region) notFound();
   return s;
 }
