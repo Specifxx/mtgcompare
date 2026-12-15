@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-15T05:53:18.771Z",
+ "generatedAt": "2026-12-15T12:00:25.924Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -36,7 +36,7 @@
    "currency": "AUD",
    "store": "Inn Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 4948,
+   "refCents": 4995,
    "refLabel": "median store price",
    "savingPct": 49
   },
@@ -100,15 +100,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
-   "title": "Lorwyn Eclipsed Bundle",
-   "url": "https://mtgcompare.app/au/p/lorwyn-eclipsed-bundle",
-   "cents": 5495,
+   "title": "Lorwyn Eclipsed 60-Card Theme Deck",
+   "url": "https://mtgcompare.app/au/p/lorwyn-eclipsed-60-card-theme-deck",
+   "cents": 2500,
    "currency": "AUD",
-   "store": "Grand J Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/656340_in_1000x1000.jpg",
-   "refCents": 9999,
+   "store": "Urban Empire Collectables",
+   "image": "https://cdn.shopify.com/s/files/1/0605/1722/0547/files/lorwynthemedecks.png?v=1766980862",
+   "refCents": 4495,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -254,29 +254,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11999,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Marvel Super Heroes - Beginner Box",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
-   "cents": 1695,
+   "cents": 1795,
    "currency": "USD",
    "store": "Poke-Collect",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
    "refCents": 2997,
    "refLabel": "median store price",
-   "savingPct": 43
+   "savingPct": 40
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 2425,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 3999,
+   "refLabel": "median store price",
+   "savingPct": 39
   },
   {
    "kind": "deal",
@@ -352,15 +352,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four (Collector's Edition)",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-commander-deck-the-fantastic-four-collectors-edition",
-   "cents": 8000,
+   "title": "Marvel Super Heroes - Heroes United Scene Box",
+   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-heroes-united-scene-box",
+   "cents": 2000,
    "currency": "GBP",
    "store": "Mox in the Hole",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675629_in_1000x1000.jpg",
-   "refCents": 13245,
+   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-heroes-united-magic-the-gathering.jpg?v=1769587671",
+   "refCents": 3295,
    "refLabel": "median store price",
-   "savingPct": 40
+   "savingPct": 39
   },
   {
    "kind": "deal",
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13600,
+   "cents": 13650,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
