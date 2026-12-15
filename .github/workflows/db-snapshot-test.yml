@@ -1,0 +1,60 @@
+name: TEMP db snapshot test (branch only, removed before merge)
+on:
+  push:
+    branches: [claude/project-thread-mj2i6e]
+    paths: [".github/workflows/db-snapshot-test.yml", "scripts/db-snapshot.sh"]
+permissions:
+  contents: write
+concurrency:
+  group: mtgcompare-db-test
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mtg
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      LOCAL_URL: postgresql://postgres:postgres@localhost:5432/mtg
+      MTG_DB_BRANCH: mtgcompare-db-test
+    steps:
+      - name: Resolve
+        env:
+          SEALED: ${{ secrets.SEALED_DATABASE_URL }}
+          MAIN: ${{ secrets.DATABASE_URL }}
+        run: |
+          SEED="${SEALED:-$MAIN}"
+          echo "::add-mask::$SEED"; echo "SEED_URL=$SEED" >> "$GITHUB_ENV"
+          echo "DATABASE_URL=$LOCAL_URL?schema=sealed&options=-c%20search_path%3Dsealed" >> "$GITHUB_ENV"
+          echo "DB_SOURCE_NAME=actions-postgres" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma db push --skip-generate && npx prisma generate
+      - name: Restore 1 (no test snapshot yet = copy from Neon)
+        run: git push -q origin --delete mtgcompare-db-test mtgcompare-db-test-prev 2>/dev/null || true; bash scripts/db-snapshot.sh restore
+      - name: Export from the local copy and compare with main's data/public
+        run: |
+          cp -r data/public /tmp/before
+          npx tsx scripts/export-public-data.ts
+          for f in data/public/*.json; do b=/tmp/before/$(basename $f); [ -f "$b" ] || { echo "NEW $f"; continue; }; printf '%-40s %10s %10s\n' "$(basename $f)" "$(stat -c %s $b)" "$(stat -c %s $f)"; done
+          git diff --stat -- data/public | tail -3
+      - name: Save
+        env: { WHY: test }
+        run: bash scripts/db-snapshot.sh save
+      - name: Restore 2 (round trip from the test snapshot)
+        run: |
+          docker run --rm --network host postgres:18 psql "$LOCAL_URL" -c 'drop schema sealed cascade'
+          npx prisma db push --skip-generate
+          bash scripts/db-snapshot.sh restore
+      - name: Clean up the test branches
+        if: always()
+        run: git push -q origin --delete mtgcompare-db-test mtgcompare-db-test-prev || true
