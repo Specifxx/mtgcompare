@@ -41,6 +41,7 @@ import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import { ProductGrid } from "@/components/ProductGrid";
 import { ProductRail } from "@/components/ProductRail";
 import { Section } from "@/components/Section";
+import { comparisonOption } from "@/lib/comparison-option";
 import { BestPriceCard } from "@/components/BestPriceCard";
 import { StockPill } from "@/components/StockPill";
 import { stockHeadline } from "@/lib/stock";
@@ -275,6 +276,20 @@ export default async function ProductPage({ params }: { params: { region: string
   // set first. In stock with no set: its four neighbours in the type's name order (typeNeighbours), so these pages link each other
   // instead of all linking the same four.
   const alternatives = !best ? await inStockAlternatives(r.market, p.productType, p.setCode, p.slug) : !p.setCode ? await typeNeighbours(r.market, p.productType, p) : [];
+  const option = comparisonOption(p, related, best ? [] : alternatives);
+  const optionLink = option && (
+    <Link href={`/${r.region}/p/${option.slug}`} prefetch={false}
+      className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-open focus-visible:outline-offset-4">
+      <span className="min-w-0">
+        <span className="block text-xs text-muted">{p.setCode && option.setCode === p.setCode ? "Compare another product from this set" : "Compare another product"}</span>
+        <span className="font-semibold underline decoration-open/50 underline-offset-2">{option.name}</span>
+      </span>
+      <span className="shrink-0 text-right font-semibold tabular-nums">
+        <span className="block text-xs font-normal text-muted">From</span>
+        {money(option.lowestPriceCents, r.market)} <span aria-hidden="true">→</span>
+      </span>
+    </Link>
+  );
   const elsewhere = REGION_LIST.filter((x) => x.region !== r.region)
     .map((x) => ({ x, s: p.stats.find((s) => s.market === x.market) }))
     .filter((e) => !!e.s); // a stat row exists only where a store or TCGplayer lists it
@@ -708,6 +723,7 @@ export default async function ProductPage({ params }: { params: { region: string
                   ? `No ${r.adjective} store we track${r.market === "US" ? " and no TCGplayer seller" : ""} has it ${pre ? "open for pre-order" : "in stock"} right now. The stores that list it are below.`
                   : `None of the ${r.adjective} stores we track list it right now.`}
               </p>
+              {optionLink}
             </div>
           )}
           {bf && <BlackFridayStrip {...bf} />}
@@ -857,6 +873,7 @@ export default async function ProductPage({ params }: { params: { region: string
         )}
       </Section>
       {/* Price history moved under the price table (2026-12-06, owner: the rows first; the chart is secondary). */}
+      {best && optionLink}
       {showHistory && (
         <section id="history" aria-labelledby="history-h" className="mt-12 sm:mt-14">
           <h2 id="history-h" className="font-display text-2xl font-bold tracking-tight">
