@@ -34,7 +34,7 @@ test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it 
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
   assert.equal(CLOSE_LOCK_MS, 5000, "v3 (owner, 11 Dec 08:35 UTC): 5 seconds");
-  assert.equal(TAKEOVER_VERSION, 3);
+  assert.equal(TAKEOVER_VERSION, 4, "v4 (owner, 15 Dec 11:44 UTC): the TCGplayer arm");
 });
 
 test("the grid is tailored: the page, then products viewed, then the region's hottest sealed", () => {
@@ -131,4 +131,21 @@ test("v2: the way out is always real once the countdown ends", () => {
   assert.match(src, /close\("keep"\)/);
   assert.doesNotMatch(src, /history\.(pushState|replaceState)|popstate|location\.(href|assign|replace)\s*=|window\.open\(/, "no redirects, no back-button trap");
   assert.match(src, /v: TAKEOVER_VERSION/);
+});
+
+test("v4: the TCGplayer arm orders the page's product, then viewed, then most popular, one each, up to 8", async () => {
+  const m = await import("../src/lib/ebay-takeover");
+  assert.equal(m.TAKEOVER_NETWORK, "tcgplayer");
+  const t = (slug: string) => ({ slug, name: slug, imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/1_200w.jpg", priceCents: 1000, url: "https://www.tcgplayer.com/product/1" });
+  const pool = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].map(t);
+  const got = m.orderTcgTiles(pool, "/us/p/e", ["c", "zz", "e"]);
+  assert.deepEqual(got.map((x) => `${x.tile.slug}:${x.source}`).slice(0, 4), ["e:page", "c:viewed", "a:hot", "b:hot"]);
+  assert.equal(got.length, 8);
+  m.setTcgPool([t("x"), { ...t("bad"), priceCents: 0 }]);
+  assert.deepEqual(m.getTcgPool().map((x) => x.slug), ["x"]);
+  const src = readFileSync("src/components/EbayTakeover.tsx", "utf8");
+  assert.match(src, /placement: "tcgplayer-takeover"/);
+  assert.match(src, /Ad · TCGplayer/);
+  assert.match(src, /net: TCG \? "tcg" : "ebay"/);
+  assert.match(readFileSync("src/app/[region]/layout.tsx", "utf8"), /<TakeoverTcgFeed /);
 });

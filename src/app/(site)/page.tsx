@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SignInSlides } from "@/components/account/SignInSlides";
 import { RailTilesProvider } from "@/components/RailTiles";
+import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
 import { Icon } from "@/components/Icon";
@@ -120,6 +121,7 @@ export default async function Landing() {
       <div className="page mt-8 max-w-5xl">
         <RailTilesProvider tiles={gutterTiles}>
           <LandingAds tcg={tcgTiles} />
+          <TakeoverTcgFeed tiles={[...railTiles, ...tcgTiles]} />
         </RailTilesProvider>
       </div>
 

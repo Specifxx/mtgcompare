@@ -38,7 +38,14 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // while typing, never on checkout or form pages, eBay only and tagged, and the core-update off switch above.
 // VERSION 3 (owner, 2026-12-11 08:35 UTC: "Make it a 5 second timer pls"): the close lock goes back to 5 s; everything else of
 // version 2 (frequency, look) stays. Events carry v=3 from this release, so v=2 reads 8 s lock and v=3 reads 5 s lock.
-export const TAKEOVER_VERSION = 3;
+// VERSION 4 (owner, 2026-12-15 11:44 UTC: "can we make the tcgplayer pop up ads ebay on dex instead and the MTGcompare ones tcgplayer
+// now? switch immediately I want to do a quick A/B test before they switch off"): the same pop-up, timing and 5 s lock, but the tiles
+// are TCGplayer sealed products (the rails' most-popular list plus the newest sets' strip, the page's own product and the products
+// viewed first), tagged through Impact under placement "tcgplayer-takeover". Events carry v=4 and net=tcg; v=3 = the eBay arm.
+export const TAKEOVER_VERSION = 4;
+export type TakeoverNetwork = "ebay" | "tcgplayer";
+/** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
+export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
 /** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
 export const CLOSE_LOCK_MS = 5000;
 /** A visit's first page: the page the visitor came for shows first. v1: 8000. */
@@ -209,4 +216,44 @@ export function closeBucket(ms: number): string {
   if (s <= 10) return "6-10";
   if (s <= 30) return "11-30";
   return "31+";
+}
+
+
+// ── The TCGplayer arm (version 4). The layouts hand their TCGplayer tiles (lib/data.ts railTcgplayerTiles + tcgplayerTiles) to the
+// pop-up through this browser-side pool (components/TakeoverTcgFeed.tsx), because the pop-up lives in the root layout, above them.
+export interface TcgPoolTile {
+  slug: string;
+  name: string;
+  imageUrl: string;
+  priceCents: number;
+  url: string;
+  fx?: Record<string, number>;
+}
+let tcgPool: TcgPoolTile[] = [];
+export function setTcgPool(tiles: readonly TcgPoolTile[]): void {
+  const fresh = tiles.filter((t) => t && t.slug && t.url && t.imageUrl && t.priceCents > 0);
+  const slugs = new Set(fresh.map((t) => t.slug));
+  tcgPool = [...fresh, ...tcgPool.filter((t) => !slugs.has(t.slug))];
+}
+export function getTcgPool(): TcgPoolTile[] {
+  return tcgPool;
+}
+
+/** The TCGplayer tiles in pop-up order: this product page's own product, then products viewed (newest first), then the pool's own
+ *  order (most popular first). One tile per product, at most `max`. */
+export function orderTcgTiles(pool: readonly TcgPoolTile[], path: string, recent: readonly string[], max = MAX_TILES): { tile: TcgPoolTile; source: TileSource }[] {
+  const seg = path.split("?")[0].split("/").filter(Boolean);
+  const here = seg[1] === "p" && seg[2] ? seg[2] : null;
+  const by = new Map(pool.map((t) => [t.slug, t]));
+  const out: { tile: TcgPoolTile; source: TileSource }[] = [];
+  const seen = new Set<string>();
+  const push = (t: TcgPoolTile | undefined, source: TileSource) => {
+    if (!t || seen.has(t.slug) || out.length >= max) return;
+    seen.add(t.slug);
+    out.push({ tile: t, source });
+  };
+  if (here) push(by.get(here), "page");
+  for (const s of recent) push(by.get(s), "viewed");
+  for (const t of pool) push(t, "hot");
+  return out;
 }

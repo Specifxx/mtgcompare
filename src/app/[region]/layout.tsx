@@ -7,6 +7,7 @@ import { HolidayStrip } from "@/components/HolidayStrip";
 import { SideAds } from "@/components/SideAds";
 import { GutterAds } from "@/components/GutterAds";
 import { RailTilesProvider } from "@/components/RailTiles";
+import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { regionOrNotFound } from "@/lib/regions";
 
@@ -50,6 +51,8 @@ export default async function RegionLayout({ children, params }: { children: Rea
         <GutterAds region={r.region} tiles={rail} />
         {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
         <SponsorAds site="mtg" />
+        {/* The takeover pop-up's TCGplayer tiles (version 4, owner 2026-12-15): the rails' most popular first, then the strip's. */}
+        <TakeoverTcgFeed tiles={[...rail, ...tcg]} />
         </RailTilesProvider>
       </main>
       <Footer region={r.region} listed={listed} />
