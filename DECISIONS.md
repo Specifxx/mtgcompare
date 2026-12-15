@@ -4158,3 +4158,14 @@ entrant's handle, checked by hand on the winner, since Instagram can't list foll
 and strip now state the streak check-in the Feb round actually scores (they still said +5). /giveaway gets a "Winners and giveaways on all
 our card sites" section from RiftCompare's /api/giveaway/winners: the links to our other sites live only there, nofollow. Winners are
 named only after they claim and say yes.
+
+## 2026-12-15 — MTG takeover pop-up switches to TCGplayer (version 4)
+
+Owner, 11:44 UTC: "can we make the tcgplayer pop up ads ebay on dex instead and the MTGcompare ones tcgplayer now? switch immediately
+I want to do a quick A/B test beforee they switch off", then "deploy urgently". `TAKEOVER_NETWORK = "tcgplayer"`: the same pop-up,
+timing, 5 s lock and end date (16 Dec 02:00 UTC), filled with TCGplayer sealed tiles: the product page's own product, products
+viewed, then the rails' most popular and the newest sets' strip (`railTcgplayerTiles` + `tcgplayerTiles`, handed from the layouts by
+`TakeoverTcgFeed`). Links are Impact-tagged under the new placement `tcgplayer-takeover`; prices are TCGplayer's US$ price, ≈
+converted outside the US like every TCGplayer ad tile. Events carry v=4 and net=tcg, so the read compares v=3 (eBay, 11-15 Dec) with
+v=4 (TCGplayer, 15-16 Dec) on shows, clicks per show and earnings (EPN mtg-* vs Impact tcgplayer-takeover sub ids). Pages outside
+the region layout and landing page (blog, guides) have no TCGplayer pool and log k=empty. Released at once with `[owner-now]`.

@@ -3,6 +3,9 @@
 // A full-screen pop-up of live eBay Magic listings picked for this visitor. Version 2 (owner, 11 Dec 08:00 UTC, "more intrusive and
 // more frequently"): every 2nd page and again after a minute on the same page, 8-second lock (lib/ebay-takeover.ts nextOpenIn). Same code for every visitor and every crawler (no user-agent check: no cloaking). Never while typing.
 //
+// VERSION 4 (owner, 2026-12-15): TCGplayer sealed tiles instead of eBay listings (TAKEOVER_NETWORK); every event then carries v=4 and
+// net=tcg, tile clicks a buy_click {retailer: TCGplayer, placement: "tcgplayer-takeover"}.
+//
 // Events (one Vercel event, `takeover`, never sampled; read in Vercel Web Analytics → Events → takeover, grouped by k):
 //   every event carries v=2 from version 2 (none = version 1, 11 Dec 05:25-08:15 UTC)
 //   k=shown   {n, mine, page, first, nth}  it opened: tiles, personal tiles, page kind, 1 on the visit's first page, show number
@@ -13,7 +16,8 @@
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ebayRetailerForHref } from "@/lib/affiliate";
+import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl } from "@/lib/affiliate";
+import { tcgAdPrice } from "@/lib/ad-price";
 import { acceptResponse, formatAge, formatPrice, listingsUrl, parseRegion, shipLabel } from "@/lib/ebay-context";
 import {
   CLOSE_LOCK_MS,
@@ -22,7 +26,10 @@ import {
   PAGES_KEY,
   SHOWN_KEY,
   STATE_KEY,
+  TAKEOVER_NETWORK,
   TAKEOVER_VERSION,
+  getTcgPool,
+  orderTcgTiles,
   closeBucket,
   mergeTiles,
   nextOpenIn,
@@ -41,9 +48,12 @@ import { readRecent } from "@/components/Recent";
 import type { Region } from "@/lib/regions";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 
+/** Version 4 (owner, 2026-12-15): TCGplayer fills the pop-up instead of eBay (lib/ebay-takeover.ts TAKEOVER_NETWORK). */
+const TCG = TAKEOVER_NETWORK === "tcgplayer";
+
 function send(props: Record<string, string | number>): void {
   try {
-    track("takeover", { ...props, v: TAKEOVER_VERSION });
+    track("takeover", { ...props, v: TAKEOVER_VERSION, net: TCG ? "tcg" : "ebay" });
   } catch {
     /* analytics never gets in the way */
   }
@@ -79,6 +89,23 @@ async function loadContext(region: Region, c: TakeoverContext): Promise<Takeover
   } catch {
     return [];
   }
+}
+
+/** The TCGplayer arm's tiles: the page's TCGplayer pool (components/TakeoverTcgFeed.tsx), the page's product and viewed ones first. */
+function tcgTiles(region: Region, path: string): TakeoverTile[] {
+  const now = Date.now();
+  return orderTcgTiles(getTcgPool(), path, readRecent(region)).map(({ tile, source }) => ({
+    id: tile.slug,
+    href: tcgplayerAffiliateUrl(tile.url, region, "tcgplayer-takeover"),
+    image: tile.imageUrl,
+    title: tile.name,
+    price: tcgAdPrice(tile.priceCents, region, tile.fx),
+    cents: tile.priceCents,
+    currency: "USD",
+    ship: "Sold by TCGplayer sellers",
+    source,
+    fetchedAtMs: now,
+  }));
 }
 
 /** The region the visitor picked (RegionSwitcher and RegionSuggest keep it in their own browser), or null. */
@@ -136,9 +163,10 @@ function EbayTakeoverShown() {
     let timer = 0;
     const region = takeoverRegion(pathRegion, savedRegion());
     regionRef.current = region;
-    const contexts = takeoverContexts(pathname, readRecent(region));
-    // Read the listings ahead (CDN-cached, no eBay call), so the pop-up opens complete when it is due.
-    const ready = Promise.all(contexts.map((c) => loadContext(region, c))).then((lists) => mergeTiles(lists));
+    const contexts = TCG ? [] : takeoverContexts(pathname, readRecent(region));
+    // Read the listings ahead (CDN-cached, no eBay call), so the pop-up opens complete when it is due. The TCGplayer arm reads the
+    // page's own tiles when it is due (the layout hands them over after the first render).
+    const ready = TCG ? null : Promise.all(contexts.map((c) => loadContext(region, c))).then((lists) => mergeTiles(lists));
     const tryOpen = async () => {
       if (dead || !takeoverOn() || !takeoverPathAllowed(window.location.pathname)) return;
       // Never while typing, never over another open dialog (the quick view, the phone menu), and never in a tab the visitor is
@@ -147,7 +175,7 @@ function EbayTakeoverShown() {
         timer = window.setTimeout(tryOpen, 1500);
         return;
       }
-      const got = await ready;
+      const got = ready ? await ready : tcgTiles(region, window.location.pathname);
       const st = parseState(session(STATE_KEY));
       if (dead || nextOpenIn(st, page, Date.now()) == null) return;
       if (got.length < MIN_TILES) {
@@ -217,7 +245,8 @@ function EbayTakeoverShown() {
   const onTile = (t: TakeoverTile, pos: number) => {
     send({ k: "click", pos: pos + 1, src: t.source, cents: t.cents, cur: t.currency, nth: nthRef.current });
     try {
-      track("buy_click", { retailer: ebayRetailerForHref(t.href, regionRef.current), placement: "ebay-takeover" });
+      if (TCG) track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: "tcgplayer-takeover" });
+      else track("buy_click", { retailer: ebayRetailerForHref(t.href, regionRef.current), placement: "ebay-takeover" });
     } catch {
       /* never in the way */
     }
@@ -240,13 +269,13 @@ function EbayTakeoverShown() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ebay-takeover-h"
-        style={{ position: "relative", width: "100%", maxWidth: 1040, maxHeight: "100%", overflowY: "auto", background: "#fff", color: "#18181b", borderRadius: 18, border: "4px solid #f5af02", boxShadow: "0 24px 80px rgba(0,0,0,.55)", padding: "18px 16px 16px", outline: "none" }}
+        style={{ position: "relative", width: "100%", maxWidth: 1040, maxHeight: "100%", overflowY: "auto", background: "#fff", color: "#18181b", borderRadius: 18, border: TCG ? "4px solid #2457e0" : "4px solid #f5af02", boxShadow: "0 24px 80px rgba(0,0,0,.55)", padding: "18px 16px 16px", outline: "none" }}
       >
         {/* The label and the close button stay at the top of the panel while the listings scroll under them (a phone shows two of
             the four rows), so once the five seconds are up the way out is always on screen. */}
         <div style={{ position: "sticky", top: -18, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "-18px -16px 0", padding: "10px 10px 8px 16px", background: "#fff", borderRadius: "18px 18px 0 0" }}>
           <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, minWidth: 0 }}>
-            <span style={{ flex: "none", background: "#e53238", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>Ad · eBay</span>
+            <span style={{ flex: "none", background: "#e53238", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>{TCG ? "Ad · TCGplayer" : "Ad · eBay"}</span>
             <span style={{ color: "#71717a", fontSize: 12 }}>Paid links: we may earn a commission</span>
           </p>
           <button
@@ -260,20 +289,28 @@ function EbayTakeoverShown() {
           </button>
         </div>
         <h2 id="ebay-takeover-h" style={{ margin: "4px 0 2px", fontSize: "clamp(24px, 4.5vw, 34px)", lineHeight: 1.1, fontWeight: 900, letterSpacing: "-.01em" }}>
-          {mine ? "🔥 Picked for you on eBay right now" : "🔥 Hot Magic sealed on eBay right now"}
+          {TCG
+            ? mine
+              ? "🔥 Picked for you on TCGplayer right now"
+              : "🔥 Hot Magic sealed on TCGplayer right now"
+            : mine
+              ? "🔥 Picked for you on eBay right now"
+              : "🔥 Hot Magic sealed on eBay right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
-          Live eBay listings near you, from our latest eBay check ({formatAge(Date.now() - oldest)}). Prices are eBay&apos;s own and can change.
+          {TCG
+            ? `TCGplayer's cheapest listing from our latest price check${regionRef.current === "us" ? "" : ", converted from US$ (≈)"}. Prices can change.`
+            : `Live eBay listings near you, from our latest eBay check (${formatAge(Date.now() - oldest)}). Prices are eBay's own and can change.`}
         </p>
         <div className="ebay-tk-grid">
           {tiles.map((t, i) => (
-            <a key={t.id} href={t.href} target="_blank" rel="sponsored nofollow noopener" data-retailer="ebay_takeover" onClick={() => onTile(t, i)}>
+            <a key={t.id} href={t.href} target="_blank" rel="sponsored nofollow noopener" data-retailer={TCG ? "tcgplayer_takeover" : "ebay_takeover"} onClick={() => onTile(t, i)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={t.image} alt={t.title} width={160} height={160} loading="eager" />
               <b>{t.title}</b>
               <span className="ebay-tk-price">{t.price}</span>
               <span className="ebay-tk-ship">{t.ship}</span>
-              <span className="ebay-tk-cta">View on eBay</span>
+              <span className="ebay-tk-cta">{TCG ? "View on TCGplayer" : "View on eBay"}</span>
             </a>
           ))}
         </div>
