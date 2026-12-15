@@ -78,9 +78,9 @@ export function Header({ region, listed }: { region: Region | null; listed?: Rea
         <div className="hdr-search min-w-0 flex-1 lg:ml-auto lg:min-w-[7rem] lg:max-w-sm">{region ? <SearchBox region={region} size="sm" /> : <SoftSearchBox />}</div>
         <ThemeToggle className="hidden sm:inline-flex" />
         {region ? <RegionSwitcher region={region} compact /> : <SoftRegionSwitcher />}
-        {/* Premium and the account (owner, 2026-11-19: sign-in and Premium visible on every site): Premium from md up (phones: the menu and
-            /account), Sign in at every width. Phones give the theme switch's place to it; the switch is in the menu there. */}
-        <PremiumHeaderLink className="hidden md:inline-flex lg:hidden xl:inline-flex" />
+        {/* Premium and the account (owner, 2026-11-19: sign-in and Premium visible on every site; 2026-12-15: Premium
+            at every width, the gold star alone below md and at lg), Sign in at every width. Phones give the theme switch's place to it; the switch is in the menu there. */}
+        <PremiumHeaderLink word="hidden md:inline lg:hidden xl:inline" />
         <AccountHeaderLink />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         <CartHeaderLink />
