@@ -12,10 +12,12 @@ singles site is in git history before 2026-10-21; nothing of it is on `main`.
 ## Data: on GitHub, never a database read from a page
 
 - The importers (`scripts/import.ts`, `scripts/ebay-import.ts`, run by `.github/workflows/sealed-import.yml` and `ebay-import.yml`)
-  write Neon, then export every public table to `data/public/` and commit it to `main` (`scripts/publish-public-data.sh`). The site
-  reads those files (`src/lib/public-data/`). No page, route or build reads Neon in the default `files` mode.
-- Neon is `DATABASE_URL` in its own schema, `sealed` (`src/lib/db.ts` `withSchema`, and the workflows): never write the default
-  schema, which holds the old singles site's tables.
+  run on the job's own throwaway Postgres (schema `sealed`), loaded from and saved back to the `mtgcompare-db` branch by
+  `scripts/db-snapshot.sh`, then export every public table to `data/public/` and commit it to `main`
+  (`scripts/publish-public-data.sh`). The site reads those files (`src/lib/public-data/`). Both jobs share the concurrency group
+  `mtgcompare-data`. **No hosted database since 2026-12-15** (owner: Neon at 82% of its monthly transfer; DECISIONS.md): Neon
+  (`DATABASE_URL`) is only the one-time seed and the rollback, never written; never point a job back at it without the owner, and
+  never write its default schema, which holds the old singles site's tables. `tests/db-snapshot.test.ts` pins it.
 - Never edit `data/public/` by hand: it belongs to the workflows.
 - **Prices go live without a release (owner, 2026-12-03):** each import also force-pushes the files to the `live-data` branch
   (`scripts/publish-live-data.sh`); running instances load the newest snapshot within minutes and the CDN's `prices` tag is purged

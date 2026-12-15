@@ -50,7 +50,10 @@ name: MTG Compare eBay import
 # run late; the 26 h bound leaves two hours for that, and a run that never comes only blanks the strips (to a search link).
 #
 # Secrets (Settings → Secrets and variables → Actions):
-#   DATABASE_URL                     required: MTG Compare's Neon database (the same secret the old singles site used).
+#   DATABASE_URL                     read ONCE: MTG Compare's old Neon database (the same secret the old singles site used). Since
+#                                    2026-12-15 (owner: "80% approaching limit") the job runs on its own throwaway Postgres, loaded
+#                                    from and saved back to the branch mtgcompare-db (scripts/db-snapshot.sh); Neon is read only by
+#                                    the first run, when that branch does not exist yet, and is kept untouched as the rollback.
 #                                    The job uses its DIRECT host and its own Postgres schema, "sealed",
 #                                    so it never touches the old site's tables. SEALED_DATABASE_URL, when set, is used instead.
 #   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET   the Production keyset (App ID / Cert ID) of MTG Compare's own eBay
@@ -114,7 +117,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: mtgcompare-ebay-import
+  # ONE group for both data jobs (sealed-import.yml and ebay-import.yml, 2026-12-15): each loads the database snapshot and saves it
+  # back, so two at once would lose one job's writes. They queue instead.
+  group: mtgcompare-data
   cancel-in-progress: false
 
 jobs:
@@ -123,6 +128,17 @@ jobs:
     if: ${{ (github.event.schedule != '37 13 * * *' && github.event.schedule != '37 2 * * *') || fromJSON(vars.MTG_EBAY_DAILY_CAP || '1500') >= 3000 }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mtg
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      LOCAL_URL: postgresql://postgres:postgres@localhost:5432/mtg
 
     steps:
       - name: Check the secrets
@@ -134,10 +150,9 @@ jobs:
           DRY: ${{ inputs.dry_run }}
           ONLY: ${{ inputs.only }}
         run: |
-          if [ "$HAS_DB" != "true" ]; then
-            echo "DATABASE_URL is not set — nothing to import into." >> "$GITHUB_STEP_SUMMARY"
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          elif [ "$DRY" != "true" ] && [ "$HAS_EBAY" != "true" ]; then
+          # HAS_DB is no longer required (the job's own Postgres, loaded from mtgcompare-db; 2026-12-15): kept for the log only.
+          if [ "$HAS_DB" != "true" ]; then echo "(No Neon secret: fine once the mtgcompare-db snapshot exists.)"; fi
+          if [ "$DRY" != "true" ] && [ "$HAS_EBAY" != "true" ]; then
             echo "EBAY_CLIENT_ID / EBAY_CLIENT_SECRET are not set in this repository's Actions secrets — nothing imported. The site keeps showing the previous listings until they age out (then the compact eBay search link)." >> "$GITHUB_STEP_SUMMARY"
             echo "run=false" >> "$GITHUB_OUTPUT"
           elif ! printf '%s\n' "$ONLY" | grep -Eq '^[a-z,]*$'; then
@@ -149,29 +164,20 @@ jobs:
 
       - name: Resolve the database
         id: db
-        # Raw SQL ignores Prisma's schema= setting, so the connection's search_path is set too (2026-10-22: the first run failed
-        # with 'relation "Offer" does not exist'). SEALED_DATABASE_URL if set, else DATABASE_URL: its DIRECT host (no "-pooler") and the "sealed" schema go to every later
-        # step as DATABASE_URL, masked. The old singles site's tables live in the default schema and are never touched.
+        # The job's own database (owner, 2026-12-15: Neon's "mtgcompare" project was at 82% of its 5 GB monthly transfer, every byte
+        # of it these jobs' whole-database reads; DECISIONS.md 2026-12-15): a Postgres service on this runner, schema "sealed",
+        # loaded from the snapshot branch mtgcompare-db and saved back after the import (scripts/db-snapshot.sh), as DexCompare does.
+        # Neon (SEALED_DATABASE_URL, else DATABASE_URL) is passed as SEED_URL, read ONLY when no snapshot exists yet (the one-time
+        # copy, every count checked), and never written. Raw SQL ignores Prisma's schema= setting, so search_path is set too.
         env:
           SEALED: ${{ secrets.SEALED_DATABASE_URL }}
           MAIN: ${{ secrets.DATABASE_URL }}
         run: |
-          URL="${SEALED:-$MAIN}"
-          if [ -z "$URL" ]; then
-            echo "DATABASE_URL is not set — nothing to import into." >> "$GITHUB_STEP_SUMMARY"
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          else
-            DIRECT="$(printf '%s' "$URL" | sed -E 's/-pooler\././')"
-            case "$DIRECT" in
-              *schema=*) ;;
-              *\?*) DIRECT="$DIRECT&schema=sealed&options=-c%20search_path%3Dsealed" ;;
-              *) DIRECT="$DIRECT?schema=sealed&options=-c%20search_path%3Dsealed" ;;
-            esac
-            echo "::add-mask::$DIRECT"
-            echo "DATABASE_URL=$DIRECT" >> "$GITHUB_ENV"
-            echo "DB_SOURCE_NAME=$([ -n "$SEALED" ] && echo SEALED_DATABASE_URL || echo DATABASE_URL)" >> "$GITHUB_ENV"
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          fi
+          SEED="${SEALED:-$MAIN}"
+          if [ -n "$SEED" ]; then echo "::add-mask::$SEED"; echo "SEED_URL=$SEED" >> "$GITHUB_ENV"; fi
+          echo "DATABASE_URL=$LOCAL_URL?schema=sealed&options=-c%20search_path%3Dsealed" >> "$GITHUB_ENV"
+          echo "DB_SOURCE_NAME=actions-postgres" >> "$GITHUB_ENV"
+          echo "found=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         if: steps.secrets.outputs.run == 'true'
@@ -192,6 +198,11 @@ jobs:
         # No --accept-data-loss: a schema change that would drop data fails here, loudly. (The importer also creates
         # its two tables itself if they are missing.)
         run: npx prisma db push --skip-generate && npx prisma generate
+
+      - name: Load the database
+        id: load
+        if: steps.secrets.outputs.run == 'true'
+        run: bash scripts/db-snapshot.sh restore
 
       - name: Import
         if: steps.secrets.outputs.run == 'true'
@@ -267,6 +278,13 @@ jobs:
           if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
           if [ "$FORCE" = "true" ]; then args+=(--force); fi
           npx tsx scripts/ebay-import.ts "${args[@]}"
+
+      # Saved even when the import fails part way, as Neon kept every write; never when the load itself failed.
+      - name: Save the database
+        if: always() && steps.load.outcome == 'success'
+        env:
+          WHY: ebay-import.yml run ${{ github.run_id }}
+        run: bash scripts/db-snapshot.sh save
 
       # The site reads these files, not the database (src/lib/public-data/): export every public table and
       # commit it to main, which is the release that puts this import's prices live.

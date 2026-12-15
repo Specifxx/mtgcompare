@@ -16,10 +16,14 @@ ONE release a day puts new prices live: the 20:47 UTC sealed import's data commi
 thing production builds (`scripts/vercel-ignore-build.sh`). The 08:47 import's commit, the eBay import's and every code commit ride
 it; a manual import run and "MTG Compare release" (`release.yml`) release out of turn. Code commits never need `[deploy]`.
 
-**Neon is the importers' working store only** (the previous listings of a store that failed to read, slugs that must never change,
-the eBay call counter). It is MTG Compare's existing database (the `DATABASE_URL` secret), in its own Postgres schema, `sealed`:
-the workflows add `schema=sealed` to the URL, and so does `src/lib/db.ts` for any other caller, so the old site's tables in the
-default schema are never read or written. They can be dropped whenever the owner likes. `PUBLIC_DATA_MODE` (Vercel, optional):
+**The importers' working store is the job's own Postgres since 2026-12-15** (the previous listings of a store that failed to read,
+slugs that must never change, the eBay call counter, the empty-search cache): a Postgres service inside each runner, schema `sealed`,
+loaded from the branch `mtgcompare-db` and saved back after every import by `scripts/db-snapshot.sh` (`mtgcompare-db-prev` holds the
+run before), as DexCompare has done since 2026-11-23. Both data jobs share the concurrency group `mtgcompare-data`. Neon (the
+`DATABASE_URL` secret, schema `sealed`) is read once, by the first run, when the branch does not exist yet, and is never written:
+it is the rollback, as it stood at that copy. The old site's tables in Neon's default schema are untouched. To roll back: revert the
+PR (the jobs go back to Neon; its rows are older but the next import refreshes them). To undo one bad run: push `mtgcompare-db-prev`
+over `mtgcompare-db`. `PUBLIC_DATA_MODE` (Vercel, optional):
 `files` (default), `fallback` (files, database for a read the files cannot answer) or `db`.
 
 **Caching.** Every data page is `force-dynamic` and Vercel's CDN keeps each response for a day (`next.config.js` `CDN_PAGES`,
@@ -31,7 +35,7 @@ Repo **Specifxx/mtgcompare** → Settings → Secrets and variables → Actions.
 
 | Kind | Name | Used for |
 | --- | --- | --- |
-| Secret | `DATABASE_URL` | the Neon database (pooled or direct; the jobs use its direct host and the `sealed` schema). `SEALED_DATABASE_URL`, if set, is used instead. |
+| Secret | `DATABASE_URL` | the old Neon database, read ONLY by the first run after 2026-12-15 (no `mtgcompare-db` branch yet) and kept as the rollback. `SEALED_DATABASE_URL`, if set, is used instead. |
 | Secret | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` | the daily eBay import (`ebay-import.yml`) only. Without them that job writes a skip note and exits green. |
 | Secret | `REVALIDATE_SECRET` | optional; the same value as `REVALIDATE_SECRET` in Vercel. |
 | Secret | `PSI_API_KEY` | optional; the weekly PageSpeed check. |
