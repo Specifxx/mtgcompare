@@ -118,6 +118,7 @@ export interface BasketStore {
 export type BasketStores = Record<string, BasketStore>;
 
 export interface BasketLine {
+  sponsored?: boolean;
   cardId: string;
   name: string;
   slug: string | null;

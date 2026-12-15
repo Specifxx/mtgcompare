@@ -155,11 +155,16 @@ export async function loadBasket(lines: BasketRequestLine[], region: Region, now
     cards.push({ cardId: p.id, name: p.name, slug: p.slug, qty: lines[i].qty, listings: basketListings(p, now) });
   });
   const stores = basketStores(cards, names, r.market);
-  const result = planBasket(cards, stores, { link: (url, key) => offerLink(key, url, region, "best-basket").href });
+  const result = planBasket(cards, stores);
   function links(plan: BasketResult["plan"] | null) {
     const urls: Record<string, string> = {};
     for (const g of plan?.stores ?? []) {
-      for (const l of g.lines) l.url = withQty(l.url, l.qty);
+      for (const l of g.lines) {
+        const url = l.url, key = g.key;
+        const link = offerLink(key, url, region, "best-basket");
+        l.url = withQty(link.href, l.qty);
+        l.sponsored = link.sponsored;
+      }
       const c = storeCheckout(g.lines);
       if (c) urls[g.key] = c;
     }

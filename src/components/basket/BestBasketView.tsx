@@ -12,6 +12,7 @@ import { money } from "@/lib/format";
 import type { BasketAlternatives, BasketPlan, BasketStoreGroup } from "@/lib/basket-optimize";
 import type { Region } from "@/lib/regions";
 
+import { OutboundLink } from "@/components/OutboundLink";
 import { BasketSearch } from "./BasketSearch";
 import { listHash, parseHash, readDraft, type Choice, type Item, type Option } from "@/lib/basket-options";
 
@@ -66,6 +67,8 @@ export function BestBasketView({ region, market }: { region: Region; market: str
   const [names, setNames] = useState<Record<string, string>>({});
   const [choice, setChoice] = useState<Choice>("plan");
   const [incoming, setIncoming] = useState<Item[] | null>(null);
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator.share === "function"), []);
   const [copy, setCopy] = useState("");
   useEffect(() => {
     const read = () => setIncoming(parseHash(window.location.hash, BASKET_LIMIT));
@@ -140,6 +143,9 @@ export function BestBasketView({ region, market }: { region: Region; market: str
 
   if (cart === null) return <div className="mt-6" aria-busy="true" />;
 
+  function basketUrl() {
+    return location.origin + location.pathname + "?utm_source=share&utm_medium=list&utm_campaign=best_basket" + listHash(lines);
+  }
   const s = answer?.summary;
   const requested = lines.reduce((n, l) => n + l.qty, 0);
   const partial = s && s.coveredCopies < requested;
@@ -154,7 +160,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
   const fmt = (c: number) => money(c, market);
 
   return (
-    <div className="mt-6 space-y-5">
+    <div className="ce-planner mt-6 space-y-5">
       {incoming && <section className="card p-4 sm:p-5" aria-label="Shared basket">
         <h2 className="font-bold">Shared basket · {incoming.length} {incoming.length === 1 ? "product" : "products"}</h2>
         <p className="mt-1 text-sm">Replace this working basket and check current prices in {market}. Your shortlist stays intact.</p>
@@ -222,13 +228,22 @@ export function BestBasketView({ region, market }: { region: Region; market: str
         </div>
         {lines.length > 0 && lines.length <= BASKET_LIMIT && <div className="mt-2 border-t border-line pt-2">
           <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={async () => {
-            const url = location.origin + location.pathname + listHash(lines);
+            const url = basketUrl();
             try {
               await navigator.clipboard.writeText(url);
               setCopy("Copied");
               trackPremium("basket_link_copied", { market, products: lines.length });
             } catch { setCopy(url); }
           }}>Copy basket link</button>
+          {canShare && <button type="button" className="ml-4 min-h-11 text-sm font-semibold underline" onClick={async () => {
+            const url = basketUrl();
+            try {
+              await navigator.share({ title: "Compare my basket", text: "Check current prices and shipping for these products", url });
+              trackPremium("basket_shared", { market, products: lines.length });
+            } catch (error) {
+              if ((error as Error)?.name !== "AbortError") setCopy(url);
+            }
+          }}>Share basket</button>}
           <span className="ml-2 text-xs text-muted" role="status">{copy === "Copied" ? "Copied. " : ""}Shares products and quantities only.</span>
           {copy && copy !== "Copied" && <input aria-label="Copy this basket link" className="block w-full rounded border p-2" value={copy} readOnly onFocus={e => e.target.select()} />}
         </div>}
@@ -327,16 +342,16 @@ export function BestBasketView({ region, market }: { region: Region; market: str
                       {l.name}
                     </span>
                     <span className="text-[15px] font-semibold tabular-nums">{fmt(l.unitCents * l.qty)}</span>
-                    <a className="btn btn-primary px-3 py-1 text-sm" href={l.url} target="_blank" rel="sponsored noopener">
-                      Buy
-                    </a>
+                    <OutboundLink placement="best-basket" retailer={g.name} aria-label={`Buy ${l.name} at ${g.name}`} className="btn btn-primary px-3 py-1 text-sm" href={l.url} rel={l.sponsored ? "sponsored nofollow noopener" : "noopener"}>
+                      Buy ↗
+                    </OutboundLink>
                   </li>
                 ))}
               </ul>
               {checkouts?.[g.key] && (
-                <a className="btn btn-soft mt-3 w-full justify-center text-sm sm:w-auto" href={checkouts[g.key]} target="_blank" rel="noopener">
+                <OutboundLink placement="best-basket" retailer={g.name} className="btn btn-soft mt-3 w-full justify-center text-sm sm:w-auto" href={checkouts[g.key]} rel="noopener">
                   Open {g.name}&apos;s checkout with all {g.lines.length}
-                </a>
+                </OutboundLink>
               )}
               {g.topUpCents > 0 && <p className="mt-2 text-sm">Add {fmt(g.topUpCents)} at this store to meet its order minimum.</p>}
               {g.postage.freeFromCents != null && !g.freeShipping && (
