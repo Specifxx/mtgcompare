@@ -84,7 +84,7 @@ export default async function DealsPage({ params }: { params: { region: string }
   const room = roomBelowStrip({ thin, sections: sections.map((s) => s.deals.length), first: firstWithDeals, perPack: leaders.top10.length, winners: winners.length, msrp: msrp.length });
 
   const perPack = leaders.top10.length > 0 && (
-    <Section id="per-pack" title="Cheapest per pack today" kicker="Price ÷ booster packs inside" href={`/${r.region}/cheapest-packs`} linkLabel="Full ranking">
+    <Section id="per-pack" title="Cheapest per pack today" kicker="Price ÷ booster packs inside" href={`/${r.region}/cheapest-packs`} linkLabel="Packs by budget">
       <PerPackTop r={r} rows={leaders.top10} />
     </Section>
   );

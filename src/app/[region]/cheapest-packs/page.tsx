@@ -1,3 +1,5 @@
+import { PackBudget } from "@/components/PackBudget";
+import { packSteps } from "@/lib/pack-budget";
 import Link from "@/components/Link";
 import { packsThin } from "@/lib/section-thin";
 import { cache } from "react";
@@ -58,6 +60,10 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
   const other = REGIONS[nearestRegion(r.region)];
   const ranked = leaders.byType.flatMap((g) => g.rows).sort((a, b) => a.perPack - b.perPack || a.p.lowestPriceCents! - b.p.lowestPriceCents!);
   const groups = leaders.byType.map((g) => ({ ...g, info: TYPE_BY_LABEL.get(g.type), rows: g.rows.slice(0, PER_TYPE) }));
+  const steps = packSteps([...leaders.top10, ...groups.flatMap(g => g.rows)]
+    .filter(({ p }) => !isPreorderSet(p.setCode))
+    .map(({ p, packs }) => ({ name: p.name, slug: p.slug, cents: p.lowestPriceCents!, packs })));
+
 
   // The page's one eBay unit, between the overall top ten and the per-type tables.
   const strip = <EbayStrip region={r.region} context="sealed" placement="listings-packs" search={{ kind: "sealed", query: "" }} />;
@@ -92,6 +98,7 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
       {best ? (
         <>
           <Answer r={r} row={best} />
+          <PackBudget key={r.region} steps={steps} market={r.market} region={r.region} currency={r.currency} />
           <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
             <a href="#top-10" className="chip min-h-10">
               Top 10

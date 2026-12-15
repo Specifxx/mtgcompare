@@ -475,6 +475,7 @@ export default async function ProductPage({ params }: { params: { region: string
     { href: typeLink.href, label: type ? `${type.plural} in ${r.inName}` : `Sealed in ${r.inName}` },
     { href: `/${r.region}/deals`, label: `Deals in ${r.inName}` },
     ...aboutGuides.map((g) => ({ href: `/${r.region}/guides/${g.slug}`, label: g.title })),
+    ...(packs ? [{ href: `/${r.region}/cheapest-packs#pack-budget`, label: "Find packs by budget" }] : []),
     { href: toolHref(r.region, "value-checker"), label: "Value checker" },
     { href: toolHref(r.region, "selling-fee-calculator"), label: "Selling-fee calculator" },
   ];
@@ -714,17 +715,19 @@ export default async function ProductPage({ params }: { params: { region: string
               service held no alerts). RiftCompare's shared alert service emails when it drops (lib/alert-feed.ts, DECISIONS.md 2026-11-02).
               A button in the server HTML; the form opens in place on a tap, never by itself. */}
           {/* One tap for anyone signed in (2026-11-19); the ordinary form otherwise (components/premium/PriceAlert.tsx). */}
-          <PriceAlert
-            site={ALERT_SITE_KEY}
-            productId={p.id}
-            region={r.market}
-            priceCents={here?.lowestPriceCents ?? null}
-            className="mt-3"
-            buttonClassName="btn-ghost min-h-10"
-            prominent
-            summary={here?.lowestPriceCents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
-            a1
-          />
+          <div id="price-alert" className="scroll-mt-28">
+            <PriceAlert
+              site={ALERT_SITE_KEY}
+              productId={p.id}
+              region={r.market}
+              priceCents={here?.lowestPriceCents ?? null}
+              className="mt-3"
+              buttonClassName="btn-ghost min-h-10"
+              prominent
+              summary={here?.lowestPriceCents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
+              a1
+            />
+          </div>
           {/* The a1 label test (lib/xp.ts, 8-22 Dec): the same ONE control, only its words and starting price differ by arm. */}
           {here?.lowestPriceCents != null && <XpSeen id="a1" />}
           {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}
