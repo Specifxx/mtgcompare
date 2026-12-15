@@ -39,7 +39,7 @@ export async function POST(req: Request, { params }: { params: { region: string 
   const summary = basketSummary(basket);
   return Response.json(
     premium
-      ? { premium: true, summary, products: basket.products, missing: basket.missing, plan: basket.result.plan, alternatives: basket.result.alternatives, checkouts: basket.checkouts ?? {} }
+      ? { premium: true, summary, products: basket.products, missing: basket.missing, plan: basket.result.plan, alternatives: basket.result.alternatives, checkouts: basket.checkouts ?? {}, otherCheckouts: basket.otherCheckouts }
       : { premium: false, summary, products: basket.products, missing: basket.missing },
     { headers },
   );

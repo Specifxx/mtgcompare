@@ -10,6 +10,7 @@
 //     named with its reason, never priced at zero.
 // Postage is the store's measured figure for an order of that subtotal, the DEAREST address (a total we can stand behind), "from"
 // when the order holds more than one item (we measure single-item carts). Pure apart from `loadBasket`, which reads the public data.
+import { optionsFor } from "./basket-options";
 import { planBasket, type BasketCard, type BasketListing, type BasketResult, type BasketStores } from "./basket-optimize";
 import type { PostageCart, PostageQuote } from "./postage";
 import { SHIPPING, shippingQuote } from "./shipping";
@@ -131,6 +132,7 @@ export interface LoadedBasket {
   result: BasketResult;
   /** Per store in the plan: one checkout link with every line, where the store allows it. */
   checkouts?: Record<string, string>;
+  otherCheckouts?: Record<string, Record<string, string>>;
   /** Slugs we could not find at all (renamed or removed products). */
   missing: string[];
   products: { slug: string; name: string; imageUrl: string | null; qty: number }[];
@@ -154,19 +156,25 @@ export async function loadBasket(lines: BasketRequestLine[], region: Region, now
   });
   const stores = basketStores(cards, names, r.market);
   const result = planBasket(cards, stores, { link: (url, key) => offerLink(key, url, region, "best-basket").href });
-  const checkouts: Record<string, string> = {};
-  for (const g of result.plan.stores) {
-    for (const l of g.lines) l.url = withQty(l.url, l.qty);
-    const c = storeCheckout(g.lines);
-    if (c) checkouts[g.key] = c;
+  function links(plan: BasketResult["plan"] | null) {
+    const urls: Record<string, string> = {};
+    for (const g of plan?.stores ?? []) {
+      for (const l of g.lines) l.url = withQty(l.url, l.qty);
+      const c = storeCheckout(g.lines);
+      if (c) urls[g.key] = c;
+    }
+    return urls;
   }
-  return { result, missing, products, checkouts };
+  const checkouts = links(result.plan);
+  const otherCheckouts = { singleStore: links(result.alternatives.singleStore), twoStores: links(result.alternatives.twoStores) };
+  return { result, missing, products, checkouts, otherCheckouts };
 }
 
 /** What a visitor without Premium sees: the delivered total and what splitting saves, never the store-by-store plan. */
 export function basketSummary(b: LoadedBasket) {
   const p = b.result.plan;
   return {
+    options: optionsFor(b.result),
     totalCents: p.totalCents,
     itemsCents: p.itemsCents,
     shippingCents: p.shippingCents,

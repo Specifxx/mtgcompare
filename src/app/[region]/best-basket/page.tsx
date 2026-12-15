@@ -26,8 +26,7 @@ export default function BestBasketPage({ params }: { params: { region: string } 
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Best Basket" }]} />
       <h1 className="mt-2 page-title">Best Basket</h1>
       <p className="page-lead">
-        The cheapest way to buy everything on your shortlist in {r.inName}, shipping included: some products from one store, some from another, whichever
-        adds up to less.
+        Search for sealed products or start from your shortlist. Compare one checkout with split orders including shipping. Totals are free. Premium shows which stores to buy from.
       </p>
       <BestBasketView region={r.region} market={r.market} />
     </div>
