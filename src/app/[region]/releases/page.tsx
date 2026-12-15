@@ -93,6 +93,7 @@ export default async function ReleasesPage({ params }: { params: { region: strin
   const Row = ({ s, future }: { s: MtgSet; future: boolean }) => {
     const c = counts.get(s.code);
     const picks = cheapest.get(s.code) ?? [];
+    const available = !!c?.products;
     return (
       <li className="card flex flex-col gap-4 p-5 md:flex-row md:items-start md:gap-6">
         <div className="md:w-56 md:shrink-0">
@@ -106,9 +107,9 @@ export default async function ReleasesPage({ params }: { params: { region: strin
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-2xl font-bold leading-tight">
-            <Link href={`/${r.region}/sets/${s.slug}`} prefetch={false} className="inline-flex min-h-11 items-center hover:text-brand">
+            {available ? <Link href={`/${r.region}/sets/${s.slug}`} prefetch={false} className="inline-flex min-h-11 items-center hover:text-brand">
               {s.name}
-            </Link>
+            </Link> : s.name}
           </h3>
           <p className="mt-1 text-sm text-muted">
             {c ? (
@@ -143,9 +144,10 @@ export default async function ReleasesPage({ params }: { params: { region: strin
               )}
             </ul>
           )}
-          {future && (
-            <div className="mt-3">
-              <AddToCalendar code={s.code} name={s.name} date={s.releaseDate} slug={s.slug} url={`${SITE_URL}/${r.region}/sets/${s.slug}`} when={shortDate(s.releaseDate)} />
+          {(future || (available && now.getTime() < Date.parse(s.releaseDate) + 7 * 86400000)) && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {available && <Link href={`/${r.region}/sets/${s.slug}#release-watch`} prefetch={false} className="chip min-h-11">Watch this set · Premium</Link>}
+              {future && <AddToCalendar code={s.code} name={s.name} date={s.releaseDate} slug={s.slug} url={available ? `${SITE_URL}/${r.region}/sets/${s.slug}` : `${SITE_URL}/${r.region}/releases`} when={shortDate(s.releaseDate)} />}
             </div>
           )}
         </div>
@@ -244,14 +246,15 @@ export default async function ReleasesPage({ params }: { params: { region: strin
 /** The answer to "when is the next Pokémon set": its name, English date and how far off it is, with a calendar file. */
 function NextSetBox({ r, next, c, today }: { r: RegionInfo; next: MtgSet | null; c: SetCount | undefined; today: string }) {
   if (!next) return null;
-  const path = `/${r.region}/sets/${next.slug}`;
+  const available = !!c?.products;
+  const path = available ? `/${r.region}/sets/${next.slug}` : `/${r.region}/releases`;
   return (
     <section aria-labelledby="next-set" className="card mt-6 p-5 sm:p-6">
       <div className="eyebrow">Next set</div>
       <p id="next-set" className="mt-1 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
-        <Link href={path} prefetch={false} className="hover:underline">
+        {available ? <Link href={path} prefetch={false} className="hover:underline">
           {withMtg(next.name)}
-        </Link>
+        </Link> : withMtg(next.name)}
         : <time dateTime={next.releaseDate}>{formatRelease(next.releaseDate)}</time> <span className="text-muted">({relativeDay(next.releaseDate, today)})</span>
       </p>
       <p className="mt-2 text-sm text-muted">
@@ -266,9 +269,9 @@ function NextSetBox({ r, next, c, today }: { r: RegionInfo; next: MtgSet | null;
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <AddToCalendar code={next.code} name={next.name} date={next.releaseDate} slug={next.slug} url={`${SITE_URL}${path}`} when={shortDate(next.releaseDate)} />
-        <Link href={path} prefetch={false} className="btn-primary min-h-11">
+        {available && <Link href={path} prefetch={false} className="btn-primary min-h-11">
           Compare {next.name} prices <Icon name="arrow-right" size={18} />
-        </Link>
+        </Link>}
       </div>
     </section>
   );

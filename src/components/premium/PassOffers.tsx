@@ -1,5 +1,6 @@
 "use client";
 
+import { lockedFrom } from "@/lib/feature-lock";
 import { useEffect, useState } from "react";
 import { PREMIUM_SERVICE, readStored, trackPremium } from "@/lib/premium-member";
 
@@ -58,16 +59,17 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
 
   async function buy(kind: string) {
     const cur = readStored();
-    trackPremium("premium_pass_click", { pass: kind, signed_in: !!cur });
+    trackPremium("premium_pass_click", { pass: kind, signed_in: !!cur, feature: lockedFrom() });
     if (!cur) {
-      location.href = `/account?next=${encodeURIComponent("/premium?plan=passes")}`;
+      const source = lockedFrom() === "release_watch" ? "src=release_watch&" : "";
+      location.href = `/account?${source}next=${encodeURIComponent("/premium?plan=passes")}`;
       return;
     }
     setBusy(kind);
     setNote("");
     const { j } = await call("pass", { token: cur.t, pass: kind });
     if (typeof j.url === "string") {
-      trackPremium("premium_checkout_open", { plan: `pass-${kind}` });
+      trackPremium("premium_checkout_open", { plan: `pass-${kind}`, feature: lockedFrom() });
       location.href = j.url;
       return;
     }
@@ -81,7 +83,9 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
   const rows = (
     <>
       <ul className="grid gap-2">
-        {passes.map((p) => (
+        {(bare && lockedFrom() === "release_watch"
+          ? [...passes].sort((a, b) => Number(b.kind === "week") - Number(a.kind === "week"))
+          : passes).map((p) => (
           <li key={p.kind} className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
             <span className="min-w-0">
               <span className="block font-semibold">{p.title}</span>

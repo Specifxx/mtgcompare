@@ -1,3 +1,4 @@
+import { ReleaseLists } from "@/components/premium/ReleaseWatch";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { WatchesView } from "@/components/premium/WatchesView";
@@ -12,6 +13,7 @@ export default function WatchesPage() {
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { label: "My watches" }]} />
       <h1 className="page-title mt-6">My watches</h1>
       <div className="mt-6">
+        <ReleaseLists />
         <WatchesView />
       </div>
     </div>

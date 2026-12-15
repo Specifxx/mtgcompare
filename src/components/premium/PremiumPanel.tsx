@@ -1,5 +1,6 @@
 "use client";
 
+import { ReleaseReturn } from "./ReleaseWatch";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, untilLine, writeStored } from "@/lib/premium-member";
@@ -25,6 +26,7 @@ const PLANS_RISEN: Record<Plan, { price: string; per: string; note: string }> = 
 const FEATURES = [
   // Owner, 2026-12-13: Premium members never get a pop-up ad (NoPopupsForPremium); price rows and the in-page ad block stay.
   "No pop-up ads",
+  "Release week watchlists for new sets on this browser",
   "A year of collection value history, and your collection as a spreadsheet",
   "Up to 200 price alerts (free: 25) and one-tap back-in-stock alerts",
   "Advanced filters on every product list: only products 10% or 20% or more under the median, and the % under median sort",
@@ -130,6 +132,7 @@ export function PremiumPanel() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3 p-6">
+          <ReleaseReturn member />
           <Link href="/watches" className="btn-primary">My watches</Link>
           {v.info.source !== "pass" && v.info.source !== "lifetime" && (
             <button type="button" className="btn-ghost" disabled={busy} onClick={billing}>Manage billing</button>
@@ -165,6 +168,7 @@ export function PremiumPanel() {
     <div className="card overflow-hidden">
       <div className="p-5 sm:p-8">
         <PriceRiseNote />
+        <ReleaseReturn />
         <div role="radiogroup" aria-label="Plan" className="flex w-full rounded-full border border-line bg-bg p-1 text-sm font-semibold">
           {tabs.map(([k, label]) => (
             <button
@@ -174,7 +178,7 @@ export function PremiumPanel() {
               aria-checked={tab === k}
               onClick={() => setTab(k)}
               data-pass-tab={k === "passes" ? "" : undefined}
-              className={`flex-1 whitespace-nowrap rounded-full px-2 py-1.5 transition-colors ${tab === k ? "bg-brand text-white" : "text-muted hover:text-ink"}`}
+              className={`min-h-11 min-w-0 flex-1 rounded-full px-1 py-1.5 text-xs sm:px-2 sm:text-sm transition-colors ${tab === k ? "bg-brand text-white" : "text-muted hover:text-ink"}`}
             >
               {label}
             </button>

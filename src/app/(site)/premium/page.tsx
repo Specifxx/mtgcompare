@@ -31,6 +31,7 @@ const ROWS: [string, string, string][] = [
   ["Rising and falling cards", "✓", "✓"],
   ["Back-in-stock emails", "✓", "✓ one tap"],
   ["Price alerts", "25", "200"],
+  ["Release week watchlists", "—", "Included"],
   ["Advanced filters: % under median sort and 10% / 20% floors", "Padlocked", "✓"],
   ["Saved views", "Padlocked", "✓"],
   ["Collection value history", "Since your last look", "A year, with a chart"],
