@@ -4148,3 +4148,13 @@ rows fell back to a search link. ScentCompare's Amazon test read red and its sea
 seconds a region, most-compared first). AMAZON_BUILD_CALLS can only lower it. searchItems stays at US 400 / other 100,
 because nothing is waiting to be searched. If the account's revenue-based limit starts answering 429, this is the first
 number to cut.
+
+## 2026-12-15 — Giveaway ticket multipliers and the network winners section
+
+Owner (15 Dec): member and daily check-in give the minimum; Instagram follow 2x, Discord 3x, friend 5x, Instagram share 6x, Premium 20x;
+one place with every site's winners, linking each site's giveaway. RiftCompare scores every point (its DECISIONS.md, same day); this
+site's copy follows: the panel reads the round's numbers from RiftCompare's API (`weights`) and gains the Instagram follow box (the
+entrant's handle, checked by hand on the winner, since Instagram can't list followers) and a "Multiply your tickets" ladder; the rules
+and strip now state the streak check-in the Feb round actually scores (they still said +5). /giveaway gets a "Winners and giveaways on all
+our card sites" section from RiftCompare's /api/giveaway/winners: the links to our other sites live only there, nofollow. Winners are
+named only after they claim and say yes.

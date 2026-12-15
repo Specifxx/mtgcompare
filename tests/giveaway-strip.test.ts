@@ -10,15 +10,15 @@ const strip = read("src/components/giveaway/GiveawayStrip.tsx").replace(/\/\*[\s
 test("the strip shows the rules' own numbers, never its own", () => {
   assert.match(strip, /startShown\(\)/);
   assert.match(strip, /bonusShown\(\)/);
-  assert.match(strip, /CHECKIN_POINTS/);
+  assert.match(strip, /STREAK_CAP/); // check-ins are streaks from the Feb 2027 rounds (owner, 2026-11-26)
   assert.match(strip, /REFERRAL_POINTS/);
-  assert.doesNotMatch(strip, /\+(5|25|40|50)\b/, "point values come from lib/giveaway.ts");
+  assert.doesNotMatch(strip, /\+(5|10|25|40|50)\b/, "point values come from lib/giveaway.ts");
   const lib = read("src/lib/giveaway.ts");
   assert.match(lib, /ENTRY_POINTS = 10;/);
   assert.match(lib, /BONUS_POINTS = 190;/); // owner 2026-12-10: Premium 200 from the next rounds
   assert.match(lib, /DEC_BONUS_POINTS = 40;/);
   assert.match(lib, /CHECKIN_POINTS = 5;/);
-  assert.match(lib, /REFERRAL_POINTS = 25;/);
+  assert.match(lib, /REFERRAL_POINTS = 50;/); // owner 2026-12-15: a friend is 5x a member
 });
 
 test("the strip is inline: no ad, no pop-up, no overlay, nothing once the giveaway closes", () => {
