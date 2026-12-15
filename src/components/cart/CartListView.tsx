@@ -121,7 +121,7 @@ export function CartListView() {
     const m = /^\/(au|nz|us|uk|ca|eu|sg)\/p\/([a-z0-9-]+)/.exec(l.page ?? "");
     if (m) byRegion.set(m[1], (byRegion.get(m[1]) ?? new Set()).add(m[2]));
   }
-  const basketRegion = [...byRegion].filter(([, v]) => v.size >= 2).sort((a, b) => b[1].size - a[1].size)[0]?.[0] ?? null;
+  const basketRegions = [...byRegion].filter(([, v]) => v.size >= 2).sort((a, b) => b[1].size - a[1].size);
 
   return (
     <div className="ce-cart-page">
@@ -141,13 +141,13 @@ export function CartListView() {
         Each store is its own checkout, paid on the store&apos;s own site (we never take payment). The store charges its live price and postage, and opening a store&apos;s cart replaces anything already in your cart there.
       </p>
 
-      {basketRegion && (
-        <p className="ce-cart-note">
+      {basketRegions.map(([basketRegion, products]) => (
+        <p key={basketRegion} className="ce-cart-note">
           <a className="ce-cart-btn" href={`/${basketRegion}/best-basket`}>
-            Find the cheapest way to buy all of these
+            Compare shipping for {products.size} {basketRegion.toUpperCase()} products
           </a>
         </p>
-      )}
+      ))}
 
       {groups.map((g) => {
         const live = (l: CartLine) => checks[l.id];

@@ -6,6 +6,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { onCartChange, readCart, type CartLine } from "@/lib/cart-list";
 import { readStored, trackPremium } from "@/lib/premium-member";
+import { pressLocked } from "@/lib/feature-lock";
+import { BASKET_KEY, BASKET_LIMIT, restoreQuantities, signature } from "@/lib/basket-return";
 import { money } from "@/lib/format";
 import type { BasketAlternatives, BasketPlan, BasketStoreGroup } from "@/lib/basket-optimize";
 import type { Region } from "@/lib/regions";
@@ -56,21 +58,26 @@ function shipText(g: BasketStoreGroup, market: string): string {
 export function BestBasketView({ region, market }: { region: Region; market: string }) {
   const [cart, setCart] = useState<CartLine[] | null>(null);
   const [qty, setQty] = useState<Record<string, number>>({});
-  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [quote, setQuote] = useState<{ key: string; answer: Answer }>();
+  const [retry, setRetry] = useState(0);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
 
   useEffect(() => {
     const sync = () => setCart(readCart());
-    sync();
+    const initial = readCart();
+    setQty(restoreQuantities(region, basketLinesFrom(initial, region)));
+    setCart(initial);
     return onCartChange(sync);
-  }, []);
+  }, [region]);
 
   const lines = useMemo(() => basketLinesFrom(cart ?? [], region).map((l) => ({ ...l, qty: qty[l.slug] ?? l.qty })), [cart, region, qty]);
-  const key = lines.map((l) => `${l.slug}:${l.qty}`).join("|");
+  const key = region + ":" + signature(lines) + ":" + retry;
+  const answer = quote?.key === key ? quote.answer : null;
 
   useEffect(() => {
-    if (!lines.length) return;
+    if (!lines.length || lines.length > BASKET_LIMIT) return;
     let live = true;
+    setQuote(undefined);
     setState("loading");
     fetch(`/api/basket/${region}`, {
       method: "POST",
@@ -80,7 +87,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
       .then((r) => (r.ok ? (r.json() as Promise<Answer>) : Promise.reject(r.status)))
       .then((a) => {
         if (!live) return;
-        setAnswer(a);
+        setQuote({ key, answer: a });
         setState("idle");
       })
       .catch(() => live && setState("error"));
@@ -106,7 +113,12 @@ export function BestBasketView({ region, market }: { region: Region; market: str
       </div>
     );
 
+  if (lines.length > BASKET_LIMIT) return <p role="alert" className="card mt-6 p-5">
+    This list has {lines.length} products. Reduce <a className="underline" href="/cart">your shortlist</a> to {BASKET_LIMIT} products in {market} to compare shipping.
+  </p>;
   const s = answer?.summary;
+  const requested = lines.reduce((n, l) => n + l.qty, 0);
+  const partial = s && s.coveredCopies < requested;
   const fmt = (c: number) => money(c, market);
 
   return (
@@ -118,7 +130,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
             const p = answer?.products.find((x) => x.slug === l.slug);
             return (
               <li key={l.slug} className="flex items-center gap-3 py-2">
-                <span className="min-w-0 flex-1 truncate text-[15px]">{p?.name ?? l.slug}</span>
+                <a className="min-w-0 flex-1 break-words text-[15px] underline" href={`/${region}/p/${l.slug}`}>{p?.name ?? l.slug}</a>
                 <label className="flex items-center gap-1 text-sm text-muted">
                   Qty
                   <select
@@ -127,7 +139,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
                     onChange={(e) => setQty((q) => ({ ...q, [l.slug]: Number(e.target.value) }))}
                     aria-label={`Quantity of ${p?.name ?? l.slug}`}
                   >
-                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                    {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>
                         {n}
                       </option>
@@ -143,11 +155,13 @@ export function BestBasketView({ region, market }: { region: Region; market: str
         </p>
       </section>
 
-      {state === "error" && <p className="text-sm text-red-600">Couldn&apos;t price your list just now. Try again in a minute.</p>}
+      {state === "loading" && <p role="status">Checking prices and shipping…</p>}
+      {state === "error" && <p role="alert">Couldn&apos;t price this list. <button type="button" className="underline" onClick={() => setRetry(n => n + 1)}>Try again</button></p>}
 
       {s && (
         <section className="card p-4 sm:p-5" aria-live="polite" aria-busy={state === "loading"}>
-          <div className="eyebrow">Cheapest delivered total</div>
+          <div className="eyebrow">{partial ? `Partial total · ${s.coveredCopies} of ${requested} items priced` : "Delivered total at stores with shipping data"}</div>
+          {answer?.missing.length ? <p className="text-sm">No current listing for {answer.missing.map(x => x.replace(/-/g, " ")).join(", ")}.</p> : null}
           {s.matchedCards ? (
             <>
               <p className="mt-1 font-display text-3xl font-bold tracking-tight">{fmt(s.totalCents)}</p>
@@ -157,7 +171,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
               </p>
               {s.savedCents > 0 && (
                 <p className="mt-2 text-[15px] font-semibold text-green-700">
-                  Saves {fmt(s.savedCents)} on buying each product at its cheapest store ({fmt(s.naiveTotalCents)} with shipping).
+                  Saves {fmt(s.savedCents)} compared with buying each priced item at its lowest sticker price ({fmt(s.naiveTotalCents)} with shipping).
                 </p>
               )}
             </>
@@ -170,16 +184,23 @@ export function BestBasketView({ region, market }: { region: Region; market: str
         </section>
       )}
 
-      {answer && !answer.premium && s && s.matchedCards > 0 && (
+      {answer && !answer.premium && s && !partial && s.matchedCards > 0 && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-base font-bold">See which store to buy each one from</h2>
           <p className="mt-1 text-[15px] leading-6 text-muted">
             MTG Compare Premium shows the store-by-store plan behind this total, with each store&apos;s shipping, the best one-store order and a buy button per
             product. The cheapest price of every product stays free on its own page.
           </p>
-          <a className="btn btn-primary mt-3" href="/premium?from=best-basket" onClick={() => trackPremium("premium_cta", { surface: "best-basket" })}>
-            See Premium
+          <a className="btn btn-primary mt-3" href="/premium?plan=passes&from=best_basket" onClick={() => {
+            pressLocked("best_basket", !!readStored());
+            try {
+              sessionStorage.setItem(BASKET_KEY, JSON.stringify({ region, base: signature(basketLinesFrom(cart, region)), lines, expires: Date.now() + 86400000 }));
+            } catch { /* Pricing still works without session storage. */ }
+            trackPremium("premium_cta", { surface: "best-basket", products: lines.length, saves: s.savedCents > 0 });
+          }}>
+            See Day Pass and plans
           </a>
+          <p className="mt-2 text-sm text-muted">Shopping today? A Day Pass lasts 24 hours and never renews. Pass fees are separate from the total above.</p>
         </section>
       )}
 

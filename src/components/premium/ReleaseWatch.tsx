@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { money } from "@/lib/format";
-import { pressLocked } from "@/lib/feature-lock";
+import { pendingBasket } from "@/lib/basket-return";
+import { lockedFrom, pressLocked } from "@/lib/feature-lock";
 import { checkToken, readStored, trackPremium } from "@/lib/premium-member";
 import { listKey, movement, pendingRelease, phase, readLists, RETURN_KEY, type Listing, type Release, type Snapshot } from "@/lib/release-watch";
 import { usePremium } from "./usePremium";
@@ -114,7 +115,13 @@ export function ReleaseLists() {
 
 export function ReleaseReturn({ member = false }: { member?: boolean }) {
   const [item, setItem] = useState<Release | null>(null);
-  useEffect(() => { setItem(pendingRelease()); }, []);
+  const [basket, setBasket] = useState<ReturnType<typeof pendingBasket>>(null);
+  useEffect(() => {
+    if (lockedFrom() === "best_basket") setBasket(pendingBasket());
+    else if (lockedFrom() === "release_watch") setItem(pendingRelease());
+  }, []);
+  if (basket) return member ? <a className="btn-primary" href={`/${basket.region}/best-basket`} onClick={() => trackPremium("basket_return")}>See my store plan</a> :
+    <p className="mb-3 text-sm">Best Basket · {basket.region.toUpperCase()} · {basket.lines.length} {basket.lines.length === 1 ? "product" : "products"}. Any plan unlocks the store breakdown. Prices and shipping refresh when you return.</p>;
   if (!item) return null;
   return member ? <Link className="btn-primary" href={item.path + "#release-watch"} prefetch={false}>Watch {item.name}</Link> :
     <p className="mb-3 text-sm">Watch <strong>{item.name}</strong> with any Premium plan. Release date {item.date}. {Date.parse(item.date) >= Date.now() + 7 * 86400000

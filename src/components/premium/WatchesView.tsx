@@ -43,7 +43,7 @@ export function WatchesView() {
         </p>
       )}
       {watches.length === 0 ? (
-        <p className="text-muted">No watches yet. On any product page, tap &ldquo;Email me when the price drops&rdquo; and it shows up here.</p>
+        <p className="text-muted">No individual email alerts yet. On any product page, tap &ldquo;Email me when the price drops&rdquo; and it shows up here.</p>
       ) : (
         <ul className="grid gap-3">
           {watches.map((w) => (

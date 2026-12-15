@@ -21,8 +21,10 @@ import { productPage, type ProductPageData } from "./data";
 import { checkoutUrl } from "./cart-list";
 import { CART_SITE } from "@/components/cart/cart-config";
 
+import { BASKET_LIMIT } from "./basket-return";
+
 export const BASKET_ROW_MAX_AGE_H = 48;
-export const BASKET_MAX_LINES = 30;
+export const BASKET_MAX_LINES = BASKET_LIMIT;
 export const BASKET_MAX_QTY = 20;
 
 const PREORDER = /\bpre[-\s]?orders?\b/i;
