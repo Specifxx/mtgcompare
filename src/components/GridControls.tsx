@@ -113,6 +113,7 @@ export function GridControls({ gridId, sets, eras, langs, bandLabels }: { gridId
           </option>
         ))}
       </select>
+      {/* Reserve room for the lock icons before membership loads, so the grid stays put. */}
       {[10, 20].map((n) => (
         <button
           key={`u${n}`}
@@ -120,14 +121,14 @@ export function GridControls({ gridId, sets, eras, langs, bandLabels }: { gridId
           aria-pressed={adv && minUnder === n}
           aria-label={`${n}% or more under the median${lockedUi ? ", a Premium filter" : ""}`}
           onClick={() => (lockedUi ? lock("under_market") : adv ? setMinUnder(minUnder === n ? 0 : n) : undefined)}
-          className={`chip min-h-10 whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
+          className={`chip min-h-10 min-w-[11.25rem] whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
         >
           {lockedUi && <LockGlyph />}{n}%+ under median
         </button>
       ))}
       <button
         type="button"
-        className="chip min-h-10 whitespace-nowrap"
+        className="chip min-h-10 min-w-[9rem] whitespace-nowrap"
         aria-label={`Save this view${lockedUi ? ", a Premium feature" : ""}`}
         onClick={() => {
           if (lockedUi) return lock("saved_views");

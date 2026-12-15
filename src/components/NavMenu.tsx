@@ -12,7 +12,7 @@ const OPEN_EVENT = "navmenu:open";
 /**
  * One header dropdown (the mega menu): the label `link` (a real page, so a click still goes there), a chevron button that
  * toggles the panel, and the panel itself. The panel is ALWAYS in the server's HTML as plain <a> links (crawlable); closed it is
- * only `invisible`, so it is out of the tab order and the accessibility tree until it opens.
+ * hidden from layout, so it is out of the tab order and the accessibility tree until it opens.
  *
  * - Mouse: opens on hover with intent (OPEN_MS) and closes CLOSE_MS after the pointer leaves; the chevron toggles it.
  * - Touch and click: the chevron toggles; a tap outside closes it; the label still navigates.
@@ -61,6 +61,30 @@ export function NavMenu({ label, link, children, align = "left", xl = false }: {
       clear();
     };
   }, [id]);
+
+  // The anchor moves with the region, web font and header links. Measure the
+  // actual menu including any breakpoint-specific offset on its inner grid.
+  useEffect(() => {
+    if (!open) return;
+    const panel = root.current?.querySelector<HTMLElement>("[data-nav-panel]");
+    if (!panel) return;
+    const fit = () => {
+      panel.style.marginInlineStart = "";
+      panel.style.marginInlineEnd = "";
+      const box = (panel.firstElementChild ?? panel).getBoundingClientRect();
+      const shift = Math.max(16 - box.left, Math.min(0, document.documentElement.clientWidth - 16 - box.right));
+      if (align === "right") panel.style.marginInlineEnd = `${-shift}px`;
+      else panel.style.marginInlineStart = `${shift}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    const observer = new ResizeObserver(fit);
+    observer.observe(panel.firstElementChild ?? panel);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [open, align]);
 
   const items = () => Array.from(root.current?.querySelectorAll<HTMLAnchorElement>(`[data-nav-panel] a[href]`) ?? []);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -140,7 +164,7 @@ export function NavMenu({ label, link, children, align = "left", xl = false }: {
         // click landed and its links could not be clicked (owner, 2026-11-16). Keep focus where it is; the click still navigates.
         onMouseDown={(e) => e.preventDefault()}
         className={`absolute top-full z-50 pt-2 transition duration-150 motion-reduce:transition-none ${align === "right" ? "right-0" : "left-0"} ${
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
+          open ? "visible translate-y-0 opacity-100" : "invisible hidden -translate-y-1 opacity-0"
         }`}
       >
         {children}
