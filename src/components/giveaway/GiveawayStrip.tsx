@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { currentGiveaway, bonusShown, startShown, CHECKIN_POINTS, REFERRAL_POINTS, giveawayState, closesShort } from "@/lib/giveaway";
+import { currentGiveaway, bonusShown, startShown, REFERRAL_POINTS, STREAK_CAP, giveawayState, closesShort } from "@/lib/giveaway";
 import { readStored } from "@/lib/premium-member";
 import { giveawayCall } from "./GiveawayEnter";
 import type { Me } from "./GiveawayPanel";
@@ -125,7 +125,7 @@ export function GiveawayStrip({ surface, fallback = null, className = "" }: { su
   const rules = (
     <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
       <li className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-strong">Sign in · {startShown()} points</li>
-      <li className="rounded-full bg-sky-400/20 px-2.5 py-1">Daily check-in · +{CHECKIN_POINTS}</li>
+      <li className="rounded-full bg-sky-400/20 px-2.5 py-1">Daily check-in · up to +{STREAK_CAP}</li>
       <li className="rounded-full bg-fuchsia-400/20 px-2.5 py-1">Each friend you invite · +{REFERRAL_POINTS}</li>
     </ul>
   );
@@ -144,7 +144,7 @@ export function GiveawayStrip({ surface, fallback = null, className = "" }: { su
           {entered ? (
             <p className="mt-0.5 text-sm text-muted">
               You have <b className="text-ink tabular-nums">{(me?.points ?? 0).toLocaleString("en-AU")}</b> points, one ticket each.{" "}
-              {me?.checkedInToday ? "Checked in today: come back tomorrow for 5 more." : `Check in today for +${CHECKIN_POINTS}.`}
+              {me?.checkedInToday ? "Checked in today: come back tomorrow for more." : "Check in today: each day in a row is worth more."}
             </p>
           ) : (
             rules
@@ -165,7 +165,7 @@ export function GiveawayStrip({ surface, fallback = null, className = "" }: { su
             disabled={busy || me?.checkedInToday}
             className={`min-h-11 flex-1 rounded-lg px-4 text-sm font-semibold sm:flex-none ${me?.checkedInToday ? "cursor-default bg-raised opacity-60" : "bg-sky-400 text-black hover:brightness-110"}`}
           >
-            {me?.checkedInToday ? "✓ Checked in today" : busy ? "Checking in…" : `Daily check-in · +${CHECKIN_POINTS}`}
+            {me?.checkedInToday ? "✓ Checked in today" : busy ? "Checking in…" : "Daily check-in"}
           </button>
           {(me?.breakdown?.bonus ?? 0) === 0 && (
             <button type="button" onClick={() => act("claim-bonus")} disabled={busy} className="min-h-11 flex-1 rounded-lg bg-spark px-4 text-sm font-semibold text-black hover:brightness-110 sm:flex-none">

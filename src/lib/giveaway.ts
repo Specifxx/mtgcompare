@@ -45,7 +45,21 @@ export function startShown(now: Date = new Date()): number {
 }
 export const PREMIUM_START_POINTS = ENTRY_POINTS + BONUS_POINTS;
 export const CHECKIN_POINTS = 5;
-export const REFERRAL_POINTS = 25;
+/**
+ * The owner's ladder (2026-12-15; RiftCompare lib/giveaway.ts ROUND_WEIGHTS), as multiples of being a member (ENTRY_POINTS = 10): daily
+ * check-in up to 1x a day (1, 2, 3 ... up to STREAK_CAP on a streak), Instagram follow 2x, Discord 3x, friend 5x, Instagram share 6x,
+ * Premium 20x (and the free bonus matches it). RiftCompare scores every point; these are the copy's numbers.
+ */
+export const REFERRAL_POINTS = 50;
+export const STREAK_CAP = 10;
+export const IG_FOLLOW_POINTS = 20;
+export const DISCORD_POINTS = 30;
+export const IG_SHARE_POINTS = 60;
+export const OUR_INSTAGRAM = "tcgprices.app";
+export const OUR_INSTAGRAM_URL = `https://www.instagram.com/${OUR_INSTAGRAM}/`;
+/** The network winners hub (owner, 2026-12-15): every site's winners and open giveaways, held on RiftCompare. */
+export const NETWORK_WINNERS_URL = `${GIVEAWAY_SERVICE}/api/giveaway/winners`;
+export const NETWORK_WINNERS_PAGE = `${GIVEAWAY_SERVICE}/giveaway/winners`;
 export const STAR_REFERRAL_POINTS = 100;
 export const STAR_FRIEND_CHECKINS = 3;
 export const MAX_REFERRALS = 10;
