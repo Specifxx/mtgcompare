@@ -4169,3 +4169,29 @@ viewed, then the rails' most popular and the newest sets' strip (`railTcgplayerT
 converted outside the US like every TCGplayer ad tile. Events carry v=4 and net=tcg, so the read compares v=3 (eBay, 11-15 Dec) with
 v=4 (TCGplayer, 15-16 Dec) on shows, clicks per show and earnings (EPN mtg-* vs Impact tcgplayer-takeover sub ids). Pages outside
 the region layout and landing page (blog, guides) have no TCGplayer pool and log k=empty. Released at once with `[owner-now]`.
+
+## 2026-12-15: no hosted database: the data jobs keep their database on GitHub (as DexCompare)
+
+Owner: "Mtgcompare database is 80% approaching limit should be migrate". Measured on Neon's control-plane API (TCGEmpire
+maintenance `probe-databases`, 15 Dec 21:45 UTC): the `mtgcompare` project had used **4.08 of its 5 GB monthly transfer** in 15
+days (about 0.27 GB a day, out around 19 Dec, reset 1 Jan) and only 4.7 of 100 compute hours. Visitors cost nothing (the site reads
+`data/public/`); the burn was the jobs: ten import runs a day (four sealed, six eBay), each reading and exporting the whole
+`sealed` schema (61k offers, 11k eBay rows) over the wire.
+
+Options weighed: prune (nothing to prune: the schema holds current state only, ~5.5 MB compressed, and the bytes are reads, not
+storage); a paid Neon plan (spend for no gain); rotating to another free project (`mtg`, 0 GB; it would fill again in ~18 days and
+need rotating monthly, as RiftCompare does). Chosen: DexCompare's setup of 2026-11-23, live three weeks without trouble. Each job
+gets a Postgres 18 service on the runner, `scripts/db-snapshot.sh restore` loads it from the branch `mtgcompare-db` (a data-only
+`pg_dump`, every table's row count checked against the one recorded), the import runs, `save` dumps it back (the previous one to
+`mtgcompare-db-prev`), then the export and publish run as before. The first run finds no branch and copies Neon's `sealed` schema
+instead: that run is the migration. Both jobs now share the concurrency group `mtgcompare-data` (two at once would lose one's
+writes). Cost: nothing; limit: GitHub's 100 MB file size (the dump is 5.5 MB; `save` warns at 45 MB, refuses at 90 MB).
+
+Tested before merge with a branch-only workflow: the copy from Neon matched every table's count (Product 3,994, Offer 61,318,
+ProductStat 8,486, StoreStat 852, EbayListing 11,254, EbayCallDay 8, EbayEmptyFeed 539), an export from the copy was byte-identical
+to `main`'s `data/public/` (only `meta.json`'s time differed), and a save and reload round-tripped every count.
+
+Neon is never written by this: its `sealed` schema stays as it was at the first copy (the rollback: revert this change and the jobs
+go back to it; the next import refreshes its rows), and the old singles site's accounts in the default schema stay untouched
+(owner, 19 Nov: not recovered). `PUBLIC_DATA_MODE=fallback`, if ever set in Vercel, would still read Neon's older rows for a read the
+files cannot answer.
