@@ -18,6 +18,9 @@ export const PREMIUM_STORE_KEY = "mtg_premium_v1";
 /** How long a cached "is a member" answer is trusted before the browser asks again. */
 export const PREMIUM_RECHECK_MS = 60 * 60 * 1000;
 export const PREMIUM_PRICE_LINE = "US$4.99 a month or US$39.99 a year, cancel any time";
+// 30-day money-back guarantee (owner, 2026-12-16; RiftCompare DECISIONS.md "30-day money-back guarantee instead of a trial"):
+// the first monthly or yearly payment of the shared account, refunded on request by email, once per account; passes not covered.
+export const MONEY_BACK_LINE = "30-day money-back guarantee";
 
 export interface StoredPremium {
   t: string;
