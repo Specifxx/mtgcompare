@@ -1,6 +1,7 @@
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { FeaturedStores } from "@/components/advertise/FeaturedStores";
 import { Ago } from "@/components/Ago";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -130,6 +131,8 @@ export default async function StoresPage({ params }: { params: { region: string 
           </ul>
         </section>
       </div>
+
+      <FeaturedStores site="mtg" domain="mtgcompare.app" market={r.market} region={r.region} stores={stores.map(({ s }) => ({ key: s.key, host: storeHost(s), base: s.base }))} />
 
       <section aria-labelledby="all-stores" className="mt-14">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
