@@ -1,0 +1,24 @@
+# Tests on every pull request (weekly usage thread, 16 Dec 2026). The repository had no test CI, so four tests failed on main for
+# days unseen (fixed in #484). Pull requests only: data commits land on main many times a day and need no test run.
+name: Tests
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm test

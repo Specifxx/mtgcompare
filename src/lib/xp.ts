@@ -71,6 +71,11 @@ export const XP_TESTS: readonly XpTest[] = [
   //    Goal: buy clicks per visit, then paid (the guard). Read SEQUENTIALLY: from day 3, p < 0.005 calls it early; else p < 0.04.
   //    Its own event `pack_open` {k: open|again|prices|worth} counts how many play.
   { id: "p1", arms: ["off", "on"], start: "2026-12-15T00:00:00Z", end: "2026-12-29T00:00:00Z" },
+  // x1 GROWTH / WORD OF MOUTH (owner, 2026-12-16: "draw customers in … recommend our compare sites to a friend"): under the price
+  //    table of a product with a fixed pack count of 6+, "Split this with friends" (on): pick a group size, see each person's share of
+  //    the cheapest in-stock store price and their packs, send the plan to the group chat (components/BoxSplit.tsx, lib/box-split.ts).
+  //    Against none (off). Goal: buy clicks per visit (the guard). Word of mouth from `split` {k} and share_visit {medium: split}.
+  { id: "x1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
