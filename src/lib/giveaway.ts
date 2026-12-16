@@ -17,7 +17,6 @@ export const GIVEAWAY = {
   closesAt: "2026-12-14T12:59:59Z", // 14 Dec 2026, 23:59 AEDT
   closesText: "14 December 2026 at 11:59 pm Sydney time (AEDT)",
   drawOn: "15 December 2026",
-  claimDays: 14,
 };
 
 export const ENTRY_POINTS = 10;
@@ -95,7 +94,6 @@ export const GIVEAWAY_NEXT = {
   closesAt: "2027-02-14T12:59:59Z", // 14 Feb 2027, 23:59 AEDT
   closesText: "14 February 2027 at 11:59 pm Sydney time (AEDT)",
   drawOn: "15 February 2027",
-  claimDays: 14,
 };
 export type GiveawayRound = typeof GIVEAWAY;
 export const GIVEAWAY_ROUNDS: GiveawayRound[] = [GIVEAWAY, GIVEAWAY_NEXT];
@@ -143,32 +141,35 @@ export function closesLine(g: Pick<GiveawayRound, "closesAt"> = currentGiveaway(
   return `${sydneyDateTime(g.closesAt).replace(/ (\d{4}),/, ",").replace(/^(\d+) (\w{3})\w*/, "$1 $2")} Sydney`;
 }
 
-/** The rules' promise after the first draw: a prize nobody claims moves to a new winner, twice at most (RiftCompare runs the draws). */
-export const MAX_REDRAWS = 2;
-/** Days before the claim deadline when the winner is reminded. */
+/** Days before the claim deadline when the winner gets a reminder email (the second is the last call). */
 export const CLAIM_REMINDER_DAYS = [7, 2] as const;
+/**
+ * The claim window is two months from the draw (owner, 2026-12-16). No redraws: a winner who has not claimed by then loses the
+ * prize, and we never draw a new winner. We may still send it after that at our discretion, with no guarantee.
+ */
+export const CLAIM_MONTHS = 2;
 
-/** The winner timeline the rules page shows, in order, from the round's own dates (the same as RiftCompare's winnerTimeline). */
-export function winnerTimeline(g: Pick<GiveawayRound, "closesAt" | "claimDays" | "drawOn">): { when: string; what: string }[] {
-  const drawDay = Date.parse(g.closesAt) + 86_400_000;
-  const win = g.claimDays * 86_400_000;
-  const out = [
-    { when: sydneyDateTime(g.closesAt), what: "Entries close. Points stop counting." },
-    { when: g.drawOn, what: "The draw runs from drand's public random number and the winner is announced in the Winners spotlight (chosen name and ticket only)." },
-    { when: "Within hours of the draw", what: "We email the winner a private claim link. They confirm their email, choose how their name shows, and send a postal address." },
-  ];
-  for (let i = 0; i <= MAX_REDRAWS; i++) {
-    const by = drawDay + win * (i + 1);
-    out.push({
-      when: `About ${sydneyDate(by)}`,
-      what:
-        i < MAX_REDRAWS
-          ? `${i === 0 ? "Claim deadline" : `Redraw ${i} deadline`}. We remind the winner ${CLAIM_REMINDER_DAYS.map((d) => `${d} days`).join(" and ")} before. No reply by then and the prize passes to a new winner, drawn the same public way and emailed straight away.`
-          : "Final deadline. If the last winner has not claimed, the prize is not awarded and we say so on the giveaway page.",
-    });
-  }
-  return out;
+/** When a claim window closes for a draw made at `drawnAt`: two calendar months later (UTC). */
+export function claimDeadline(drawnAt: Date | number | string): Date {
+  const d = new Date(drawnAt);
+  d.setUTCMonth(d.getUTCMonth() + CLAIM_MONTHS);
+  return d;
 }
+
+/** The winner timeline the rules page shows, built from the round's own dates (the winner's email carries the exact deadline). */
+export function winnerTimeline(g: Pick<GiveawayRound, "closesAt" | "drawOn">): { when: string; what: string }[] {
+  const drawDay = new Date(Date.parse(g.closesAt) + 86_400_000);
+  return [
+    { when: sydneyDateTime(g.closesAt), what: "Entries close. Points stop counting." },
+    { when: `${g.drawOn}`, what: "The draw runs from drand's public random number and the winner is announced in the Winners spotlight (public name and ticket only)." },
+    { when: "Within hours of the draw", what: "We email the winner a private claim link. They confirm their email, choose how their name shows, and send a postal address." },
+    {
+      when: `About ${sydneyDate(claimDeadline(drawDay))}`,
+      what: `Claim deadline, two months after the draw. We remind the winner ${CLAIM_REMINDER_DAYS.map((d) => `${d} days`).join(" and ")} before. No claim by then and the prize expires. We do not draw another winner.`,
+    },
+  ];
+}
+
 
 /** Every closed round's winner and the rounds waiting for their draw, CDN-held on RiftCompare for six hours. */
 export const WINNERS_URL = `${GIVEAWAY_SERVICE}/api/giveaway/winners?site=${GIVEAWAY_SITE}`;

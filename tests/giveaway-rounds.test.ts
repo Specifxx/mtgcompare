@@ -18,6 +18,7 @@ test("the next round starts within a second of the close and gives real dates", 
   assert.ok(gap >= 0 && gap <= 2000, `gap ${gap}`);
   assert.equal(closesShort(GIVEAWAY), "14 Dec");
   const t = winnerTimeline(GIVEAWAY);
-  assert.ok(t.length >= 6);
-  assert.match(t[t.length - 1].what, /not awarded/);
+  assert.ok(t.length >= 4);
+  assert.match(t[t.length - 1].what, /prize expires/);
+  assert.doesNotMatch(t.map((x) => x.what).join(" "), /redraw/i);
 });

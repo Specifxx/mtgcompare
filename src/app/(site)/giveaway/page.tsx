@@ -4,7 +4,6 @@ import {
 
   ENTRY_POINTS,
   CLAIM_REMINDER_DAYS,
-  MAX_REDRAWS,
   WINNERS_URL,
   closesLine,
   currentGiveaway,
@@ -180,7 +179,7 @@ export default function GiveawayPage() {
           What happens when it closes
         </h2>
         <p className="mt-1 text-sm text-muted">
-          The winner is contacted by email, has {G.claimDays} days to claim, and if they don&apos;t, the prize passes to a new winner automatically. These are
+          The winner is contacted by email, has two months from the draw to claim. If they don&apos;t, the prize expires. We never draw a new winner. These are
           the real dates for this giveaway.
         </p>
         <ol className="mt-3 space-y-2">
@@ -217,7 +216,7 @@ export default function GiveawayPage() {
               post or reel on Instagram that tags @{OUR_INSTAGRAM} or names our site and says #giveaway earns {IG_SHARE_POINTS}; once a platform, up to {MAX_SHARES}{" "}
               platforms. A post on the entrant&apos;s own blog, site or forum earns {LINK_POINTS} points once if its link to us
               is marked rel=&quot;nofollow&quot;, &quot;sponsored&quot; or &quot;ugc&quot;. We read each post once when it is pasted. A post we cannot read
-              counts on trust and is checked by hand if it belongs to the winner: a fake, private or deleted post voids the win and the prize is redrawn.
+              counts on trust and is checked by hand if it belongs to the winner: a fake, private or deleted post voids the win and the win is void and the prize is not awarded.
               Reddit posts, purchases, tagging other people and copied posts earn nothing. Sharing is free, like every other way to earn points.
             </li>
           )}
@@ -236,7 +235,7 @@ export default function GiveawayPage() {
               @{OUR_INSTAGRAM}
             </a>{" "}
             on Instagram (the entrant gives their username; one username per entry; we check the winner&apos;s account follows us before the prize is
-            posted, and a winner who does not is redrawn), and {REFERRAL_POINTS} points for each friend who creates a new account with its invite link during the
+            posted, and a winner who does not forfeits the prize), and {REFERRAL_POINTS} points for each friend who creates a new account with its invite link during the
             giveaway and confirms their email, up to {MAX_REFERRALS} friends. A friend counts {STAR_REFERRAL_POINTS} points instead of {REFERRAL_POINTS} once they also have Premium or have checked in on {STAR_FRIEND_CHECKINS} days of this giveaway, so a friend&apos;s free activity counts exactly as much as a friend&apos;s purchase. While the giveaway is open, an account signed in on any of our card sites also earns community points: 1 for each deal it votes hot or cold or flags as gone, 1 for each collector pulse answer and 3 for each pull log, each counted once, at most 5 a day (Sydney date). Points made with more than one account by the same person, invites to your
             own or fake accounts, and points made by automated means are void, and we may remove them.
           </li>
@@ -253,10 +252,8 @@ export default function GiveawayPage() {
           <li>
             <strong>Winner and the deadline.</strong> Within hours of the draw we email the winner at their account&apos;s address with a link to a private claim
             form. They confirm their email, choose how their name appears (a nickname or &quot;Anonymous winner&quot;) and give a postal address. They have{" "}
-            {G.claimDays} days from that email to claim, and we send a reminder {CLAIM_REMINDER_DAYS.join(" and ")} days before the deadline. If they don&apos;t
-            claim in time, or can&apos;t accept the prize, we draw again automatically from the remaining tickets the same published way (up to {MAX_REDRAWS}{" "}
-            redraws, each with its own {G.claimDays}-day window), email the new winner straight away and tell the earlier one the prize has moved on. If the
-            last winner doesn&apos;t claim either, the prize is not awarded and we say so on this page. We announce only the winner&apos;s chosen name, country
+            two months from the draw to claim, and we send a reminder {CLAIM_REMINDER_DAYS.join(" and ")} days before the deadline. If they don&apos;t
+            claim in time, or can&apos;t accept the prize, the prize expires. We do not draw another winner. We may still send the prize after that at our discretion, with no guarantee, and we say on this page if we do. We announce only the winner&apos;s chosen name, country
             and winning ticket, never an address or email.
           </li>
           <li>
