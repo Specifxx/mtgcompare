@@ -8,7 +8,9 @@
 // Amazon, never a category or a bare keyword; the region's hard-coded tag; ascsubtag mtg-<region>-amazon-accessory; rel
 // sponsored nofollow noopener; an "Ad" label and the Associates statement beside them; NO price, rating or stock (we have no
 // API price for these). Only where Amazon converts for us (US, UK, Canada: 30 days to 9 Dec Amazon AU had 2.7% conversion and
-// Amazon DE 1%), never in a pop-up, the quick view, a strip or the phone dock. Pure: tests/amazon-accessories.test.ts.
+// Amazon DE 1%), never in an uninvited pop-up or the phone dock. The quick view carries the strip since 16 Dec (owner: "we need
+// some more amazon links on ... quickviews"), placement amazon-accessory-quickview: the visitor opened it for that product, the
+// case Bill accepted for the Amazon row on 2026-11-06 (Participation Requirements (o)). Pure: tests/amazon-accessories.test.ts.
 import { amazonFor } from "./amazon";
 import type { Region } from "./regions";
 
@@ -47,8 +49,10 @@ export const accessoryXmas = (now: number = Date.now()): boolean => now < ACCESS
 export const ACCESSORY_REGIONS: ReadonlySet<Region> = new Set<Region>(["us", "uk", "ca"]);
 export const showsAccessories = (region: Region | null | undefined): boolean => !!region && ACCESSORY_REGIONS.has(region) && amazonFor(region) != null;
 
+export type AccessoryPlacement = "amazon-accessory" | "amazon-accessory-top" | "amazon-accessory-quickview";
+
 /** The tagged exact-name search for a pick on the region's Amazon, or null where the picks are not shown. */
-export function accessoryUrl(region: Region, pick: AccessoryPick, placement: "amazon-accessory" | "amazon-accessory-top" = "amazon-accessory"): string | null {
+export function accessoryUrl(region: Region, pick: AccessoryPick, placement: AccessoryPlacement = "amazon-accessory"): string | null {
   const a = amazonFor(region);
   if (!a || !showsAccessories(region)) return null;
   const u = new URL(`https://${a.host}/s`);
