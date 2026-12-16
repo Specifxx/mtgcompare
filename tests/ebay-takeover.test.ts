@@ -26,15 +26,17 @@ import {
 } from "../src/lib/ebay-takeover";
 
 test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it off", () => {
-  assert.equal(TAKEOVER.end - TAKEOVER.start, 5 * 24 * 3600e3 + PAUSED_HOURS * 3600e3, "5 days plus every hour it was paused");
+  // Kept on after the 11-16 Dec read (owner, 16 Dec), to 16 Jan 2027: still a dated window.
+  assert.equal(TAKEOVER.end, Date.UTC(2027, 0, 16, 0, 0));
+  assert.ok(PAUSED_HOURS >= 0);
   // Paused for the Google core update (owner, 11 Dec): the switch wins over the window.
   assert.equal(takeoverOn(TAKEOVER.start + 1, undefined), TAKEOVER_ON);
   assert.equal(takeoverOn(TAKEOVER.start - 1, undefined), false);
-  assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Dec");
+  assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Jan");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
   assert.equal(CLOSE_LOCK_MS, 5000, "v3 (owner, 11 Dec 08:35 UTC): 5 seconds");
-  assert.equal(TAKEOVER_VERSION, 4, "v4 (owner, 15 Dec 11:44 UTC): the TCGplayer arm");
+  assert.equal(TAKEOVER_VERSION, 5, "v5 (owner, 16 Dec): the TCGplayer version kept on as the lead");
 });
 
 test("the grid is tailored: the page, then products viewed, then the region's hottest sealed", () => {
@@ -148,4 +150,8 @@ test("v4: the TCGplayer arm orders the page's product, then viewed, then most po
   assert.match(src, /Ad · TCGplayer/);
   assert.match(src, /net: TCG \? "tcg" : "ebay"/);
   assert.match(readFileSync("src/app/[region]/layout.tsx", "utf8"), /<TakeoverTcgFeed /);
+});
+
+test("CORE_QUIET stops the takeover (Google core update)", () => {
+  assert.match(readFileSync("src/lib/ebay-takeover.ts", "utf8"), /if \(!TAKEOVER_ON \|\| CORE_QUIET\) return false;/);
 });

@@ -26,6 +26,7 @@ import { marketplaceOf } from "@/lib/ebay-context";
 import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { XpSeen, XpShow } from "@/components/Xp";
+import { BoxSplit } from "@/components/BoxSplit";
 import { QuietAbout, QuietLink, QuietNavChip, type QuietTarget } from "@/components/QuietLinks";
 import { TcgAlso } from "@/components/TcgAlso";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -235,6 +236,8 @@ export default async function ProductPage({ params }: { params: { region: string
   const now = Date.now();
   const open = p.offers.filter((o) => offerStock(o, now) === "open");
   const best = open[0] ?? null;
+  // The split card's price (lib/box-split.ts): the cheapest in-stock STORE, never a marketplace row.
+  const splitStore = open.find((o) => !o.marketplace) ?? null;
   const topPicks = accessoryTopLive();
   const bestLink = best ? offerLink(best.store, best.url, r.region, "product-best") : null;
   // "Price + shipping" (the table's switch): the in-stock offer cheapest with its cheapest measured shipping, for the best-price card.
@@ -844,6 +847,20 @@ export default async function ProductPage({ params }: { params: { region: string
               <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="product" className="mt-6 max-w-2xl" buttonClassName="btn-primary min-h-11" />
             </XpShow>
             <XpSeen id="t1" />
+          </>
+        )}
+        {/* The test kit's x1 (17-31 Dec): "Split this with friends" (lib/box-split.ts) for a product with a fixed pack count of 6 or more,
+            at the cheapest in-stock STORE price (never a marketplace). The control arm still shows a friend's plan when their link
+            brought the visitor (#split=N). */}
+        {splitStore && packs != null && packs >= 6 && (
+          <>
+            <XpShow id="x1" arm="on">
+              <BoxSplit name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
+            </XpShow>
+            <XpShow id="x1" arm="off">
+              <BoxSplit arrivalOnly name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
+            </XpShow>
+            <XpSeen id="x1" />
           </>
         )}
         <ReportPrice

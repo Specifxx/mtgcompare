@@ -4214,6 +4214,22 @@ shows three of the visitor's region's most popular in-stock boxes (`/api/picks/<
 product page's one-tap alert (10% under today's lowest). RiftCompare counts a sister alert as a watch for the free bonus from the
 February rounds. Event `giveaway_watch` {k: shown|set|error} (added to lib/track.ts; the test's list also gains the missing `pack_open`).
 
+## 2026-12-16: The takeover stays on, TCGplayer tiles leading, to 16 Jan 2027
+
+Owner, 16 Dec 07:39 UTC ("action all of your recommendations … deploy it urgently"), after the 11-16 Dec read: human earnings
+A$65/day against 43 before (Rift -5%), Google up; TCGplayer tiles 3.6% clicks per show against eBay's 0.4% (bot-heavy). Version 4
+(TCGplayer) is kept as the lead, same rules, from 16 Dec to 16 Jan 2027; events carry v=5 so this period reads apart from the A/B.
+`CORE_QUIET` now stops the takeover too, so the core-update switch is one flip; `PAUSED_HOURS` no longer moves the end.
+## 2026-12-16: "Split this with friends" card on product pages (test x1, 17-31 Dec)
+
+Owner, 16 Dec: "think of new ideas to draw customers in and retain customers and recommend our compare sites to a friend". Shared links
+bring 7 to 26 visits a week across every site (growth report): people do not forward a price comparison, but they do forward a plan, and
+box and case splits are arranged in group chats. Under the price table of a product with a fixed pack count of 6 or more
+(`lib/packs.ts`), a card picks a group size (2-8) and shows each person's share of the cheapest in-stock STORE price (never a marketplace
+row, never converted, rounded up, before postage) and their packs; one button sends the plan with a link to the product page. The size
+rides in the `#split=N` hash (no function, nothing stored); a friend's link opens the card in either arm. Test kit x1 (off/on,
+sequential, goal buy as the guard); word of mouth from `split` {k} and `share_visit` {medium: split}. Same files as DexCompare
+(`lib/box-split.ts`, `components/BoxSplit.tsx`).
 ## 2026-12-16: k1, the first A/B/C test: a buy button in the quick view's cheapest-price box
 
 Owner, 16 Dec: "use fable to research and implement more revenue boosting A/B tests" and "A/B/C tests could work as well with C

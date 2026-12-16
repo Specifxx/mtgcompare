@@ -27,9 +27,13 @@
 // Log: off 11 Dec 05:50 UTC to 07:40 UTC (the update was only pre-announced). The end moves later by every hour it is off, so the
 // test keeps its 5 days. When the Search Status Dashboard shows the update STARTED: set false and release at once; when it shows
 // it COMPLETED: set true, add the hours off to PAUSED_HOURS, release.
+import { CORE_QUIET } from "./core-quiet";
 export const TAKEOVER_ON = true;
 export const PAUSED_HOURS = 2;
-export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2026, 11, 16, 0, 0) + PAUSED_HOURS * 3600e3 };
+// KEPT ON (owner, 2026-12-16 07:39 UTC: "action all of your recommendations … deploy it urgently"; the 11-16 Dec read: human earnings
+// +53%, TCGplayer tiles 3.6% clicks per show vs eBay 0.4%). The TCGplayer version leads; second window to 16 Jan 2027 (PAUSED_HOURS
+// no longer counts: any later core-update pause is CORE_QUIET, which stops it). Not open-ended: a new end needs the owner.
+export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(2027, 0, 16, 0, 0) };
 
 // ── VERSION 2, MORE OFTEN AND HARDER TO SKIP (owner, 2026-12-11 08:00 UTC: "Can we make the ads even more intrusive and show up
 // more frequently"). Every event carries v=2 from this release; v absent = version 1 (11 Dec 05:25-08:15 UTC: once a visit, 5 s
@@ -42,7 +46,9 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // now? switch immediately I want to do a quick A/B test before they switch off"): the same pop-up, timing and 5 s lock, but the tiles
 // are TCGplayer sealed products (the rails' most-popular list plus the newest sets' strip, the page's own product and the products
 // viewed first), tagged through Impact under placement "tcgplayer-takeover". Events carry v=4 and net=tcg; v=3 = the eBay arm.
-export const TAKEOVER_VERSION = 4;
+// VERSION 5 (owner, 2026-12-16): version 4 kept on as the lead after the test ended on 16 Dec 02:00 UTC; events carry v=5 so the
+// kept-on period reads apart from the 15-16 Dec A/B.
+export const TAKEOVER_VERSION = 5;
 export type TakeoverNetwork = "ebay" | "tcgplayer";
 /** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
 export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
@@ -106,7 +112,7 @@ export const NEXT_KEY = "mtg-takeover-next"; // sessionStorage: the "came back t
 export const PAGES_KEY = "mtg-takeover-pages"; // sessionStorage: pages seen this visit
 
 export function takeoverOn(now = Date.now(), env: string | undefined = process.env.NEXT_PUBLIC_EBAY_TAKEOVER): boolean {
-  if (!TAKEOVER_ON) return false;
+  if (!TAKEOVER_ON || CORE_QUIET) return false;
   if ((env ?? "").trim().toLowerCase() === "off") return false;
   return now >= TAKEOVER.start && now < TAKEOVER.end;
 }
