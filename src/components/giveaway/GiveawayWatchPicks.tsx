@@ -15,9 +15,11 @@ import { readStored, setPriceWatch, writeStored } from "@/lib/premium-member";
  * back about three times as often. So the entered panel offers three of the region's most popular in-stock boxes (the landing page's
  * picks, /api/picks/<region>, CDN-cached), each with the product page's own one-tap alert (10% under today's lowest, lib/premium-member
  * setPriceWatch). A watch also earns the round's free bonus (RiftCompare lib/giveaway-server.ts counts sister alerts from the
- * February rounds). Nothing opens by itself; no Amazon or eBay link; events `giveaway_watch` {k: shown|set|error}.
+ * February rounds). Nothing opens by itself; no Amazon or eBay link; events `giveaway_watch` {k: shown|set|error, s: surface}.
+ * The same three picks sit on the profile page while a member has no alert yet (`surface="profile"`): a signed-in member with nothing
+ * set is the account that never comes back.
  */
-export function GiveawayWatchPicks() {
+export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaway" | "profile" } = {}) {
   const { known, region } = useSuggestedRegion();
   const r = known ? (region ?? "us") : null;
   const [picks, setPicks] = useState<Pick[] | null>(null);
@@ -36,13 +38,13 @@ export function GiveawayWatchPicks() {
           .filter((p) => p.id && p.cents != null)
           .slice(0, 3);
         setPicks(list);
-        if (list.length) track("giveaway_watch", { k: "shown", region: r });
+        if (list.length) track("giveaway_watch", { k: "shown", region: r, s: surface });
       })
       .catch(() => live && setPicks([]));
     return () => {
       live = false;
     };
-  }, [r]);
+  }, [r, surface]);
 
   if (!r || !picks?.length) return null;
   const market = REGIONS[r].market;
@@ -58,25 +60,27 @@ export function GiveawayWatchPicks() {
       suggestTarget(p.cents),
     );
     if (res.ok) {
-      track("giveaway_watch", { k: "set", region: r! });
+      track("giveaway_watch", { k: "set", region: r!, s: surface });
       setDone((d) => ({ ...d, [p.slug]: res.active ? "on" : "confirm" }));
     } else {
       if (res.signIn) writeStored(null);
-      track("giveaway_watch", { k: "error", region: r! });
+      track("giveaway_watch", { k: "error", region: r!, s: surface });
       setDone((d) => ({ ...d, [p.slug]: res.message }));
     }
   }
 
   return (
     <div
-      className="mb-4 rounded-xl border border-line p-3"
+      className={surface === "giveaway" ? "mb-4 rounded-xl border border-line p-3" : "card mt-4 p-4"}
       data-testid="giveaway-watch-picks"
     >
       <p className="font-semibold">
         Watch one price: we email you when it drops
       </p>
       <p className="mt-0.5 text-sm text-muted">
-        One tap, free, and a watch earns this round&apos;s free bonus too.
+        {surface === "giveaway"
+          ? "One tap, free, and a watch earns this round\u2019s free bonus too."
+          : "One tap, free. Today\u2019s most popular boxes; change the price any time in Price alerts."}
       </p>
       <ul className="mt-2 space-y-2">
         {picks.map((p) => {
