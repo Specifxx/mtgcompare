@@ -2177,3 +2177,35 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
   #prices > div:first-child { margin-bottom: 0.75rem; }
   #prices .sec-h2 { font-size: 1.25rem; line-height: 1.75rem; }
 }
+
+/* ── The home on a short laptop (design pass 2026-12-16). On a 1366×768 screen the hero was 661px tall and the first product
+   started at 796px: a new visitor saw no product at all. From 1024px wide and up to 900px tall the same hero is set tighter: the
+   long headline a size down (two lines at 2.5rem), smaller gaps between its rows, and a smaller gap before the first shelf. The
+   first shelf's photos now show on the first screen (h2 796 -> 619px). Same HTML; no URL, heading, link, price or ad changes.
+   Taller screens and phones are unchanged. Reverts by deleting this block. ── */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .home-flow > .hero .hero-in {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .home-flow > .hero .hero-h1 {
+    max-width: none;
+  }
+  .home-flow > .hero .hero-h1.hero-h1-long {
+    font-size: 2.5rem !important;
+  }
+  .home-flow > .hero .hero-sub {
+    margin-top: 0.6rem;
+  }
+  .home-flow > .hero .hero-search {
+    margin-top: 1rem;
+  }
+  .home-flow > .hero .pg,
+  .home-flow > .hero .hero-regions,
+  .home-flow > .hero .ways {
+    margin-top: 0.75rem;
+  }
+  .home-flow > .home-shelf {
+    margin-top: 1.5rem;
+  }
+}
