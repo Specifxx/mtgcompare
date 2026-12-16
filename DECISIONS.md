@@ -4213,3 +4213,14 @@ held a watch and about 5% used a site the week after; accounts with a watch come
 shows three of the visitor's region's most popular in-stock boxes (`/api/picks/<region>`, which now carries the product id) with the
 product page's one-tap alert (10% under today's lowest). RiftCompare counts a sister alert as a watch for the free bonus from the
 February rounds. Event `giveaway_watch` {k: shown|set|error} (added to lib/track.ts; the test's list also gains the missing `pack_open`).
+
+## 2026-12-16: "Split this with friends" card on product pages (test x1, 17-31 Dec)
+
+Owner, 16 Dec: "think of new ideas to draw customers in and retain customers and recommend our compare sites to a friend". Shared links
+bring 7 to 26 visits a week across every site (growth report): people do not forward a price comparison, but they do forward a plan, and
+box and case splits are arranged in group chats. Under the price table of a product with a fixed pack count of 6 or more
+(`lib/packs.ts`), a card picks a group size (2-8) and shows each person's share of the cheapest in-stock STORE price (never a marketplace
+row, never converted, rounded up, before postage) and their packs; one button sends the plan with a link to the product page. The size
+rides in the `#split=N` hash (no function, nothing stored); a friend's link opens the card in either arm. Test kit x1 (off/on,
+sequential, goal buy as the guard); word of mouth from `split` {k} and `share_visit` {medium: split}. Same files as DexCompare
+(`lib/box-split.ts`, `components/BoxSplit.tsx`).
