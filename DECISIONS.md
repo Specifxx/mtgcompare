@@ -4213,3 +4213,13 @@ held a watch and about 5% used a site the week after; accounts with a watch come
 shows three of the visitor's region's most popular in-stock boxes (`/api/picks/<region>`, which now carries the product id) with the
 product page's one-tap alert (10% under today's lowest). RiftCompare counts a sister alert as a watch for the free bonus from the
 February rounds. Event `giveaway_watch` {k: shown|set|error} (added to lib/track.ts; the test's list also gains the missing `pack_open`).
+
+## 2026-12-16: A/B b1: a buy button in the quick view's "Cheapest price" box
+
+Owner, 16 Dec: "research and implement more revenue boosting A/B tests". The quick view's "Cheapest price" box names the price and the
+store but has no button: the buyer must find that store's row under the pinned eBay, TCGplayer and Amazon rows. Over half of all buy
+clicks start in the quick view, and the tile's "View deals" button (h1) won by 2.7x in three days. Published tests agree a first-screen
+or sticky call to action is the most repeatable win (Conversion Rate Experts: +25% sales from a sticky phone button; Convertica: +35%
+sales per visitor from a top-picks table with a button each). b1 (lib/xp.ts, 17 to 30 Dec, sequential): on = the box carries a "View
+deal" button to the cheapest row's own link (placement `quickview-best`), off = today's box. Exposure: a quick view that drew the box.
+Goal buy per visit; guard paid: if paid clicks per visit fall the button does not ship even if buy wins. Same test on DexCompare.

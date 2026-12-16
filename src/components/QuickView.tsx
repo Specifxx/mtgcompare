@@ -17,6 +17,9 @@ import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/q
 import dynamic from "next/dynamic";
 import { expandPoints } from "@/lib/price-history-days";
 import { AbContext, abSeen, abVisit } from "@/lib/ab-client";
+import { OutboundLink } from "./OutboundLink";
+import { isCheckoutLink } from "@/lib/checkout-link";
+import { xpArm, xpSeen } from "@/lib/xp";
 
 interface Head {
   api: string;
@@ -177,6 +180,13 @@ export function QuickView() {
     if (shown) abSeen(ab);
   }, [shown, ab]);
 
+  // b1 (lib/xp.ts): the buy button in the "Cheapest price" box. The exposure is a quick view that drew the box (an in-stock product,
+  // not a pre-order), counted once a visit; the panel exists only in the browser, so the arm is read here, not drawn by CSS.
+  const hasCheapest = shown && !data.preorder && (data.rows.some((r) => r.open) || !!data.tcg?.open);
+  useEffect(() => {
+    if (hasCheapest) xpSeen("b1");
+  }, [hasCheapest]);
+
   if (!head) return null;
   const got = data && data !== "loading" ? data : null;
   const name = got?.name || head.name;
@@ -230,6 +240,14 @@ export function QuickView() {
                   {cheapest.ship.text}
                   {cheapest.ship.total && <> · <b className="font-semibold text-ink">{cheapest.ship.total}</b></>}
                 </p>
+              )}
+              {/* b1: the box's own button, to the row it names (the row's href, rel and retailer, so the click is tagged and counted
+                  exactly like that row's button). The winning words of the quick view's button test ("View deal", 3 Dec). */}
+              {xpArm("b1") === "on" && (
+                <OutboundLink href={cheapest.href} rel={cheapest.rel} retailer={cheapest.retailer} placement="quickview-best" className="btn-primary mt-3 flex min-h-12 w-full justify-center px-6 py-3 text-base">
+                  {isCheckoutLink(cheapest.href) ? "Go to checkout" : "View deal"} <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> at {cheapest.name}</span>
+                </OutboundLink>
               )}
             </div>
           )}

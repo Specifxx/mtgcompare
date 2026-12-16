@@ -71,6 +71,14 @@ export const XP_TESTS: readonly XpTest[] = [
   //    Goal: buy clicks per visit, then paid (the guard). Read SEQUENTIALLY: from day 3, p < 0.005 calls it early; else p < 0.04.
   //    Its own event `pack_open` {k: open|again|prices|worth} counts how many play.
   { id: "p1", arms: ["off", "on"], start: "2026-12-15T00:00:00Z", end: "2026-12-29T00:00:00Z" },
+  // b1 REVENUE (owner, 2026-12-16: "research and implement more revenue boosting A/B tests"): the quick view's "Cheapest price" box
+  //    says the price and the store but has no button; the buyer has to find that store's row under the paid rows. On: the box
+  //    carries its own "View deal" button to that row's link (placement quickview-best). Off: today's box (the holdout). Over half of
+  //    all buy clicks start in the quick view, a sticky or first-screen call to action is the most repeated win in published tests
+  //    (+25% sales, Conversion Rate Experts), and the tile's own "View deals" button won h1 here by 2.7x. Goal: buy clicks per visit
+  //    that opened a quick view with the box; the guard is paid (the button must not take clicks from eBay, TCGplayer and Amazon).
+  //    Read SEQUENTIALLY: from day 3, p < 0.005 calls it early; else p < 0.04 at the end.
+  { id: "b1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

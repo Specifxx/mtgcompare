@@ -1008,4 +1008,5 @@ morning: Neon's network transfer, as above.
   pages that aren't cached yet fail to render. An added column with a default
   is safe for the old code.
 
+- Quick view "Cheapest price" box button (A/B b1, 17 to 30 Dec 2026): `quickview-best`, the cheapest row's own link.
 - Quick view pair (owner, 2026-12-06, Rift Compare look): `tcgplayer-strip-quickview` (TCGplayer tiles), `listings-quickview-mini` (eBay tiles).
