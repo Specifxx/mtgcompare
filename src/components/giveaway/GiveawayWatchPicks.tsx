@@ -17,9 +17,10 @@ import { readStored, setPriceWatch, writeStored } from "@/lib/premium-member";
  * setPriceWatch). A watch also earns the round's free bonus (RiftCompare lib/giveaway-server.ts counts sister alerts from the
  * February rounds). Nothing opens by itself; no Amazon or eBay link; events `giveaway_watch` {k: shown|set|error, s: surface}.
  * The same three picks sit on the profile page while a member has no alert yet (`surface="profile"`): a signed-in member with nothing
- * set is the account that never comes back.
+ * set is the account that never comes back. And on /watches while it is empty (`surface="watches"`): the "Free price alerts" sign-in
+ * slide lands there, so a new member used to arrive at an empty list.
  */
-export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaway" | "profile" } = {}) {
+export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaway" | "profile" | "watches" } = {}) {
   const { known, region } = useSuggestedRegion();
   const r = known ? (region ?? "us") : null;
   const [picks, setPicks] = useState<Pick[] | null>(null);
