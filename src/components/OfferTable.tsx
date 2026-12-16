@@ -81,7 +81,8 @@ export function OfferTable({
     <>
       {/* The tax line and the ranking switch: server-rendered at "Price"; the switch re-ranks the rows in the browser (OfferRows.tsx). */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="text-xs text-muted">{r.taxNote}</p>
+        {/* Phones skip the tax line here (design pass 2026-12-16): it is repeated in "How prices work" under the table. */}
+        <p className="hidden text-xs text-muted sm:block">{r.taxNote}</p>
         <ShippingToggle />
       </div>
       <div className="card overflow-hidden">

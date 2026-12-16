@@ -2170,3 +2170,10 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
   .hg-slot .hg-link { min-height: 88px; }
   .hg-slot .hg-text { min-width: 0; padding: 3px 4px 3px 0 !important; }
 }
+
+/* Design pass 2026-12-16: on a phone the price table's heading ("Where to buy it now: 120 stores + TCGplayer in United States")
+   took three 32px lines; one size down and a tighter gap bring the table ~50px nearer the top. Text and outline unchanged. */
+@media (max-width: 639.98px) {
+  #prices > div:first-child { margin-bottom: 0.75rem; }
+  #prices .sec-h2 { font-size: 1.25rem; line-height: 1.75rem; }
+}
