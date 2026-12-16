@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { track } from "@/lib/track";
+import { useSuggestedRegion } from "@/components/RegionSuggest";
+import { suggestTarget } from "@/components/PriceAlertForm";
+import { money } from "@/lib/format";
+import type { Pick } from "@/lib/picks";
+import { REGIONS } from "@/lib/regions";
+import { readStored, setPriceWatch, writeStored } from "@/lib/premium-member";
+
+/**
+ * After a giveaway entry: "watch one price" with ONE TAP (weekly usage thread, owner 2026-12-16: "work iteratively ... until we are at
+ * 95% weekly usage"). Of 73 December MTG entrants only 1 held a watch and about 5% came back the week after; accounts with a watch come
+ * back about three times as often. So the entered panel offers three of the region's most popular in-stock boxes (the landing page's
+ * picks, /api/picks/<region>, CDN-cached), each with the product page's own one-tap alert (10% under today's lowest, lib/premium-member
+ * setPriceWatch). A watch also earns the round's free bonus (RiftCompare lib/giveaway-server.ts counts sister alerts from the
+ * February rounds). Nothing opens by itself; no Amazon or eBay link; events `giveaway_watch` {k: shown|set|error}.
+ */
+export function GiveawayWatchPicks() {
+  const { known, region } = useSuggestedRegion();
+  const r = known ? (region ?? "us") : null;
+  const [picks, setPicks] = useState<Pick[] | null>(null);
+  const [done, setDone] = useState<
+    Record<string, "busy" | "on" | "confirm" | string>
+  >({});
+
+  useEffect(() => {
+    if (!r) return;
+    let live = true;
+    fetch(`/api/picks/${r}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((j: { picks?: Pick[] } | null) => {
+        if (!live) return;
+        const list = (j?.picks ?? [])
+          .filter((p) => p.id && p.cents != null)
+          .slice(0, 3);
+        setPicks(list);
+        if (list.length) track("giveaway_watch", { k: "shown", region: r });
+      })
+      .catch(() => live && setPicks([]));
+    return () => {
+      live = false;
+    };
+  }, [r]);
+
+  if (!r || !picks?.length) return null;
+  const market = REGIONS[r].market;
+
+  async function watch(p: Pick) {
+    const cur = readStored();
+    if (!cur || !p.id || p.cents == null) return;
+    setDone((d) => ({ ...d, [p.slug]: "busy" }));
+    const res = await setPriceWatch(
+      cur.t,
+      p.id,
+      market,
+      suggestTarget(p.cents),
+    );
+    if (res.ok) {
+      track("giveaway_watch", { k: "set", region: r! });
+      setDone((d) => ({ ...d, [p.slug]: res.active ? "on" : "confirm" }));
+    } else {
+      if (res.signIn) writeStored(null);
+      track("giveaway_watch", { k: "error", region: r! });
+      setDone((d) => ({ ...d, [p.slug]: res.message }));
+    }
+  }
+
+  return (
+    <div
+      className="mb-4 rounded-xl border border-line p-3"
+      data-testid="giveaway-watch-picks"
+    >
+      <p className="font-semibold">
+        Watch one price: we email you when it drops
+      </p>
+      <p className="mt-0.5 text-sm text-muted">
+        One tap, free, and a watch earns this round&apos;s free bonus too.
+      </p>
+      <ul className="mt-2 space-y-2">
+        {picks.map((p) => {
+          const s = done[p.slug];
+          return (
+            <li key={p.slug} className="flex items-center gap-3">
+              {p.img ? (
+                <img
+                  src={p.img}
+                  alt={p.name}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  className="h-10 w-10 shrink-0 rounded object-contain"
+                />
+              ) : null}
+              <a
+                href={`/${r}/p/${p.slug}`}
+                className="min-w-0 flex-1 truncate text-sm hover:underline"
+              >
+                {p.name}{" "}
+                <span className="text-muted">· {money(p.cents, market)}</span>
+              </a>
+              {s === "on" ? (
+                <span
+                  className="text-sm font-semibold text-brand-strong"
+                  role="status"
+                >
+                  ✓ Watching
+                </span>
+              ) : s === "confirm" ? (
+                <span className="text-sm" role="status">
+                  Check your inbox
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-ghost shrink-0 text-sm"
+                  disabled={s === "busy"}
+                  onClick={() => void watch(p)}
+                >
+                  {s === "busy" ? "Saving…" : "Watch price"}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {Object.values(done).find(
+        (v) => v !== "busy" && v !== "on" && v !== "confirm",
+      ) ? (
+        <p className="mt-2 text-sm text-red-700" role="alert">
+          {Object.values(done).find(
+            (v) => v !== "busy" && v !== "on" && v !== "confirm",
+          )}
+        </p>
+      ) : null}
+    </div>
+  );
+}
