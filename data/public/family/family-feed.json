@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-15T22:31:34.693Z",
+ "generatedAt": "2026-12-16T04:16:15.282Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -282,34 +282,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "Marvel Super Heroes Bundle",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-bundle",
-   "cents": 3500,
-   "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6495,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
-   "title": "Marvel Super Heroes - Prerelease Pack",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-prerelease-pack",
-   "cents": 2000,
-   "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
-   "refCents": 3498,
-   "refLabel": "median store price",
-   "savingPct": 43
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
    "title": "Avatar: The Last Airbender - Beginner Box",
    "url": "https://mtgcompare.app/uk/p/avatar-the-last-airbender-beginner-box",
    "cents": 1599,
@@ -361,6 +333,34 @@
    "refCents": 3295,
    "refLabel": "median store price",
    "savingPct": 39
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
+   "title": "Marvel Super Heroes - Scene Box [Villains Unleashed] - Marvel Super Heroes",
+   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-scene-box-villains-unleashed-marvel-super-heroes",
+   "cents": 2000,
+   "currency": "GBP",
+   "store": "Mox in the Hole",
+   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-villains-unleashed-magic-the-gathering.jpg?v=1769587641",
+   "refCents": 3295,
+   "refLabel": "median store price",
+   "savingPct": 39
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
+   "title": "Secret Lair x The Last of Us Part I - Non-Foil Edition",
+   "url": "https://mtgcompare.app/uk/p/secret-lair-x-the-last-of-us-part-i-non-foil-edition",
+   "cents": 2995,
+   "currency": "GBP",
+   "store": "Roll N Play",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/658346_in_1000x1000.jpg",
+   "refCents": 4745,
+   "refLabel": "median store price",
+   "savingPct": 37
   },
   {
    "kind": "deal",
@@ -450,6 +450,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
+   "title": "Marvel Super Heroes Play Booster Pack",
+   "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-play-booster-pack",
+   "cents": 299,
+   "currency": "EUR",
+   "store": "CardyX",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675602_in_1000x1000.jpg",
+   "refCents": 595,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-bundle",
    "cents": 2999,
@@ -515,20 +529,6 @@
    "refCents": 14495,
    "refLabel": "median store price",
    "savingPct": 49
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
-   "title": "Teenage Mutant Ninja Turtles Draft Night",
-   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-draft-night",
-   "cents": 5990,
-   "currency": "EUR",
-   "store": "Fire & Dice",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
-   "refCents": 11000,
-   "refLabel": "median store price",
-   "savingPct": 46
   },
   {
    "kind": "deal",
