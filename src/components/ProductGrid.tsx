@@ -54,7 +54,7 @@ export function ProductGrid({
     const bandLabels = PRICE_BANDS.map(([lo, hi]) => (lo === 0 ? `Under ${money(hi!, market)}` : hi == null ? `${money(lo, market)} and up` : `${money(lo, market)} to ${money(hi, market)}`));
     return (
       <>
-        <GridControls gridId={id} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} />
+        <GridControls gridId={id} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} nested={tiles === "browse"} />
         <div id={id} className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p, i) => (
             <ProductCard key={p.slug} p={p} region={region} priority={i < eager} />
