@@ -123,6 +123,16 @@ export function Chevron({ className = "" }: { className?: string }) {
 }
 
 /** A store row of the price table, as its data says (OfferTable builds it on the server). */
+/** The store's country on an EU row ("DE", "Germany" for a screen reader and on hover): delivery and its cost depend on it. */
+function FromTag({ from }: { from: { code: string; name: string } }) {
+  return (
+    <span className="or-from" title={`Store in ${from.name}`}>
+      <span aria-hidden="true">{from.code}</span>
+      <span className="sr-only">Store in {from.name}</span>
+    </span>
+  );
+}
+
 export interface StoreRowData {
   key: string;
   /** The row's price, in the region's currency, cents: what the best price is decided on (OfferRowsWithEbay). */
@@ -171,6 +181,8 @@ export interface StoreRowData {
   live?: AmazonLiveCell;
   /** The Amazon row (lib/amazon.ts): GA4's amazon_click on top of buy_click. */
   amazon?: { product: string; region: string; page: string };
+  /** Where the store is, on a region that spans countries (the EU): a two-letter code beside the name, its country's name on hover. */
+  from?: { code: string; name: string } | null;
   /** False when the price is in another currency than the region's (TCGplayer's US$ outside the US): shown, never the best price. */
   comparable?: boolean;
   /** A few words after the host line's "checked …" (TCGplayer outside the US: "US$, ships from the US"). */
@@ -221,6 +233,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           </span>
         )}
         <span className="or-name">{d.name}</span>
+        {d.from && <FromTag from={d.from} />}
         {tcg && <TcgSaleChip />}
         {pinned ? (
           top && <span className={badge}>Best price</span>
@@ -343,6 +356,7 @@ function LeanRow({ d, preorder }: { d: StoreRowData; preorder: boolean }) {
   return (
     <li data-offer-row="" data-lean="" data-open={d.open ? "" : undefined} data-cents={priceAttr(d)} className="or-row or-lean">
       <span className="or-name">{d.name}</span>
+        {d.from && <FromTag from={d.from} />}
       <div className="or-stock">
         <StockPill state={d.state} preorder={preorder}>
           {d.open && d.lastSeen && d.ago ? (

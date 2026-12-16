@@ -212,6 +212,10 @@ body {
   .or-name {
     @apply min-w-0 max-w-full truncate text-[15px] font-semibold sm:text-base;
   }
+  /* The store's country on an EU row (UI pass 2026-12-16): a quiet two-letter chip, never a flag image (one region, 17 countries). */
+  .or-from {
+    @apply shrink-0 rounded border border-line px-1 text-[10px] font-semibold leading-4 tracking-wide text-muted;
+  }
   .or-badge {
     @apply shrink-0 rounded-full bg-open px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-surface;
   }
