@@ -25,8 +25,8 @@ import { track as send } from "./track";
 export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back";
 export interface XpTest {
   id: string;
-  /** arms[0] is the control. */
-  arms: readonly [string, string];
+  /** arms[0] is the control. Two arms (a coin), or three (A/B/C since k1: the control and two variants, a fair three-way draw). */
+  arms: readonly string[];
   /** First moment (UTC) the coin is tossed and the arms are drawn. */
   start: string;
   /** From this moment everyone gets the control again; the winner ships as an ordinary change. */
@@ -76,6 +76,21 @@ export const XP_TESTS: readonly XpTest[] = [
   //    the cheapest in-stock store price and their packs, send the plan to the group chat (components/BoxSplit.tsx, lib/box-split.ts).
   //    Against none (off). Goal: buy clicks per visit (the guard). Word of mouth from `split` {k} and share_visit {medium: split}.
   { id: "x1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
+  // k1 REVENUE + GROWTH, the first A/B/C test (owner, 2026-12-16: "research and implement more revenue boosting A/B tests ... A/B/C
+  //    tests could work as well with C being a control"; the same test runs on DexCompare and is read pooled). The quick view is
+  //    where over half of all buy clicks start, and its "Cheapest price" box at the top names a price and a store with NO button: the
+  //    visitor has to find that store's row below the ad pair. Three arms, a third of visitors each (components/QuickView.tsx QvHero):
+  //      off  today's box (the control).
+  //      go   the box carries one large button straight to that cheapest offer ("View deal at <store>").
+  //      duo  the same button, and under it one line of the two paid alternatives, each marked Ad: TCGplayer with its price (or its
+  //           search) and an eBay search. Never called cheaper, never above the cheapest.
+  //    Why: a top-pick box with its own button raised sales per visitor 35% on an affiliate comparison page (Convertica), a sticky
+  //    or hero call to action 8-25% (Conversion Rate Experts), and h1's visible tile button won here. `go` asks whether one obvious
+  //    button gets more people to a store (goal buy); `duo` asks whether the paid pair beside it adds paid clicks without costing
+  //    buy clicks (goal paid, guard buy). Each variant is read against `off` alone, at half the usual p bounds (two comparisons).
+  //    Exposure: a quick view that drew the box (`seen`). Own event `qv_hero` {k: "<arm>:<main|tcg|ebay>"} counts the box's clicks.
+  //    SEQUENTIAL (TCGEmpire lib/earnings/experiments.ts k1-go, k1-duo): daily look from day 3; 18-31 Dec.
+  { id: "k1", arms: ["off", "go", "duo"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -108,7 +123,7 @@ export function xpCss(assigned: Record<string, string>): string {
  * The <head> script: for each live test, read or toss the coin and write the CSS that draws the visitor's arm, before the first paint.
  * Self-contained (no imports at run time); a failure leaves the control.
  */
-export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.random()<0.5?0:1];localStorage.setItem(k,v);}for(var j=0;j<2;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
+export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.floor(Math.random()*t[1].length)];localStorage.setItem(k,v);}for(var j=0;j<t[1].length;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
 
 /** This visitor's arm in a live test, as the boot script tossed it; null outside its dates, before the toss, or without storage. */
 export function xpArm(id: string, now: number = Date.now()): string | null {
