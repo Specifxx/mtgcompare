@@ -10,6 +10,7 @@ import type { SectionKey } from "@/lib/site";
 import { Icon, type IconName } from "./Icon";
 import { LogoMark } from "./Logo";
 import { isActivePath } from "./NavLink";
+import { InstallApp } from "./InstallApp";
 import { pickRegion, useSoftRegion } from "./RegionSuggest";
 import { regionSwitchFollow, regionSwitchHref } from "./RegionSwitcher";
 import { Flag } from "@/components/Flag";
@@ -260,6 +261,8 @@ export function MenuSheet({
           })}
         </ul>
       </div>
+
+      <InstallApp name="MTG Compare" />
 
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 px-2 text-sm">
         <a href="/account" onClick={close} className="inline-flex min-h-10 items-center font-semibold text-ink hover:underline">
