@@ -466,8 +466,8 @@ export const dealsCopy = {
 };
 
 export const packsCopy = {
-  title: (r: R) => `Cheapest MTG booster packs in ${r.inName} — price per pack today`,
-  h1: (r: R) => `The cheapest way to buy MTG booster packs in ${r.inName}`,
+  title: (r: R) => `Cheapest MTG booster boxes and packs in ${r.inName} — price per pack today`,
+  h1: (r: R) => `The cheapest MTG booster boxes and packs in ${r.inName}, per pack`,
   lede: (r: R) => ({
     lead: `Every sealed product that holds a fixed number of booster packs, ranked by today’s cheapest ${r.adjective} price${tcg(r) ? " (a store’s or a TCGplayer seller’s)" : ""} divided by the packs inside. Prices checked`,
     tail: ".",
