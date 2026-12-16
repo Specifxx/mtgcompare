@@ -82,7 +82,7 @@ export function GiveawayWinners({ url, className = "", network = false, here = "
               <li key={o.giveaway}>
                 <a href={o.giveawayUrl} rel={away(o.giveawayUrl)} className="flex items-center gap-3 rounded-2xl border border-spark/60 p-3 hover:bg-raised">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={o.imageUrl} alt="" aria-hidden="true" width={48} height={67} loading="lazy" className="h-[67px] w-12 flex-none rounded" />
+                  <img src={o.imageUrl} alt={`${o.game} giveaway prize`} width={48} height={67} loading="lazy" className="h-[67px] w-12 flex-none rounded" />
                   <span className="min-w-0">
                     <span className="block text-xs font-semibold uppercase tracking-wide text-brand-strong">
                       {o.siteName} · {o.game}

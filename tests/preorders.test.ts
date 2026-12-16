@@ -346,7 +346,7 @@ test("a pre-order price list: marketplaces pinned on top, then the stores number
   const product = quiet(React.createElement(OfferTable, { offers: stores, region: "au", preorder: false }));
   assert.doesNotMatch(product, /aria-label="Number|Cheapest store/);
   assert.match(text(product), /Best (?:store )?price/);
-  assert.match(text(product), /In stock first, then cheapest\./);
+  assert.match(text(product), /Cheapest first\./);
 });
 
 test("the page: marketplaces on top of every product, the stores numbered under placement 'preorders', the summary strip, PreOrder kept", () => {
