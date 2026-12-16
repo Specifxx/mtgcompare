@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-16T09:32:50.202Z",
+ "generatedAt": "2026-12-16T14:07:41.778Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -44,6 +44,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
+   "title": "Teenage Mutant Ninja Turtles Bundle",
+   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-bundle",
+   "cents": 4995,
+   "currency": "AUD",
+   "store": "Grand J Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657856_in_1000x1000.jpg",
+   "refCents": 9700,
+   "refLabel": "median store price",
+   "savingPct": 49
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "AU",
    "title": "Marvel Super Heroes Commander Deck - Wakanda Forever (Collector's Edition)",
    "url": "https://mtgcompare.app/au/p/marvel-super-heroes-commander-deck-wakanda-forever-collectors-edition",
    "cents": 12500,
@@ -53,20 +67,6 @@
    "refCents": 24000,
    "refLabel": "median store price",
    "savingPct": 48
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "AU",
-   "title": "Teenage Mutant Ninja Turtles Bundle",
-   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-bundle",
-   "cents": 4995,
-   "currency": "AUD",
-   "store": "Grand J Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657856_in_1000x1000.jpg",
-   "refCents": 9500,
-   "refLabel": "median store price",
-   "savingPct": 47
   },
   {
    "kind": "deal",
