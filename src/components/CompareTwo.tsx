@@ -125,7 +125,7 @@ function Column({ item }: { item: CompareItem }) {
   return (
     <div className="min-w-0 rounded-xl border border-line p-3">
       <div className="plate relative mx-auto aspect-square w-full max-w-[160px]">
-        {item.img && <img src={item.img} alt="" className="absolute inset-0 h-full w-full object-contain p-2 mix-blend-multiply" />}
+        {item.img && <img src={item.img} alt={item.name} className="absolute inset-0 h-full w-full object-contain p-2 mix-blend-multiply" />}
       </div>
       <p className="mt-2 line-clamp-3 min-h-[3.75rem] text-sm font-bold leading-5">{item.name}</p>
       <dl className="mt-2 space-y-2 text-sm">
