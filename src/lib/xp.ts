@@ -91,6 +91,12 @@ export const XP_TESTS: readonly XpTest[] = [
   //    Exposure: a quick view that drew the box (`seen`). Own event `qv_hero` {k: "<arm>:<main|tcg|ebay>"} counts the box's clicks.
   //    SEQUENTIAL (TCGEmpire lib/earnings/experiments.ts k1-go, k1-duo): daily look from day 3; 18-31 Dec.
   { id: "k1", arms: ["off", "go", "duo"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // m1 GROWTH (owner via coordinator, 2026-12-16: "compare-two ... as an A/B-able holdout, quick view entry"): the quick view carries
+  //    "Compare with another product" (on): keep this product, open another, and see both side by side (photo, lowest in-stock store
+  //    price and store, price per pack, stores in stock, a link to each page; components/CompareTwo.tsx). Against none (off, the
+  //    holdout). Price rows and their order never change. Exposure: a quick view that loaded its prices. Goal: buy clicks per visit
+  //    (the guard), then paid. `cmp` {k: add|open|go} counts use of the feature, which only the on arm can start. SEQUENTIAL.
+  { id: "m1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
