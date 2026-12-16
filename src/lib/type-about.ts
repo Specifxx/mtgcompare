@@ -17,7 +17,7 @@ export const TYPE_ABOUT: Readonly<Record<string, string>> = {
   "prerelease-packs": "A Prerelease Pack is the kit a set's prerelease events are played with: six boosters, a dated foil rare and a deck box.",
   "draft-night": "Draft Night is a boxed kit for a small group draft: Play Boosters, a Collector Booster and basic lands.",
   "scene-boxes": "A Scene Box holds a few Play Boosters and a set of borderless foil cards whose art joins up into one scene, with a display easel.",
-  "starter-kits": "Starter Kits, Beginner Boxes and Starter Collections are made to learn the game: ready-to-play decks and a guide.",
+  "starter-kits": "Starter Kits, Beginner Boxes and Starter Collections are made to learn the game: ready-made decks, a rules guide and a way to play without buying singles or drafting. A Beginner Box (the Foundations one is the current version) is the cheapest way to learn at the table with a friend; a Starter Collection adds more cards to build with.",
   "secret-lair": "Secret Lair drops are Wizards' limited print-to-order card sets, sold in foil and non-foil editions, each a product of its own.",
   "play-booster-packs": "Single Play Boosters, loose. Prices are per pack.",
   "collector-booster-packs": "Single Collector Boosters, loose. Prices are per pack.",
