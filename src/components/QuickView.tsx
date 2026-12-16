@@ -201,7 +201,7 @@ export function QuickView() {
           </svg>
         </button>
         <div className="grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-[300px_1fr]">
-          <div className="border-b border-line bg-raised/40 p-4 sm:border-b-0 sm:border-r sm:p-5">
+          <div className="qv-head border-b border-line bg-raised/40 p-4 sm:border-b-0 sm:border-r sm:p-5">
             <div className="plate relative mx-auto aspect-square w-full max-w-[220px] sm:max-w-none">
               {img ? (
                 <img src={img} alt="" className="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply" />
