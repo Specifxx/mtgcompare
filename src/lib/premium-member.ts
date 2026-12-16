@@ -68,7 +68,7 @@ export function writeStored(v: StoredPremium | null): void {
   }
 }
 
-export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string; source: PremiumSource } | { kind: "invalid" } | { kind: "error" };
+export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string; source: PremiumSource; renewed?: string } | { kind: "invalid" } | { kind: "error" };
 
 /** Ask RiftCompare what this token is worth right now. "invalid" = sign in again; "error" = could not tell (keep what we had). */
 export async function checkToken(token: string): Promise<CheckResult> {
@@ -80,8 +80,10 @@ export async function checkToken(token: string): Promise<CheckResult> {
       credentials: "omit",
     });
     if (r.status === 401) return { kind: "invalid" };
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string; source?: unknown };
-    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "", source: parseSource(j.source) } : { kind: "error" };
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string; source?: unknown; token?: unknown };
+    // A sliding session (RiftCompare, 16 Dec 2026): a token over a week old comes back renewed for 60 days; keep the new one.
+    const renewed = typeof j.token === "string" ? (tokenFromHash(`#t=${j.token}`) ?? undefined) : undefined;
+    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "", source: parseSource(j.source), renewed } : { kind: "error" };
   } catch {
     return { kind: "error" };
   }
@@ -100,7 +102,7 @@ export async function refreshPremium(force = false): Promise<StoredPremium | nul
     return null;
   }
   if (res.kind === "error") return cur;
-  const next = { t: cur.t, premium: res.premium, until: res.until, who: res.who, source: res.source, checkedAt: Date.now() };
+  const next = { t: res.renewed ?? cur.t, premium: res.premium, until: res.until, who: res.who, source: res.source, checkedAt: Date.now() };
   writeStored(next);
   return next;
 }
