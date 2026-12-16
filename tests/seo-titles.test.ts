@@ -47,6 +47,9 @@ test("region pages: home, deals, cheapest packs, this week, guides, stores, sets
   assert.equal(shownTitle(seoCopy.compareTitle(REGIONS.nz)), "Compare Magic sealed prices in New Zealand | MTG Compare");
   assert.equal(seoCopy.compareDescription(REGIONS.us, 60, 1435), "Compare Magic sealed prices across 60 US stores and TCGplayer: 1,435 in stock today, cheapest first, in USD.");
   assert.equal(shownTitle(seoCopy.storesTitle(REGIONS.au, 60)), "Where to buy Magic sealed product in Australia: 60 stores");
+  // "cheapest mtg booster box" lands on /cheapest-packs (Dec 2026): its title names boxes as well as packs.
+  assert.match(shownTitle(seoCopy.packsTitle(REGIONS.us)), /^Cheapest MTG booster boxes and packs in the US/);
+  assert.match(shownTitle(seoCopy.packsTitle(REGIONS.nz)), /^Cheapest MTG booster boxes and packs in New Zealand/);
 });
 
 test("type pages lead with '<type> prices in <region>', and keep the live from-price when it fits", () => {

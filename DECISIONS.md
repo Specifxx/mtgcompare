@@ -4245,3 +4245,11 @@ the box (`QvHero`). Reads (RiftCompare `lib/earnings/experiments.ts`, sequential
 guard, each against `off` alone at half the usual p bounds. `qv_hero` {k: "<arm>:<main|tcg|ebay>"} (added to lib/track.ts) counts
 the box's own clicks. The quick view carries no other running test (q1 and p1 are on the product page). The winner ships as an
 ordinary change; if neither wins the box stays as it is.
+
+## 2026-12-16 — /cheapest-packs names booster boxes in its title and H1
+
+Search Console (90 days to 13 Dec): "cheapest mtg booster box" 103 impressions at position 11.2 and rising (2.6 -> 5.7 a day,
+position 9.4 in the last week), plus "cheapest mtg booster boxes" (17 at 12.4); Google shows `/us/cheapest-packs` for it. The page
+already ranks booster boxes (overall top ten and a per-type section) but its title and H1 said only "booster packs". The title is now
+"Cheapest MTG booster boxes and packs in <region>, per pack" (New Zealand drops ", per pack" to fit 60) and the H1 "The cheapest MTG
+booster boxes and packs in <region>, per pack". URL, description, JSON-LD and body unchanged. Read in the 13 Jan gsc-queries.

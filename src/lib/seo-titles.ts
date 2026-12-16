@@ -144,7 +144,13 @@ export const seoCopy = {
         )
       : fitDescription(`The cheapest Magic booster packs per pack in ${r.inName} today, and any sealed product priced 10% under the median of 3+ ${r.adjective} stores.`),
 
-  packsTitle: (r: R) => fitFirst(`Cheapest MTG booster packs in ${r.inName}: price per pack`, `Cheapest MTG booster packs in ${r.inName}`),
+  // "cheapest mtg booster box" is the page's rising query (pos 9-11, Dec 2026) and the page ranks booster boxes too: name them.
+  packsTitle: (r: R) =>
+    fitFirst(
+      `Cheapest MTG booster boxes and packs in ${r.inName}, per pack`,
+      `Cheapest MTG booster boxes and packs in ${r.inName}`,
+      `Cheapest MTG booster packs in ${r.inName}`,
+    ),
   packsDescription: (r: R, best: { name: string; perPack: number } | null) =>
     best
       ? fitDescription(
