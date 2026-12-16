@@ -1,0 +1,8 @@
+probing 3 stores, 8 at a time…
+[1/3] US Sleeves & Screens (https://sleevesnscreens.com): ✗ no public Shopify or WooCommerce feed ·  · 1s
+[2/3] UK Loot & Lore (https://lootnlore.co.uk): ✗ no public Shopify or WooCommerce feed ·  · 1s
+[3/3] UK Free Splash (https://freesplash.co.uk): ✗ no public Shopify or WooCommerce feed ·  · 2s
+
+0/3 stores clear the bar (≥3 sealed products): {}
+full results: research/probe-eu.json
+wrote 851 stores to src/data/stores.json
