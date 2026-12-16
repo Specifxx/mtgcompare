@@ -21,3 +21,12 @@ export function budgetCents(input: string) {
 export function affordable(steps: PackPick[], limit: number) {
   return steps.filter(row => row.cents <= limit).pop();
 }
+
+// packSteps removes only products dominated by an equally cheap or cheaper
+// product with at least as many packs. The first qualifying step is optimal.
+export function minimumPackCost(steps: readonly PackPick[], input: string) {
+  const raw = input.trim();
+  if (!/^[1-9][0-9]{0,3}$/.test(raw)) return null;
+  const target = Number(raw);
+  return { target, product: steps.find(p => p.packs >= target) };
+}

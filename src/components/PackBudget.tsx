@@ -4,14 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { money, plural } from "@/lib/format";
-import { affordable, budgetCents, type PackPick } from "@/lib/pack-budget";
+import { affordable, budgetCents, minimumPackCost, type PackPick } from "@/lib/pack-budget";
 import type { RegionInfo } from "@/lib/regions";
 
 export function PackBudget({ steps, region, market, currency }: Pick<RegionInfo, "region" | "market" | "currency"> & { steps: PackPick[] }) {
+  const [quantity, setQuantity] = useState("6");
   const [input, setInput] = useState("");
   const [limit, setLimit] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   if (!steps.length) return <p id="pack-budget" className="mt-4 text-sm text-muted">Budget search is unavailable until packs are in stock.</p>;
+  const result = minimumPackCost(steps, quantity);
+  const largest = steps[steps.length - 1];
   const price = (cents: number) => money(cents, market);
   const pick = limit === null ? undefined : affordable(steps, limit);
   function record(action: string) {
@@ -67,6 +70,47 @@ export function PackBudget({ steps, region, market, currency }: Pick<RegionInfo,
           </div>
         ))}
       </div>
+      <details className="mt-4 border-t border-line" onToggle={e => {
+        if (e.currentTarget.open) record("quantity_open");
+      }}>
+        <summary className="cursor-pointer pt-3 pb-1 font-semibold">How much for a specific number of packs?</summary>
+        <p className="mt-1 text-sm text-muted">Find the lowest price in these tables for one product with at least that many packs.</p>
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <label className="text-sm font-semibold">
+            Minimum packs
+            <input type="text" inputMode="numeric" maxLength={4} value={quantity}
+              aria-describedby="quantity-answer" aria-invalid={!result}
+              onChange={e => setQuantity(e.currentTarget.value)}
+              className="mt-1 block min-h-11 w-28 rounded-lg border border-line bg-surface px-3 text-base text-ink" />
+          </label>
+          {[6, 12, 24].filter(n => n <= largest.packs).map(n => (
+            <button key={n} type="button" aria-pressed={result?.target === n}
+              className={result?.target === n ? "chip chip-on min-h-11" : "chip min-h-11"}
+              onClick={() => setQuantity(String(n))}>{n} packs</button>
+          ))}
+        </div>
+        <div id="quantity-answer" role="status" aria-atomic="true" className="mt-3">
+          {!result ? <p className="text-sm">Enter a whole number from 1 to 9999.</p> : result.product ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 basis-56">
+                <p className="text-lg font-bold">{plural(result.product.packs, "pack")} for {price(result.product.cents)}</p>
+                <p className="break-words text-sm">{result.product.name}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {price(Math.round(result.product.cents / result.product.packs))} per pack · {result.product.packs === result.target
+                    ? "Exact match" : plural(result.product.packs - result.target, "extra pack")}
+                </p>
+              </div>
+              <Link className="btn btn-primary min-h-11" prefetch={false} href={`/${region}/p/${result.product.slug}`}
+                onClick={() => record("quantity_product_open")}>Compare stores</Link>
+            </div>
+          ) : (
+            <p className="text-sm">No single product here reaches {result.target} packs.{" "}
+              <button type="button" className="min-h-11 font-semibold underline"
+                onClick={() => setQuantity(String(largest.packs))}>Show the largest option ({plural(largest.packs, "pack")})</button>
+            </p>
+          )}
+        </div>
+      </details>
     </section>
   );
 }

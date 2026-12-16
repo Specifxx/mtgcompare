@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { affordable, budgetCents, packSteps } from "../src/lib/pack-budget";
+import { affordable, budgetCents, minimumPackCost, packSteps } from "../src/lib/pack-budget";
 
 test("budgets preserve cents and reject ambiguous or invalid amounts", () => {
   assert.equal(budgetCents(" 25,09 "), 2509);
@@ -18,4 +18,15 @@ test("maximise packs from one item, break ties by price, handle exact limits", (
   assert.equal(affordable(steps, 5000)?.cents, 5000);
   assert.equal(affordable(steps, 10000)?.cents, 5000);
   assert.equal(affordable([], 10000), undefined);
+});
+
+test("minimum pack cost agrees with a full search including ties and overshoot", () => {
+  const rows = [[3, 500], [3, 300], [6, 750], [8, 750], [7, 900], [24, 2400]].map(([packs, cents], i) =>
+    ({ packs, cents, name: "Item " + i, slug: "item-" + i }));
+  const steps = packSteps(rows);
+  for (let n = 1; n <= 25; n++) {
+    const expected = rows.filter(r => r.packs >= n).sort((a,b) => a.cents - b.cents || b.packs - a.packs)[0];
+    assert.deepEqual(minimumPackCost(steps, String(n)), { target: n, product: expected });
+  }
+  for (const bad of ["", "0", "1.5", "-2", "12x", "10000"]) assert.equal(minimumPackCost(steps, bad), null);
 });
