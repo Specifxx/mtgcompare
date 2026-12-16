@@ -9,10 +9,15 @@ import { GRID_SORTS, PRICE_BANDS, gridKeep, gridOrder, type GridFilter, type Gri
 
 const num = (v: string | undefined) => (v == null || v === "" ? null : Number(v));
 
-export function GridControls({ gridId, sets, eras, langs, bandLabels }: { gridId: string; sets: string[]; eras: string[]; langs: string[]; bandLabels: string[] }) {
+// `nested`: the bar sits under the browse page's own search bar, whose phone Filters sheet already sorts the whole list; there the
+// phone row is just "More filters" (no second Sort, no second "Filters" button).
+export function GridControls({ gridId, sets, eras, langs, bandLabels, nested = false }: { gridId: string; sets: string[]; eras: string[]; langs: string[]; bandLabels: string[]; nested?: boolean }) {
   const [sort, setSort] = useState<GridSort>("price");
   const [f, setF] = useState<GridFilter>({});
   const [shown, setShown] = useState<number | null>(null);
+  // Phones (below md): only Sort and a Filters toggle show, so the products start on the first screen (design pass 2026-12-16:
+  // the open bar was six rows, 400px, above the first card). From md the bar is one open row, as before.
+  const [more, setMore] = useState(false);
   // Premium (owner, 2026-12-03): "% under median" as a sort and as a floor, and saved views. Visible and padlocked for everyone else
   // (lib/feature-lock.ts); the effect below ignores them unless the browser's membership says Premium.
   const [minUnder, setMinUnder] = useState(0);
@@ -57,10 +62,11 @@ export function GridControls({ gridId, sets, eras, langs, bandLabels }: { gridId
   }, [sortNow, f, active, floor]);
 
   const sel = "min-h-10 rounded-lg border border-line bg-surface px-2 text-sm text-ink";
+  const narrowed = Number(!!f.set) + Number(!!f.era) + Number(!!f.lang) + Number(!!f.band) + Number(!!floor);
   const opts = useMemo(() => PRICE_BANDS.map((b, i) => ({ v: String(i), label: bandLabels[i] ?? "" })), [bandLabels]);
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Sort and filter">
-      <label className="flex items-center gap-1.5 text-sm text-muted">
+      <label className={`items-center gap-1.5 text-sm text-muted ${nested ? "hidden md:flex" : "flex"}`}>
         Sort
         <select className={sel} value={sortNow} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : setSort(e.target.value as GridSort))}>
           {GRID_SORTS.map((s) => (
@@ -70,6 +76,16 @@ export function GridControls({ gridId, sets, eras, langs, bandLabels }: { gridId
           ))}
         </select>
       </label>
+      <button
+        type="button"
+        className={`chip min-h-10 whitespace-nowrap md:hidden ${more || narrowed ? "chip-on" : ""}`}
+        aria-expanded={more}
+        aria-controls={`${gridId}-more`}
+        onClick={() => setMore(!more)}
+      >
+        {nested ? "More filters" : "Filters"}{narrowed ? ` · ${narrowed}` : ""}
+      </button>
+      <div id={`${gridId}-more`} className={`${more ? "flex" : "hidden"} w-full flex-wrap items-center gap-2 md:contents`}>
       {sets.length > 1 && (
         <select aria-label="Set" className={sel} value={f.set ?? ""} onChange={(e) => setF({ ...f, set: e.target.value || undefined })}>
           <option value="">All sets</option>
@@ -164,6 +180,7 @@ export function GridControls({ gridId, sets, eras, langs, bandLabels }: { gridId
           <button type="button" className="px-1 text-sm font-semibold text-muted hover:text-ink" aria-label={`Remove saved view ${v.name}`} onClick={() => { const next = views.filter((x) => x.hash !== v.hash); setViews(next); writeViews(window.location.pathname, next); }}>✕</button>
         </span>
       ))}
+      </div>
       {hint && lockedUi && <div className="w-full"><LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} /></div>}
       {active && (
         <>
