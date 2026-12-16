@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-16T19:29:11.485Z",
+ "generatedAt": "2026-12-16T22:34:27.831Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -226,20 +226,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Secret Lair Drop: Featuring: Gene Luen Yang - Non-Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-featuring-gene-luen-yang-non-foil-edition",
-   "cents": 2054,
-   "currency": "USD",
-   "store": "Larry's Game Store",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/713507_in_1000x1000.jpg",
-   "refCents": 4000,
-   "refLabel": "median store price",
-   "savingPct": 49
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3700,
@@ -268,15 +254,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes - Beginner Box",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
-   "cents": 1795,
+   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
+   "cents": 6499,
    "currency": "USD",
-   "store": "Poke-Collect",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 2999,
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
+   "refCents": 11999,
    "refLabel": "median store price",
-   "savingPct": 40
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Secret Lair Drop: Secret Lair x Masters of the Universe: Allies and Enemies of Eternia - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-masters-of-the-universe-allies-and-enemies-of-eternia-non-f",
+   "cents": 3999,
+   "currency": "USD",
+   "store": "Tier 1 Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/715717_in_1000x1000.jpg",
+   "refCents": 6997,
+   "refLabel": "median store price",
+   "savingPct": 43
   },
   {
    "kind": "deal",
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13450,
+   "cents": 13350,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
