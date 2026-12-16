@@ -9,7 +9,7 @@ import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
 import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayRetailer, tcgplayerAffiliateUrl } from "@/lib/affiliate";
 import { CARDS_HUB, cardImage, cardInGoogle, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
-import { FINISH, cardRead, ordinal, times } from "@/lib/card-read";
+import { FINISH, cardRead, cheapestFinish, ordinal, times } from "@/lib/card-read";
 import { shortDate } from "@/lib/hub-copy";
 import { breadcrumbJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
 import { SET_BY_CODE } from "@/lib/sets";
@@ -60,7 +60,8 @@ export default function CardPricePage({ params }: { params: { set: string; card:
   if (!x) notFound();
   const { set, c, cards } = x;
   const { generatedAt } = readSets();
-  const value = cardValue(c.p);
+  const lowest = cheapestFinish(c.p);
+  const value = lowest?.[0] ?? null;
   const rarity = rarityName(c.r);
   const sealed = set.sealed ? SET_BY_CODE.get(set.sealed) : null;
   const ebay = ebayCardSearchUrl(`${c.n} ${set.name}${c.no ? ` ${c.no}` : ""}`, "us", "card-ebay");
@@ -83,7 +84,7 @@ export default function CardPricePage({ params }: { params: { set: string; card:
   // 2.5% under the cheapest priced printing (owner, 2026-12-05: "just a little less than the current lowest price"), rounded down to the cent.
   const belowLowest = (cents: number) => Math.min(cents - 1, Math.floor(cents * 0.975));
   const ebayEst: [string, number, boolean] | null = priced.length && belowLowest(priced[0][1]) > 0 ? [priced[0][0], belowLowest(priced[0][1]), priced.length > 1] : null;
-  const headlineFinish = value == null ? null : finishes.find(([, v]) => v === value)?.[0];
+  const headlineFinish = lowest ? FINISH[lowest[1]] : null;
   // The buyer's next questions, from the day's prices only (lib/card-read.ts): rank in the set, the foil premium, the cheapest printing.
   // readPrintings caps a name at its 40 lowest-valued printings, so this one is added when it is past that cut.
   const same = readPrintings(c.n);
@@ -126,7 +127,7 @@ export default function CardPricePage({ params }: { params: { set: string; card:
           {value != null ? (
             <p className="mt-3">
               <span className="tabular font-display text-3xl font-extrabold">{usd(value)}</span>{" "}
-              <span className="text-sm text-muted">TCGplayer market price{headlineFinish && headlineFinish !== "Normal" ? ` (${headlineFinish.toLowerCase()})` : ""}</span>
+              <span className="text-sm text-muted">TCGplayer market price{headlineFinish && (priced.length > 1 || headlineFinish !== "Normal") ? ` (${headlineFinish.toLowerCase()})` : ""}</span>
             </p>
           ) : (
             <p className="mt-3 text-muted">No recent TCGplayer sales of this card. Check the listings below.</p>
@@ -170,7 +171,7 @@ export default function CardPricePage({ params }: { params: { set: string; card:
               </OutboundLink>
             </li>
             {/* Australian visitors: the "TCGplayer Direct ships to Australia" A/B (lib/au-direct.ts). Everyone else: the plain row. */}
-            <AuDirectRow href={tcg} sub={value != null ? `Market price ${usd(value)}` : "See listings"} />
+            <AuDirectRow href={tcg} sub={value != null ? `${headlineFinish} market price ${usd(value)}` : "See listings"} />
           </ul>
           <p className="mt-2 text-xs text-muted">{AFFILIATE_NOTE_SHORT}</p>
 

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { INDEX_HOLD_UNTIL, growthOn, type CardRow } from "../src/lib/cards";
+import { cardTitle, INDEX_HOLD_UNTIL, growthOn, type CardRow } from "../src/lib/cards";
 import { cardRead, cheapestFinish, ordinal, times, type SameName } from "../src/lib/card-read";
 
 // Card pages answer the buyer's next questions from the day's prices only, and the back-catalogue release to Google
@@ -75,4 +75,12 @@ test("the card page draws its context below the buy rows, in server HTML", () =>
   assert.ok(page.indexOf('id="context"') > page.indexOf('placement="card-tcgplayer"'), "context after the buy rows");
   assert.ok(page.indexOf('id="printings"') > page.indexOf('id="context"'));
   assert.doesNotMatch(page, /^"use client"/);
+});
+
+test("a high foil price does not hide the normal finish, or vice versa", () => {
+  const c = { ...row(174, 826, 16995, "Bedlam"), no: "174" };
+  assert.deepEqual(cheapestFinish(c.p), [826, 0]);
+  assert.deepEqual(cheapestFinish([800, 600, null]), [600, 1]);
+  assert.match(cardTitle(c, { name: "7th Edition", abbr: "7ED" }), /Normal & Foil Prices/);
+  assert.doesNotMatch(cardTitle(row(1, null, 900), { name: "Test", abbr: null }), /Normal/);
 });

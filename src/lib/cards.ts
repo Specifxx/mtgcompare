@@ -371,10 +371,11 @@ export { usd, cardImage } from "./cards-client";
  * The page title, at most 60 characters with " | MTG Compare": the name, the set and number (what a collector types to find one
  * printing), then "Price". The name is never cut; the extras go first.
  */
-export function cardTitle(c: { n: string; no: string }, set: { name: string; abbr: string | null }): string {
+export function cardTitle(c: { n: string; no: string; p?: CardRow["p"] }, set: { name: string; abbr: string | null }): string {
   const MAX = 60 - " | MTG Compare".length;
   const num = c.no ? ` #${c.no}` : "";
   const candidates = [
+    c.p?.[0] && c.p[1] ? `${c.n} (${set.name}${num}) Normal & Foil Prices` : null,
     `${c.n} (${set.name}${num}) Price`,
     set.abbr ? `${c.n} (${set.abbr}${num}) Price` : null,
     set.abbr ? `${c.n} ${set.abbr}${num} Price` : null,
