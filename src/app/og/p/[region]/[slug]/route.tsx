@@ -14,7 +14,7 @@ import { drawablePhoto } from "@/lib/images";
 // thumbnails must show the product): its cheapest in-stock store price, or no price at all. Without a photo, a real gap draws the text card. An unknown product or no gap draws the site's plain card, never invented prices.
 export const dynamic = "force-dynamic";
 
-const CDN = "public, s-maxage=86400, stale-while-revalidate=86400";
+const CDN = "public, s-maxage=604800, stale-while-revalidate=86400";
 const MISSED = "public, s-maxage=60";
 
 export async function GET(_req: Request, { params }: { params: { region: string; slug: string } }) {
