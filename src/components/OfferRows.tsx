@@ -255,7 +255,8 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
       <div className="or-host" title={d.title || undefined}>
         {(!d.search || d.kind === "amazon" || d.kind === "tcgplayer") && d.host && <StoreVote url={d.host} name={d.name} className="-ml-1 mr-1 hidden text-muted sm:inline-flex" />}
         {d.host}
-        {!d.search && (
+        {/* The stock pill already says "In stock as of 2 hours ago": the same time twice on one row was noise (and truncated the host on phones). */}
+        {!d.search && !(d.open && d.lastSeen && d.ago) && (
           <>
             {" "}
             · checked <Ago iso={d.lastSeen} initial={d.ago} />
