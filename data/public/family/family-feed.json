@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-16T04:16:15.282Z",
+ "generatedAt": "2026-12-16T07:23:22.123Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Secret Lair Drop: Featuring: Gene Luen Yang - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-featuring-gene-luen-yang-non-foil-edition",
+   "cents": 2054,
+   "currency": "USD",
+   "store": "Larry's Game Store",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/713507_in_1000x1000.jpg",
+   "refCents": 4000,
+   "refLabel": "median store price",
+   "savingPct": 49
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
    "cents": 2999,
@@ -263,20 +277,6 @@
    "refCents": 11999,
    "refLabel": "median store price",
    "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-the-fantastic-four-collectors-edition",
-   "cents": 7099,
-   "currency": "USD",
-   "store": "Wulf Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675629_in_1000x1000.jpg",
-   "refCents": 13000,
-   "refLabel": "median store price",
-   "savingPct": 45
   },
   {
    "kind": "deal",
