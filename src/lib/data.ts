@@ -247,6 +247,8 @@ export interface OfferView {
   lastSeen: string;
   /** A marketplace (TCGplayer), not a store: ranked like one, never counted as one. */
   marketplace: boolean;
+  /** The store's own country (ISO, stores.json): shown on EU rows, where one region spans many countries (UI pass 2026-12-16). */
+  storeCountry?: string;
 }
 
 /** A product's TCGplayer offer, in US cents. Shown outside the US as a US marketplace only. */
@@ -290,6 +292,7 @@ function toOfferView(o: { store: string; title: string; url: string; priceCents:
     inStock: o.inStock,
     lastSeen: o.lastSeen.toISOString(),
     marketplace: !!s && isMarketplace(s),
+    storeCountry: s?.country,
   };
 }
 
