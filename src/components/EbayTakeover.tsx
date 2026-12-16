@@ -37,6 +37,7 @@ import {
   parseState,
   takeoverContexts,
   takeoverOn,
+  takeoverHeldOut,
   takeoverPathAllowed,
   takeoverRegion,
   type TakeoverContext,
@@ -155,6 +156,15 @@ function EbayTakeoverShown() {
   const [closes, setCloses] = useState(0);
   useEffect(() => {
     if (open || !takeoverOn() || !takeoverPathAllowed(pathname)) return;
+    // The 10% holdout (lib/ebay-takeover.ts TAKEOVER_HOLDOUT): never opens; one "hold" event a visit.
+    if (takeoverHeldOut()) {
+      document.documentElement.dataset.tko = "hold";
+      if (!session("mtg-takeover-hold")) {
+        session("mtg-takeover-hold", "1");
+        send({ k: "hold" });
+      }
+      return;
+    }
     const page = Number(session(PAGES_KEY) ?? 1);
     const wait = nextOpenIn(parseState(session(STATE_KEY)), page, Date.now());
     if (wait == null) return;
