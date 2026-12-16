@@ -605,14 +605,16 @@ export default async function ProductPage({ params }: { params: { region: string
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
         {/* The big photo: desktops only (a phone gets the thumbnail beside the name, so the price is in the first screen). */}
-        <div className="card relative hidden aspect-square items-center justify-center overflow-hidden bg-raised lg:sticky lg:top-[calc(var(--hdr)+1.5rem)] lg:flex">
+        {/* On the paper plate, as the phone's thumbnail and every product card (design system v2): a store photo's white ground
+            blends in instead of sitting as a white box in a dark square (design pass 2026-12-16, DexCompare's markup). */}
+        <div className="plate relative hidden aspect-square items-center justify-center !rounded-2xl lg:sticky lg:top-[calc(var(--hdr)+1.5rem)] lg:flex">
           {img ? (
             <picture>
               <source media="(max-width: 1023.98px)" srcSet={NOTHING} />
-              <img src={img.big} alt={p.name} width={900} height={900} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain p-8" />
+              <img src={img.big} alt={p.name} width={900} height={900} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain p-8 mix-blend-multiply" />
             </picture>
           ) : (
-            <span className="font-display text-2xl font-bold text-faint">{p.productType}</span>
+            <span className="font-display text-2xl font-bold text-[#5c606c]">{p.productType}</span>
           )}
         </div>
 
