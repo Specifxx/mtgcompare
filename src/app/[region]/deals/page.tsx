@@ -106,8 +106,11 @@ export default async function DealsPage({ params }: { params: { region: string }
         <div className="eyebrow flex items-center gap-1.5">
           <Icon name="tag" size={14} /> Deals · {r.name}
         </div>
-        <h1 className="mt-2 page-title">{dealsCopy.h1(r)}</h1>
-        <ShareButton title={dealsCopy.title(r)} path={`/${r.region}/deals`} kind="deals" className="mt-3" />
+        {/* Share beside the title, as on set and product pages (design pass 2026-12-16): on its own row it cost a phone ~56px. */}
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="mt-2 page-title">{dealsCopy.h1(r)}</h1>
+          <ShareButton title={dealsCopy.title(r)} path={`/${r.region}/deals`} kind="deals" className="mt-3" />
+        </div>
         <p className="page-lead mt-3">
           {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}
           {lede.tail}
