@@ -2209,3 +2209,15 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
     margin-top: 1.5rem;
   }
 }
+
+/* Phone quick view (UI pass 2026-12-16): the 220px picture, name and share stacked above the ads and rows left no price on
+   the sheet's first screen. Below sm the picture is a 96px thumbnail beside the name, so the store rows start ~250px higher.
+   From sm up the left column is unchanged. */
+@media (max-width: 639px) {
+  .qv-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: .75rem; align-content: start; padding-right: 3.5rem; }
+  .qv-head > .plate { grid-row: span 4; max-width: none; align-self: start; }
+  .qv-head > .plate img { padding: .35rem; }
+  .qv-head > *:not(.plate) { grid-column: 2; }
+  .qv-head > p:first-of-type { margin-top: 0; }
+  .qv-head > h2 { font-size: 1.05rem; }
+}
