@@ -11,6 +11,7 @@ import { REGIONS, type Region } from "@/lib/regions";
 import { MiniSealedAds, OfferRowsWithEbay, type MiniTcgTile } from "./EbayStrip";
 import type { StoreRowData } from "./OfferRows";
 import { PriceAlert } from "./premium/PriceAlert";
+import { AmazonAccessories } from "./AmazonAccessories";
 import { ShareButton } from "./ShareButton";
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
 import dynamic from "next/dynamic";
@@ -256,6 +257,9 @@ export function QuickView() {
           ) : (
             <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>
           )}
+          {/* Card-care picks on Amazon under the rows (owner, 2026-12-16: "more amazon links on ... quickviews"), as on the product
+              page: never on a pre-order. Placement amazon-accessory-quickview. */}
+          {got && !got.preorder && <AmazonAccessories region={head.region} page={head.href} variant="quickview" className="mt-4 shrink-0" />}
           {/* The price history sits below the rows (owner, 2026-11-17: moved from the top). */}
           {(got?.history || got?.tcgHistory) && (
             <div className="mt-4 shrink-0 [min-height:13.5rem]">

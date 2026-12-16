@@ -1,27 +1,28 @@
 import { OutboundLink } from "./OutboundLink";
-import { ACCESSORY_PICKS, accessoryUrl, accessoryXmas, showsAccessories } from "@/lib/amazon-accessories";
+import { ACCESSORY_PICKS, accessoryUrl, accessoryXmas, showsAccessories, type AccessoryPlacement } from "@/lib/amazon-accessories";
 import { AMAZON_DISCLOSURE, REL_AMAZON, amazonRetailer } from "@/lib/amazon";
 import type { Region } from "@/lib/regions";
 
 /**
+ * (variant "quickview", 2026-12-16: the strip under the quick view's price rows, placement amazon-accessory-quickview.)
  * Card-care picks on the region's Amazon (lib/amazon-accessories.ts, ported from DexCompare), in the page's own card style. No
  * price anywhere (we have none), an "Ad" label, the Associates statement. Renders nothing outside the US, the UK and Canada.
  *   • variant "card" (2026-12-10): four-up grid under the price table, placement amazon-accessory.
  *   • variant "strip" (2026-12-16): one compact row of chips between the buy box and the price table, scrolling sideways on a
  *     phone, placement amazon-accessory-top. Worded as stocking stuffers until 26 Dec.
  */
-export function AmazonAccessories({ region, page, className = "", variant = "card", now }: { region: Region; page: string; className?: string; variant?: "card" | "strip"; now?: number }) {
+export function AmazonAccessories({ region, page, className = "", variant = "card", now }: { region: Region; page: string; className?: string; variant?: "card" | "strip" | "quickview"; now?: number }) {
   if (!showsAccessories(region)) return null;
-  const placement = variant === "strip" ? "amazon-accessory-top" : "amazon-accessory";
+  const placement: AccessoryPlacement = variant === "strip" ? "amazon-accessory-top" : variant === "quickview" ? "amazon-accessory-quickview" : "amazon-accessory";
   const all = ACCESSORY_PICKS.flatMap((p) => {
     const href = accessoryUrl(region, p, placement);
     return href ? [{ p, href }] : [];
   });
   if (!all.length) return null;
-  if (variant === "strip") {
+  if (variant === "strip" || variant === "quickview") {
     const xmas = accessoryXmas(now);
     return (
-      <aside aria-label={xmas ? "Stocking stuffers for collectors" : "Protect your pulls"} className={`card px-4 py-3 ${className}`} data-amazon-accessories="strip">
+      <aside aria-label={xmas ? "Stocking stuffers for collectors" : "Protect your pulls"} className={`card px-4 py-3 ${className}`} data-amazon-accessories={variant}>
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <p className="text-sm font-semibold text-ink">{xmas ? "Stocking stuffers for collectors" : "Opening it? Protect your pulls"}</p>
           <p className="text-xs text-muted">Sleeves, holders and binders on {amazonRetailer(region)}</p>

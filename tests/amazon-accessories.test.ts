@@ -47,10 +47,20 @@ test("the block: Ad label, statement, sponsored links, no price; nothing outside
   assert.equal(renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "eu", page: "/eu/p/x" })), "");
 });
 
-test("placed under the price table only, never on a sold-out page or a pre-order, never in the quick view or a dock", () => {
+test("placed under the price table, never on a sold-out page or a pre-order, never in the eBay strip or a dock", () => {
   const page = src("app/[region]/p/[slug]/page.tsx");
   assert.match(page, /\{best && !pre && !topPicks && <AmazonAccessories/, "only while a store has it in stock: never on a sold-out page");
-  for (const f of ["components/QuickView.tsx", "components/EbayStrip.tsx"]) assert.doesNotMatch(src(f), /AmazonAccessories/);
+  assert.doesNotMatch(src("components/EbayStrip.tsx"), /AmazonAccessories/);
+});
+
+test("the quick view (owner, 2026-12-16): the strip under the rows, own placement and sub-tag, never on a pre-order", () => {
+  assert.ok((AMAZON_PLACEMENTS as readonly string[]).includes("amazon-accessory-quickview"));
+  assert.match(src("components/QuickView.tsx"), /\{got && !got\.preorder && <AmazonAccessories region=\{head\.region\} page=\{head\.href\} variant="quickview"/);
+  const html = renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "us", page: "/us/p/x", variant: "quickview" }));
+  assert.match(html, /data-amazon-accessories="quickview"/);
+  assert.match(html, /ascsubtag=mtg-us-amazon-accessory-quickview/);
+  assert.match(html, />Ad</);
+  assert.doesNotMatch(html.replace(/href="[^"]*"/g, ""), /[$£€]\s?\d|\d+\.\d{2}/, "no price");
 });
 
 test("the strip (2026-12-16): top placement and sub-tag, six picks, Christmas wording until 26 Dec, card goes when the strip shows", async () => {
