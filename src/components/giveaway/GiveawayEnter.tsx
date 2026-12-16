@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { GiveawayPanel, type Me, type PanelApi } from "./GiveawayPanel";
+import { GiveawayWatchPicks } from "./GiveawayWatchPicks";
 import { GIVEAWAY_SERVICE, giveawayState, closesLine } from "@/lib/giveaway";
 import { readStored, writeStored } from "@/lib/premium-member";
 
@@ -34,10 +35,20 @@ export async function giveawayCall(body: Record<string, unknown>): Promise<Me> {
       writeStored(null);
       return { state: giveawayState(), signedIn: false };
     }
-    if (!r.ok) return { ...j, signedIn: true, state: j.state ?? giveawayState(), error: j.error ?? "Couldn't reach the giveaway. Try again." };
+    if (!r.ok)
+      return {
+        ...j,
+        signedIn: true,
+        state: j.state ?? giveawayState(),
+        error: j.error ?? "Couldn't reach the giveaway. Try again.",
+      };
     return j;
   } catch {
-    return { state: giveawayState(), signedIn: true, error: "Couldn't reach the giveaway. Try again." };
+    return {
+      state: giveawayState(),
+      signedIn: true,
+      error: "Couldn't reach the giveaway. Try again.",
+    };
   }
 }
 
@@ -46,7 +57,8 @@ export function GiveawayEnter({ discordUrl }: { discordUrl?: string }) {
   useEffect(() => {
     try {
       const r = new URLSearchParams(location.search).get("ref");
-      if (r && /^[A-Za-z0-9_-]{6,40}$/.test(r)) localStorage.setItem(REF_KEY, r);
+      if (r && /^[A-Za-z0-9_-]{6,40}$/.test(r))
+        localStorage.setItem(REF_KEY, r);
     } catch {
       /* private window: the invite just doesn't count */
     }
@@ -54,7 +66,11 @@ export function GiveawayEnter({ discordUrl }: { discordUrl?: string }) {
   const api: PanelApi = {
     load: () => giveawayCall({}),
     act: async (action, extra = {}) => {
-      const m = await giveawayCall({ action, ref: action === "enter" ? ref() : undefined, ...extra });
+      const m = await giveawayCall({
+        action,
+        ref: action === "enter" ? ref() : undefined,
+        ...extra,
+      });
       if (m.entered) {
         try {
           localStorage.removeItem(REF_KEY);
@@ -71,24 +87,42 @@ export function GiveawayEnter({ discordUrl }: { discordUrl?: string }) {
       closesText={closesLine()}
       premiumHref="/premium"
       signIn={
-        <a rel="nofollow" href="/account?src=giveaway&next=%2Fgiveaway" className="btn-primary inline-flex">
+        <a
+          rel="nofollow"
+          href="/account?src=giveaway&next=%2Fgiveaway"
+          className="btn-primary inline-flex"
+        >
           Sign in free to enter
         </a>
       }
       after={
-        discordUrl ? (
-          <>
-            <b>While you wait:</b> get restocks and price drops first in our free{" "}
-            <a href={discordUrl} className="underline" rel="noopener" target="_blank">
-              Discord
-            </a>{" "}
-            or{" "}
-            <a href="https://t.me/tcgdealsrestocks" className="underline" rel="noopener" target="_blank">
-              Telegram
-            </a>{" "}
-            deal hub.
-          </>
-        ) : undefined
+        <>
+          <GiveawayWatchPicks />
+          {discordUrl ? (
+            <>
+              <b>While you wait:</b> get restocks and price drops first in our
+              free{" "}
+              <a
+                href={discordUrl}
+                className="underline"
+                rel="noopener"
+                target="_blank"
+              >
+                Discord
+              </a>{" "}
+              or{" "}
+              <a
+                href="https://t.me/tcgdealsrestocks"
+                className="underline"
+                rel="noopener"
+                target="_blank"
+              >
+                Telegram
+              </a>{" "}
+              deal hub.
+            </>
+          ) : null}
+        </>
       }
     />
   );

@@ -8,6 +8,8 @@ import { featureWorthy } from "./feature-floor";
 import { rankCards } from "./home-demand";
 
 export interface Pick {
+  /** The product id: the key a one-tap price alert is set on (components/giveaway/GiveawayWatchPicks.tsx). */
+  id?: string;
   slug: string;
   name: string;
   type: string;
@@ -33,5 +35,5 @@ export async function regionPicks(region: Region): Promise<Pick[]> {
   const good = ranked.filter((p) => featureWorthy(p.lowestPriceCents, market));
   const pool = [...good, ...ranked.filter((p) => !good.includes(p))].slice(0, PICK_SLOTS).map((p) => ({ p }));
   return pool
-    .map(({ p }) => ({ slug: p.slug, name: p.name, type: p.productType, img: p.imageUrl, cents: p.lowestPriceCents, stores: p.inStockStores, listed: Math.max(p.listedStores, p.inStockStores), tcg: p.marketplaceOpen, median: p.medianOpenCents }));
+    .map(({ p }) => ({ id: p.id, slug: p.slug, name: p.name, type: p.productType, img: p.imageUrl, cents: p.lowestPriceCents, stores: p.inStockStores, listed: Math.max(p.listedStores, p.inStockStores), tcg: p.marketplaceOpen, median: p.medianOpenCents }));
 }

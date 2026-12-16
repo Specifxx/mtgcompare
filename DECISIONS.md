@@ -4205,3 +4205,11 @@ visitor for that one product, the case the owner accepted for the Amazon row on 
 (o), products closely associated with the page); uninvited pop-ups, strips and the phone dock still never carry Amazon. The quick
 view has its own placement and sub-tag so its clicks read apart from the product page's. Read the placement's clicks 23 Dec and
 30 Dec; remove it if under 20 clicks a week.
+
+## 2026-12-16: Giveaway: one-tap "watch one price" after entering
+
+Owner, 16 Dec: "work iteratively to improve the website until we are at 95% weekly usage". Of 73 December MTG giveaway entrants only 1
+held a watch and about 5% used a site the week after; accounts with a watch come back about three times as often. The entered panel now
+shows three of the visitor's region's most popular in-stock boxes (`/api/picks/<region>`, which now carries the product id) with the
+product page's one-tap alert (10% under today's lowest). RiftCompare counts a sister alert as a watch for the free bonus from the
+February rounds. Event `giveaway_watch` {k: shown|set|error} (added to lib/track.ts; the test's list also gains the missing `pack_open`).
