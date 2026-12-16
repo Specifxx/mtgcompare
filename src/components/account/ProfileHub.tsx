@@ -9,6 +9,7 @@ import { MemberRewards } from "@/components/account/MemberRewards";
 import { loadWatches, readStored, untilLine, writeStored, PREMIUM_PRICE_LINE, trackPremium, type StoredPremium, type Watch } from "@/lib/premium-member";
 import { formatMoney, readVault, totalsByMarket, valueItems, type PriceFile, type VaultItem } from "@/lib/vault";
 import { giveawayCall } from "@/components/giveaway/GiveawayEnter";
+import { GiveawayWatchPicks } from "@/components/giveaway/GiveawayWatchPicks";
 import type { Me } from "@/components/giveaway/GiveawayPanel";
 import { BellArt, BoxesArt, ChevronArt, GiftArt, StarArt, UsersArt } from "./art";
 
@@ -209,6 +210,8 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
           sub={member ? "Billing and perks" : "Plans from US$4.99 a month"}
         />
       </div>
+
+      {watches.s === "ok" && alerts.length === 0 ? <GiveawayWatchPicks surface="profile" /> : null}
 
       {giveawayOpen && me && (
         <section className="card mt-4 p-5 sm:p-6" aria-labelledby="gw-h">
