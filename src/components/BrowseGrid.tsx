@@ -14,6 +14,7 @@ import { SET_BY_SLUG, SETS } from "@/lib/sets";
 import { NoPreFooter } from "./Ebay";
 import { Icon } from "./Icon";
 import { MarketplaceSearch } from "./Marketplaces";
+import { PageDirectory } from "./PageDirectory";
 import { pageHref, Pagination } from "./Pagination";
 import { ProductGrid } from "./ProductGrid";
 import { QueryEbayBox } from "./QueryEbayBox";
@@ -505,7 +506,10 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             </div>
           )
         ) : (
-          <Pagination base={base} page={page} pages={pages} />
+          <>
+            <Pagination base={base} page={page} pages={pages} />
+            <PageDirectory base={base} page={page} total={total} size={PAGE} />
+          </>
         )}
         {/* The same words on the other card-game sites (2026-10-28). */}
         {qOn && <FamilySearch q={q} className="mt-6" />}
