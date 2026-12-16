@@ -4213,3 +4213,10 @@ held a watch and about 5% used a site the week after; accounts with a watch come
 shows three of the visitor's region's most popular in-stock boxes (`/api/picks/<region>`, which now carries the product id) with the
 product page's one-tap alert (10% under today's lowest). RiftCompare counts a sister alert as a watch for the free bonus from the
 February rounds. Event `giveaway_watch` {k: shown|set|error} (added to lib/track.ts; the test's list also gains the missing `pack_open`).
+
+## 2026-12-16: The takeover stays on, TCGplayer tiles leading, to 16 Jan 2027
+
+Owner, 16 Dec 07:39 UTC ("action all of your recommendations … deploy it urgently"), after the 11-16 Dec read: human earnings
+A$65/day against 43 before (Rift -5%), Google up; TCGplayer tiles 3.6% clicks per show against eBay's 0.4% (bot-heavy). Version 4
+(TCGplayer) is kept as the lead, same rules, from 16 Dec to 16 Jan 2027; events carry v=5 so this period reads apart from the A/B.
+`CORE_QUIET` now stops the takeover too, so the core-update switch is one flip; `PAUSED_HOURS` no longer moves the end.
