@@ -7,7 +7,9 @@ import { OutboundLink } from "@/components/OutboundLink";
 import { AuDirectRow } from "@/components/AuDirectRow";
 import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
-import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayRetailer, tcgplayerAffiliateUrl } from "@/lib/affiliate";
+import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayRetailer, fetchAffiliateUrl, tcgplayerAffiliateUrl } from "@/lib/affiliate";
+import { fetchRowsFor, type FetchMarket, type FetchRows } from "@/lib/fetchtcg";
+import { FetchCardRow } from "@/components/FetchCardRow";
 import { CARDS_HUB, cardImage, cardInGoogle, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
 import { FINISH, cardRead, cheapestFinish, ordinal, times } from "@/lib/card-read";
 import { shortDate } from "@/lib/hub-copy";
@@ -66,6 +68,13 @@ export default function CardPricePage({ params }: { params: { set: string; card:
   const sealed = set.sealed ? SET_BY_CODE.get(set.sealed) : null;
   const ebay = ebayCardSearchUrl(`${c.n} ${set.name}${c.no ? ` ${c.no}` : ""}`, "us", "card-ebay");
   const tcg = tcgplayerAffiliateUrl(tcgplayerCardUrl(c.id), "us", "card-tcgplayer");
+  // Fetch TCG's own listings of this exact card (lib/fetchtcg.ts), for Australian and New Zealand visitors only, links tagged BCOMPARE.
+  const fetchFor = (m: FetchMarket): FetchRows | null => {
+    const f = fetchRowsFor({ name: c.n, number: c.no || null, setName: set.name }, m);
+    return f ? { ...f, rows: f.rows.map((r) => ({ ...r, url: fetchAffiliateUrl(r.url, `mtg-${m}-card-fetch`) })) } : null;
+  };
+  const fetchAu = fetchFor("au");
+  const fetchNz = fetchFor("nz");
   const i = cards.indexOf(c);
   const prev = i > 0 ? cards[i - 1] : null;
   const next = i < cards.length - 1 ? cards[i + 1] : null;
@@ -149,7 +158,7 @@ export default function CardPricePage({ params }: { params: { set: string; card:
             </table>
           )}
 
-          {/* Where to buy: eBay first (a tagged search; no price claimed), TCGplayer second. */}
+          {/* Where to buy: eBay first (a tagged search; no price claimed), TCGplayer second, Fetch TCG third in Australia and New Zealand. */}
           <ul className="mt-6 grid max-w-md gap-2">
             <li className="card flex items-center justify-between gap-3 px-4 py-3">
               <span className="min-w-0">
@@ -172,6 +181,8 @@ export default function CardPricePage({ params }: { params: { set: string; card:
             </li>
             {/* Australian visitors: the "TCGplayer Direct ships to Australia" A/B (lib/au-direct.ts). Everyone else: the plain row. */}
             <AuDirectRow href={tcg} sub={value != null ? `${headlineFinish} market price ${usd(value)}` : "See listings"} />
+            {/* Fetch TCG (Australia and New Zealand only, the visitor's browser decides): a paid row with an Ad tag, under eBay and TCGplayer. */}
+            {(fetchAu || fetchNz) && <FetchCardRow au={fetchAu} nz={fetchNz} />}
           </ul>
           <p className="mt-2 text-xs text-muted">{AFFILIATE_NOTE_SHORT}</p>
 

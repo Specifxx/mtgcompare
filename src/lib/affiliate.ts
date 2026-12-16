@@ -52,6 +52,7 @@ export const PLACEMENTS = [
   // CARD PRICES (2026-11-17, DECISIONS.md "Card prices: the most valuable cards of each set"): the card pages and lists.
   "card-ebay", // a card page: the "Check on eBay" search row, first
   "card-tcgplayer", // a card page: the TCGplayer row with its market price
+  "card-fetch", // a card page: the Fetch TCG row, Australia and New Zealand only (lib/fetchtcg.ts, owner 2026-12-17)
   "tcgplayer-hot-nudge", // the Hot 100 buy prompt (components/HotBuyNudge.tsx, 2026-11-20): Reddit landings only, 50/50, its one paid link
   "header", // the "eBay" item in the site header (desktop nav, xl and up only)
   // eBay LISTING STRIPS (components/EbayStrip.tsx): real listings imported once a day (scripts/ebay-import.ts), read
@@ -570,4 +571,26 @@ export function ebayRetailerForHref(href: string, region: Region): string {
 
 export function regionName(region: Region): string {
   return REGIONS[region].name;
+}
+
+// Fetch TCG's referral programme (owner, 2026-12-14; Dhanish Semar's written terms): one code for every site of ours, BCOMPARE,
+// on the end of any Fetch page (`?invitedBy=BCOMPARE`). 50% of Fetch's fees on each new customer who signs up through it, for 6
+// months, capped at $250 a person; the portal counts sign-ups by code only, so the site and placement ride along in utm_source /
+// utm_campaign, and our click events (retailer "fetchtcg") split the clicks by site. Card pages only (lib/fetchtcg.ts).
+export const FETCH_INVITE_CODE = "BCOMPARE";
+export const FETCH_RETAILER = "fetchtcg";
+
+/** A Fetch TCG page with our referral code and this site's own tag. */
+export function fetchAffiliateUrl(url: string, sub?: string): string {
+  try {
+    const u = new URL(url);
+    if (u.hostname !== "www.fetchtcg.com" && u.hostname !== "fetchtcg.com") return url;
+    u.searchParams.set("invitedBy", FETCH_INVITE_CODE);
+    u.searchParams.set("utm_source", "mtgcompare.app");
+    u.searchParams.set("utm_medium", "referral");
+    if (sub) u.searchParams.set("utm_campaign", sub);
+    return u.toString();
+  } catch {
+    return url;
+  }
 }
