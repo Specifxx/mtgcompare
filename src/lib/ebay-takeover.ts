@@ -263,3 +263,24 @@ export function orderTcgTiles(pool: readonly TcgPoolTile[], path: string, recent
   for (const t of pool) push(t, "hot");
   return out;
 }
+
+/** HOLDOUT (from 16 Dec 2026; the rollout of the owner's "apply the optimal recommendation to all our other sites"): this share of
+ *  browsers never sees the takeover, so its NET effect on earnings stays measurable (on Dex it took about a third of the page's
+ *  other buy clicks). Drawn once per browser (localStorage `tko-hold`). 0 switches it off. */
+export const TAKEOVER_HOLDOUT = 0.1;
+export function takeoverHeldOut(rand: () => number = Math.random, share = TAKEOVER_HOLDOUT): boolean {
+  if (share <= 0) return false;
+  try {
+    const kept = localStorage.getItem("tko-hold");
+    if (kept === "1" || kept === "0") return kept === "1";
+  } catch {
+    /* storage refused */
+  }
+  const held = rand() < share;
+  try {
+    localStorage.setItem("tko-hold", held ? "1" : "0");
+  } catch {
+    /* storage refused */
+  }
+  return held;
+}
