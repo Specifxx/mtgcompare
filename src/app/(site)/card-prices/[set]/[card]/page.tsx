@@ -7,7 +7,7 @@ import { OutboundLink } from "@/components/OutboundLink";
 import { AuDirectRow } from "@/components/AuDirectRow";
 import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
-import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayRetailer, fetchAffiliateUrl, tcgplayerAffiliateUrl } from "@/lib/affiliate";
+import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, ebayCardSearchUrl, ebayGradedCardUrl, ebayRetailer, fetchAffiliateUrl, tcgplayerAffiliateUrl } from "@/lib/affiliate";
 import { fetchRowsFor, type FetchMarket, type FetchRows } from "@/lib/fetchtcg";
 import { FetchCardRow } from "@/components/FetchCardRow";
 import { CARDS_HUB, cardImage, cardInGoogle, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
@@ -75,6 +75,9 @@ export default function CardPricePage({ params }: { params: { set: string; card:
   };
   const fetchAu = fetchFor("au");
   const fetchNz = fetchFor("nz");
+  // "Graded copies on eBay" for a card worth US$20+ (its priciest finish): slabs are where the big eBay commissions are.
+  const topCents = Math.max(0, ...c.p.filter((v): v is number => typeof v === "number"));
+  const graded = topCents >= 2000 ? ebayGradedCardUrl(`${c.n} ${set.name}`, "card-ebay-graded") : null;
   const i = cards.indexOf(c);
   const prev = i > 0 ? cards[i - 1] : null;
   const next = i < cards.length - 1 ? cards[i + 1] : null;
@@ -183,6 +186,17 @@ export default function CardPricePage({ params }: { params: { set: string; card:
             <AuDirectRow href={tcg} sub={value != null ? `${headlineFinish} market price ${usd(value)}` : "See listings"} />
             {/* Fetch TCG (Australia and New Zealand only, the visitor's browser decides): a paid row with an Ad tag, under eBay and TCGplayer. */}
             {(fetchAu || fetchNz) && <FetchCardRow au={fetchAu} nz={fetchNz} />}
+            {graded && (
+              <li className="card flex items-center justify-between gap-3 px-4 py-3" data-graded-row="">
+                <span className="min-w-0">
+                  <span className="block font-semibold">Graded copies</span>
+                  <span className="text-xs text-muted">PSA, BGS and CGC slabs on eBay</span>
+                </span>
+                <OutboundLink href={graded} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay-graded" className="btn-soft min-h-11 shrink-0">
+                  See on eBay <span aria-hidden="true">↗</span>
+                </OutboundLink>
+              </li>
+            )}
           </ul>
           <p className="mt-2 text-xs text-muted">{AFFILIATE_NOTE_SHORT}</p>
 
