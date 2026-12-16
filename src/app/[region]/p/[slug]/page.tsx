@@ -70,6 +70,7 @@ import { prevNextSet } from "@/lib/hub-copy";
 import { setCountsGrouped } from "@/lib/hub-data";
 import { TYPE_ABOUT } from "@/lib/type-about";
 import { inStockAlternatives, relatedWithFormats, setNeighbours, titleSiblings, typeNeighbours } from "@/lib/product-data";
+import { caseFor } from "@/lib/case-link";
 import { detailIndexed, productNoindex } from "@/lib/index-tiers";
 import { productFaq } from "@/lib/product-faq";
 import { isPreorderSet } from "@/lib/release";
@@ -290,6 +291,22 @@ export default async function ProductPage({ params }: { params: { region: string
       <span className="shrink-0 text-right font-semibold tabular-nums">
         <span className="block text-xs font-normal text-muted">From</span>
         {money(option.lowestPriceCents, r.market)} <span aria-hidden="true">→</span>
+      </span>
+    </Link>
+  );
+  // "Buying several? The case" (lib/case-link.ts, 2026-12-17): the same set's case page, when this is a play or collector box or a
+  // bundle and the case is buyable here. A case order through its paid rows earns what 6 box orders do; no new read.
+  const sameSetCase = caseFor(p, related);
+  const caseLink = sameSetCase && (
+    <Link href={`/${r.region}/p/${sameSetCase.slug}`} prefetch={false} data-case-link=""
+      className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-open focus-visible:outline-offset-4">
+      <span className="min-w-0">
+        <span className="block text-xs text-muted">Buying several? Compare the sealed case</span>
+        <span className="font-semibold underline decoration-open/50 underline-offset-2">{sameSetCase.name}</span>
+      </span>
+      <span className="shrink-0 text-right font-semibold tabular-nums">
+        <span className="block text-xs font-normal text-muted">From</span>
+        {money(sameSetCase.lowestPriceCents!, r.market)} <span aria-hidden="true">→</span>
       </span>
     </Link>
   );
@@ -729,6 +746,7 @@ export default async function ProductPage({ params }: { params: { region: string
                   : `None of the ${r.adjective} stores we track list it right now.`}
               </p>
               {optionLink}
+              {caseLink}
             </div>
           )}
           {bf && <BlackFridayStrip {...bf} />}
@@ -893,6 +911,7 @@ export default async function ProductPage({ params }: { params: { region: string
       </Section>
       {/* Price history moved under the price table (2026-12-06, owner: the rows first; the chart is secondary). */}
       {best && optionLink}
+      {best && caseLink}
       {showHistory && (
         <section id="history" aria-labelledby="history-h" className="mt-12 sm:mt-14">
           <h2 id="history-h" className="font-display text-2xl font-bold tracking-tight">

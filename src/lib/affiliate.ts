@@ -51,6 +51,7 @@ export const PLACEMENTS = [
   "tcgplayer-bf-page", // /black-friday and /cyber-monday: the "Ad" card of TCGplayer sealed searches (components/TcgplayerSaleBlock.tsx, 2026-11-21, to 1 Dec)
   // CARD PRICES (2026-11-17, DECISIONS.md "Card prices: the most valuable cards of each set"): the card pages and lists.
   "card-ebay", // a card page: the "Check on eBay" search row, first
+  "card-ebay-graded", // a card page worth US$20+: "Graded copies on eBay" (eBay's own Graded = Yes filter, 2026-12-17)
   "card-tcgplayer", // a card page: the TCGplayer row with its market price
   "tcgplayer-hot-nudge", // the Hot 100 buy prompt (components/HotBuyNudge.tsx, 2026-11-20): Reddit landings only, 50/50, its one paid link
   "header", // the "eBay" item in the site header (desktop nav, xl and up only)
@@ -237,6 +238,18 @@ export function ebayCardSearchUrl(query: string, region: Region, placement: Plac
 export function ebaySoldUrl(name: string, region: Region, placement: Placement): string {
   const terms = searchTerms(name);
   return epnSearch(MTG_WORD.test(terms) ? `${terms} sealed` : `MTG ${terms} sealed`.replace(/\s+/g, " "), region, placement, true);
+}
+
+/**
+ * "Graded copies on eBay" (2026-12-17, eBay/TCGplayer earnings review): the card's search in eBay US's CCG Individual Cards category
+ * (183454) with eBay's own "Graded = Yes" filter, Buy It Now. The biggest eBay commissions we earn are slabs and high-value singles
+ * (Gaea's Cradle CGC 9, A$69), bought untagged after a visit. We claim no price: eBay shows its own. US only (the category id is eBay US's).
+ */
+export function ebayGradedCardUrl(query: string, placement: Placement): string {
+  const u = new URL(ebayCardSearchUrl(query, "us", placement));
+  u.searchParams.set("_sacat", "183454");
+  u.searchParams.set("Graded", "Yes");
+  return u.toString();
 }
 
 function epnSearch(q: string, region: Region, placement: Placement, sold = false): string {
