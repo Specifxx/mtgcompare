@@ -1,0 +1,5 @@
+[
+ { "name": "Sleeves & Screens", "base": "https://sleevesnscreens.com", "market": "US" },
+ { "name": "Loot & Lore", "base": "https://lootnlore.co.uk", "market": "UK" },
+ { "name": "Free Splash", "base": "https://freesplash.co.uk", "market": "UK" }
+]
