@@ -329,6 +329,12 @@ export function nextSet(now: Date = new Date()): MtgSet | null {
   return next;
 }
 
+// The archive tables stay on their actual years. The heading also covers the next announced release.
+export function releaseYears(year: number, next?: { releaseDate: string } | null): string {
+  const upcoming = Number(next?.releaseDate.slice(0, 4));
+  return upcoming > year ? `${year}–${upcoming}` : String(year);
+}
+
 /** The sets whose English release falls in `year`, newest first (SETS order). */
 export function setsOfYear(year: number): MtgSet[] {
   return SETS.filter((s) => s.releaseDate.startsWith(`${year}-`));

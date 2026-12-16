@@ -198,7 +198,7 @@ export const seoCopy = {
     ),
 
   setsIndexTitle: (r: R) => fitFirst(`Every MTG set in order: release dates & prices in ${r.inName}`, `Every MTG set in order: release dates & prices`),
-  releasesTitle: (r: R, year: number) => fitFirst(`MTG release dates ${year}: new sets & pre-orders in ${r.inName}`, `MTG release dates ${year}: upcoming sets & pre-orders`),
+  releasesTitle: (r: R, year: number | string) => fitFirst(`MTG release dates ${year}: new sets & pre-orders in ${r.inName}`, `MTG release dates ${year}: upcoming sets & pre-orders`),
 
   // ─── Hubs ──────────────────────────────────────────────────────────────────
 

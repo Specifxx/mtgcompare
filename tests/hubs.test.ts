@@ -12,6 +12,7 @@ import {
   dealsAnchor,
   hubTitle,
   nextSet,
+  releaseYears,
   prevNextSet,
   releaseChip,
   releasesTitle,
@@ -424,4 +425,11 @@ test("the hub pages use the hub copy and the capped reads", () => {
     assert.match(src(p), /export const dynamic = "force-dynamic";/, p); // CDN-cached, not ISR (tests/cache-ttl.test.ts)
     assert.doesNotMatch(src(p), /searchParams|headers\(\)|cookies\(\)|unstable_cache/, p);
   }
+});
+
+test("calendar spans New Year until January and keeps the archive year when nothing is scheduled", () => {
+  const next = { releaseDate: "2027-02-06" };
+  assert.equal(releaseYears(2026, next), "2026–2027");
+  assert.equal(releaseYears(2027, next), "2027");
+  assert.equal(releaseYears(2027, null), "2027");
 });

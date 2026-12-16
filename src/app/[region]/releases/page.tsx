@@ -15,11 +15,11 @@ import { Empty } from "@/components/Section";
 import { FamilyCluster } from "@/components/FamilyCluster";
 import { calendarProducts, CALENDAR_TYPES } from "@/lib/data";
 import { money, plural, relativeDay } from "@/lib/format";
-import { isoDay, nextSet, setsOfYear, shortDate, titleText } from "@/lib/hub-copy";
+import { isoDay, nextSet, releaseYears, setsOfYear, shortDate, titleText } from "@/lib/hub-copy";
 import { setCountsGrouped, type SetCount } from "@/lib/hub-data";
 import { formatRelease, isPreorderSet } from "@/lib/release";
 import { jsonLd, pageMeta, regionAlternates, withMtg } from "@/lib/seo";
-import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
+import { seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
 import { preorderPath } from "@/lib/preorder-guides";
 import { SETS, type MtgSet } from "@/lib/sets";
@@ -36,17 +36,17 @@ const RECENT_DAYS = 120;
 export function generateMetadata({ params }: { params: { region: string } }): Metadata {
   const r = regionOrNotFound(params.region);
   // The year is the render's: the page re-renders at least daily (its CDN copy lasts a day), so it rolls over on its own on 1 January.
-  const year = new Date().getUTCFullYear();
-  const title = seoCopy.releasesTitle(r, year);
-  const next = nextSet();
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const next = nextSet(now);
+  const years = releaseYears(year, next);
+  const intro = `MTG release dates ${years} in ${r.inName}.`;
+  const summary = `${intro} ${next ? `${withMtg(next.name)} is next on ${shortDate(next.releaseDate)}. ` : ""}Compare local prices, stock and pre-orders.`;
+  const title = seoCopy.releasesTitle(r, years);
   return {
     ...pageMeta({
       title: titleText(title),
-      description: fitDescription(
-        `Every Magic: The Gathering set releasing in ${year}, with English release dates${next ? `: ${withMtg(next.name)} is next, out ${shortDate(next.releaseDate)}` : ""}. What ${r.adjective} stores have in stock or open for pre-order today.`,
-        `Magic: The Gathering ${year} release dates${next ? `: ${withMtg(next.name)} is next, out ${shortDate(next.releaseDate)}` : ""}. What ${r.adjective} stores have in stock or on pre-order today.`,
-        `Magic: The Gathering ${year} release dates, and what ${r.adjective} stores have in stock or on pre-order today.`,
-      ),
+      description: summary.length <= 160 ? summary : `${intro} Compare local prices, stock and pre-orders.`,
       path: `/${r.region}/releases`,
       // The UK and NZ copies are noindex (RELEASES_NOINDEX_IN, the 2026-11-23 page scorecard) and left out of every copy's hreflang.
       alternates: regionAlternates(r.region, "/releases", REGION_LIST.filter((x) => releasesIndexed(x.region))),
@@ -81,7 +81,7 @@ export default async function ReleasesPage({ params }: { params: { region: strin
   const ld = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Magic: The Gathering release dates ${year} (${r.name})`,
+    name: `Magic: The Gathering release dates ${releaseYears(year, next)} (${r.name})`,
     itemListElement: listed.map((s, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -158,7 +158,7 @@ export default async function ReleasesPage({ params }: { params: { region: strin
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Releases" }]} />
-      <h1 className="page-title">Magic: The Gathering release dates {year}</h1>
+      <h1 className="page-title">Magic: The Gathering release dates {releaseYears(year, next)}</h1>
       <p className="page-lead mt-3">
         {/* One text node, so nothing in it moves when the web font arrives. */}
         {`The release calendar for ${r.inName}: upcoming sets and the ones out in the last ${RECENT_DAYS} days, with what ${r.adjective} stores have in stock or open for pre-order today, then every set of ${year} and ${year - 1}. Dates are the English-language release dates; stores may ship pre-orders a few days either side.`}
