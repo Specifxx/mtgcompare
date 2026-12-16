@@ -1,3 +1,4 @@
+import { isPreorderSet } from "@/lib/release";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -43,6 +44,10 @@ export async function generateMetadata({ params }: { params: { region: string; t
   const d = await getData(r.market, t.label);
   const total = d.openCount + d.soldCount;
   const from = d.open[0]?.lowestPriceCents ?? null;
+  const first = d.open[0];
+  const sample = first && from && !isPreorderSet(first.setCode)
+    ? `${first.name} from ${money(from, r.market)} in ${r.inName}. Compare ${total} MTG ${t.label.toLowerCase()} by price and availability before shipping.`
+    : "";
   // Nothing of the type here: a real 404 (it was an empty 200 with noindex, a soft 404 to Search Console). Otherwise advertise only
   // the regions that list the type (their copies are the indexable ones).
   if (!total) notFound();
@@ -53,7 +58,7 @@ export async function generateMetadata({ params }: { params: { region: string; t
   return {
     ...pageMeta({
       title: titleText(title),
-      description: seoCopy.typeDescription(t, r, { open: d.openCount, total }, from),
+      description: sample && sample.length <= 160 ? sample : seoCopy.typeDescription(t, r, { open: d.openCount, total }, from),
       path: `/${r.region}/type/${t.slug}`,
       alternates: indexable ? regionAlternates(r.region, `/type/${t.slug}`, regions) : undefined,
       noindex: !indexable,
@@ -119,7 +124,7 @@ export default async function TypePage({ params }: { params: { region: string; t
       <p className="mt-3 text-sm text-muted">
         {from != null && open[0] && (
           <>
-            The lowest in-stock price in {r.inName} is{" "}
+            The lowest {isPreorderSet(open[0].setCode) ? "pre-order" : "in-stock"} price in {r.inName} is{" "}
             <Link href={`/${r.region}/p/${open[0].slug}`} prefetch={false} className="font-semibold text-ink underline underline-offset-2 hover:text-brand">
               {money(from, r.market)} {r.currency} for {open[0].name}
             </Link>.{" "}
@@ -134,6 +139,13 @@ export default async function TypePage({ params }: { params: { region: string; t
           </>
         )}
       </p>
+      {perPack.length >= 2 && perPack[0].p.slug !== open[0]?.slug && (
+        <Link prefetch={false} href={`/${r.region}/p/${perPack[0].p.slug}`}
+          className="mt-2 inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm font-semibold text-ink hover:underline">
+          <span>Lowest per pack{isPreorderSet(perPack[0].p.setCode) ? " (pre-order)" : ""}{more ? ` among the ${open.length} cheapest` : ""} · {perPack[0].p.name}</span>
+          <span className="tabular text-open">{money(perPack[0].perPack, r.market)} per pack · {money(perPack[0].p.lowestPriceCents, r.market)} total →</span>
+        </Link>
+      )}
 
       <nav aria-label="Other product types" className="mt-5">
         {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}

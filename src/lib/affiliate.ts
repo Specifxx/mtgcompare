@@ -28,6 +28,7 @@ export const PLACEMENTS = [
   "preorders-tcgplayer", // pre-order page: the pinned TCGplayer row under it (US: its offer; elsewhere its US$ offer or a search)
   "browse-empty", // /[region]/sealed with nothing matching the filters
   "browse-search", // /[region]/sealed with a search query: the one query-matched eBay (and, in the US, TCGplayer) search box after the first results
+  "store-product", // direct listing on a store page
   "store-page", // a store's "Visit" link
   "product-sticky", // product page, phones only: the buy bar that repeats the top of the page's action once it has scrolled away
   "soldout-ebay", // product page, sold out: the eBay search button in the sold-out callout's own eBay box (the server HTML)
