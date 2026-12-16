@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BAR_TEST_START, barArm, paidChoice } from "../src/lib/bar-test";
+import { BAR_TEST_END, BAR_TEST_START, barArm, paidChoice } from "../src/lib/bar-test";
 import { isImpression } from "../src/lib/track";
 
 // The phone buy bar test (2026-11-27, DECISIONS.md "The phone buy bar test").
@@ -10,6 +10,7 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "u
 test("starts on 3 Dec and draws today's bar before then (and off a browser)", () => {
   assert.equal(BAR_TEST_START, Date.parse("2026-12-03T00:00:00Z"));
   assert.equal(barArm(BAR_TEST_START - 1), null);
+  assert.equal(barArm(BAR_TEST_END), null, "the test ended 17 Dec: control for everyone");
   assert.equal(barArm(BAR_TEST_START + 1), null, "no window on the server");
 });
 
