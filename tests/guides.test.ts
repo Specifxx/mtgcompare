@@ -255,6 +255,8 @@ test("old MTG Compare blog and guide URLs: kept posts are served, dropped ones 3
   assert.equal(to(rules, "/blog"), undefined, "the blog index is served");
   assert.equal(to(rules, "/guides/magic-booster-box-prices-by-country"), undefined, "the by-country guide is served");
   assert.equal(to(rules, "/guides/some-old-guide"), "/us/guides");
+  // Guide cover images live under /guides/ as files: they must be served, never redirected (they rendered as broken thumbnails).
+  for (const g of GUIDES.filter((x) => x.thumb?.src.startsWith("/guides/"))) assert.equal(to(rules, g.thumb!.src), undefined, g.thumb!.src);
   assert.equal(to(rules, "/us/guides/magic-msrp"), undefined);
 });
 

@@ -110,7 +110,8 @@ const nextConfig = {
       // REHOMED_POSTS: an old post whose subject has its own guide again goes to that guide.
       { source: "/:dir(blog|guides)/magic-card-rarities-explained", destination: "/us/guides/how-to-identify-rare-magic-cards", permanent: true },
       { source: "/guides", destination: "/us/guides", permanent: true },
-      { source: "/guides/:path((?!magic-booster-box-prices-by-country$).*)", destination: "/us/guides", permanent: true },
+      // Guide cover images (public/guides/<slug>.jpg) are files, not guide slugs: never redirect them (they showed as broken thumbnails).
+      { source: "/guides/:path((?!magic-booster-box-prices-by-country$)(?!.*\\.(?:jpg|jpeg|png|webp|svg)$).*)", destination: "/us/guides", permanent: true },
     ];
   },
   // The shared account and alert service, on THIS site's own address (owner, 2026-11-19: sign-in never sends a visitor to another
