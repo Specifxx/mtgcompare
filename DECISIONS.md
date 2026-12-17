@@ -4253,3 +4253,15 @@ position 9.4 in the last week), plus "cheapest mtg booster boxes" (17 at 12.4); 
 already ranks booster boxes (overall top ten and a per-type section) but its title and H1 said only "booster packs". The title is now
 "Cheapest MTG booster boxes and packs in <region>, per pack" (New Zealand drops ", per pack" to fit 60) and the H1 "The cheapest MTG
 booster boxes and packs in <region>, per pack". URL, description, JSON-LD and body unchanged. Read in the 13 Jan gsc-queries.
+
+## 2026-12-17 — Fetch TCG rows on card pages, Australia and New Zealand (owner: Fetch in more places)
+
+Fetch TCG's referral programme now pays (A$30.87 from 24 referrals by 16 Dec, code BCOMPARE, 50% of Fetch's fees per new
+customer for 6 months), and the owner asked for Fetch on more sites. Fetch sells singles only (no sealed), so on MTG Compare it
+goes on the card price pages. `scripts/fetch-fetchtcg.ts` (every build, never fatal) reads Fetch's AU and NZ partner feeds with
+`FETCH_TCG_API_KEY` and keeps Magic only in git-ignored `data/fetch-live/<au|nz>.json` (Fetch's terms forbid passing the feed on).
+Fetch's game id for Magic is not documented to us, so the feed's game is chosen by set names: the game whose in-stock listings
+mostly sit in a set we know (`pickGame`). A row needs the same set, collector number and full card name; two names on one
+number is no row. The card page is one page for every region, so the row is drawn in the browser for Australian and New Zealand
+visitors only (`FetchCardRow`), in Fetch's own A$ or NZ$, with an Ad tag, under eBay and TCGplayer; never the cheapest, a deal,
+an alert or structured data. Placement `card-fetch`, buy_click retailer `fetchtcg`.

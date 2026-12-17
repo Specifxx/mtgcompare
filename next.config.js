@@ -51,6 +51,8 @@ const nextConfig = {
         // The card prices (lib/cards.ts, scripts/card-import.ts): one file, ~1-2 MB.
         "./data/cards/**/*.json",
         "./data/amazon-live/*.json",
+        // Fetch TCG listings of Magic singles in AU and NZ this build fetched (lib/fetchtcg.ts; never committed).
+        "./data/fetch-live/*.json",
       ],
     },
   },
