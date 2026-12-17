@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-17T01:50:44.161Z",
+ "generatedAt": "2026-12-17T09:17:16.747Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,20 +198,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
-   "cents": 2999,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 5995,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Phyrexia: All Will Be One Jumpstart Booster Box",
    "url": "https://mtgcompare.app/us/p/phyrexia-all-will-be-one-jumpstart-booster-box",
    "cents": 10000,
@@ -277,6 +263,20 @@
    "refCents": 6997,
    "refLabel": "median store price",
    "savingPct": 43
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 2375,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 3999,
+   "refLabel": "median store price",
+   "savingPct": 41
   },
   {
    "kind": "deal",
