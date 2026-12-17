@@ -142,6 +142,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         links: [
           { href: guideHref(r, "cheapest-way-to-buy-magic-packs"), label: "Cheapest way to buy packs" },
           { href: guideHref(r, "collector-booster-box-prices"), label: "Collector Booster box prices" },
+          { href: guideHref(r, "mtg-draft-booster-box-prices"), label: "Old Draft Booster boxes" },
         ],
       }),
     ],
