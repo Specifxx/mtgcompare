@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { rowsFromReads } from "../src/lib/importer";
 import { readShopifyCollection, WHOLE_CATALOGUE } from "../src/lib/feeds";
-import { STORE_BY_KEY, type StoreConfig } from "../src/lib/stores";
+import { STORE_BY_KEY } from "../src/lib/stores";
 import { retiredStoreMarket } from "../src/lib/retired-stores";
 
 // L'Atelier TCG (Laval, QC) runs its own platform, not Shopify, but serves Shopify's feed format for its whole catalogue at
@@ -13,16 +13,7 @@ import { retiredStoreMarket } from "../src/lib/retired-stores";
 const FIXTURE = new URL("./fixtures/ateliertcg-products-2026-10-29.json", import.meta.url);
 
 async function readFixture() {
-  // Removed 2026-12-14 (no link back by its deadline); the fixture still pins how a whole-catalogue feed is read.
-  const store: StoreConfig = {
-    key: "ateliertcg",
-    name: "L'Atelier TCG",
-    base: "https://ateliertcg.com",
-    market: "CA",
-    platform: "shopify",
-    country: "CA",
-    collections: [WHOLE_CATALOGUE],
-  };
+  const store = STORE_BY_KEY.get("ateliertcg")!;
   const feed = readFileSync(FIXTURE, "utf8");
   const realFetch = globalThis.fetch;
   const asked: string[] = [];
@@ -38,11 +29,20 @@ async function readFixture() {
   return { store, read, asked };
 }
 
-test("L'Atelier TCG is no longer listed, and its old store page has somewhere to go", () => {
-  assert.equal(STORE_BY_KEY.has("ateliertcg"), false);
-  assert.equal([...STORE_BY_KEY.values()].some((s) => s.base.includes("ateliertcg") || s.base.includes("ccctcg")), false);
-  assert.equal(retiredStoreMarket("ateliertcg"), "CA");
-  assert.equal(retiredStoreMarket("toString"), null);
+test("L'Atelier TCG is listed once, in Canada, reading its whole catalogue", () => {
+  assert.deepEqual(STORE_BY_KEY.get("ateliertcg"), {
+    key: "ateliertcg",
+    name: "L'Atelier TCG",
+    base: "https://ateliertcg.com",
+    market: "CA",
+    platform: "shopify",
+    country: "CA",
+    collections: [WHOLE_CATALOGUE],
+  });
+  // Its second storefront, ccctcg.ca, sells the same stock at the same prices (284 of 284 products, 2026-10-29): one stock, one store.
+  assert.equal([...STORE_BY_KEY.values()].some((s) => s.base.includes("ccctcg")), false);
+  // Re-listed 2026-12-17 (link-or-leave retired): its store page is live again, not a redirect.
+  assert.equal(retiredStoreMarket("ateliertcg"), null);
 });
 
 test("L'Atelier TCG: the whole-catalogue feed yields its Magic sealed only, linking its own product pages", async () => {
