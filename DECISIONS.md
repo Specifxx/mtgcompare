@@ -4266,6 +4266,28 @@ number is no row. The card page is one page for every region, so the row is draw
 visitors only (`FetchCardRow`), in Fetch's own A$ or NZ$, with an Ad tag, under eBay and TCGplayer; never the cheapest, a deal,
 an alert or structured data. Placement `card-fetch`, buy_click retailer `fetchtcg`.
 
+## 2026-12-17 — Market Insights: back-tested price signals from store prices only (owner: "projections")
+
+The owner asked for a Premium "projections" feature: which products will rise, Bloomberg-style. `/<region>/insights` (noindex,
+force-dynamic) shows three signals, each beside its own back-test on that market's history: **under its 28-day level** (7-day median
+of the cheapest in-stock store price 10%+ below 28 days ago, 2+ stores), **stock thinning** (stores holding it fell to 70% or less,
+at least 2 lost, from 3+) and **ran up** (15%+ above 28 days ago, shown as a caution). Rules live in `lib/insights.ts`, pure and
+pinned by `tests/insights.test.ts`.
+- **Inputs are our own store prices only.** eBay's API Licence forbids using its data "to suggest or model prices" (9.5) and ML (9.10);
+  TCGplayer's API terms forbid derivative works and commercial use beyond promoting TCGplayer; Amazon prices may be kept 24 hours.
+  `price-history.json` mixes in TCGplayer's marketplace, so a new `data/public/store-history.json` (`lib/store-history.ts`) records the
+  cheapest in-stock independent-store price and store count per product and market every export, excluding tcgplayer/ebay/amazon/
+  cardmarket/fetch rows. Backfilled from git (`scripts/backfill-store-history.ts`) from 23 Oct 2026.
+- **No signal without evidence.** Back-test: non-overlapping 7-day origins, "rose 10%+" vs every eligible product (US$10+). On 17 Dec
+  "under its 28-day level" beat the baseline in all seven markets (US 7% vs 3%, NZ 45% vs 6%), stock thinning in US and CA, ran up never;
+  only 3 periods, so the page says how thin the evidence is, shows Wilson 95% ranges and how often each fell 10%+. A full regression
+  model was tried in research and did worse out of sample than the simple dip rule; not used.
+- **Scoreboard.** Every day's calls (25 a kind a market, one per product per 14 days) are written to the public
+  `data/public/insights-calls.json` and scored a week later on the page, misses included.
+- **Premium inside the existing plan** (no new tier until the evidence has 6+ periods, re-decided ~18 Feb 2027): free visitors see the
+  top 3 rows of each signal; members see all and a product-type screen. Lock funnel `market_insights`, events `insights {k}`.
+- "Not financial advice" on the page; never "investment", never a promised return; the cheapest price is never gated.
+
 ## 2026-12-17: link-or-leave retired; L'Atelier TCG back on
 
 Owner, 17 Dec: "take your recommendation ... fix it based on what actually works now". The rule that a store listed on request

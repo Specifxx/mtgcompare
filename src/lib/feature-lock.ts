@@ -14,6 +14,7 @@ export const LOCKED_FEATURES = {
   saved_views: "Saved views",
   best_basket: "Best Basket",
   release_watch: "Release week watchlists",
+  market_insights: "Market Insights",
 } as const;
 export type LockedFeature = keyof typeof LOCKED_FEATURES;
 
