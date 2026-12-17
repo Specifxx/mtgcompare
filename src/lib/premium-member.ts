@@ -8,6 +8,7 @@
 // checks it against this site's public client id) or an emailed link (/account/verify#c=…). Either way RiftCompare's API answers with
 // the token, kept in this browser. Checkout and billing open Stripe straight from here. Browser-only: no page here reads a cookie,
 // header or the session.
+import { popupUpsellFunnel } from "./popup-upsell";
 import { track as vercelTrack } from "@vercel/analytics";
 
 export const PREMIUM_SERVICE = "https://riftcompare.com";
@@ -295,4 +296,6 @@ export function trackPremium(event: string, params: Record<string, unknown> = {}
   } catch {
     /* analytics is best-effort */
   }
+  // A checkout the pop-up's Premium line started also reads in the pop-up's own funnel (lib/popup-upsell.ts).
+  popupUpsellFunnel(event, params);
 }
