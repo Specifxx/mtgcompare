@@ -4319,3 +4319,12 @@ the boot script now also marks `<html data-xp-<id>="<arm>">` and globals.css (`.
 first paint, so the server HTML, the CDN copy and the JSON-LD counts are the same for everyone and nothing shifts. Event `f1`
 {k: "open"} counts the fold opened. If `fold` wins on paid clicks per visit without losing past the guard, it ships to every
 card site; if paid clicks only move without rising, the control stays.
+
+## 2026-12-17: the language in a store's URL handle
+
+A batch check after the One Piece "wrong cheapest box" report (OP Compare and TCG Prices, same day) found 11 in-stock MTG rows in
+another language whose title read as English: the shop's URL handle said Japanese (game3's Ikoria), German ("-de", cardknights'
+"Der Hobbit"), French (vegastore "-fr"), or ended in Chinese "copy" (kadoone's duplicated listings, often another product).
+`foreignByHandle(url, title)` in `sealed-title.ts` refuses such a row in `rowsFromReads`: a CJK character in the handle, or a
+language name or a trailing language code there (never "it"/"es", and not after "the"/"of", so "the-eyes-have-it" and a truncated
+"dune-the-de" stay). A title that says English outranks the handle, since shops copy a listing and keep its old handle.

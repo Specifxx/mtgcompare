@@ -883,3 +883,25 @@ export function canonicalName(groupKey: string): string | null {
 export function isIdentity(x: SealedIdentity | Rejection): x is SealedIdentity {
   return typeof x === "object";
 }
+
+// A title that says English in a shop's own language ("Englisch", "Inglés", "Anglais", "(EN)").
+const SAYS_ENGLISH = /\b(?:english|englisch|ingl[eé]s|anglais|inglese|engels|engelsk|eng)\b|[([]\s*en\s*[)\]]|\s-?\s*en\s*$/i;
+
+/**
+ * The store's URL handle names another language where its title does not (2026-12-17, the One Piece wrong-cheapest audit run here
+ * too): a Spanish shop's "Pokémon TCG: Pitch Black Elite Trainer Box" at /products/…-oscuridad-absoluta-…-spanish, a Canadian
+ * shop's duplicated listings whose handles end in Chinese "copy" (副本, 复制) and are often another product. A title that says English
+ * outranks a handle copied from the shop's other-language listing. Only refuses.
+ */
+export function foreignByHandle(url: string, title: string): boolean {
+  const m = /\/products\/([^/?#]+)/.exec(url);
+  if (!m) return false;
+  let h = m[1];
+  try {
+    h = decodeURIComponent(h);
+  } catch {}
+  if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(h)) return true;
+  if (SAYS_ENGLISH.test(title)) return false;
+  const words = h.replace(/[-_+.]+/g, " ").toLowerCase();
+  return new RegExp(LANG_NAMES, "i").test(words) || /(?<!\b(?:the|of|and|a|to))\s(?:jp|jpn|jap|kr|cn|de|fr|pt|nl|pl|vf)\s*$/.test(words);
+}
