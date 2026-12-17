@@ -4287,3 +4287,25 @@ pinned by `tests/insights.test.ts`.
 - **Premium inside the existing plan** (no new tier until the evidence has 6+ periods, re-decided ~18 Feb 2027): free visitors see the
   top 3 rows of each signal; members see all and a product-type screen. Lock funnel `market_insights`, events `insights {k}`.
 - "Not financial advice" on the page; never "investment", never a promised return; the cheapest price is never gated.
+
+## 2026-12-17: link-or-leave retired; L'Atelier TCG back on
+
+Owner, 17 Dec: "take your recommendation ... fix it based on what actually works now". The rule that a store listed on request
+must link back or be removed is over: store links sent about 21 visitors in 30 days across our sites, and a link required in
+exchange for a listing is a link scheme in Google's spam policies. L'Atelier TCG (removed in #474) is listed again and its
+/ca/stores page is live. `RETIRED_STORES` stays (empty) for any future removal. Stores are now asked for an affiliate code, a
+shopper discount code, a post to their followers and Spotlight; a link is welcome, never a condition.
+
+## 2026-12-17 — f1: paid rows first, the cheapest store, then "Compare N more stores" (A/B)
+
+The owner (17 Dec): about 80% of buy clicks should go to eBay, TCGplayer and Amazon, "we're giving the other ones too much room".
+Vercel buy clicks 3-16 Dec: 48% of MTG's (and 42% of Dex's without the pop-ups) reached a paying row; the store rows under the
+paid rows took the rest, most of it in the quick view (654) and the product table (412). Test `f1`
+(lib/xp.ts, 18 Dec to 1 Jan, sequential, goal paid, guard buy): arm `fold` draws every price list (product page and quick view)
+as the paid rows, then only the first store you can buy from in the visitor's ranking (the cheapest, with its price, badge and
+button untouched), then "Compare N more in-stock stores", which opens the rest (and the tools bar) in place. Nothing is
+re-ranked or renamed and the cheapest price is always in view, so the list stays honest. The list is drawn once for both arms:
+the boot script now also marks `<html data-xp-<id>="<arm>">` and globals.css (`.f1-rest`, `.f1-more`) folds by CSS before the
+first paint, so the server HTML, the CDN copy and the JSON-LD counts are the same for everyone and nothing shifts. Event `f1`
+{k: "open"} counts the fold opened. If `fold` wins on paid clicks per visit without losing past the guard, it ships to every
+card site; if paid clicks only move without rising, the control stays.

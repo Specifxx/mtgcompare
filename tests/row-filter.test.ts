@@ -66,7 +66,8 @@ test("labels, the count line (the Product markup's offerCount and range) and the
 test("the pinned rows are outside the filter: eBay, TCGplayer and Amazon slots come before the tools, the quick view keeps its cap", () => {
   const s = readFileSync("src/components/EbayStrip.tsx", "utf8");
   assert.match(s, /const tools = maxRows == null && folds\(rows\.length\)/);
-  assert.match(s, /list\(shown\.slice\(0, pinSlots\.length\)\)[\s\S]*<RowTools[\s\S]*list\(shown\.slice\(pinSlots\.length\)\)/);
+  assert.match(s, /list\(shown\.slice\(0, pinSlots\.length\)\)[\s\S]*<RowTools[\s\S]*list\(lead\)[\s\S]*list\(rest\)/);
+  assert.match(s, /const storeShown = shown\.slice\(pinSlots\.length\)/);
   assert.match(s, /applyFilter\(rows, filter, expanded\)/, "only the store rows are filtered");
 });
 
@@ -82,4 +83,17 @@ test("a folded list always shows the open store with the lowest item price, in t
   assert.deepEqual(applyFilter(plain, DEFAULT_FILTER, false).shown.map((r) => r.name), plain.slice(0, 10).map((r) => r.name));
   const closed = [...plain, row("gone", false, false, 1)];
   assert.ok(!applyFilter(closed, { ...DEFAULT_FILTER, stock: false }, false).shown.some((r) => r.name === "gone"));
+});
+
+test("f1: the fold keeps the paid rows and the cheapest store in view, the rest behind one button, drawn once for both arms", () => {
+  const s = readFileSync("src/components/EbayStrip.tsx", "utf8");
+  // the lead is the first store you can buy from (the cheapest in the visitor's ranking), never folded
+  assert.match(s, /const leadAt = storeShown\.findIndex\(\(s\) => s\.open\)/);
+  assert.match(s, /list\(\[\.\.\.shown\.slice\(0, pinSlots\.length\), \.\.\.lead\]\)/);
+  // the rest is CSS-folded (one tree, no hydration change), counted, and opened in place
+  assert.match(s, /className="f1-rest/);
+  assert.match(s, /xpSeen\("f1"\)/);
+  const css = readFileSync("src/app/globals.css", "utf8");
+  assert.match(css, /html\[data-xp-f1="fold"\] \.f1-rest:not\(\[data-open\]\)/);
+  assert.match(css, /\.f1-more \{\s*display: none;/);
 });
