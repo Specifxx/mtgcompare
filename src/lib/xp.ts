@@ -7,7 +7,8 @@
 // BEFORE the first paint, which then hides the arms the visitor is not in. Every arm is in the server HTML (<XpShow>, components/Xp.tsx):
 // the control as it is, the others with the `hidden` attribute, so the page is the same for every visitor, a crawler and the CDN, and
 // nothing moves when the script runs (it runs before anything is drawn). No script, no storage, or outside a test's dates: the
-// control, and nothing is counted.
+// control, and nothing is counted. The script also marks <html data-xp-<id>="<arm>"> (since f1, 2026-12-17), so a test can change a
+// part of a page with CSS alone, without drawing it twice (f1's store fold, globals.css).
 //
 // WHAT IS COUNTED. ONE Vercel event, `xp`, ONE property `k` = "<test>:<arm>:<stage>", so a read is one query per site
 // (by eventData/k). Every stage is sent at most once a visit (sessionStorage), so a count is a number of visits:
@@ -104,6 +105,14 @@ export const XP_TESTS: readonly XpTest[] = [
   //    today's look (off). Exposure: every page (layout.tsx). Goals: buy clicks per visit, then a second page in the visit (`deep`,
   //    the opposite of a bounce), sign-ups and coming back. SEQUENTIAL. It ends on 1 January, and the winter look with it.
   { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // f1 REVENUE (owner, 2026-12-17: "we want ... 80% of the buy clicks to be on eBay or TCG Player or Amazon ... we're giving the other
+  //    ones too much room"). 3-16 Dec only 48% of MTG buy clicks (and 42% of Dex's without the pop-ups) went to a paying row; the store
+  //    rows UNDER the paid rows took the rest (quick view 654, product table 412). Arm "fold": every price list
+  //    (product page and quick view) shows the paid rows, then ONLY the cheapest store you can buy from (its price, badge and button
+  //    untouched: the cheapest price is never hidden), then "Compare N more stores", which opens the rest in place. Arm "off": today.
+  //    Nothing is re-ranked or renamed. Exposure: a list with 2+ store rows was drawn. Goal: paid clicks per visit (the money); guard:
+  //    buy. Own event `f1` {k: "open"} counts the fold opened. SEQUENTIAL.
+  { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

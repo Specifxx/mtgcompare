@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 
 const TILES: { icon: string; title: string; body: string; free?: boolean }[] = [
   { icon: "▦", title: "Your collection, valued daily", body: "Tap I own this on any card (normal, foil or etched) or sealed product. Premium keeps a year of value history and exports it to a spreadsheet.", free: false },
+  { icon: "◔", title: "Market Insights", body: "Every product our three back-tested signals flag today (under its 28-day level, stock thinning, ran up), with each signal's past hit rate and a public scoreboard. Free visitors see the top three of each. Not financial advice." },
   { icon: "🔔", title: "200 price alerts", body: "An email when a box drops to your price or a sold-out product is back. Free accounts get 25; Premium gets 200 and sets each with one tap." },
   { icon: "%", title: "Advanced filters", body: "On every product list: only products priced 10% or 20% or more under the market median, and the % under median sort. Free visitors see these controls with a padlock." },
   { icon: "★", title: "Saved views", body: "Keep your favourite filter and sort combinations on a list, one tap away (saved in this browser)." },

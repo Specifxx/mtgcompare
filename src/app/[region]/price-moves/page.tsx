@@ -96,6 +96,10 @@ export default async function PriceMovesPage({ params }: { params: { region: str
         Prices exclude shipping. A week of snapshots is a short window: one store listing or selling out moves the cheapest price. See also{" "}
         <Link href={`/${r.region}/guides`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
           the buying guides
+        </Link>{" "}
+        and{" "}
+        <Link href={`/${r.region}/insights`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+          Market Insights
         </Link>
         .
       </p>

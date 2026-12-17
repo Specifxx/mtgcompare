@@ -4276,3 +4276,46 @@ the top band of the page (pointer-events none, still under reduced motion), and 
 best-price mark, paid rows and every size are untouched (tests/winter.test.ts). Shared block `winter-wt1` in globals.css, the same on
 DexCompare, MTG Compare and TCG Prices. Goals: buy clicks per visit, then `deep` (a second page in the visit, the opposite of a bounce),
 sign-ups and returns. It ends on 1 January by itself; a new-year look follows on its own.
+## 2026-12-17 — Market Insights: back-tested price signals from store prices only (owner: "projections")
+
+The owner asked for a Premium "projections" feature: which products will rise, Bloomberg-style. `/<region>/insights` (noindex,
+force-dynamic) shows three signals, each beside its own back-test on that market's history: **under its 28-day level** (7-day median
+of the cheapest in-stock store price 10%+ below 28 days ago, 2+ stores), **stock thinning** (stores holding it fell to 70% or less,
+at least 2 lost, from 3+) and **ran up** (15%+ above 28 days ago, shown as a caution). Rules live in `lib/insights.ts`, pure and
+pinned by `tests/insights.test.ts`.
+- **Inputs are our own store prices only.** eBay's API Licence forbids using its data "to suggest or model prices" (9.5) and ML (9.10);
+  TCGplayer's API terms forbid derivative works and commercial use beyond promoting TCGplayer; Amazon prices may be kept 24 hours.
+  `price-history.json` mixes in TCGplayer's marketplace, so a new `data/public/store-history.json` (`lib/store-history.ts`) records the
+  cheapest in-stock independent-store price and store count per product and market every export, excluding tcgplayer/ebay/amazon/
+  cardmarket/fetch rows. Backfilled from git (`scripts/backfill-store-history.ts`) from 23 Oct 2026.
+- **No signal without evidence.** Back-test: non-overlapping 7-day origins, "rose 10%+" vs every eligible product (US$10+). On 17 Dec
+  "under its 28-day level" beat the baseline in all seven markets (US 7% vs 3%, NZ 45% vs 6%), stock thinning in US and CA, ran up never;
+  only 3 periods, so the page says how thin the evidence is, shows Wilson 95% ranges and how often each fell 10%+. A full regression
+  model was tried in research and did worse out of sample than the simple dip rule; not used.
+- **Scoreboard.** Every day's calls (25 a kind a market, one per product per 14 days) are written to the public
+  `data/public/insights-calls.json` and scored a week later on the page, misses included.
+- **Premium inside the existing plan** (no new tier until the evidence has 6+ periods, re-decided ~18 Feb 2027): free visitors see the
+  top 3 rows of each signal; members see all and a product-type screen. Lock funnel `market_insights`, events `insights {k}`.
+- "Not financial advice" on the page; never "investment", never a promised return; the cheapest price is never gated.
+
+## 2026-12-17: link-or-leave retired; L'Atelier TCG back on
+
+Owner, 17 Dec: "take your recommendation ... fix it based on what actually works now". The rule that a store listed on request
+must link back or be removed is over: store links sent about 21 visitors in 30 days across our sites, and a link required in
+exchange for a listing is a link scheme in Google's spam policies. L'Atelier TCG (removed in #474) is listed again and its
+/ca/stores page is live. `RETIRED_STORES` stays (empty) for any future removal. Stores are now asked for an affiliate code, a
+shopper discount code, a post to their followers and Spotlight; a link is welcome, never a condition.
+
+## 2026-12-17 — f1: paid rows first, the cheapest store, then "Compare N more stores" (A/B)
+
+The owner (17 Dec): about 80% of buy clicks should go to eBay, TCGplayer and Amazon, "we're giving the other ones too much room".
+Vercel buy clicks 3-16 Dec: 48% of MTG's (and 42% of Dex's without the pop-ups) reached a paying row; the store rows under the
+paid rows took the rest, most of it in the quick view (654) and the product table (412). Test `f1`
+(lib/xp.ts, 18 Dec to 1 Jan, sequential, goal paid, guard buy): arm `fold` draws every price list (product page and quick view)
+as the paid rows, then only the first store you can buy from in the visitor's ranking (the cheapest, with its price, badge and
+button untouched), then "Compare N more in-stock stores", which opens the rest (and the tools bar) in place. Nothing is
+re-ranked or renamed and the cheapest price is always in view, so the list stays honest. The list is drawn once for both arms:
+the boot script now also marks `<html data-xp-<id>="<arm>">` and globals.css (`.f1-rest`, `.f1-more`) folds by CSS before the
+first paint, so the server HTML, the CDN copy and the JSON-LD counts are the same for everyone and nothing shifts. Event `f1`
+{k: "open"} counts the fold opened. If `fold` wins on paid clicks per visit without losing past the guard, it ships to every
+card site; if paid clicks only move without rising, the control stays.
