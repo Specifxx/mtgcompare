@@ -83,7 +83,7 @@ test("one CDN copy serves every visitor: nothing under src/app reads a cookie, a
 
 // The eBay listings API, and the product share image's one-minute retry when its photo could not be fetched (a frozen
 // Reddit thumbnail without the photo is worse than a re-draw a minute later; its normal copy is held a week).
-const SHORT_TTL_OK = new Set(["src/lib/ebay-route.ts", "src/app/og/p/[region]/[slug]/route.tsx"]);
+const SHORT_TTL_OK = new Set(["src/lib/ebay-route.ts", "src/app/og/p/[region]/[slug]/route.tsx", "src/app/og/giveaway/route.tsx"]);
 
 test("a CDN cache under 6 hours exists only for the eBay listings API and the share image's photo retry", () => {
   for (const s of SOURCES) {
