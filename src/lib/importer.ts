@@ -46,7 +46,7 @@ const FEED_USER_AGENT = `MTGCompareBot/1.0 (+${SITE_URL}; ${CONTACT_EMAIL})`;
 import { RateLimitedError, REQUEST_DELAY_MS, SCRAPE_HEADERS, sleep } from "./scrape-http";
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
-import { canonicalName, cleanName, floorCents, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { hostOf, loadDenylist } from "./denylist";
 import { SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
@@ -225,6 +225,8 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[]): Impo
       const id = identify(p.title, { strict });
       if (id === "no-set") noteUnknownPreorder(store, p.title);
       if (!isIdentity(id)) continue;
+      // The URL handle names another language where the title does not (sealed-title.ts foreignByHandle).
+      if (foreignByHandle(p.url, p.title)) continue;
       const price = priceOf(p, floorCents(id.type, store.market));
       if (!price) continue;
       // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the

@@ -3,7 +3,7 @@
 // expensive failure, so many of these assert that two different products do NOT share a groupKey.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonicalName, classify, cleanName, detectSet, floorCents, identify, isIdentity, PRODUCT_TYPES, titleCase, TYPE_BY_SLUG } from "../src/lib/sealed-title";
+import { canonicalName, classify, cleanName, detectSet, floorCents, foreignByHandle, identify, isIdentity, PRODUCT_TYPES, titleCase, TYPE_BY_SLUG } from "../src/lib/sealed-title";
 import { SETS, SET_BY_CODE } from "../src/lib/sets";
 
 function key(title: string, strict = false): string {
@@ -756,4 +756,19 @@ test("Secret Lair drop with no foil word is its non-foil edition (2026-12-11: du
   // A foil edition stays its own product.
   assert.notEqual(key("Secret Lair x Dune: Balance of Power - Foil Edition"), key("Secret Lair x Dune: Balance of Power"));
   assert.notEqual(key("Secret Lair: Happy Little Gathering Foil Edition"), key("Secret Lair: Happy Little Gathering"));
+});
+
+test("foreignByHandle: the language hidden in the store's URL handle (17 Dec)", () => {
+  const u = (h: string) => `https://shop.example/products/${h}`;
+  assert.equal(foreignByHandle(u("mtg-ikoria-set-booster-box-japanese"), "Ikoria Set Booster Box"), true);
+  assert.equal(foreignByHandle(u("der-herr-der-ringe-play-booster-display-de"), "Lord of the Rings Play Booster Display"), true);
+  assert.equal(foreignByHandle(u("bloomburrow-bundle-fr"), "Bloomburrow Bundle"), true);
+  assert.equal(foreignByHandle(u("foundations-play-booster-box-%E5%89%AF%E6%9C%AC"), "Foundations Play Booster Box"), true);
+  // not a language
+  assert.equal(foreignByHandle(u("secret-lair-the-eyes-have-it"), "Secret Lair: The Eyes Have It"), false);
+  assert.equal(foreignByHandle(u("mtg-secret-lair-x-dune-the-de"), "Secret Lair x Dune"), false);
+  // the title says English: the shop copied an old listing
+  assert.equal(foreignByHandle(u("bloomburrow-bundle-de"), "Bloomburrow Bundle en"), false);
+  assert.equal(foreignByHandle(u("bloomburrow-bundle-de"), "Bloomburrow Bundle (English)"), false);
+  assert.equal(foreignByHandle(u("bloomburrow-play-booster-box"), "Bloomburrow Play Booster Box"), false);
 });
