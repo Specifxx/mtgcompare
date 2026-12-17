@@ -4339,3 +4339,13 @@ TCG Prices; OP → Rift, Dex, TCG Prices; TCG Prices → Dex, MTG, Rift, OP. Why
 page is the sitewide mesh Google reads as a link network; one block on five home pages, with anchors that say what each site is,
 is a recommendation. Card side only (two-sides rule), plain followed links to each site's own home, the same for Premium members,
 no new URL. A click sends `cross_site_click` {from, to}; read clicks per site pair on 31 Dec 2026 and drop a pair that earns no clicks.
+
+## 2026-12-17 — A member still sees the plans on /premium
+
+Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have
+the option to change plans etc". A member saw only their membership card. Now the plan card (Monthly / Yearly / One-off pass,
+today's prices) sits under it, their plan marked "Yours" (read from the shared service's `api/sister-premium/plan`). A member
+checkout would refuse never gets a checkout button: their plan reads "Your current plan", a monthly plan gets "Switch to yearly"
+(an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
+whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
+cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
