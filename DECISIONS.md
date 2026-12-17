@@ -4265,3 +4265,14 @@ mostly sit in a set we know (`pickGame`). A row needs the same set, collector nu
 number is no row. The card page is one page for every region, so the row is drawn in the browser for Australian and New Zealand
 visitors only (`FetchCardRow`), in Fetch's own A$ or NZ$, with an Ad tag, under eBay and TCGplayer; never the cheapest, a deal,
 an alert or structured data. Placement `card-fetch`, buy_click retailer `fetchtcg`.
+
+## 2026-12-17: the winter look, tested (wt1)
+
+Owner, 17 Dec: the sites look dull for the winter festive season ("light blue and snowflakes ... we need to be constantly changing
+until we optimize"). This reverses the 8 Nov "no snow, no palette swap" rule for a test only. `wt1` (lib/xp.ts, 18-31 Dec, sequential)
+gives half of visitors a winter look, stamped on <html> as `data-xp-wt1` by the boot script before first paint: ice-blue surfaces by
+day and midnight blue at night (only --bg, --surface, --raised, --line), a soft glow, a light CSS snowfall and a few still snowflakes in
+the top band of the page (pointer-events none, still under reduced motion), and Penny in a hat and scarf. Prices, buttons, the
+best-price mark, paid rows and every size are untouched (tests/winter.test.ts). Shared block `winter-wt1` in globals.css, the same on
+DexCompare, MTG Compare and TCG Prices. Goals: buy clicks per visit, then `deep` (a second page in the visit, the opposite of a bounce),
+sign-ups and returns. It ends on 1 January by itself; a new-year look follows on its own.

@@ -22,7 +22,7 @@
 // winner to everyone, otherwise the control stays (ops/ab-daily/RULES.md). Nothing about the visitor is sent.
 import { track as send } from "./track";
 
-export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back";
+export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep";
 export interface XpTest {
   id: string;
   /** arms[0] is the control. Two arms (a coin), or three (A/B/C since k1: the control and two variants, a fair three-way draw). */
@@ -97,6 +97,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    holdout). Price rows and their order never change. Exposure: a quick view that loaded its prices. Goal: buy clicks per visit
   //    (the guard), then paid. `cmp` {k: add|open|go} counts use of the feature, which only the on arm can start. SEQUENTIAL.
   { id: "m1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
+  // wt1 GROWTH, the winter look (owner, 2026-12-17: "light blue and snowflakes ... redesigning some of the UI, some of the graphics
+  //    ... we need to be constantly changing until we optimize"). A site-wide look, so the boot script also stamps the arm on <html>
+  //    (data-xp-wt1) and globals.css (winter-wt1 block) dresses the page from it: ice-blue surfaces by day, midnight blue at night, a
+  //    light snowfall in the top band and Penny in a hat and scarf. Prices, buttons, paid rows and the layout never change. Against
+  //    today's look (off). Exposure: every page (layout.tsx). Goals: buy clicks per visit, then a second page in the visit (`deep`,
+  //    the opposite of a bounce), sign-ups and coming back. SEQUENTIAL. It ends on 1 January, and the winter look with it.
+  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -129,7 +136,7 @@ export function xpCss(assigned: Record<string, string>): string {
  * The <head> script: for each live test, read or toss the coin and write the CSS that draws the visitor's arm, before the first paint.
  * Self-contained (no imports at run time); a failure leaves the control.
  */
-export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.floor(Math.random()*t[1].length)];localStorage.setItem(k,v);}for(var j=0;j<t[1].length;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
+export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var A={},T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.floor(Math.random()*t[1].length)];localStorage.setItem(k,v);}A["data-xp-"+t[0]]=v;for(var j=0;j<t[1].length;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}try{var H=document.documentElement,put=function(){for(var a in A)if(H.getAttribute(a)!==A[a])H.setAttribute(a,A[a])};put();if(typeof MutationObserver=="function")new MutationObserver(put).observe(H,{attributes:true});}catch(e){}})();`;
 
 /** This visitor's arm in a live test, as the boot script tossed it; null outside its dates, before the toss, or without storage. */
 export function xpArm(id: string, now: number = Date.now()): string | null {
@@ -172,11 +179,13 @@ function save(v: { sent: string[]; seen: string[] }): void {
 
 export const dayOf = (now: number) => new Date(now).toISOString().slice(0, 10);
 
-/** The exposure: this visit drew a page that carries the test. */
-export function xpSeen(id: string, now: number = Date.now()): void {
+/** The exposure: this visit drew a page that carries the test. With `deep`, every later page of the visit also counts `deep`. */
+export function xpSeen(id: string, now: number = Date.now(), deep = false): void {
   const arm = xpArm(id, now);
   if (!arm) return;
   const v = visit();
+  // `deep` (opt-in, a site-wide test): a later page in the same visit, so a visit that never sends it bounced.
+  if (deep && v.seen.includes(id)) emit(id, arm, "deep", v);
   emit(id, arm, "seen", v);
   if (!v.seen.includes(id)) v.seen.push(id);
   save(v);

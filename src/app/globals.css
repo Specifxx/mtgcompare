@@ -2225,3 +2225,106 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
   .qv-head > p:first-of-type { margin-top: 0; }
   .qv-head > h2 { font-size: 1.05rem; }
 }
+
+/* winter-wt1:start (the same block on DexCompare, MTG Compare and TCG Prices).
+   Owner, 2026-12-17: the sites look dull for the winter festive season ("light blue and snowflakes ... we need to be constantly
+   changing until we optimize"). Test wt1 (lib/xp.ts, 18-31 Dec): half of visitors get this winter look. The boot script sets
+   data-xp-wt1="on" on <html> before first paint; without it nothing here applies. It only recolours the page background and the
+   neutral surfaces (ice by day, midnight blue at night), adds a soft glow and a light snowfall in the top band of the page, and
+   dresses Penny for the cold. Prices, buy buttons, the green best-price mark, paid rows and every size stay exactly as they are:
+   no layout change, no script, nothing moves under reduced motion. The test ends on 1 January and the attribute with it. */
+.wt-snow {
+  display: none;
+}
+:root[data-xp-wt1="on"] {
+  --bg: 236 244 251;
+  --raised: 227 238 248;
+  --line: 207 222 238;
+  --wt-flake: 96 150 208;
+  --wt-glow: 140 192 242;
+  --wt-flakes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380'%3E%3Cg fill='none' stroke='%236fa3d8' stroke-width='1.4' stroke-linecap='round'%3E%3Cg transform='translate%2870 60%29 scale%281.0%29' opacity='0.55'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3Cg transform='translate%28330 150%29 scale%280.7%29' opacity='0.45'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3Cg transform='translate%28180 300%29 scale%280.55%29' opacity='0.4'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3Cg transform='translate%28470 330%29 scale%280.85%29' opacity='0.5'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-xp-wt1="on"]:not([data-theme="light"]) {
+  --bg: 8 17 32;
+  --surface: 14 26 45;
+  --raised: 20 35 58;
+  --line: 36 54 82;
+  --wt-flake: 236 244 255;
+  --wt-glow: 64 124 206;
+  --wt-flakes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380'%3E%3Cg fill='none' stroke='%23dcebff' stroke-width='1.4' stroke-linecap='round'%3E%3Cg transform='translate%2870 60%29 scale%281.0%29' opacity='0.55'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3Cg transform='translate%28330 150%29 scale%280.7%29' opacity='0.45'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3Cg transform='translate%28180 300%29 scale%280.55%29' opacity='0.4'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3Cg transform='translate%28470 330%29 scale%280.85%29' opacity='0.5'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-8.5 0-6 2.5-8.5M-2.5 8.5 0 6 2.5 8.5M-8.6-1.4-5.2-3-6.1-6.4M8.6 1.4 5.2 3 6.1 6.4M-6.1 6.4-5.2 3-8.6 1.4M6.1-6.4 5.2-3 8.6-1.4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-xp-wt1="on"] body {
+  background-image: radial-gradient(72rem 30rem at 50% -8rem, rgb(var(--wt-glow) / 0.3), transparent 70%);
+  background-repeat: no-repeat;
+}
+:root[data-xp-wt1="on"] .wt-snow {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(72vh, 600px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+@media (max-width: 639px) {
+  :root[data-xp-wt1="on"] .wt-snow {
+    height: 380px;
+  }
+}
+/* Still snowflakes, the motif: a few drawn crystals that do not move. */
+:root[data-xp-wt1="on"] .wt-snow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--wt-flakes);
+  background-size: 520px 380px;
+}
+.wt-snow i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -320px;
+  height: calc(100% + 320px);
+  background-size: 320px 320px;
+  background-image:
+    radial-gradient(circle at 22px 40px, rgb(var(--wt-flake) / 0.85) 2px, transparent 3.2px),
+    radial-gradient(circle at 118px 12px, rgb(var(--wt-flake) / 0.7) 1.2px, transparent 2.2px),
+    radial-gradient(circle at 204px 96px, rgb(var(--wt-flake) / 0.8) 2.4px, transparent 3.6px),
+    radial-gradient(circle at 286px 180px, rgb(var(--wt-flake) / 0.65) 1.3px, transparent 2.3px),
+    radial-gradient(circle at 64px 214px, rgb(var(--wt-flake) / 0.75) 2.2px, transparent 3.4px),
+    radial-gradient(circle at 170px 270px, rgb(var(--wt-flake) / 0.6) 1.2px, transparent 2.2px),
+    radial-gradient(circle at 250px 300px, rgb(var(--wt-flake) / 0.7) 1.5px, transparent 2.5px);
+  animation: wt-fall-a 30s linear infinite;
+  will-change: transform;
+}
+.wt-snow i + i {
+  top: -200px;
+  height: calc(100% + 200px);
+  background-size: 200px 200px;
+  background-image:
+    radial-gradient(circle at 40px 20px, rgb(var(--wt-flake) / 0.5) 1px, transparent 1.8px),
+    radial-gradient(circle at 150px 70px, rgb(var(--wt-flake) / 0.45) 1px, transparent 1.8px),
+    radial-gradient(circle at 96px 150px, rgb(var(--wt-flake) / 0.5) 1.1px, transparent 1.9px),
+    radial-gradient(circle at 180px 186px, rgb(var(--wt-flake) / 0.4) 0.9px, transparent 1.7px);
+  animation: wt-fall-b 22s linear infinite;
+}
+@keyframes wt-fall-a {
+  to {
+    transform: translate3d(-40px, 320px, 0);
+  }
+}
+@keyframes wt-fall-b {
+  to {
+    transform: translate3d(30px, 200px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-snow i {
+    animation: none;
+  }
+}
+/* winter-wt1:end */
