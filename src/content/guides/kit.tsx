@@ -6,6 +6,7 @@
 // styles every descendant <a>, <p> and <ul>, which would underline a card's link and put bullets on a row of chips.
 //
 // No JSX runs when this module loads (the tests set globalThis.React after their imports): everything here is a function.
+import { guidePhotoUrls } from "./photos";
 import Link from "@/components/Link";
 import { Fragment, type ReactNode } from "react";
 import { AdSenseUnit } from "@/components/AdSenseUnit";
@@ -502,10 +503,18 @@ export function TocDisclosure({ sections }: { sections: readonly Pick<GuideSecti
 /** A guide as a card (the index, and "More guides"). */
 export function GuideCard({ r, guide, headingLevel = 2, thumbnail = true }: { r: RegionInfo; guide: Guide; headingLevel?: 2 | 3; thumbnail?: boolean }) {
   const H = headingLevel === 2 ? "h2" : "h3";
+  const photos = guidePhotoUrls(guide.slug);
   return (
     <Link href={guideHref(r, guide.slug)} prefetch={false} className="card lift group flex h-full flex-col overflow-hidden">
-      {thumbnail && (
-        // The guide's own share card (app/og/guides/[slug], a static PNG), as its thumbnail (2026-11-09).
+      {thumbnail && (photos.length > 0 ? (
+        // Real product photos (TCGplayer's own, hotlinked) on a plate: the guide's boxes, bundles and decks (photos.ts).
+        <div aria-hidden className="hidden aspect-[1200/630] w-full items-center justify-center gap-2 border-b border-line bg-raised p-3 sm:flex">
+          {photos.map((src) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt="" loading="lazy" decoding="async" className="h-full min-w-0 flex-1 object-contain" />
+          ))}
+        </div>
+      ) : (
         <img
           src={guide.thumb?.src ?? `/og/guides/${guide.slug}`}
           alt={guide.thumb?.alt ?? `${guideTitleIn(guide, r)}: guide cover`}
@@ -515,7 +524,7 @@ export function GuideCard({ r, guide, headingLevel = 2, thumbnail = true }: { r:
           decoding="async"
           className="hidden aspect-[1200/630] w-full border-b border-line bg-raised object-cover sm:block"
         />
-      )}
+      ))}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
       <span className="eyebrow">{guide.kicker}</span>
       <H className="mt-2 font-display text-xl font-bold leading-snug tracking-tight group-hover:text-brand">{guideTitleIn(guide, r)}</H>
