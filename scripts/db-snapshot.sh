@@ -102,8 +102,10 @@ Never edit by hand, never merge into main.
 MD
   cd "$REPO"
   local tree commit
-  tree="$(printf '100644 blob %s\tREADME.md\n100644 blob %s\tcounts.txt\n100644 blob %s\tmtg.dump\n' \
-    "$(git hash-object -w "$WORK/README.md")" "$(git hash-object -w "$WORK/counts.txt")" "$(git hash-object -w "$WORK/mtg.dump")" | git mktree)"
+  tree="$(printf '100644 blob %s\tREADME.md\n100644 blob %s\tcounts.txt\n100644 blob %s\tmtg.dump\n100644 blob %s\tvercel.json\n' \
+    "$(git hash-object -w "$WORK/README.md")" "$(git hash-object -w "$WORK/counts.txt")" "$(git hash-object -w "$WORK/mtg.dump")" \
+    "$(printf '%s\n' '{"git":{"deploymentEnabled":false}}' | git hash-object -w --stdin)" | git mktree)"
+  # vercel.json above: this orphan branch carries no app, so without it Vercel builds a preview of every push and it errors (owner, 2026-12-17: no previews).
   commit="$(git -c user.name="mtgcompare-data[bot]" -c user.email="mtgcompare-data@users.noreply.github.com" \
     commit-tree "$tree" -m "MTG Compare database: $(date -u +%Y-%m-%dT%H:%MZ) (${WHY:-manual})" -m "$(paste -sd' ' "$WORK/counts.txt")")"
   if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
