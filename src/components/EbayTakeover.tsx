@@ -48,6 +48,8 @@ import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
 import { readRecent } from "@/components/Recent";
 import type { Region } from "@/lib/regions";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
+import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
+import { trackPremium } from "@/lib/premium-member";
 
 /** Version 4 (owner, 2026-12-15): TCGplayer fills the pop-up instead of eBay (lib/ebay-takeover.ts TAKEOVER_NETWORK). */
 const TCG = TAKEOVER_NETWORK === "tcgplayer";
@@ -332,6 +334,23 @@ function EbayTakeoverShown() {
         >
           {locked ? `Keep browsing MTG Compare in ${secs}…` : "No thanks, keep browsing MTG Compare"}
         </button>
+        {/* The Premium line (owner, 2026-12-17; lib/popup-upsell.ts): small, under the close control, a plain link to /premium. */}
+        <p style={{ margin: "6px 0 0", textAlign: "center", fontSize: 12, lineHeight: 1.35 }}>
+          <a
+            href="/premium"
+            data-popup-upsell
+            onClick={() => {
+              notePopupUpsellClick(TCG ? "tcgplayer" : "ebay");
+              trackPremium("premium_cta", { surface: "popup-upsell" });
+            }}
+            style={{ color: "#3f3f46", fontWeight: 600, textDecoration: "underline", textDecorationColor: "#d4d4d8", textUnderlineOffset: 2 }}
+          >
+            <span aria-hidden style={{ color: "#b7791f" }}>
+              ★{" "}
+            </span>
+            {POPUP_UPSELL_TEXT}
+          </a>
+        </p>
         <style>{`.ebay-tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}@media(min-width:768px){.ebay-tk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.ebay-tk-grid a{display:flex;flex-direction:column;gap:4px;border:2px solid #e4e4e7;border-radius:14px;padding:10px;color:#18181b;text-decoration:none;min-width:0;background:#fff}.ebay-tk-grid a:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.15)}.ebay-tk-grid img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;border-radius:10px;background:#f8fafc}.ebay-tk-grid b{font-size:13px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}.ebay-tk-price{font-size:21px;font-weight:900;color:#b91c1c}.ebay-tk-ship{font-size:12px;color:#52525b}.ebay-tk-cta{margin-top:6px;text-align:center;background:#2563eb;color:#fff;border-radius:999px;padding:10px 8px;font-size:15px;font-weight:800}`}</style>
       </div>
     </div>
