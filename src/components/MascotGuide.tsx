@@ -29,6 +29,8 @@ const CSS = `
 .pg-try{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pg-ex{font:inherit;font-size:13px;line-height:1;padding:7px 10px;border-radius:8px;border:1px solid rgb(127 127 127 / .35);background:transparent;color:inherit;cursor:pointer}
 .pg-ex:hover,.pg-ex:focus-visible{border-color:currentColor}
+.pg-winter{display:none}
+:root[data-xp-wt1="on"] .pg-winter{display:inline}
 `;
 
 /** Finds the search box to type into: one marked data-guide-target, else the first visible search field in the hero,
@@ -105,6 +107,16 @@ export function MascotGuide({
       <path d="M60 60 Q60 65 54.5 65 M60 60 Q60 65 65.5 65" stroke="#1B1C20" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
       <path d="M55 66 Q60 72 65 66" fill="#E0707A"/>
       <path d="M30 61 L41 62 M31 67 L41 65 M90 61 L79 62 M89 67 L79 65" stroke="#1B1C20" strokeWidth="1.6" strokeLinecap="round" opacity="0.55"/>
+      {/* Winter gear for the wt1 winter look (lib/xp.ts): a knitted hat and a scarf, hidden unless data-xp-wt1="on". */}
+      <g className="pg-winter">
+      <path d="M36 96 Q60 106 84 96 L85 86 Q60 96 35 86 Z" fill="#4F8FD0"/>
+      <path d="M68 92 L78 92 L76 116 L66 116 Z" fill="#3F7CBD"/>
+      <path d="M67 112 L77 112 M41 90 L41 98 M50 93 L50 101 M60 94 L60 102 M70 93 L70 101 M79 90 L79 98" stroke="#EAF4FC" strokeWidth="1.6" strokeLinecap="round" opacity="0.8"/>
+      <path d="M37 31 Q39 7 60 6 Q81 7 83 31 Z" fill="#4F8FD0"/>
+      <path d="M47 13 L49 29 M60 8 L60 29 M73 13 L71 29" stroke="#3F7CBD" strokeWidth="2" strokeLinecap="round"/>
+      <rect x="34" y="25" width="52" height="10" rx="5" fill="#EAF4FC"/>
+      <circle cx="60" cy="6" r="6" fill="#FFFFFF" stroke="#CFE2F3" strokeWidth="1.2"/>
+      </g>
       </svg>
       <div className="pg-say">
         <span className="pg-hi">Hi, I&rsquo;m Penny!</span> New here? Search your first item. Try one of these:
