@@ -16,6 +16,7 @@ import { SITE_NAME, SITE_URL, sectionHref } from "@/lib/site";
 import { STORES } from "@/lib/stores";
 import { ChristmasGifts } from "@/components/home/ChristmasGifts";
 import { Hero, riseAt, type Way } from "@/components/home/Hero";
+import { FlagshipSisters } from "@/components/FlagshipSisters";
 import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
@@ -101,6 +102,8 @@ export default async function Landing() {
         <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
         <SoftWaysIn formId="landing-search" links={HERO_LINKS} />
       </Hero>
+      {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
+      <FlagshipSisters className="mt-4" />
       {/* The giveaway, while it is open (owner, 2026-11-22: "feature it on our homepage"). */}
       <div className="home-give page">
         {/* While it is open (owner, 2026-11-26) the giveaway strip is the home page's one promo banner, signed in or out, with the
