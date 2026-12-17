@@ -4265,3 +4265,17 @@ mostly sit in a set we know (`pickGame`). A row needs the same set, collector nu
 number is no row. The card page is one page for every region, so the row is drawn in the browser for Australian and New Zealand
 visitors only (`FetchCardRow`), in Fetch's own A$ or NZ$, with an Ad tag, under eBay and TCGplayer; never the cheapest, a deal,
 an alert or structured data. Placement `card-fetch`, buy_click retailer `fetchtcg`.
+
+## 2026-12-17 — f1: paid rows first, the cheapest store, then "Compare N more stores" (A/B)
+
+The owner (17 Dec): about 80% of buy clicks should go to eBay, TCGplayer and Amazon, "we're giving the other ones too much room".
+Vercel buy clicks 3-16 Dec: 48% of MTG's (and 42% of Dex's without the pop-ups) reached a paying row; the store rows under the
+paid rows took the rest, most of it in the quick view (654) and the product table (412). Test `f1`
+(lib/xp.ts, 18 Dec to 1 Jan, sequential, goal paid, guard buy): arm `fold` draws every price list (product page and quick view)
+as the paid rows, then only the first store you can buy from in the visitor's ranking (the cheapest, with its price, badge and
+button untouched), then "Compare N more in-stock stores", which opens the rest (and the tools bar) in place. Nothing is
+re-ranked or renamed and the cheapest price is always in view, so the list stays honest. The list is drawn once for both arms:
+the boot script now also marks `<html data-xp-<id>="<arm>">` and globals.css (`.f1-rest`, `.f1-more`) folds by CSS before the
+first paint, so the server HTML, the CDN copy and the JSON-LD counts are the same for everyone and nothing shifts. Event `f1`
+{k: "open"} counts the fold opened. If `fold` wins on paid clicks per visit without losing past the guard, it ships to every
+card site; if paid clicks only move without rising, the control stays.
