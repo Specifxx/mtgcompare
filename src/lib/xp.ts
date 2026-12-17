@@ -7,7 +7,8 @@
 // BEFORE the first paint, which then hides the arms the visitor is not in. Every arm is in the server HTML (<XpShow>, components/Xp.tsx):
 // the control as it is, the others with the `hidden` attribute, so the page is the same for every visitor, a crawler and the CDN, and
 // nothing moves when the script runs (it runs before anything is drawn). No script, no storage, or outside a test's dates: the
-// control, and nothing is counted.
+// control, and nothing is counted. The script also marks <html data-xp-<id>="<arm>"> (since f1, 2026-12-17), so a test can change a
+// part of a page with CSS alone, without drawing it twice (f1's store fold, globals.css).
 //
 // WHAT IS COUNTED. ONE Vercel event, `xp`, ONE property `k` = "<test>:<arm>:<stage>", so a read is one query per site
 // (by eventData/k). Every stage is sent at most once a visit (sessionStorage), so a count is a number of visits:
@@ -97,6 +98,14 @@ export const XP_TESTS: readonly XpTest[] = [
   //    holdout). Price rows and their order never change. Exposure: a quick view that loaded its prices. Goal: buy clicks per visit
   //    (the guard), then paid. `cmp` {k: add|open|go} counts use of the feature, which only the on arm can start. SEQUENTIAL.
   { id: "m1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
+  // f1 REVENUE (owner, 2026-12-17: "we want ... 80% of the buy clicks to be on eBay or TCG Player or Amazon ... we're giving the other
+  //    ones too much room"). 3-16 Dec only 48% of MTG buy clicks (and 42% of Dex's without the pop-ups) went to a paying row; the store
+  //    rows UNDER the paid rows took the rest (quick view 654, product table 412). Arm "fold": every price list
+  //    (product page and quick view) shows the paid rows, then ONLY the cheapest store you can buy from (its price, badge and button
+  //    untouched: the cheapest price is never hidden), then "Compare N more stores", which opens the rest in place. Arm "off": today.
+  //    Nothing is re-ranked or renamed. Exposure: a list with 2+ store rows was drawn. Goal: paid clicks per visit (the money); guard:
+  //    buy. Own event `f1` {k: "open"} counts the fold opened. SEQUENTIAL.
+  { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -129,7 +138,7 @@ export function xpCss(assigned: Record<string, string>): string {
  * The <head> script: for each live test, read or toss the coin and write the CSS that draws the visitor's arm, before the first paint.
  * Self-contained (no imports at run time); a failure leaves the control.
  */
-export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.floor(Math.random()*t[1].length)];localStorage.setItem(k,v);}for(var j=0;j<t[1].length;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
+export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.floor(Math.random()*t[1].length)];localStorage.setItem(k,v);}try{document.documentElement.setAttribute("data-xp-"+t[0],v);}catch(e){}for(var j=0;j<t[1].length;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}})();`;
 
 /** This visitor's arm in a live test, as the boot script tossed it; null outside its dates, before the toss, or without storage. */
 export function xpArm(id: string, now: number = Date.now()): string | null {

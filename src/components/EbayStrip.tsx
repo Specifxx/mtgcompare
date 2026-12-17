@@ -722,6 +722,8 @@ export function useEbayPick({ region, slug, floor, packs, placement }: { region:
 import { EBAY_CAN_BE_BEST, EBAY_ROW_KEY, deliveredTotalCents, ebayMayBeBest, listingDeliveredCents } from "@/lib/ebay-offer-row";
 import { applyFilter, folds, openRange } from "@/lib/row-filter";
 import { RowFold, RowTools, useAnchor, useRowFilter } from "./RowFilter";
+import { track } from "@vercel/analytics";
+import { xpSeen } from "@/lib/xp";
 import { PIN_OUTLINE, ROW_ACTIONS, ROW_BUTTON_LINK, ROW_GRID, StoreRow, useRankedRows, type StoreRowData } from "./OfferRows";
 import { bestHint } from "@/lib/best-tag";
 import { StockPill } from "./StockPill";
@@ -817,6 +819,45 @@ export function OfferRowsWithEbay({
   const shown = capped ? slots.slice(0, maxRows) : slots;
   const hiddenRows = capped ? slots.length - maxRows : 0;
   const list = (part: Slot[]) => part.map((r) => r.node);
+  // f1 (lib/xp.ts, 18 Dec 2026 to 1 Jan 2027; owner 2026-12-17: most buy clicks should go to eBay, TCGplayer and Amazon). The list is
+  // drawn ONCE for both arms: the paid rows, the lead store (the first store you can buy from in the visitor's ranking, i.e. the
+  // cheapest, with its price, badge and button as they are), then the rest. In the "fold" arm CSS (globals.css .f1-rest, from the
+  // boot script's <html data-xp-f1>) hides the rest, and the tools bar, behind "Compare N more stores" until it is opened. Control:
+  // as before. Nothing is re-ranked or renamed, so the cheapest price is never hidden.
+  const storeShown = shown.slice(pinSlots.length);
+  const leadAt = storeShown.findIndex((s) => s.open);
+  const leadEnd = leadAt >= 0 ? leadAt + 1 : Math.min(1, storeShown.length);
+  const lead = storeShown.slice(0, leadEnd);
+  const rest = storeShown.slice(leadEnd);
+  const othersOpen = rows.filter((r) => r.open).length - (leadAt >= 0 ? 1 : 0);
+  const foldable = rows.length >= 2 && (rest.length > 0 || hiddenRows > 0 || (view?.hidden ?? 0) > 0);
+  const [f1Open, setF1Open] = useState(false);
+  useEffect(() => {
+    if (foldable) xpSeen("f1");
+  }, [foldable, slug]);
+  const restOpen = f1Open || undefined;
+  const more = foldable && !f1Open && (
+    <div className="f1-more px-4 py-1.5 sm:px-5">
+      <button
+        type="button"
+        aria-expanded={false}
+        className="btn-ghost min-h-11 w-full justify-center"
+        onClick={() => {
+          setF1Open(true);
+          try {
+            track("f1", { k: "open" });
+          } catch {
+            /* analytics never gets in the way */
+          }
+        }}
+      >
+        {othersOpen > 0 ? `Compare ${othersOpen} more ${preorder ? "" : "in-stock "}${othersOpen === 1 ? "store" : "stores"}` : `Show ${rows.length - lead.length} more ${rows.length - lead.length === 1 ? "store" : "stores"}`}
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+          <path d="m5 7.5 5 5 5-5" />
+        </svg>
+      </button>
+    </div>
+  );
   return (
     <div ref={ref}>
       {/* Keyed lists: when the store rows re-rank, React moves their nodes instead of rebuilding them (focus kept) */}
@@ -824,16 +865,32 @@ export function OfferRowsWithEbay({
         {view ? (
           <>
             <ul className="divide-y divide-line">{list(shown.slice(0, pinSlots.length))}</ul>
-            <div ref={anchor} className="scroll-mt-32">
+            <div ref={anchor} className="f1-rest scroll-mt-32" data-open={restOpen}>
               <RowTools filter={filter} setFilter={setFilter} view={view} total={rows.length} preorder={preorder} range={openRange(tcg && !tcg.search && tcg.comparable !== false ? [tcg, ...given] : given)} />
             </div>
-            {shown.length > pinSlots.length && <ul className="divide-y divide-line">{list(shown.slice(pinSlots.length))}</ul>}
-            <RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={preorder} anchor={anchor} />
+            {lead.length > 0 && <ul className="divide-y divide-line">{list(lead)}</ul>}
+            {more}
+            <div className="f1-rest divide-y divide-line" data-open={restOpen}>
+              {rest.length > 0 && <ul className="divide-y divide-line">{list(rest)}</ul>}
+              <RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={preorder} anchor={anchor} />
+            </div>
           </>
         ) : (
-          <ul className="divide-y divide-line">{list(shown)}</ul>
+          <>
+            <ul className="divide-y divide-line">{list([...shown.slice(0, pinSlots.length), ...lead])}</ul>
+            {more}
+            {rest.length > 0 && (
+              <ul className="f1-rest divide-y divide-line" data-open={restOpen}>
+                {list(rest)}
+              </ul>
+            )}
+          </>
         )}
-        {hiddenRows > 0 && <p className="px-4 py-2.5 text-xs text-muted sm:px-5">{hiddenRows} more listing{hiddenRows === 1 ? "" : "s"} on the full page</p>}
+        {hiddenRows > 0 && (
+          <p className="f1-rest px-4 py-2.5 text-xs text-muted sm:px-5" data-open={restOpen}>
+            {hiddenRows} more listing{hiddenRows === 1 ? "" : "s"} on the full page
+          </p>
+        )}
       </div>
     </div>
   );

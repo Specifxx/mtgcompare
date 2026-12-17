@@ -204,6 +204,18 @@ body {
   .or-hl {
     @apply bg-raised shadow-[inset_3px_0_0_rgb(var(--open))];
   }
+  /* f1 (lib/xp.ts, 18 Dec 2026 to 1 Jan 2027): in the "fold" arm a price list shows the paid rows and the cheapest store, and the
+     other stores wait behind "Compare N more stores" (OfferRowsWithEbay). The boot script marks <html data-xp-f1>, so the arm is
+     drawn before the first paint and the server HTML stays one page for everyone. Without the mark (control, no script): as today. */
+  .f1-more {
+    display: none;
+  }
+  html[data-xp-f1="fold"] .f1-more {
+    display: flex;
+  }
+  html[data-xp-f1="fold"] .f1-rest:not([data-open]) {
+    display: none;
+  }
   /* The store's name always shows (owner, 2026-11-17: quick view cut "eBay" and "TCGplayer" to nothing): from sm the badges wrap under
      the name instead of squeezing it, and the name keeps at least 4.5rem. */
   .or-top {
