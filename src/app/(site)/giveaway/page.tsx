@@ -36,6 +36,7 @@ import {
   NETWORK_WINNERS_URL,
   NETWORK_WINNERS_PAGE,
 } from "@/lib/giveaway";
+import { ogCardImage } from "@/lib/seo";
 import { GiveawayEnter } from "@/components/giveaway/GiveawayEnter";
 import { GiveawayCountdown } from "@/components/giveaway/GiveawayCountdown";
 import { GiveawayWinners } from "@/components/giveaway/GiveawayWinners";
@@ -52,6 +53,8 @@ export function generateMetadata(): Metadata {
     title: `${GIVEAWAY_GAME} Giveaway: ${G.title}`,
     description: `Free to enter, worldwide: ${G.title.replace(/^Win /, "win ")}. Earn points by checking in and inviting friends, watch the live leaderboard, and see the winner drawn from a public random number. Closes ${sydneyDate(G.closesAt)}.`,
     alternates: { canonical: "/giveaway" },
+    openGraph: { title: `${GIVEAWAY_GAME} Giveaway: ${G.title}`, url: "/giveaway", images: [ogCardImage("/og/giveaway", G.title)] },
+    twitter: { card: "summary_large_image", images: [ogCardImage("/og/giveaway", G.title).url] },
   };
 }
 
