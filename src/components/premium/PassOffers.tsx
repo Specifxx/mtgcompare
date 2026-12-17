@@ -62,7 +62,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
     trackPremium("premium_pass_click", { pass: kind, signed_in: !!cur, feature: lockedFrom() });
     if (!cur) {
       const feature = lockedFrom();
-      const source = feature === "release_watch" || feature === "best_basket" ? `src=${feature}&` : "";
+      const source = feature === "release_watch" || feature === "best_basket" || feature === "market_insights" ? `src=${feature}&` : "";
       location.href = `/account?${source}next=${encodeURIComponent("/premium?plan=passes")}`;
       return;
     }

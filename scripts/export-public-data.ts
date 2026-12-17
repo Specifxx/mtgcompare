@@ -20,6 +20,8 @@ import { dayOf, HISTORY_FILE, isPriceHistory, updatePriceHistory, type PriceHist
 import { readTcgHistory, readTcgMarket, TCG_HISTORY_FILE, tcgRows } from "../src/lib/tcg-market";
 import { buildPricedSets, serializePricedSets } from "../src/lib/priced-sets";
 import { STORES } from "../src/lib/stores";
+import { STORE_HISTORY_FILE, storeRows, type OfferLike } from "../src/lib/store-history";
+import { CALLS_FILE, isCallLog, recordCalls, type CallLog } from "../src/lib/insights";
 
 const BATCH = 5000;
 
@@ -120,6 +122,31 @@ async function main() {
   const history = JSON.stringify(updatePriceHistory(prevHistory, todayRows, dayOf(new Date())));
   fs.writeFileSync(historyPath, history);
   bytes += history.length;
+  // The STORE-ONLY history (lib/store-history.ts: independent stores' own prices, never TCGplayer, eBay or Amazon) behind Market Insights,
+  // and that day's logged calls (lib/insights.ts recordCalls: written once, never edited, scored later on /<region>/insights).
+  const storePath = path.join(dir, STORE_HISTORY_FILE);
+  let prevStore: PriceHistory | null = null;
+  try {
+    const j = JSON.parse(fs.readFileSync(storePath, "utf8")) as unknown;
+    prevStore = isPriceHistory(j) ? j : null;
+  } catch {
+    /* first run: scripts/backfill-store-history.ts seeds it from git */
+  }
+  const storeHistory = updatePriceHistory(prevStore, storeRows(tables.Product as unknown as { id: string; slug: string }[], tables.Offer as unknown as OfferLike[]), dayOf(new Date()));
+  const storeBody = JSON.stringify(storeHistory);
+  fs.writeFileSync(storePath, storeBody);
+  bytes += storeBody.length;
+  const callsPath = path.join(dir, CALLS_FILE);
+  let prevCalls: CallLog | null = null;
+  try {
+    const j = JSON.parse(fs.readFileSync(callsPath, "utf8")) as unknown;
+    prevCalls = isCallLog(j) ? j : null;
+  } catch {
+    /* first run */
+  }
+  const callsBody = `${JSON.stringify(recordCalls(prevCalls, storeHistory, Object.keys(storeHistory.series).sort()))}\n`;
+  fs.writeFileSync(callsPath, callsBody);
+  bytes += callsBody.length;
   // TCGplayer's market price per product (lib/tcg-market.ts), from the import's own TCGplayer read: the chart's dashed line.
   const tcgHistory = JSON.stringify(
     updatePriceHistory(
