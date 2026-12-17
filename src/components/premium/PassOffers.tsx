@@ -34,7 +34,7 @@ function clean(list: unknown): Pass[] {
 }
 
 /** The passes. `bare` draws just the rows, for the plan card's "One-off pass" tab; otherwise a headed block (a pass holder's "Add more time"). */
-export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare = false }: { heading?: string; bare?: boolean }) {
+export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare = false, readOnly = false }: { heading?: string; bare?: boolean; readOnly?: boolean }) {
   const [passes, setPasses] = useState<Pass[]>([]);
   const [signedIn, setSignedIn] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
   useEffect(() => {
     const cur = readStored();
     setSignedIn(!!cur);
-    const got = cur
+    const got = cur && !readOnly
       ? call("status", { token: cur.t }).then(({ j }) => clean(j.passes))
       : fetch(`${PREMIUM_SERVICE}/api/sister-premium/passes`, { credentials: "omit" })
           .then((r) => r.json())
@@ -53,9 +53,9 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
     got.then((list) => {
       setPasses(list);
       setLoaded(true);
-      if (list.length) trackPremium("premium_pass_shown", { passes: list.map((p) => p.kind).join(","), signed_in: !!cur });
+      if (list.length && !readOnly) trackPremium("premium_pass_shown", { passes: list.map((p) => p.kind).join(","), signed_in: !!cur });
     });
-  }, []);
+  }, [readOnly]);
 
   async function buy(kind: string) {
     const cur = readStored();
@@ -95,6 +95,9 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
                 {p.kind === "founder" && p.left !== null ? ` · ${p.left} of 100 left` : ""}
               </span>
             </span>
+            {readOnly ? (
+              <span className="shrink-0 font-semibold tabular-nums">{p.label}</span>
+            ) : (
             <button
               type="button"
               className="btn-primary shrink-0 justify-center px-4 tabular-nums"
@@ -104,6 +107,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
             >
               {busy === p.kind ? "Opening…" : p.label}
             </button>
+            )}
           </li>
         ))}
       </ul>
