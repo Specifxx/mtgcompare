@@ -4265,3 +4265,11 @@ mostly sit in a set we know (`pickGame`). A row needs the same set, collector nu
 number is no row. The card page is one page for every region, so the row is drawn in the browser for Australian and New Zealand
 visitors only (`FetchCardRow`), in Fetch's own A$ or NZ$, with an Ad tag, under eBay and TCGplayer; never the cheapest, a deal,
 an alert or structured data. Placement `card-fetch`, buy_click retailer `fetchtcg`.
+
+## 2026-12-17: link-or-leave retired; L'Atelier TCG back on
+
+Owner, 17 Dec: "take your recommendation ... fix it based on what actually works now". The rule that a store listed on request
+must link back or be removed is over: store links sent about 21 visitors in 30 days across our sites, and a link required in
+exchange for a listing is a link scheme in Google's spam policies. L'Atelier TCG (removed in #474) is listed again and its
+/ca/stores page is live. `RETIRED_STORES` stays (empty) for any future removal. Stores are now asked for an affiliate code, a
+shopper discount code, a post to their followers and Spotlight; a link is welcome, never a condition.
