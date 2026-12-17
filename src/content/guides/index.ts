@@ -60,7 +60,9 @@ export type GuideSlug =
   | "how-to-identify-rare-magic-cards"
   | "foundations-mtg-sealed-prices"
   | "magic-the-gathering-set-timeline"
-  | "best-magic-sets-to-buy";
+  | "best-magic-sets-to-buy"
+  | "mtg-draft-booster-box-prices"
+  | "mtg-jumpstart-box-prices";
 
 export interface Guide {
   slug: GuideSlug;
@@ -83,6 +85,11 @@ export interface Guide {
   regions: "all" | readonly Region[];
   /** The product type keys (lib/sealed-title.ts) its Related block links to; a key the type table does not have is skipped. */
   topic: { types?: readonly string[] };
+  /**
+   * Its own drawn cover (public/guides/<slug>.jpg, 1200x630, prices dated and labelled US): the share image and the index card's
+   * picture. Absent: the title card at /og/guides/<slug>.
+   */
+  thumb?: { src: string; alt: string };
   /** The guide's one eBay strip: its heading, and the words of its eBay search. */
   ebay: { heading: string; query: string };
 }
@@ -105,9 +112,37 @@ const D9 = "2026-11-30";
 /** Search Recovery's weekly guide batch (2026-12-02). */
 const D12 = "2026-12-02";
 const D13 = "2026-12-07";
+/** Blog batch (owner, 2026-12-17: more guides on every site). */
+const D14 = "2026-12-17";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
+  {
+    slug: "mtg-draft-booster-box-prices",
+    title: "Old Magic Draft Booster boxes: which are still worth buying",
+    titleIn: "Old MTG Draft Booster box prices in {in}",
+    description: "Out-of-print Magic Draft Booster boxes still in stock today: each set's cheapest box, its price per pack, and when one beats a new Play Booster box.",
+    kicker: "Older boxes",
+    published: D14,
+    updated: D14,
+    regions: "all",
+    topic: { types: ["draft-booster-box", "play-booster-box"] },
+    thumb: { src: "/guides/mtg-draft-booster-box-prices.jpg", alt: "Old Magic Draft Booster boxes: the cheapest in stock in the US and the price per pack, 17 December 2026" },
+    ebay: { heading: "Magic Draft Booster boxes on eBay", query: "MTG draft booster box sealed" },
+  },
+  {
+    slug: "mtg-jumpstart-box-prices",
+    title: "Magic Jumpstart boxes compared: which one to buy",
+    titleIn: "MTG Jumpstart box prices in {in}",
+    description: "Avatar, Marvel and Foundations Jumpstart compared: each release's cheapest box and pack today, which to pick, and when packs beat a box.",
+    kicker: "Jumpstart",
+    published: D14,
+    updated: D14,
+    regions: "all",
+    topic: { types: ["jumpstart-booster-box", "jumpstart-booster"] },
+    thumb: { src: "/guides/mtg-jumpstart-box-prices.jpg", alt: "Magic Jumpstart boxes compared: Avatar, Marvel Super Heroes and Foundations Jumpstart, cheapest US prices on 17 December 2026" },
+    ebay: { heading: "Magic Jumpstart on eBay", query: "MTG jumpstart booster box" },
+  },
   {
     slug: "best-magic-product-for-beginners",
     title: "Best Magic product for beginners: prices today",

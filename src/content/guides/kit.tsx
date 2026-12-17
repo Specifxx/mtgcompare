@@ -507,8 +507,8 @@ export function GuideCard({ r, guide, headingLevel = 2, thumbnail = true }: { r:
       {thumbnail && (
         // The guide's own share card (app/og/guides/[slug], a static PNG), as its thumbnail (2026-11-09).
         <img
-          src={`/og/guides/${guide.slug}`}
-          alt={`${guideTitleIn(guide, r)}: guide cover`}
+          src={guide.thumb?.src ?? `/og/guides/${guide.slug}`}
+          alt={guide.thumb?.alt ?? `${guideTitleIn(guide, r)}: guide cover`}
           width={1200}
           height={630}
           loading="lazy"

@@ -100,6 +100,8 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "marvel-super-heroes-mtg-which-product-to-buy": [],
   "edge-of-eternities-mtg-which-product-to-buy": [],
   "guilds-of-ravnica-mtg-sealed-prices": [],
+  "mtg-draft-booster-box-prices": [],
+  "mtg-jumpstart-box-prices": [],
   "nauctis-mtg-which-product-to-buy": [],
   "marvel-darkhold-destiny-mtg-which-product-to-buy": [],
   "how-to-identify-rare-magic-cards": [],
@@ -197,6 +199,10 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("fdn");
     case "magic-the-gathering-set-timeline":
       return { sets: await setCountsOf(market, SETS.map((x) => x.code)) };
+    case "mtg-draft-booster-box-prices":
+      return { byType: await types(["Draft Booster Box", "Play Booster Box"], 60), openByType: await counts(["Draft Booster Box"]) };
+    case "mtg-jumpstart-box-prices":
+      return { byType: await types(["Jumpstart Booster Box", "Jumpstart Booster Pack"], 40), openByType: await counts(["Jumpstart Booster Box"]) };
     case "best-magic-sets-to-buy":
       return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200) };
     default:

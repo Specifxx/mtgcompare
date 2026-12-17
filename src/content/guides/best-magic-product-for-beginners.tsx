@@ -108,7 +108,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
               <>Ask what format their friends play. Most casual groups play Commander, and a Commander deck is only useful there.</>,
               <>Check the product name: a Collector’s Edition of a Commander deck costs more than the regular one.</>,
               <>Compare the same product across stores: the cheapest is often a store you have not heard of.</>,
-              <>Buying it as a gift? Our <a href={guideHref(r, "magic-sealed-gifts-under-50")}>gifts under a budget</a> list has more ideas.</>,
+              <>Buying it as a gift? Our <a href={guideHref(r, "magic-sealed-gifts-under-50")}>gifts under a budget</a> list has more ideas, and <a href={guideHref(r, "mtg-jumpstart-box-prices")}>Jumpstart</a> is a whole game in two packs.</>,
             ]}
           />
         ),

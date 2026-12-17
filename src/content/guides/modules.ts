@@ -40,6 +40,8 @@ import * as hobWhich from "./the-hobbit-mtg-which-product-to-buy";
 import * as mshWhich from "./marvel-super-heroes-mtg-which-product-to-buy";
 import * as eoeWhich from "./edge-of-eternities-mtg-which-product-to-buy";
 import * as grnPrices from "./guilds-of-ravnica-mtg-sealed-prices";
+import * as draftBoxes from "./mtg-draft-booster-box-prices";
+import * as jumpstartBoxes from "./mtg-jumpstart-box-prices";
 import * as nauWhich from "./nauctis-mtg-which-product-to-buy";
 import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
@@ -86,6 +88,8 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "marvel-super-heroes-mtg-which-product-to-buy": mshWhich,
   "edge-of-eternities-mtg-which-product-to-buy": eoeWhich,
   "guilds-of-ravnica-mtg-sealed-prices": grnPrices,
+  "mtg-draft-booster-box-prices": draftBoxes,
+  "mtg-jumpstart-box-prices": jumpstartBoxes,
   "nauctis-mtg-which-product-to-buy": nauWhich,
   "marvel-darkhold-destiny-mtg-which-product-to-buy": mddWhich,
   "how-to-identify-rare-magic-cards": identifyRare,
