@@ -4407,3 +4407,14 @@ placement `case-line`). The case is `caseFor`'s; its price is TCGplayer's US pri
 the US); N and the per-box figure only when the case's own title states the count, so most cases show their name instead.
 Exposure: a box list that could draw the line, both arms. Rows and their order never change; pre-order lists get no line. It starts
 the day after f1 and k1 end. Ship rule: paid up with buy flat or up; remove if paid is not up or buy falls.
+## 2026-12-18: "Still looking at …?" return card (boxes and cases programme, W4 step 2)
+
+Bill's idea in the plan: remember what a visitor looked at and show it again. From 2 Jan 2027, for the programme's "on" arm only
+(`bx-only`), a sealed product page remembers itself in the browser (`lib/bx-last.ts`, localStorage `bx-last`, the last 5, product
+slug, name, own-page link and photo; no cookie, nothing sent anywhere). On a later visit (the newest entry 30 minutes old or more)
+the sealed browse page and the type pages show ONE inline card above the grid (not the home page: its boxes tab is another thread's): "Still looking at <product>?" linking its own page.
+No price is claimed (a stored price can be days old; today's is one click away). Inline, never a pop-up, so it is outside the
+one-prompt rule. An inline boot marks `<html data-bxl="1">` before paint so CSS reserves the card's height (CLS 0). Placement
+`return-card` (ad_seen), event `return_card` on click. Remove (plan W4): under 20 clicks a week network-wide after 14 days.
+The rail's last-viewed first tile (the other half of W4 step 2) is not built here: the rails draw TCGplayer's own tiles, and a
+product the visitor viewed is often not among them.

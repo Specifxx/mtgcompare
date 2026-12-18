@@ -25,6 +25,7 @@ import { itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { SET_BY_CODE } from "@/lib/sets";
 import { TYPE_ABOUT } from "@/lib/type-about";
+import { ReturnCard } from "@/components/ReturnCard";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -180,6 +181,8 @@ export default async function TypePage({ params }: { params: { region: string; t
       <Section id="in-stock" title="In stock now" kicker={more ? `Cheapest first · ${open.length} of ${openCount}` : "Cheapest first"} className="mt-8 sm:mt-10">
         {open.length ? (
           <>
+            {/* Boxes and cases W4 step 2: "Still looking at …?" for a returning visitor, from 2 Jan, bx-only (components/ReturnCard.tsx). */}
+            <ReturnCard />
             <ProductGrid products={open} region={r.region} eager={4} tiles="type" strip={strip} />
             <div className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10">
               {more && (

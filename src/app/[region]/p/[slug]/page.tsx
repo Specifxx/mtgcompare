@@ -89,6 +89,7 @@ import { bfStripOn, lowCue, lowCueText } from "@/lib/bf-strip";
 import { saleStrip } from "@/lib/black-friday";
 import { isoOfDay } from "@/lib/price-history-days";
 import { rankRows } from "@/lib/shipping-rank";
+import { RememberSealed } from "@/components/ReturnCard";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -616,6 +617,8 @@ export default async function ProductPage({ params }: { params: { region: string
 
   return (
     <div className="page pb-8 pt-4 sm:pt-8">
+      {/* Boxes and cases W4 step 2: remembered in this browser for the return card (lib/bx-last.ts). */}
+      <RememberSealed slug={p.slug} name={p.name} href={`/${r.region}/p/${p.slug}`} img={thumb(p.imageUrl, 200)} />
       {!preFooter && <NoPreFooter />}
       <Breadcrumbs
         items={[
