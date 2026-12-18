@@ -656,3 +656,16 @@ export async function setTcgplayerTiles(setCode: string | null, exclude?: string
   const more = await tcgplayerTiles({ exclude, take: take * 2 });
   return [...own, ...more.filter((t) => !own.some((o) => o.slug === t.slug))].slice(0, take);
 }
+
+/**
+ * Every in-stock TCGplayer offer as `slug → [US cents, TCGplayer product id or URL]` (lib/tile-tcg.ts packs it), for the test kit's tt1
+ * tile line (components/TileTcg.tsx), read by the browser from /api/tile-tcg. One read scoped to TCGplayer; an ad, never a price claim.
+ */
+export async function tileTcgOffers(): Promise<{ slug: string; priceCents: number; url: string }[]> {
+  const rows = await prisma.offer.findMany({
+    where: { store: TCGPLAYER.key, inStock: true },
+    take: 5000,
+    select: { url: true, priceCents: true, product: { select: { slug: true } } },
+  });
+  return rows.filter((r) => r.priceCents > 0 && r.url).map((r) => ({ slug: r.product.slug, priceCents: r.priceCents, url: r.url }));
+}

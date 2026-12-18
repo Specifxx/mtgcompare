@@ -135,7 +135,7 @@ test("h1 won and shipped (11 Dec 2026): every in-stock tile carries View deals, 
   assert.doesNotMatch(grid, /<XpSeen id="h1"/);
   const card = readFileSync(new URL("../src/components/ProductCard.tsx", import.meta.url), "utf8");
   assert.match(card, /\{open && <span className="btn-primary mt-2 flex w-full py-1.5">View deals<\/span>\}/);
-  assert.doesNotMatch(card, /XpShow/);
+  assert.doesNotMatch(card, /XpShow id="h1"/);
   const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /<XpShow id="s1" arm="on">\s*<EbaySoldLink/);
   assert.match(page, /<XpSeen id="s1" \/>/);
