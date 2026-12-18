@@ -18,6 +18,7 @@ import { timeAgo } from "@/lib/format";
 import { regionOrNotFound } from "@/lib/regions";
 import { formatRelease } from "@/lib/release";
 import { TYPE_BY_KEY } from "@/lib/sealed-title";
+import { photoOg } from "@/content/guides/photos";
 import { articleJsonLd, jsonLd, ogCardImage, pageMeta, regionAlternates } from "@/lib/seo";
 
 // A guide: evergreen prose from src/content/guides/<slug>.tsx and live blocks rendered from the region's prices at render time. Never
@@ -45,7 +46,7 @@ export function generateMetadata({ params }: { params: { region: string; slug: s
   return {
     ...meta,
     title: guideMetaTitle(title),
-    openGraph: { ...meta.openGraph, type: "article", publishedTime: g.published, modifiedTime: g.updated, images: [g.thumb ? ogCardImage(g.thumb.src, g.thumb.alt) : ogCardImage(`/og/guides/${g.slug}`, title)] },
+    openGraph: { ...meta.openGraph, type: "article", publishedTime: g.published, modifiedTime: g.updated, images: [photoOg(g.slug, title) ?? (g.thumb ? ogCardImage(g.thumb.src, g.thumb.alt) : ogCardImage(`/og/guides/${g.slug}`, title))] },
   };
 }
 
@@ -156,7 +157,7 @@ export default async function GuidePage({ params }: { params: { region: string; 
       </section>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title, description: g.description, path, published: g.published, updated: g.updated })) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title, description: g.description, path, published: g.published, updated: g.updated, image: photoOg(g.slug, title)?.url })) }}
       />
     </div>
   );

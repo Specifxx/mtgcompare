@@ -3,6 +3,7 @@
 // registry and the card lists alone: the index reads no data.
 import { REALITY_FRACTURE_MYTHICS, scryfallNormal, STAR_TREK_MYTHICS, type ScryfallCard } from "@/content/set-reveals";
 import type { Post } from "./index";
+import { postPhotoUrls } from "@/content/guides/photos";
 
 /** Three cards per set post, a different three per post so no two thumbnails are the same. */
 export function coverCards(p: Pick<Post, "slug">, index: number): ScryfallCard[] | null {
@@ -15,6 +16,17 @@ export function coverCards(p: Pick<Post, "slug">, index: number): ScryfallCard[]
 export function PostCover({ post, index, eager = false }: { post: Post; index: number; eager?: boolean }) {
   const cards = coverCards(post, index);
   const loading = eager ? "eager" : "lazy";
+  const photos = postPhotoUrls(post.slug);
+  if (!cards && photos.length > 0)
+    // Real product photos (TCGplayer's own, hotlinked) on a plate (owner, 2026-12-18: every post's thumbnail is an actual product).
+    return (
+      <div aria-hidden="true" className="flex aspect-[1200/630] w-full items-center justify-center gap-2 bg-raised p-3">
+        {photos.map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt={`${post.title}: product photo`} loading={loading} decoding="async" className="h-full min-w-0 flex-1 object-contain" />
+        ))}
+      </div>
+    );
   if (!cards)
     return (
       // eslint-disable-next-line @next/next/no-img-element

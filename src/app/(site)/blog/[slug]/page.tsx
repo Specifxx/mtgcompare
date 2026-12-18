@@ -10,6 +10,7 @@ import { loadPostData } from "@/lib/blog/data";
 import { POST_MODULES } from "@/lib/blog/modules";
 import { timeAgo } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
+import { photoOg } from "@/content/guides/photos";
 import { articleJsonLd, jsonLd, ogCardImage, pageMeta } from "@/lib/seo";
 
 // /blog/<slug>: a post (src/lib/blog), region-less, its live blocks from every market's current listings. Never at build: a build
@@ -25,7 +26,7 @@ export function generateMetadata({ params }: Params): Metadata {
   return {
     ...meta,
     title: postMetaTitle(p.title),
-    openGraph: { ...meta.openGraph, type: "article", publishedTime: p.published, modifiedTime: p.updated, images: [ogCardImage(`/og/blog/${p.slug}`, p.title)] },
+    openGraph: { ...meta.openGraph, type: "article", publishedTime: p.published, modifiedTime: p.updated, images: [photoOg(p.slug, p.title, "post") ?? ogCardImage(`/og/blog/${p.slug}`, p.title)] },
   };
 }
 
@@ -97,7 +98,7 @@ export default async function PostPage({ params }: Params) {
       </section>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: p.title, description: p.description, path: postPath(p.slug), published: p.published, updated: p.updated })) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: p.title, description: p.description, path: postPath(p.slug), published: p.published, updated: p.updated, image: photoOg(p.slug, p.title, "post")?.url })) }}
       />
     </div>
   );

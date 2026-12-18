@@ -9,6 +9,7 @@ import { Toc, TocDisclosure } from "@/content/guides/kit";
 import { timeAgo } from "@/lib/format";
 import { hubTitle, titleText } from "@/lib/hub-copy";
 import { formatRelease } from "@/lib/release";
+import { photoOg } from "@/content/guides/photos";
 import { articleJsonLd, jsonLd, ogCardImage, pageMeta } from "@/lib/seo";
 
 // /guides/<slug>: the guides that compare every market at once, so they belong to no region (one canonical URL, no hreflang). Today
@@ -34,7 +35,7 @@ export function generateMetadata({ params }: Params): Metadata {
       type: "article",
       publishedTime: COUNTRY_GUIDE.published,
       modifiedTime: COUNTRY_GUIDE.updated,
-      images: [ogCardImage(`/og/guides/${COUNTRY_GUIDE.slug}`, COUNTRY_GUIDE.title)],
+      images: [photoOg(COUNTRY_GUIDE.slug, COUNTRY_GUIDE.title) ?? ogCardImage(`/og/guides/${COUNTRY_GUIDE.slug}`, COUNTRY_GUIDE.title)],
     },
   };
 }
@@ -46,7 +47,7 @@ export default async function CrossMarketGuide({ params }: Params) {
   const lead = data.sets[0];
   const faqs = countryFaqs(lead ? { name: setByCode(lead)?.name ?? lead, lines: marketLines(data.cards, lead, "play-box") } : null);
   const ld = [
-    articleJsonLd({ title: COUNTRY_GUIDE.title, description: COUNTRY_GUIDE.description, path: COUNTRY_GUIDE.path, published: COUNTRY_GUIDE.published, updated: COUNTRY_GUIDE.updated }),
+    articleJsonLd({ title: COUNTRY_GUIDE.title, description: COUNTRY_GUIDE.description, path: COUNTRY_GUIDE.path, published: COUNTRY_GUIDE.published, updated: COUNTRY_GUIDE.updated, image: photoOg(COUNTRY_GUIDE.slug, COUNTRY_GUIDE.title)?.url }),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
