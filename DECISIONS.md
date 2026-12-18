@@ -4389,3 +4389,11 @@ Owner, 18 Dec: "boxes and cases everywhere", planned by Fable, built in one pass
 - Search: a query about one set leads with that set's case and box from the whole index, TCGplayer-open only, at most two
   (`lib/search-box-first.ts`), "on" arm from 22 Dec.
 - No guide box here yet: MTG's guides name product types, not sets. cm1 (2-15 Jan) and the 2 Jan gated items come later.
+
+
+## 2026-12-18: Boxes and cases in price alert emails (W9)
+
+Owner, 2026-12-18: "boxes and cases everywhere". The alert feed (`/alert-feed.json`) gives a box, ETB or bundle item an optional
+`c`: the id of its same-set case, itself an item of the feed (lib/case-link.ts pairing). RiftCompare's shared alert email then adds one
+line under a fired box alert: the case's own lowest in-stock store price in that region and a link to its page (utm `email-case`).
+No count or per-box figure is claimed; no extra email is sent.

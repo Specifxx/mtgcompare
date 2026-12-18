@@ -32,3 +32,11 @@ test("the holdout boots in <head>, hides bx-only blocks, buy clicks carry their 
   assert.match(layout, /const rail = boxFirstTiles\(pool, 20\);/);
   assert.match(layout, /<TakeoverTcgFeed tiles=\{\[\.\.\.pool\.slice\(0, 10\), \.\.\.tcg\]\} \/>/);
 });
+
+test("alert feed: a box points at its same-set case (RiftCompare's alert email adds the case line)", async () => {
+  const { buildAlertFeed } = await import("../src/lib/alert-feed");
+  const f = buildAlertFeed();
+  const linked = Object.values(f.items).filter((it) => it.c);
+  assert.ok(linked.length > 0);
+  for (const it of linked) assert.match(f.items[it.c!].n, /case/i);
+});
