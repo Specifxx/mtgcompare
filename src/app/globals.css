@@ -2343,3 +2343,16 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
 
 /* Boxes and cases programme (lib/bx-boot.ts): the 20% holdout never sees a bx-only block. */
 html:not([data-bx="on"]) .bx-only { display: none !important; }
+
+/* Boxes and cases W4 step 2 (components/ReturnCard.tsx): the return card's slot is empty and 0 tall unless the inline boot marked
+   <html data-bxl="1"> before paint; then it holds its height, so nothing below moves. The holdout never sees it (bx-only). */
+.bx-last-slot { display: none; }
+html[data-bxl="1"] .bx-last-slot { display: block; height: 4.5rem; margin-bottom: 1rem; }
+.bx-last-card { display: flex; height: 100%; align-items: center; gap: 0.75rem; border: 1px solid rgb(var(--line)); border-radius: 0.75rem; padding: 0.5rem 0.875rem; text-decoration: none; overflow: hidden; }
+.bx-last-card:hover { border-color: currentColor; }
+.bx-last-img { width: 3rem; height: 3rem; flex: none; object-fit: contain; border-radius: 0.5rem; background: #fff; }
+.bx-last-text { display: flex; min-width: 0; flex: 1; flex-direction: column; line-height: 1.25; }
+.bx-last-kicker { font-size: 0.75rem; opacity: 0.7; }
+.bx-last-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.bx-last-go { flex: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+@media (max-width: 480px) { .bx-last-go { display: none; } }
