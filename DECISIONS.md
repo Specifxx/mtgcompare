@@ -4418,3 +4418,9 @@ one-prompt rule. An inline boot marks `<html data-bxl="1">` before paint so CSS 
 `return-card` (ad_seen), event `return_card` on click. Remove (plan W4): under 20 clicks a week network-wide after 14 days.
 The rail's last-viewed first tile (the other half of W4 step 2) is not built here: the rails draw TCGplayer's own tiles, and a
 product the visitor viewed is often not among them.
+
+## 2026-12-18: Advertising prices cut to the rate rule (owner: "way too expensive ... around $50 a month")
+
+The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
+visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
+shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
