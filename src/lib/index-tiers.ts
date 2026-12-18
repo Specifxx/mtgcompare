@@ -72,6 +72,13 @@ export const RELEASES_NOINDEX_IN: readonly string[] = ["uk", "nz"];
 export const releasesIndexed = (region: string): boolean => !RELEASES_NOINDEX_IN.includes(region);
 
 /**
+ * Regional copies of the sets index (/<region>/sets) kept live but noindex, out of the sitemap and hreflang (Job D, the page
+ * scorecard of 2026-12-14: /nz/sets, 268 impressions at position 47, no clicks). The US copy is never on this list (US-first).
+ */
+export const SETS_INDEX_NOINDEX_IN: readonly string[] = ["nz"];
+export const setsIndexIndexed = (region: string): boolean => !SETS_INDEX_NOINDEX_IN.includes(region);
+
+/**
  * Regional copies of a product-type page (/<region>/type/<slug>) kept live for visitors but noindex, out of the sitemap and out of
  * hreflang (Job D, the MTG page scorecard of 2026-11-30: each copy ranked past page 3, or on page 3-4, with no clicks and almost no
  * visits, while the US copy of the same type is the one that can rank). The US copy of a type is never on this list (US-first).
