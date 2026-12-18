@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { THEME_KEY, themeFrom, type Theme } from "@/lib/theme";
+import { THEME_KEY, TH1_IN, themeFrom, type Theme } from "@/lib/theme";
+import { xpOnce } from "@/lib/xp";
 
 // Light/dark switch. The server draws both icons; CSS shows the one for the theme <html> already carries (globals.css
 // .theme-icon-*), so the button is right from first paint with nothing read on the server and no hydration mismatch.
@@ -25,6 +26,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     root.setAttribute("data-theme", next);
     try {
       localStorage.setItem(THEME_KEY, next);
+      // th1: a browser in the default-theme test that flips away from the theme it was drawn (once a browser).
+      if (localStorage.getItem(TH1_IN) === "1") xpOnce("th1", "switch");
     } catch {
       // Storage blocked: the switch still holds for this page.
     }
