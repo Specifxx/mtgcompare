@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-17T19:32:34.333Z",
+ "generatedAt": "2026-12-18T00:13:41.887Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Dominaria United Draft Booster Pack",
+   "url": "https://mtgcompare.app/us/p/dominaria-united-draft-booster-pack",
+   "cents": 499,
+   "currency": "USD",
+   "store": "Collectors Emporium NY",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
+   "refCents": 949,
+   "refLabel": "median store price",
+   "savingPct": 47
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3700,
@@ -221,20 +235,6 @@
    "refCents": 6999,
    "refLabel": "median store price",
    "savingPct": 47
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Dominaria United Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/dominaria-united-draft-booster-pack",
-   "cents": 499,
-   "currency": "USD",
-   "store": "Collectors Emporium NY",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
-   "refCents": 923,
-   "refLabel": "median store price",
-   "savingPct": 46
   },
   {
    "kind": "deal",
@@ -268,15 +268,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Secret Lair Drop: Secret Lair x Masters of the Universe: Allies and Enemies of Eternia - Non-Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-masters-of-the-universe-allies-and-enemies-of-eternia-non-f",
-   "cents": 3999,
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 2375,
    "currency": "USD",
-   "store": "Tier 1 Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/715717_in_1000x1000.jpg",
-   "refCents": 6997,
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 3999,
    "refLabel": "median store price",
-   "savingPct": 43
+   "savingPct": 41
   },
   {
    "kind": "deal",
@@ -436,15 +436,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "War of the Spark Draft Booster Pack",
-   "url": "https://mtgcompare.app/ca/p/war-of-the-spark-draft-booster-pack",
-   "cents": 599,
+   "title": "Fallout: Out of the Vault - Science! Commander Deck",
+   "url": "https://mtgcompare.app/ca/p/fallout-out-of-the-vault-science-commander-deck",
+   "cents": 4999,
    "currency": "CAD",
-   "store": "Infinity Cards & Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/185677_in_1000x1000.jpg",
-   "refCents": 999,
+   "store": "Dungeon Comics & Cards",
+   "image": "https://cdn.shopify.com/s/files/1/0549/9876/1695/files/pad-8150299115743.png?v=1791676515",
+   "refCents": 8497,
    "refLabel": "median store price",
-   "savingPct": 40
+   "savingPct": 41
   },
   {
    "kind": "deal",
