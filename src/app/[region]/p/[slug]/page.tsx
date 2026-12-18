@@ -80,7 +80,7 @@ import { RRP_NOTE, usMsrpCents } from "@/lib/rrp";
 import { RIFT_REL, riftHistoryHref } from "@/lib/riftcompare";
 import { offerStock } from "@/lib/sealed-offers";
 import { TYPE_BY_LABEL } from "@/lib/sealed-title";
-import { jsonLd, pageMeta, productJsonLd, regionAlternates, withMtg } from "@/lib/seo";
+import { faqJsonLd, jsonLd, pageMeta, productJsonLd, regionAlternates, withMtg } from "@/lib/seo";
 import { fitDescription, seoCopy, shortName } from "@/lib/seo-titles";
 import { SET_BY_CODE } from "@/lib/sets";
 import { shippingCell } from "@/lib/shipping";
@@ -1076,6 +1076,8 @@ export default async function ProductPage({ params }: { params: { region: string
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
       <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" />
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
+      {/* GEO (Bill, 18 Dec 2026): the questions the page answers in its visible FAQ, as FAQPage, so answer engines can quote them. */}
+      {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(faq)) }} />}
     </div>
   );
 }
