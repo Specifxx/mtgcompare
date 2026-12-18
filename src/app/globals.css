@@ -2340,3 +2340,6 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
   }
 }
 /* winter-wt1:end */
+
+/* Boxes and cases programme (lib/bx-boot.ts): the 20% holdout never sees a bx-only block. */
+html:not([data-bx="on"]) .bx-only { display: none !important; }

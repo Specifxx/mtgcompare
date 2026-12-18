@@ -1,6 +1,6 @@
 import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { LayoutInlineAds } from "@/components/InlineAds";
-import { listedSetCodes, railTcgplayerTiles, tcgplayerTiles, type TcgplayerTile } from "@/lib/data";
+import { boxFirstTiles, listedSetCodes, railTcgplayerTiles, tcgplayerTiles, type TcgplayerTile } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HolidayStrip } from "@/components/HolidayStrip";
@@ -23,11 +23,14 @@ export default async function RegionLayout({ children, params }: { children: Rea
   // The pre-footer TCGplayer strip's products: read at request time (pages are force-dynamic), never at build; a failure shows none.
   // The sets with a product here, so the menus and footer never link a set page that would 404 (lib/release.ts menuSets); a
   // failed read links every set, as before.
-  const [tcg, rail, listed] = await Promise.all([
+  const [tcg, pool, listed] = await Promise.all([
     tcgplayerTiles().catch((): TcgplayerTile[] => []),
-    railTcgplayerTiles().catch((): TcgplayerTile[] => []),
+    railTcgplayerTiles(30).catch((): TcgplayerTile[] => []),
     listedSetCodes(r.market).catch(() => null),
   ]);
+  // The rails and phone strips: boxes and cases first (lib/sealed-rank.ts, owner 2026-12-18), 20 so a set page can pin its own.
+  // The takeover keeps its own feed: the most popular ten, as before.
+  const rail = boxFirstTiles(pool, 20);
   return (
     <>
       <Header region={r.region} listed={listed} />
@@ -52,7 +55,7 @@ export default async function RegionLayout({ children, params }: { children: Rea
         {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
         <SponsorAds site="mtg" />
         {/* The takeover pop-up's TCGplayer tiles (version 4, owner 2026-12-15): the rails' most popular first, then the strip's. */}
-        <TakeoverTcgFeed tiles={[...rail, ...tcg]} />
+        <TakeoverTcgFeed tiles={[...pool.slice(0, 10), ...tcg]} />
         </RailTilesProvider>
       </main>
       <Footer region={r.region} listed={listed} />

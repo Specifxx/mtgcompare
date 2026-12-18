@@ -26,6 +26,8 @@ import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { AiReferralTracker } from "@/components/AiReferralTracker";
 import { XpRoot, XpSeen } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
+import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
+import { BxTracker } from "@/components/BxTracker";
 import { EbayPopArm } from "@/components/EbayPopArm";
 import { EbayTakeover } from "@/components/EbayTakeover";
 import { NavBoost } from "@/components/NavBoost";
@@ -71,6 +73,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: REGION_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
+        {/* Boxes and cases programme holdout (lib/bx-boot.ts): 80% on, 20% hold, from 22 Dec; `bx-only` blocks hide for the hold. */}
+        <script dangerouslySetInnerHTML={{ __html: BX_BOOT_SCRIPT }} />
         {/* Product photos: 96% are on Shopify's CDN, most of the rest on TCGplayer's.
             Warming those two connections is the cheapest LCP win there is. */}
         <link rel="preconnect" href="https://cdn.shopify.com" />
@@ -111,6 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PaidVisitTagger />
         <ShareArrival />
         <ReturnBeacon />
+        <BxTracker />
         <AiReferralTracker />
         <XpRoot />
         <XpSeen id="wt1" deep />

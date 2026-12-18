@@ -4358,3 +4358,19 @@ Play and Collector Booster Boxes and their cases, the newest set first, inside a
 Collector box, eight at most. Most popular moves to the second tab. Every visitor gets it; it is read as a before/after (buy and
 paid clicks per home visitor, 7 days after the release against the 7 before) on 25 Dec. The Dex/MTG tests running to 31 Dec sit on
 product pages, not the home, so they are not disturbed.
+
+## 2026-12-18: Boxes and cases everywhere (ranking, 80/20 holdout, tier tracking, rails, search)
+
+Owner, 18 Dec: "boxes and cases everywhere", planned by Fable, built in one pass; Rift Compare holds the reader and the shared files
+(TCGEmpire DECISIONS.md, same day; DexCompare's entry has the same shape).
+
+- `lib/sealed-rank.ts`, `lib/bx-boot.ts`, `lib/bx.ts`, `lib/ad-seen.ts` are byte copies of Rift's.
+- The programme holdout (`bx-arm`: 80% on, 20% hold, 22 Dec-16 Jan, then 5%) boots in `<head>`; `bx-only` blocks hide for the hold.
+  `bx`, `ad_seen` and `buy_tier` {k: case|box|bundle|other, placement} join lib/track.ts's allowlist. The tier comes from a
+  `data-tier` wrapper or the product page's own slug.
+- Side rails and the phone strips: the popular SET first, then case, box, bundle (`boxFirstTiles`), replacing strict popularity
+  (2026-12-08) there; on a set page that set's case and box come first. The takeover's TCGplayer feed keeps the most popular ten, as
+  before (another thread owns it).
+- Search: a query about one set leads with that set's case and box from the whole index, TCGplayer-open only, at most two
+  (`lib/search-box-first.ts`), "on" arm from 22 Dec.
+- No guide box here yet: MTG's guides name product types, not sets. cm1 (2-15 Jan) and the 2 Jan gated items come later.

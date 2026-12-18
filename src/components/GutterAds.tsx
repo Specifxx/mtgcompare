@@ -10,6 +10,8 @@
 //     Routes without the banners get none.
 // ON since 2026-12-06 (owner). The eBay column of the first rail design is gone: both sides carry TCGplayer tiles.
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { pinContext } from "@/lib/sealed-rank";
 import { REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import { tcgAdConverted, tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
@@ -67,8 +69,12 @@ function useWide(): boolean {
 
 function GutterAdsOn({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) {
   const wide = useWide();
+  const pathname = usePathname();
   if (!wide) return null;
-  const items: Item[] = tiles.slice(0, GUTTER_TILES).map((t) => ({
+  // Boxes and cases (owner, 2026-12-18; lib/sealed-rank.ts): on a set's page that set's case, then box, take the first tiles.
+  const set = /\/sets\/([^/?#]+)/.exec(pathname ?? "")?.[1] ?? null;
+  const ordered = set ? pinContext(tiles, (t) => ({ set: t.set ?? null, type: `${t.type ?? ""} ${t.name}` }), { set }) : tiles;
+  const items: Item[] = ordered.slice(0, GUTTER_TILES).map((t) => ({
     key: `t${t.slug}`,
     href: tcgplayerAffiliateUrl(t.url, region, TCG),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,
