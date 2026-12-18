@@ -122,6 +122,12 @@ export const XP_TESTS: readonly XpTest[] = [
   //    clicks per visit, then tcg; guard: buy. SEQUENTIAL (TCGEmpire experiments.ts tt1). Remove rule: ends 1 Jan; if paid is not up or
   //    buy falls, the line goes; if paid is up with buy flat or up, it ships to every tile.
   { id: "tt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // cm1 REVENUE (boxes and cases W2, owner 2026-12-18: "yes we need boxes and cases everywhere"; pooled with DexCompare). A box's price
+  //    list (product page and quick view) carries one line under the paid rows, "Case of N: $X at TCGplayer (≈ $Y a box) · Ad", straight
+  //    to TCGplayer's listing of the same set's case (lib/case-line.ts, components/CaseLine.tsx), against none (off). The count and the
+  //    per-box figure only from the case's own title. Rows and their order never change. Exposure: a box list that could draw the line.
+  //    Goals: paid, then buy, then tcg; guard buy. SEQUENTIAL (TCGEmpire experiments.ts cm1). Starts after f1 and k1 end.
+  { id: "cm1", arms: ["off", "line"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
