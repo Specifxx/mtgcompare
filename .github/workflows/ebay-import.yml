@@ -304,4 +304,8 @@ jobs:
         timeout-minutes: 20
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://mtgcompare.app' }}
+          # Publish live, but leave the CDN purge to the four sealed runs (Vercel cost pass, 18 Dec 2026): ~13 site-wide purges a
+          # day re-rendered every crawled page each time. Running instances still load this snapshot within minutes, so any page
+          # rendered from now on carries the new eBay rows; cached pages pick them up at the next sealed purge (six hours at most).
+          LIVE_DATA_PURGE: "0"
         run: bash scripts/publish-live-data.sh
