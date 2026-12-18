@@ -5,6 +5,7 @@ import { GiveawayPanel, type Me, type PanelApi } from "./GiveawayPanel";
 import { GiveawayWatchPicks } from "./GiveawayWatchPicks";
 import { GIVEAWAY_SERVICE, giveawayState, closesLine } from "@/lib/giveaway";
 import { readStored, writeStored } from "@/lib/premium-member";
+import { rememberMyRef } from "@/lib/member-ref";
 
 // This site's adapter for the entry panel. The account is the visitor's RiftCompare account, held here as the premium-session
 // token RiftCompare signed for this site (lib/premium-member.ts); every call goes to RiftCompare's /api/sister-giveaway, which
@@ -22,7 +23,10 @@ function ref(): string | undefined {
 /** One call to RiftCompare's giveaway API for this browser's account (also read by the profile page, components/account/ProfileHub.tsx). */
 export async function giveawayCall(body: Record<string, unknown>): Promise<Me> {
   const stored = readStored();
-  if (!stored) return { state: giveawayState(), signedIn: false };
+  if (!stored) {
+    rememberMyRef(null, false);
+    return { state: giveawayState(), signedIn: false };
+  }
   try {
     const r = await fetch(`${GIVEAWAY_SERVICE}/api/sister-giveaway`, {
       method: "POST",
@@ -42,6 +46,8 @@ export async function giveawayCall(body: Record<string, unknown>): Promise<Me> {
         state: j.state ?? giveawayState(),
         error: j.error ?? "Couldn't reach the giveaway. Try again.",
       };
+    // The member's own code, for the Share button's links (lib/member-ref.ts).
+    rememberMyRef(j.inviteUrl, true);
     return j;
   } catch {
     return {
