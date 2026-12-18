@@ -23,7 +23,7 @@
 // winner to everyone, otherwise the control stays (ops/ab-daily/RULES.md). Nothing about the visitor is sent.
 import { track as send } from "./track";
 
-export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep";
+export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep" | "switch";
 export interface XpTest {
   id: string;
   /** arms[0] is the control. Two arms (a coin), or three (A/B/C since k1: the control and two variants, a fair three-way draw). */
@@ -122,6 +122,15 @@ export const XP_TESTS: readonly XpTest[] = [
   //    clicks per visit, then tcg; guard: buy. SEQUENTIAL (TCGEmpire experiments.ts tt1). Remove rule: ends 1 Jan; if paid is not up or
   //    buy falls, the line goes; if paid is up with buy flat or up, it ships to every tile.
   { id: "tt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // th1 GROWTH, the default theme (owner, 2026-12-18: "the default theme for … our compare sites except for TCG prices should be dark
+  //    theme. Actually, we should do some A/B testing on the theme … see which themes are better for users"). The site has opened dark
+  //    since 24 Oct; arm "light" opens it light instead, ONLY for a browser that had no saved theme of its own when it first met the
+  //    test (lib/theme.ts THEME_BOOT_SCRIPT reads data-xp-th1 and marks such a browser `xp-th1-in`). A saved choice always wins, before
+  //    and during the test; a visitor who flips the toggle keeps their pick and is still counted in the arm they were drawn (`switch`,
+  //    once a browser, says they disliked the default). Same test on DexCompare (dark control) and, reversed, on TCG Prices (light
+  //    control): read pooled as dark vs light. Exposure: every page for an `in` browser (layout.tsx, deep). Goals: buy clicks per visit
+  //    (decides), then deep, back, switch; guard: paid. Nothing but the palette changes: prices, buttons, rows, ads, Premium. SEQUENTIAL.
+  { id: "th1", arms: ["dark", "light"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
   // cm1 REVENUE (boxes and cases W2, owner 2026-12-18: "yes we need boxes and cases everywhere"; pooled with DexCompare). A box's price
   //    list (product page and quick view) carries one line under the paid rows, "Case of N: $X at TCGplayer (≈ $Y a box) · Ad", straight
   //    to TCGplayer's listing of the same set's case (lib/case-line.ts, components/CaseLine.tsx), against none (off). The count and the
@@ -223,6 +232,24 @@ export function xpSeen(id: string, now: number = Date.now(), deep = false): void
     }
   } catch {
     /* no storage: no `first`, no `back` */
+  }
+}
+
+/** One stage for one test (not every test the visit saw): th1's `switch`, sent once a browser (localStorage), not once a visit. */
+export function xpOnce(id: string, stage: XpStage, now: number = Date.now()): void {
+  const arm = xpArm(id, now);
+  if (!arm) return;
+  try {
+    const key = `xp-${id}-${stage}`;
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, "1");
+  } catch {
+    return;
+  }
+  try {
+    send("xp", { k: `${id}:${arm}:${stage}` });
+  } catch {
+    /* analytics never gets in the way */
   }
 }
 

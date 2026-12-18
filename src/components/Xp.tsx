@@ -19,11 +19,21 @@ export function XpShow({ id, arm, inline = false, children }: { id: string; arm:
   );
 }
 
-export function XpSeen({ id, deep = false }: { id: string; deep?: boolean }) {
+export function XpSeen({ id, deep = false, gate }: { id: string; deep?: boolean; gate?: string }) {
   const path = usePathname();
   // With `deep` (a site-wide test in the root layout) it runs on every page of the visit, so the second page counts `deep`.
   const page = deep ? path : "";
-  useEffect(() => xpSeen(id, Date.now(), deep), [id, deep, page]);
+  useEffect(() => {
+    // `gate`: a localStorage key that must read "1" (th1: only browsers that met the test with no saved theme are exposed).
+    if (gate) {
+      try {
+        if (window.localStorage.getItem(gate) !== "1") return;
+      } catch {
+        return;
+      }
+    }
+    xpSeen(id, Date.now(), deep);
+  }, [id, deep, page, gate]);
   return null;
 }
 
