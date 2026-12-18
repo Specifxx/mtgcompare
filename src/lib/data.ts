@@ -2,6 +2,7 @@
 // store and selects only the columns a page renders (src/lib/db.ts, rules 1–2).
 // Pages that call these are ISR-cached and re-rendered once per import.
 import { prisma } from "./db";
+import { orderSealed } from "./sealed-rank";
 import { SET_BY_CODE, SETS } from "./sets";
 import { typeRank } from "./sealed-title";
 import { rankOffers } from "./sealed-offers";
@@ -586,6 +587,10 @@ export interface TcgplayerTile {
   url: string;
   /** US$ → each currency (the import's day rates, lib/tcg-market.ts) so the tile can show the visitor's currency (lib/ad-price.ts). */
   fx?: Record<string, number>;
+  /** Rails only (boxes and cases, lib/sealed-rank.ts): the product's set (its page slug), type and views + buy clicks × CLICK_WEIGHT. */
+  set?: string;
+  type?: string;
+  pop?: number;
 }
 
 /** The day's US$ rates for the ad tiles; undefined when the file is missing (the tile then shows US$). */
@@ -643,7 +648,7 @@ export async function railTcgplayerTiles(take = 10): Promise<TcgplayerTile[]> {
   const rows = await prisma.offer.findMany({
     where: { store: TCGPLAYER.key, inStock: true, product: { imageUrl: { not: null }, setCode: { in: SETS.slice(0, 20).map((s) => s.code) } } },
     take: 800,
-    select: { url: true, priceCents: true, product: { select: { slug: true, name: true, imageUrl: true, setCode: true } } },
+    select: { url: true, priceCents: true, product: { select: { slug: true, name: true, imageUrl: true, setCode: true, productType: true } } },
   });
   const one = new Map<string, (typeof rows)[number]>();
   for (const r of rows) {
@@ -662,9 +667,27 @@ export async function railTcgplayerTiles(take = 10): Promise<TcgplayerTile[]> {
   return rankItems([...one.values()], facts, HOME_DEMAND, { explore: false })
     .map((r) => ({ r, p: pop(r) }))
     .sort((a, b) => b.p - a.p)
-    .map(({ r }) => r)
     .slice(0, take)
-    .map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, fx }));
+    .map(({ r, p }) => ({
+      slug: r.product.slug,
+      name: r.product.name,
+      imageUrl: r.product.imageUrl!,
+      priceCents: r.priceCents,
+      url: r.url,
+      fx,
+      ...(r.product.setCode ? { set: SET_BY_CODE.get(r.product.setCode)?.slug ?? r.product.setCode } : {}),
+      ...(r.product.productType ? { type: r.product.productType } : {}),
+      pop: p,
+    }));
+}
+
+/**
+ * Boxes and cases everywhere (owner, 2026-12-18; lib/sealed-rank.ts): the rails' tiles in the shared order: the popular SET first,
+ * then its case, box, bundle; anything else only to fill. Every tile is a live TCGplayer row. Replaces strict popularity
+ * (2026-12-08) for the rails and the phone strips only; the takeover's TCGplayer feed keeps its own order.
+ */
+export function boxFirstTiles(tiles: readonly TcgplayerTile[], take = 10): TcgplayerTile[] {
+  return orderSealed(tiles, (t) => ({ set: t.set ?? null, type: `${t.type ?? ""} ${t.name}`, pop: t.pop ?? 0, live: true }), { limit: take, min: take });
 }
 
 /** A set's TCGplayer tiles, topped up with the newest sets' so a small set still gets a full strip (no product twice). */
