@@ -4397,3 +4397,13 @@ Owner, 2026-12-18: "boxes and cases everywhere". The alert feed (`/alert-feed.js
 `c`: the id of its same-set case, itself an item of the feed (lib/case-link.ts pairing). RiftCompare's shared alert email then adds one
 line under a fired box alert: the case's own lowest in-stock store price in that region and a link to its page (utm `email-case`).
 No count or per-box figure is claimed; no extra email is sent.
+
+## 2026-12-18: cm1, the case line under a box's paid rows (A/B, 2-15 Jan 2027)
+
+Owner, 2026-12-18: "boxes and cases everywhere" (plan W2; pooled with DexCompare, reader TCGEmpire experiments.ts `cm1`). A box's price
+list on the product page and in the quick view carries one line under the paid rows for the "line" arm: "Case of N: $X at TCGplayer
+(≈ $Y a box) · Ad", straight to TCGplayer's own listing of the same set's case (`lib/case-line.ts`, `components/CaseLine.tsx`,
+placement `case-line`). The case is `caseFor`'s; its price is TCGplayer's US price shown as `tcgAdPrice` (≈ local currency outside
+the US); N and the per-box figure only when the case's own title states the count, so most cases show their name instead.
+Exposure: a box list that could draw the line, both arms. Rows and their order never change; pre-order lists get no line. It starts
+the day after f1 and k1 end. Ship rule: paid up with buy flat or up; remove if paid is not up or buy falls.

@@ -40,3 +40,18 @@ test("alert feed: a box points at its same-set case (RiftCompare's alert email a
   assert.ok(linked.length > 0);
   for (const it of linked) assert.match(f.items[it.c!].n, /case/i);
 });
+
+test("cm1: the case line test is registered for 2-15 Jan and drawn under the paid rows for the line arm only", async () => {
+  const { XP_TESTS } = await import("../src/lib/xp");
+  const t = XP_TESTS.find((x) => x.id === "cm1");
+  assert.deepEqual(t?.arms, ["off", "line"]);
+  assert.equal(t?.start, "2027-01-02T00:00:00Z");
+  const line = readFileSync(new URL("../src/components/CaseLine.tsx", import.meta.url), "utf8");
+  assert.match(line, /<XpShow id="cm1" arm="line">/);
+  assert.match(line, /xpSeen\("cm1"\)/);
+  assert.match(line, /placement="case-line"/);
+  const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
+  assert.match(strip, /\{caseLine && !preorder && <CaseLine data=\{caseLine\} \/>\}/);
+  const lib = readFileSync(new URL("../src/lib/case-line.ts", import.meta.url), "utf8");
+  assert.match(lib, /perBox: maths\?\.count && maths\.perBoxCents/);
+});

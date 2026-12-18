@@ -71,6 +71,7 @@ import { setCountsGrouped } from "@/lib/hub-data";
 import { TYPE_ABOUT } from "@/lib/type-about";
 import { inStockAlternatives, relatedWithFormats, setNeighbours, titleSiblings, typeNeighbours } from "@/lib/product-data";
 import { caseFor } from "@/lib/case-link";
+import { caseLineFor } from "@/lib/case-line";
 import { detailIndexed, productNoindex } from "@/lib/index-tiers";
 import { productFaq } from "@/lib/product-faq";
 import { isPreorderSet } from "@/lib/release";
@@ -297,6 +298,8 @@ export default async function ProductPage({ params }: { params: { region: string
   // "Buying several? The case" (lib/case-link.ts, 2026-12-17): the same set's case page, when this is a play or collector box or a
   // bundle and the case is buyable here. A case order through its paid rows earns what 6 box orders do; no new read.
   const sameSetCase = caseFor(p, related);
+  // cm1 (lib/case-line.ts, 2-15 Jan 2027): the same case at TCGplayer, a line under the paid rows for the test's "line" arm.
+  const caseLine = pre ? null : await caseLineFor(p, related, r.region);
   const caseLink = sameSetCase && (
     <Link href={`/${r.region}/p/${sameSetCase.slug}`} prefetch={false} data-case-link=""
       className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-open focus-visible:outline-offset-4">
@@ -849,6 +852,7 @@ export default async function ProductPage({ params }: { params: { region: string
             ebay={{ slug: p.slug, query: ebayQ, floor: ebayFloor, packs: rowPacks(type?.key, packs) }}
             pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region), noAmazon: !amazonCarries(type?.key, !!amazonLiveFor(p.slug, r.region)) }}
             notes={notes}
+            caseLine={caseLine}
           />
         ) : (
           <div className="card px-6 py-8 text-muted">
