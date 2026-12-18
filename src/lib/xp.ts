@@ -113,6 +113,15 @@ export const XP_TESTS: readonly XpTest[] = [
   //    Nothing is re-ranked or renamed. Exposure: a list with 2+ store rows was drawn. Goal: paid clicks per visit (the money); guard:
   //    buy. Own event `f1` {k: "open"} counts the fold opened. SEQUENTIAL.
   { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // tt1 REVENUE (owner, 2026-12-18: "how do we boost our tcgplayer revenue … do some A/B tests starting immediately"; the same test runs
+  //    on DexCompare and is read pooled). Product tiles (sets, types, deals, browse, rails) are the most-viewed surface after product
+  //    pages, and a tile's only exit is the quick view, where the unpaid store rows take most clicks. Arm "on": a US tile whose product
+  //    TCGplayer has in stock carries one small line under its "View deals" button, "or TCGplayer $… ↗ · Ad", straight to TCGplayer's
+  //    own listing (components/TileTcg.tsx, lib/tile-tcg.ts). The tile's price, badge, order and button never change; TCGplayer is never
+  //    called the cheapest. Arm "off": today's tile (the holdout). Exposure: a US tile with TCGplayer in stock was drawn. Goal: paid
+  //    clicks per visit, then tcg; guard: buy. SEQUENTIAL (TCGEmpire experiments.ts tt1). Remove rule: ends 1 Jan; if paid is not up or
+  //    buy falls, the line goes; if paid is up with buy flat or up, it ships to every tile.
+  { id: "tt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

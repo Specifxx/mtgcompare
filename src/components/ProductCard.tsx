@@ -1,4 +1,6 @@
 import Link from "@/components/Link";
+import { TileTcg } from "./TileTcg";
+import { XpSeen, XpShow } from "./Xp";
 import type { ProductCardData } from "@/lib/data";
 import { cardOpen } from "@/lib/compact";
 import { medianSaving, money, pctOf } from "@/lib/format";
@@ -139,6 +141,15 @@ export function ProductCard({ p, region, priority = false }: { p: ProductCardDat
           </div>
         </div>
       </Link>
+      {/* The test kit's tt1 (lib/xp.ts): one paid line under the tile, US tiles TCGplayer has in stock, the "on" arm only. */}
+      {region === "us" && open && p.marketplaceOpen && (
+        <>
+          <XpSeen id="tt1" />
+          <XpShow id="tt1" arm="on">
+            <TileTcg slug={p.slug} region={region} />
+          </XpShow>
+        </>
+      )}
     </div>
   );
 }

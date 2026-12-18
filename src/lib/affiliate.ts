@@ -124,6 +124,7 @@ export const PLACEMENTS = [
   "tcgplayer-xmas-giftcard", // the gift guide's "Too late to post?" TCGplayer gift card link, US and CA, 1-24 Dec (content/guides/xmas-order-by.tsx, owner 2026-12-14)
   "tcgplayer-gift-popup", // the Christmas gift ideas in the TCGplayer card (components/TcgSalePopup.tsx, owner 2026-12-01)
   "product-tcg-also", // the test kit's r1 (lib/xp.ts, 5-19 Dec 2026): "Also on TCGplayer" under the best-price card
+  "tile-tcg", // the test kit's tt1 (lib/xp.ts, 18 Dec 2026 - 1 Jan 2027): "or TCGplayer US$…" under a product tile's View deals button
   "quiet-nav", // the test kit's q1 (lib/xp.ts, 15-29 Dec 2026): the product page's jump links end with a quiet "On TCGplayer ↗" chip (Ad)
   "quiet-facts", // q1: Quick facts' last line, "Also listed on TCGplayer and eBay" (plain text links, Ad)
   "quiet-about", // q1: the About text's last sentence, "You can also check it on TCGplayer or browse eBay listings" (Ad)

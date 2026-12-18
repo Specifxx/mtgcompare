@@ -511,7 +511,7 @@ export function GuideCard({ r, guide, headingLevel = 2, thumbnail = true }: { r:
         <div aria-hidden className="hidden aspect-[1200/630] w-full items-center justify-center gap-2 border-b border-line bg-raised p-3 sm:flex">
           {photos.map((src) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt="" loading="lazy" decoding="async" className="h-full min-w-0 flex-1 object-contain" />
+            <img key={src} src={src} alt={`${guideTitleIn(guide, r)}: product photo`} loading="lazy" decoding="async" className="h-full min-w-0 flex-1 object-contain" />
           ))}
         </div>
       ) : (
