@@ -134,7 +134,9 @@ const nextConfig = {
       ...CDN_PAGES.map((source) => ({ source, headers: [{ key: "Vercel-CDN-Cache-Control", value: CDN_CACHE }] })),
       // Every response the CDN holds (pages and the CDN-cached API answers) carries the cache tag the import purges when new prices
       // are live without a release (src/lib/public-data/live.ts, owner 2026-12-03). The CDN reads the tag and strips it.
-      { source: "/:path((?!_next/).*)", headers: [{ key: "Vercel-Cache-Tag", value: "prices" }] },
+      // Not the share images (/og/...): a PNG costs 1.4-2 s of CPU and ~400 KB to draw, and each import purge redrew every one a
+      // crawler or chat app asked for again (Vercel cost pass, 18 Dec 2026). They keep their own CDN life (a day to a week).
+      { source: "/:path((?!_next/|og/).*)", headers: [{ key: "Vercel-Cache-Tag", value: "prices" }] },
       // /giveaway rolls to the next round and shows the winner by itself (owner, 2026-12-03): force-dynamic, held six hours by the CDN.
       { source: "/giveaway", headers: [{ key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=21600, stale-while-revalidate=86400" }] },
     ];
