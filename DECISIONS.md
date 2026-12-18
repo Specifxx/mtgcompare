@@ -4358,3 +4358,11 @@ Play and Collector Booster Boxes and their cases, the newest set first, inside a
 Collector box, eight at most. Most popular moves to the second tab. Every visitor gets it; it is read as a before/after (buy and
 paid clicks per home visitor, 7 days after the release against the 7 before) on 25 Dec. The Dex/MTG tests running to 31 Dec sit on
 product pages, not the home, so they are not disturbed.
+
+
+## 2026-12-18: Address-bar search (OpenSearch)
+
+Bill asked how to get people to check us instead of Google. `/opensearch.xml` (lib/opensearch.ts, one static file) and a
+`<link rel="search">` in the root layout let Chrome, Edge and Firefox add the site as a search engine (type the address,
+press Tab, search). The template is the page the site's own search box opens, tagged `utm_source=browser-search` so these
+searches are counted (Vercel query params). No suggestions endpoint: it would be a function per keystroke.
