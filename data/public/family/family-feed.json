@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-18T00:13:41.887Z",
+ "generatedAt": "2026-12-18T09:13:54.724Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -240,20 +240,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Lorwyn Eclipsed 60-Card Theme Deck",
-   "url": "https://mtgcompare.app/us/p/lorwyn-eclipsed-60-card-theme-deck",
-   "cents": 1299,
-   "currency": "USD",
-   "store": "Blue Mist",
-   "image": "https://cdn.shopify.com/s/files/1/0605/1722/0547/files/lorwynthemedecks.png?v=1766980862",
-   "refCents": 2399,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
    "cents": 6499,
@@ -263,6 +249,20 @@
    "refCents": 11995,
    "refLabel": "median store price",
    "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2999,
+   "currency": "USD",
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5499,
+   "refLabel": "median store price",
+   "savingPct": 45
   },
   {
    "kind": "deal",
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13350,
+   "cents": 13300,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 36
+   "savingPct": 37
   },
   {
    "kind": "deal",
