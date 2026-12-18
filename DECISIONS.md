@@ -4424,3 +4424,12 @@ product the visitor viewed is often not among them.
 The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
 visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
 shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
+
+## 2026-12-18 — tg1: the TCGplayer row glows (A/B)
+
+Owner, 18 Dec: "TCG player is our biggest lever … the price rows should be more focused on TCG player. Maybe TCG player can have a bit
+of a glow." 1-17 Dec here: TCGplayer A$425 tagged from 841 clicks (A$0.51 a click) against eBay A$141 from 487 (A$0.29); the takeover
+has been TCGplayer since 15 Dec (12-18 Dec tags: TCGplayer takeover A$49.45 from 5 orders, eBay takeover A$0). tg1 "glow" gives
+li[data-row="tcgplayer"] a soft blue wash, a blue left edge and a ring on its button (CSS only, nothing moves, the Ad tag stays). The
+calm-palette rule gives way for this row only, by the owner's ask. Goal TCGplayer clicks per visit, guard paid; 19 Dec to 2 Jan,
+sequential, pooled with Dex and TCG Prices. eBay's untagged phone-app sales are why it is a guarded test, not a switch.

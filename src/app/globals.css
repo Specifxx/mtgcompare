@@ -204,6 +204,16 @@ body {
   .or-hl {
     @apply bg-raised shadow-[inset_3px_0_0_rgb(var(--open))];
   }
+  /* tg1 (lib/xp.ts, 19 Dec 2026 to 2 Jan 2027; owner 18 Dec: "maybe TCG player can have a bit of a glow"): in the "glow" arm the
+     TCGplayer row gets a soft blue wash, a blue left edge and a ring on its button. Colour and shadow only (no layout shift); the
+     calm-palette rule gives way here, for the TCGplayer row only, by the owner's own ask. */
+  html[data-xp-tg1="glow"] li[data-row="tcgplayer"] {
+    background-color: rgba(37, 99, 235, 0.08);
+    box-shadow: inset 3px 0 0 rgb(37, 99, 235);
+  }
+  html[data-xp-tg1="glow"] li[data-row="tcgplayer"] .or-btn {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 0 14px rgba(37, 99, 235, 0.4);
+  }
   /* f1 (lib/xp.ts, 18 Dec 2026 to 1 Jan 2027): in the "fold" arm a price list shows the paid rows and the cheapest store, and the
      other stores wait behind "Compare N more stores" (OfferRowsWithEbay). The boot script marks <html data-xp-f1>, so the arm is
      drawn before the first paint and the server HTML stays one page for everyone. Without the mark (control, no script): as today. */

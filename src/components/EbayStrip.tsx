@@ -840,6 +840,11 @@ export function OfferRowsWithEbay({
   useEffect(() => {
     if (foldable) xpSeen("f1");
   }, [foldable, slug]);
+  // tg1 (lib/xp.ts): a list with a TCGplayer row was drawn (the glow itself is CSS on li[data-row="tcgplayer"]).
+  const hasTcg = tcg != null;
+  useEffect(() => {
+    if (hasTcg) xpSeen("tg1");
+  }, [hasTcg, slug]);
   const restOpen = f1Open || undefined;
   const more = foldable && !f1Open && (
     <div className="f1-more px-4 py-1.5 sm:px-5">
