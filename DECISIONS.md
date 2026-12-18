@@ -4349,3 +4349,12 @@ checkout would refuse never gets a checkout button: their plan reads "Your curre
 (an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
 whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
 cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
+
+## 2026-12-18: The home's first tab is booster boxes and cases
+
+Owner, 18 Dec: "Lets just change it to boxes for now and see how it performs in 7 days" (for every card site, no 50/50), and "cases
+are important". The home's in-stock shelf opens on a new first tab, "Boxes and cases" (`boxesAndCases` in `lib/data.ts`): in-stock
+Play and Collector Booster Boxes and their cases, the newest set first, inside a set its Play case, Play box, Collector case, then
+Collector box, eight at most. Most popular moves to the second tab. Every visitor gets it; it is read as a before/after (buy and
+paid clicks per home visitor, 7 days after the release against the 7 before) on 25 Dec. The Dex/MTG tests running to 31 Dec sit on
+product pages, not the home, so they are not disturbed.

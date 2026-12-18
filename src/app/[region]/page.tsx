@@ -77,7 +77,7 @@ export async function generateMetadata({ params }: { params: { region: string } 
  */
 export default async function RegionHome({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
-  const [{ boxes, etbs, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles] = await Promise.all([
+  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles] = await Promise.all([
     homeRails(r.market),
     getOverview(r.market),
     dealsInMarket(r.market, { take: 24 }),
@@ -124,6 +124,25 @@ export default async function RegionHome({ params }: { params: { region: string 
   ];
   // The one shelf (components/Tabs.tsx): every list is server-rendered and stays in the HTML; a tab only chooses which is shown.
   const shelf: Tab[] = [
+    // Boxes and cases first, for every visitor (owner, 2026-12-18: "Lets just change it to boxes for now and see how it performs in
+    // 7 days"; "cases are important"; lib/data.ts boxesAndCases). Most popular is the next tab.
+    ...(boxesAndCases.length
+      ? [
+          {
+            label: "Boxes and cases",
+            panel: (
+              <Shelf
+                r={r}
+                heading={`Booster boxes and cases in stock in ${r.inName}, newest sets first`}
+                note="Each set's case and box side by side, at its cheapest in-stock store."
+                products={boxesAndCases}
+                href={`/${r.region}/type/play-booster-box-cases`}
+                all="All booster box cases"
+              />
+            ),
+          },
+        ]
+      : []),
     ...(popular.length
       ? [
           {

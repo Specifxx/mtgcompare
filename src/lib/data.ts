@@ -166,9 +166,12 @@ export async function homeRails(market: Market, today = new Date().toISOString()
       // Most likely to earn first (owner, 2026-11-18; lib/home-rank.ts): demand × value, newest first among equals.
       { today },
     ).slice(0, 8);
-  const [boxes, etbs, playPacks, collectorPacks, setPacks, draftPacks, decks, secretLairs, preorders, latest] = await Promise.all([
+  const [boxes, etbs, playCases, collectorCases, playPacks, collectorPacks, setPacks, draftPacks, decks, secretLairs, preorders, latest] = await Promise.all([
     inStockOfType("Play Booster Box"),
     inStockOfType("Collector Booster Box"),
+    // Cases (owner, 2026-12-18: "cases are important"): only for the "Boxes and cases" tab below.
+    inStockOfType("Play Booster Box Case"),
+    inStockOfType("Collector Booster Box Case"),
     inStockOfType("Play Booster Pack"),
     inStockOfType("Collector Booster Pack"),
     inStockOfType("Set Booster Pack"),
@@ -192,7 +195,22 @@ export async function homeRails(market: Market, today = new Date().toISOString()
   const packs: ProductCardData[] = [];
   const lists = [playPacks, collectorPacks, setPacks, draftPacks];
   for (let i = 0; packs.length < 8 && lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length && packs.length < 8) packs.push(l[i]);
-  return { boxes, etbs, packs, decks, secretLairs, preorders: rankCards(sortCards(preorders.map(toCard)), { preorder: true, today }).slice(0, 8), latestSets: bySet };
+  return { boxes, etbs, boxesAndCases: boxesAndCases([...playCases, ...boxes, ...collectorCases, ...etbs]), packs, decks, secretLairs, preorders: rankCards(sortCards(preorders.map(toCard)), { preorder: true, today }).slice(0, 8), latestSets: bySet };
+}
+
+// The home's first tab (owner, 2026-12-18: "Lets just change it to boxes for now and see how it performs in 7 days"; "cases are
+// important"): in-stock booster boxes and cases, the newest set first; inside a set its Play Booster Box Case, Play Booster Box,
+// Collector Booster Box Case, then Collector Booster Box. Eight at most. Pure.
+const BOX_CASE_ORDER = ["Play Booster Box Case", "Play Booster Box", "Collector Booster Box Case", "Collector Booster Box"];
+export function boxesAndCases(items: readonly ProductCardData[], limit = 8): ProductCardData[] {
+  const rank = (p: ProductCardData) => {
+    const i = BOX_CASE_ORDER.indexOf(p.productType ?? "");
+    return i < 0 ? BOX_CASE_ORDER.length : i;
+  };
+  return items
+    .filter((p, i, all) => all.findIndex((q) => q.slug === p.slug) === i)
+    .sort((a, b) => (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "") || (a.setCode ?? "").localeCompare(b.setCode ?? "") || rank(a) - rank(b))
+    .slice(0, limit);
 }
 
 export interface RegionOverview {
