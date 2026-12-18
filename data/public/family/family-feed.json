@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-18T09:13:54.724Z",
+ "generatedAt": "2026-12-18T15:42:01.996Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -240,20 +240,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11995,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
    "cents": 2999,
@@ -268,15 +254,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
-   "cents": 2375,
+   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
+   "cents": 6499,
    "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
-   "refCents": 3999,
+   "store": "Level Up Games MD",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
+   "refCents": 11800,
    "refLabel": "median store price",
-   "savingPct": 41
+   "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four (Collector's Edition)",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-the-fantastic-four-collectors-edition",
+   "cents": 7199,
+   "currency": "USD",
+   "store": "Wulf Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675629_in_1000x1000.jpg",
+   "refCents": 13000,
+   "refLabel": "median store price",
+   "savingPct": 45
   },
   {
    "kind": "deal",
@@ -394,20 +394,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Secrets of Strixhaven 60-Card Theme Deck - Lifegain",
-   "url": "https://mtgcompare.app/ca/p/secrets-of-strixhaven-60-card-theme-deck-lifegain",
-   "cents": 1750,
-   "currency": "CAD",
-   "store": "Boutique FDB",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675580_in_1000x1000.jpg",
-   "refCents": 2999,
-   "refLabel": "median store price",
-   "savingPct": 42
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
    "title": "Secret Lair Seeing Visions",
    "url": "https://mtgcompare.app/ca/p/magic-the-gathering-secret-lair-seeing-visions",
    "cents": 3499,
@@ -445,6 +431,20 @@
    "refCents": 8497,
    "refLabel": "median store price",
    "savingPct": 41
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "Marvel Super Heroes - Prerelease Pack",
+   "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-prerelease-pack",
+   "cents": 2995,
+   "currency": "CAD",
+   "store": "Banana Games & Hobby",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
+   "refCents": 4995,
+   "refLabel": "median store price",
+   "savingPct": 40
   },
   {
    "kind": "deal",
