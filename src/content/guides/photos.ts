@@ -1,6 +1,8 @@
 // Guide thumbnails show the real products (owner, 2026-12-17: "thumbnails should feature actual products"): up to three TCGplayer
 // product photos per guide, hotlinked (product photos are TCGplayer's own, never copied). Ids are TCGplayer product ids of the
-// boxes, bundles and decks the guide is about. A guide with no entry keeps its drawn cover (app/og/guides/[slug]).
+// boxes, bundles and decks the guide is about. EVERY guide and post needs an entry (owner, 2026-12-18: "all the guides we output
+// have an image thumbnail of an actual product or card"): tests/guide-photos.test.ts fails one without. The first photo is also its
+// link preview (photoOg).
 const CBB = [723266, 675606, 706142]; // newest Collector Booster Boxes
 const set = (...ids: number[]) => ids;
 
@@ -46,8 +48,41 @@ export const GUIDE_PHOTOS: Record<string, number[]> = {
   "magic-sealed-market-wrap": CBB,
   "magic-sealed-gifts-under-50": set(656340, 619675, 675634),
   "how-to-avoid-resealed-magic-products": set(656312, 723266),
+  "how-many-packs-in-magic-products": set(562118, 562122, 562125),
+  "secret-lair-drops-explained": set(599975, 454314, 733602),
+  "nauctis-mtg-which-product-to-buy": set(733551, 733554, 733559),
+  "how-to-identify-rare-magic-cards": set(619696, 733553, 221322),
+  "magic-the-gathering-set-timeline": set(733551, 619674, 541235),
+  "magic-booster-box-prices-by-country": set(733551, 619674, 562118),
+};
+
+// The blog's posts (src/lib/blog) need the same: TCGplayer photos of the products each post is about.
+export const POST_PHOTOS: Record<string, number[]> = {
+  "universes-beyond-took-over-magic-sealed": set(706142, 675606, 618893),
+  "star-trek-mtg-chase-cards": set(706142, 706138, 706150),
+  "star-trek-collector-booster-contents": set(706142, 706150),
+  "reality-fracture-chase-cards": set(692983, 692980, 692985),
+  "reality-fracture-collector-booster-products": set(692983, 692985),
+  "magic-star-trek-release-date-products": set(706138, 706142, 706150),
+  "magic-star-trek-commander-decks": set(706167, 706169, 706171),
+  "magic-star-trek-mechanics-explained": set(706138, 706168),
+  "where-to-buy-magic-star-trek": set(706142, 706138, 706150),
+  "cheapest-magic-booster-boxes": set(733551, 619674, 562118),
+  "magic-booster-box-prices": set(733551, 733554, 619674),
+  "where-to-buy-magic-cards": set(733551, 562125, 693140),
+  "are-magic-cards-cheaper-abroad": set(733551, 619674, 562118),
 };
 
 export function guidePhotoUrls(slug: string): string[] {
   return (GUIDE_PHOTOS[slug] ?? []).map((id) => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`);
+}
+
+export function postPhotoUrls(slug: string): string[] {
+  return (POST_PHOTOS[slug] ?? []).map((id) => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`);
+}
+
+/** A guide's or post's link preview: its first real product photo (TCGplayer's 1000-pixel square), or null. */
+export function photoOg(slug: string, alt: string, kind: "guide" | "post" = "guide"): { url: string; width: number; height: number; alt: string } | null {
+  const url = (kind === "post" ? postPhotoUrls(slug) : guidePhotoUrls(slug))[0];
+  return url ? { url, width: 1000, height: 1000, alt } : null;
 }
