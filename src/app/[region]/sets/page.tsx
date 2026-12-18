@@ -7,7 +7,8 @@ import { plural } from "@/lib/format";
 import { firstSetYear, nextSet, setsBySeries, shortDate, titleText } from "@/lib/hub-copy";
 import { setCountsGrouped, type SetCount } from "@/lib/hub-data";
 import { isPreorderSet } from "@/lib/release";
-import { regionOrNotFound, type RegionInfo } from "@/lib/regions";
+import { REGION_LIST, regionOrNotFound, type RegionInfo } from "@/lib/regions";
+import { setsIndexIndexed } from "@/lib/index-tiers";
 import { pageMeta, regionAlternates } from "@/lib/seo";
 import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { SETS, type MtgSet } from "@/lib/sets";
@@ -29,7 +30,8 @@ export function generateMetadata({ params }: { params: { region: string } }): Me
         `All ${SETS.length} English Magic: The Gathering sets in release order since ${firstSetYear()}, with release dates and what ${r.adjective} stores have in stock today.`,
       ),
       path: `/${r.region}/sets`,
-      alternates: regionAlternates(r.region, "/sets"),
+      alternates: regionAlternates(r.region, "/sets", REGION_LIST.filter((x) => setsIndexIndexed(x.region))),
+      noindex: !setsIndexIndexed(r.region),
     }),
     title,
   };

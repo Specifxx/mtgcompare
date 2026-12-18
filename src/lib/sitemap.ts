@@ -17,7 +17,7 @@ import { SET_BY_CODE, SETS } from "./sets";
 import { SITE_URL } from "./site";
 import { STAR_WARS_PATH, starWarsIndexed } from "./star-wars";
 import { STORES } from "./stores";
-import { detailIndexed, releasesIndexed, typeCopyIndexable } from "./index-tiers";
+import { detailIndexed, releasesIndexed, setsIndexIndexed, typeCopyIndexable } from "./index-tiers";
 import { BOX_ODDS } from "../content/box-odds";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
 
@@ -125,7 +125,7 @@ export function staticSitemap(
     out.push(url(`/${r.region}`, m, "daily", 0.9));
     out.push(url(`/${r.region}/sealed`, m, "daily", 0.8));
     if (releasesIndexed(r.region)) out.push(url(`/${r.region}/releases`, m, "weekly", 0.6));
-    out.push(url(`/${r.region}/sets`, m, "weekly", 0.6));
+    if (setsIndexIndexed(r.region)) out.push(url(`/${r.region}/sets`, m, "weekly", 0.6));
     out.push(url(`/${r.region}/stores`, m, "weekly", 0.5));
     // The pages built from each import's current state (deals, price per pack, the week's digest) change with it. The guides index
     // changes only when a guide is added or edited, so the import time would be a false lastmod there: it has none.
