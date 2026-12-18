@@ -130,6 +130,14 @@ export const XP_TESTS: readonly XpTest[] = [
   //    once a browser, says they disliked the default). Same test on DexCompare (dark control) and, reversed, on TCG Prices (light
   //    control): read pooled as dark vs light. Exposure: every page for an `in` browser (layout.tsx, deep). Goals: buy clicks per visit
   //    (decides), then deep, back, switch; guard: paid. Nothing but the palette changes: prices, buttons, rows, ads, Premium. SEQUENTIAL.
+  // tg1 REVENUE (owner, 2026-12-18: "TCG player is our biggest lever … the price rows should be more focused on TCG player. Maybe
+  //    TCG player can have a bit of a glow"). 1-17 Dec tagged earnings per click: TCGplayer A$0.28 vs eBay A$0.16 pooled over Dex, MTG,
+  //    Rift, OP and TCG Prices (here: A$0.51 vs A$0.29). "glow": the TCGplayer row (li[data-row="tcgplayer"], product page and quick
+  //    view) gets a soft blue wash, a blue bar on its left edge and a ring on its button; "off": today. CSS only from <html data-xp-tg1>
+  //    (globals.css tg1 block): nothing moves, no row is called the cheapest, the Ad tag stays. Exposure: a price list with a TCGplayer
+  //    row (OfferRowsWithEbay). Goal: TCGplayer clicks per visit (decides), guard paid. Same test on DexCompare, TCG Prices and
+  //    RiftCompare. SEQUENTIAL, first look 22 Dec.
+  { id: "tg1", arms: ["off", "glow"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
   { id: "th1", arms: ["dark", "light"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
   // cm1 REVENUE (boxes and cases W2, owner 2026-12-18: "yes we need boxes and cases everywhere"; pooled with DexCompare). A box's price
   //    list (product page and quick view) carries one line under the paid rows, "Case of N: $X at TCGplayer (≈ $Y a box) · Ad", straight
