@@ -20,6 +20,7 @@ import {
   type BackInStock,
   type PriceMove,
 } from "./stock";
+import { edition, editionDays, editionHeld, editionIndexable, latestEdition, todaysMovers, type Mover, type MoverSet } from "./winners";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -77,4 +78,34 @@ export async function olderInStockData(market: Market, now = today()) {
     select: cardSelect,
   });
   return groupOlderInStock(rows.map(toCard), now);
+}
+
+// ─── Winners & losers (lib/winners.ts) ───────────────────────────────────────────
+
+export interface MoverCard {
+  card: ProductCardData;
+  move: Mover;
+}
+
+const withCards = async (market: Market, s: MoverSet) => {
+  const cards = new Map((await cardsBySlugs(market, [...s.winners, ...s.losers].map((m) => m.slug))).map((c) => [c.slug, c]));
+  const join = (list: Mover[]): MoverCard[] => list.flatMap((move) => (cards.get(move.slug) ? [{ card: cards.get(move.slug)!, move }] : []));
+  return { winners: join(s.winners), losers: join(s.losers) };
+};
+
+/** One week's edition with its product cards, plus the editions the history holds (newest first) for the archive links. */
+export async function winnersData(market: Market, day: number | null) {
+  const h = readPriceHistory();
+  const days = editionDays(h);
+  const d = day ?? days[0] ?? null;
+  if (d == null) return { day: null, days, held: false, compared: 0, winners: [] as MoverCard[], losers: [] as MoverCard[], indexable: false };
+  const s = edition(h, market, d);
+  return { day: d, days, held: editionHeld(h, d), compared: s.compared, ...(await withCards(market, s)), indexable: editionIndexable(s) };
+}
+
+/** The home page's "Today's biggest movers" box: today against yesterday, or the last week on a quiet day (lib/winners.ts). */
+export async function todaysMoversData(market: Market) {
+  const h = readPriceHistory();
+  const s = todaysMovers(h, market);
+  return { span: s.span, through: s.through, latest: latestEdition(h), ...(await withCards(market, s)) };
 }

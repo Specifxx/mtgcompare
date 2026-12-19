@@ -120,7 +120,7 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 });
 
 test("the region home in order: hero, the two ad banners, the shelf, the sets, the weekly email, the folds; nothing the owner cut", () => {
-  const page = inOrder("app/[region]/page.tsx", ["<Hero>", "</Hero>", "<Tabs tabs={shelf}", "<InlineAds", 'title="Latest sets"', "<WeeklyDropsBox", "<Folds", "<MarketReport", "<SetIndex", "</Folds>", "<RecentlyViewed"]);
+  const page = inOrder("app/[region]/page.tsx", ["<Hero>", "</Hero>", "<Tabs tabs={shelf}", "<InlineAds", "<MoversBox", 'title="Latest sets"', "<WeeklyDropsBox", "<Folds", "<MarketReport", "<SetIndex", "</Folds>", "<RecentlyViewed"]);
   const hero = page.slice(page.indexOf("<Hero>"), page.indexOf("</Hero>"));
   assert.doesNotMatch(hero, /ProductCard|ProductGrid|HeroCards|<img|ComingSoon|EbayStrip|InlineAds/, "words, a search and ways in: no product and no ad in the hero");
   assert.match(hero, /<h1 className="hero-h1 hero-h1-long rise-solid">\s*Compare MTG booster box, bundle &amp; Commander deck prices in <span className="text-brand">\{r\.inName\}<\/span>/, "the same headline");
@@ -159,7 +159,9 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
     }
     // The outline: the shelf, the sets, then the reading matter (folded), by their own headings.
     const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]).trim());
-    assert.deepEqual(h2.slice(0, 3), ["In stock today", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
+    // Today's biggest movers (owner, 2026-12-19) sits between the shelf and the sets when the history has moves.
+    const movers = h2[1] === "Today's biggest movers" || h2[1] === "This week's biggest movers";
+    assert.deepEqual(h2.filter((_, i) => !(movers && i === 1)).slice(0, 3), ["In stock today", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
     assert.equal(h2.at(-1), `Every set and product type in ${REGIONS[region].inName}`);
     const folds = [...html.matchAll(/<details class="fold" data-fold="([^"]+)"/g)].map((m) => m[1]);
     for (const id of ["report-h", "regions-compared-h", "every-set-h"]) assert.ok(folds.includes(id), `${region}: the ${id} fold`);

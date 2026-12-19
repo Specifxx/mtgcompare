@@ -39,6 +39,8 @@ import { SetIndex } from "@/components/SetIndex";
 import { setCountsGrouped, typeLabelsInMarket } from "@/lib/hub-data";
 import { rankCards } from "@/lib/home-demand";
 import { MascotGuide } from "@/components/MascotGuide";
+import { MoversBox } from "@/components/MoversBox";
+import { todaysMoversData } from "@/lib/stock-data";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -77,7 +79,7 @@ export async function generateMetadata({ params }: { params: { region: string } 
  */
 export default async function RegionHome({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
-  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles] = await Promise.all([
+  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles, movers] = await Promise.all([
     homeRails(r.market),
     getOverview(r.market),
     dealsInMarket(r.market, { take: 24 }),
@@ -86,6 +88,8 @@ export default async function RegionHome({ params }: { params: { region: string 
     setCountsGrouped(r.market),
     typeLabelsInMarket(r.market),
     tcgplayerTiles({ take: 12, minCents: FEATURE_MIN_USD_CENTS }).catch(() => []),
+    // Today's biggest movers (owner, 2026-12-19; lib/winners.ts): from the price-history file, never a reason to fail the page.
+    todaysMoversData(r.market).catch(() => null),
   ]);
   // The soonest upcoming set with a pre-order page: the hero's pill and the pre-order tab's "see all" go there.
   const preorderGuide = openPreorderGuides(undefined, r.region)[0] ?? null;
@@ -307,6 +311,10 @@ export default async function RegionHome({ params }: { params: { region: string 
 
         {/* The ads sit under the in-stock shelf, never above the page's own content (2026-11-19, core-update quality pass). */}
         <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" />
+
+        {/* Today's biggest movers, three up and three down, and the way to this week's winners & losers (owner, 2026-12-19: the
+            MTGStocks habit loop; components/MoversBox.tsx). Under the shelf and its ad block, so the products still lead. */}
+        {movers && <MoversBox data={movers} r={r} className="reveal mt-16 sm:mt-24" />}
 
         {latestSets.length > 0 && (
           <Section title="Latest sets" href={`/${r.region}/sets`} linkLabel="All sets" className="reveal mt-16 sm:mt-24">

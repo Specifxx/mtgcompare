@@ -101,6 +101,10 @@ export default async function PriceMovesPage({ params }: { params: { region: str
         <Link href={`/${r.region}/insights`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
           Market Insights
         </Link>
+        , and each week&rsquo;s{" "}
+        <Link href={`/${r.region}/winners-losers`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+          winners &amp; losers
+        </Link>
         .
       </p>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
