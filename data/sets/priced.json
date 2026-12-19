@@ -17,7 +17,7 @@
   "dft": ["AU","CA","EU","NZ","SG","UK","US"],
   "dmr": ["AU","CA","EU","SG","UK","US"],
   "dmu": ["AU","CA","EU","NZ","UK","US"],
-  "dom": ["AU","CA","UK","US"],
+  "dom": ["AU","CA","EU","UK","US"],
   "dsk": ["AU","CA","EU","NZ","SG","UK","US"],
   "ecl": ["AU","CA","EU","NZ","SG","UK","US"],
   "eld": ["AU","CA","EU","SG","UK","US"],
