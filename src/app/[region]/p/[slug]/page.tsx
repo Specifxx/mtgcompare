@@ -20,7 +20,8 @@ import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
-import { EbaySoldLink, hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
+import { OutboundLink } from "@/components/OutboundLink";
+import { AdPill, EbaySoldLink, hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
 import { marketplaceOf } from "@/lib/ebay-context";
 import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
@@ -51,7 +52,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { VaultAddButton } from "@/components/vault/VaultAddButton";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { RecentTracker } from "@/components/Recent";
-import { ebayRetailer, ebaySearchUrl, offerLink, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
+import { ebayLabel, ebayRetailer, ebaySearchUrl, offerLink, REL_SPONSORED, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
 import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
 import { productPage, setTcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
@@ -759,6 +760,24 @@ export default async function ProductPage({ params }: { params: { region: string
                 {stores.length
                   ? `No ${r.adjective} store we track${r.market === "US" ? " and no TCGplayer seller" : ""} has it ${pre ? "open for pre-order" : "in stock"} right now. The stores that list it are below.`
                   : `None of the ${r.adjective} stores we track list it right now.`}
+              </p>
+              {/* Where to get it now, on the first screen (2026-12-19, a European visitor: "couldn't really give me EU prices"): most
+                  sold-out pages are EU/UK ones, and the eBay box under the table was the only action. One labelled, tagged link to the
+                  region's own eBay site (soldout-top-ebay), then a jump to every option; the in-stock alternative is the link below. */}
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-soldout-now="">
+                <OutboundLink
+                  href={ebaySearchUrl(ebayQ, r.region, "soldout-top-ebay")}
+                  rel={REL_SPONSORED}
+                  retailer={ebayRetailer(r.region)}
+                  placement="soldout-top-ebay"
+                  className="btn-ghost min-h-11 px-4 py-2"
+                >
+                  Find it on {ebayLabel(r.region)} <span aria-hidden="true">↗</span>
+                </OutboundLink>
+                <AdPill />
+                <a href="#soldout" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
+                  Every way to buy it <span aria-hidden="true">↓</span>
+                </a>
               </p>
               {optionLink}
               {caseLink}
