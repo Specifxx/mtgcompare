@@ -54,6 +54,9 @@ export const PLACEMENTS = [
   "card-ebay", // a card page: the "Check on eBay" search row, first
   "card-ebay-graded", // a card page worth US$20+: "Graded copies on eBay" (eBay's own Graded = Yes filter, 2026-12-17)
   "card-tcgplayer", // a card page: the TCGplayer row with its market price
+  "product-chase-tcgplayer", // product page: "The cards worth pulling from <set>" (components/ChaseCards.tsx, owner 2026-12-19), TCGplayer
+  "product-chase-ebay", // the same table: the card's eBay search
+  "product-chase-graded", // the same table, cards worth US$20+: eBay US graded copies (Graded = Yes)
   "card-fetch", // a card page: the Fetch TCG row, Australia and New Zealand only (lib/fetchtcg.ts, owner 2026-12-17)
   "tcgplayer-hot-nudge", // the Hot 100 buy prompt (components/HotBuyNudge.tsx, 2026-11-20): Reddit landings only, 50/50, its one paid link
   "header", // the "eBay" item in the site header (desktop nav, xl and up only)

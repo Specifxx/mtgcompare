@@ -4472,3 +4472,23 @@ websites ... make sure like it's pretty beautiful."
   (Rift, own coin `pb1-arm`, event `rift_pb1`). Bubble events: `bubble` {k: shown|open|close|click|dismiss|empty, v}.
 - **Ship rule.** Bubble wins if paid clicks per exposed visitor hold or rise and buy, deep and back do not fall: then the bubble
   replaces the pop-up on phones. Otherwise the pop-up stays and the bubble is removed.
+
+## 2026-12-19: Singles back on the pages people visit: chase cards on product pages, card prices in the menus (owner)
+
+Owner, 19 Dec: "If CCG individual cards is number 1 in search on eBay shouldn't we put some focus on those? … bring back some of
+the singles features". The card pages never went away; they were cut off from visitors. Since 10 Dec they are out of Google
+(`CARD_PAGES_IN_GOOGLE`), and no menu linked `/card-prices`: the hub drew 38 visits in the 28 days to 19 Dec and no card page reached
+10 (data/demand.json), while product pages drew 12,657. The singles money that exists is eBay's and high-ticket: the network's
+biggest untagged eBay commissions in the 30 days to 18 Dec were singles bought after a visit (Gaea's Cradle CGC 9 A$69, raw A$58,
+Lumra raised foil A$55), and 91% of TCGplayer commission comes from sealed pages. So singles go where the visitors already are:
+
+- **Product pages** carry "The cards worth pulling from <set>" (`components/ChaseCards.tsx`, ported from DexCompare 2026-12-07): the
+  set's five dearest cards from `top.json` (TCGplayer market price, US$, the dearest finish), each linked to its card page, with a
+  TCGplayer link, an eBay search and, for a card worth US$20 or more, eBay US's graded copies (CCG cards, Graded = Yes). Placements
+  `product-chase-tcgplayer`, `product-chase-ebay`, `product-chase-graded`. Under the price history, never beside a buy button.
+- **Both menus link card prices**: the phone menu's "Card prices" group and a second column in the Deals mega menu (most valuable
+  cards, rising card prices, card search).
+- **Not changed:** card pages stay noindex and out of the sitemap, and the back-catalogue release holds to 15 Jan 2027; no URL,
+  title or robots change. Whether card pages go back to Google is the owner's call after the December core update settles.
+
+Read on 2 Jan 2027: clicks on the three placements (Vercel buy_click by placement), `/card-prices` visits, EPN `product-chase-*` sales.
