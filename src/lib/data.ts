@@ -15,7 +15,7 @@ import { HOME_DEMAND, rankCards } from "./home-demand";
 import { CLICK_WEIGHT, demandOf, rankItems, type RankFacts } from "./home-rank";
 import { readTcgMarket } from "./tcg-market";
 import { readTop } from "./cards";
-import { mixSingles, ownSetFirst, pickSingles, SINGLE_POOL, singleImage, singleUrl, type SingleCard } from "./ad-singles";
+import { mixSingles, ownSetFirst, pickSingles, SINGLE_POOL, singleImage, singleSlug, singleUrl, type SingleCard } from "./ad-singles";
 
 export interface ProductCardData {
   /** The product's id (the price-alert key), when the loader selected it (cardSelect does). */
@@ -697,7 +697,7 @@ export function hotSingleTiles(popular: readonly TcgplayerTile[], take = SINGLE_
     const sets = [...popular.map((t) => t.set).filter((s): s is string => !!s), ...SETS.slice(0, 20).map((s) => s.slug)];
     const cardsOf = (slug: string): SingleCard[] => (top[slugCode.get(slug) ?? ""] ?? []).map((c) => ({ id: c.id, name: c.n, cents: c.v, set: slug }));
     const fx = adFx();
-    return pickSingles(sets, cardsOf, take).map((c) => ({ slug: `card-${c.id}`, name: c.name, imageUrl: singleImage(c.id), priceCents: c.cents, url: singleUrl(c.id), fx, set: c.set, type: "Single card", kind: "single" as const }));
+    return pickSingles(sets, cardsOf, take).map((c) => ({ slug: singleSlug(c.id), name: c.name, imageUrl: singleImage(c.id), priceCents: c.cents, url: singleUrl(c.id), fx, set: c.set, type: "Single card", kind: "single" as const }));
   } catch {
     return [];
   }
