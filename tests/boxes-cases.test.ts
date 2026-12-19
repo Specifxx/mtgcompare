@@ -29,8 +29,9 @@ test("the holdout boots in <head>, hides bx-only blocks, buy clicks carry their 
   assert.match(link, /track\("buy_tier", \{ k: tier, placement \}\)/);
   assert.match(link, /bxClick\(/);
   const layout = read("src/app/[region]/layout.tsx");
-  assert.match(layout, /const rail = boxFirstTiles\(pool, 20\);/);
-  assert.match(layout, /<TakeoverTcgFeed tiles=\{\[\.\.\.pool\.slice\(0, 10\), \.\.\.tcg\]\} \/>/);
+  // Singles in the ads (owner, 2026-12-19): one tile in three a single card, dealt in after the boxes-first order.
+  assert.match(layout, /const rail = withSingles\(boxFirstTiles\(pool, 20\), singles\);/);
+  assert.match(layout, /<TakeoverTcgFeed tiles=\{withSingles\(uniqueTiles\(\[\.\.\.pool\.slice\(0, 10\), \.\.\.tcg\]\), singles\)\} \/>/);
 });
 
 test("alert feed: a box points at its same-set case (RiftCompare's alert email adds the case line)", async () => {

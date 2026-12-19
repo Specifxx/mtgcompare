@@ -4492,3 +4492,15 @@ Lumra raised foil A$55), and 91% of TCGplayer commission comes from sealed pages
   title or robots change. Whether card pages go back to Google is the owner's call after the December core update settles.
 
 Read on 2 Jan 2027: clicks on the three placements (Vercel buy_click by placement), `/card-prices` visits, EPN `product-chase-*` sales.
+
+## 2026-12-19: Singles back in the TCGplayer ads, one tile in three (owner)
+
+Owner, 19 Dec: "we need some popular single cards in the ad listings … It should be a 1:2 split between singles:sealed on the ads."
+This replaces the sealed-only rule of 2026-12-08 for every TCGplayer ad that lists products: the side rails, the phone top strip and
+phone strip, the takeover pop-up, the deals bubble, the landing banners and the in-page strips. `lib/ad-singles.ts` deals the cards in:
+positions 2, 5, 8 … are singles, so any three tiles hold two sealed products and one card. The cards are the chase cards
+(data/cards/top.json) of the sets whose sealed product is most viewed right now, round-robin across those sets, US$10-500 at
+TCGplayer's market price, one printing per name, each linking to its TCGplayer product page through Impact. A set page puts its own
+cards first; the boxes-first pin reorders only the sealed tiles. Every card tile reads under the "-single" twin of its surface's
+placement (`gutter-tcg-single` …), so card earnings stay attributable. The eBay strips stay sealed: the eBay feeds hold no
+single-card listings and adding them would spend eBay calls. Tests: `tests/ad-singles.test.ts`.

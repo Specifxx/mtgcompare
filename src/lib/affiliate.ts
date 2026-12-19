@@ -138,8 +138,25 @@ export const PLACEMENTS = [
   "tcgplayer-takeover", // the takeover test's TCGplayer arm (lib/ebay-takeover.ts TAKEOVER_NETWORK, version 4, owner 2026-12-15)
   "ebay-takeover", // the full-screen eBay takeover test, every visitor once a visit (lib/ebay-takeover.ts, 11-25 Dec 2026, owner 2026-12-11)
   "ebay-sale-popup", // the eBay arm of the pop-up advertiser test (lib/popup-ab.ts, 3-10 Dec 2026, owner 2026-12-03)
+  // SINGLES IN THE ADS (owner, 2026-12-19; lib/ad-singles.ts): a single card's tile in a TCGplayer ad reads apart from the sealed
+  // tiles beside it, so its earnings are attributable. Each is the "-single" twin of the surface's own placement (tilePlacement).
+  "gutter-tcg-single",
+  "phone-tcg-top-single",
+  "phone-tcg-single",
+  "tcgplayer-strip-inline-single",
+  "tcgplayer-strip-dock-single",
+  "tcgplayer-strip-quickview-single",
+  "tcgplayer-takeover-single",
+  "tcgplayer-bubble-single",
 ] as const;
 export type Placement = (typeof PLACEMENTS)[number];
+
+/** A tile's placement: the surface's own for a sealed product, its "-single" twin for a single card (lib/ad-singles.ts). */
+export function tilePlacement(placement: Placement, tile: { kind?: string } | null | undefined): Placement {
+  if (tile?.kind !== "single") return placement;
+  const twin = `${placement}-single`;
+  return (PLACEMENTS as readonly string[]).includes(twin) ? (twin as Placement) : placement;
+}
 
 // Both networks give us one free-text field per click, and it is the only way
 // to learn WHERE revenue comes from. Format: mtg-<region>-<placement>, e.g.

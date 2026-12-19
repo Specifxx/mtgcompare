@@ -16,7 +16,8 @@
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl } from "@/lib/affiliate";
+import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement } from "@/lib/affiliate";
+import { remix } from "@/lib/ad-singles";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { acceptResponse, formatAge, formatPrice, listingsUrl, parseRegion, shipLabel } from "@/lib/ebay-context";
 import {
@@ -42,6 +43,7 @@ import {
   takeoverRegion,
   type TakeoverContext,
   type TakeoverTile,
+  type TcgPoolTile,
 } from "@/lib/ebay-takeover";
 import { track } from "@/lib/track";
 import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
@@ -103,7 +105,8 @@ function tcgTiles(region: Region, path: string): TakeoverTile[] {
   const now = Date.now();
   return orderTcgTiles(getTcgPool(), path, readRecent(region)).map(({ tile, source }) => ({
     id: tile.slug,
-    href: tcgplayerAffiliateUrl(tile.url, region, "tcgplayer-takeover"),
+    href: tcgplayerAffiliateUrl(tile.url, region, tilePlacement("tcgplayer-takeover", tile)),
+    single: tile.kind === "single",
     image: tile.imageUrl,
     title: tile.name,
     price: tcgAdPrice(tile.priceCents, region, tile.fx),
@@ -261,7 +264,7 @@ function EbayTakeoverShown() {
   const onTile = (t: TakeoverTile, pos: number) => {
     send({ k: "click", pos: pos + 1, src: t.source, cents: t.cents, cur: t.currency, nth: nthRef.current });
     try {
-      if (TCG) track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: "tcgplayer-takeover" });
+      if (TCG) track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: t.single ? "tcgplayer-takeover-single" : "tcgplayer-takeover" });
       else track("buy_click", { retailer: ebayRetailerForHref(t.href, regionRef.current), placement: "ebay-takeover" });
     } catch {
       /* never in the way */
@@ -371,6 +374,8 @@ function TakeoverOrBubble() {
   const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
+  // The bubble's tiles as last loaded, so a pick knows whether it was a single card (its own placement, lib/ad-singles.ts).
+  const bubblePool = useRef<TcgPoolTile[]>([]);
   const region: Region = parseRegion(pathname.split("/")[1]) ?? savedRegion() ?? "us";
 
   useEffect(() => {
@@ -407,10 +412,12 @@ function TakeoverOrBubble() {
       view={view}
       load={async () => {
         // The page's TCGplayer pool (components/TakeoverTcgFeed.tsx), cases first, then boxes, then the rest, each in the pool's order.
-        const pool = [...getTcgPool()].map((t, i) => ({ t, i, tier: sealedTier(t.name) })).sort((a, b) => a.tier - b.tier || a.i - b.i);
-        return pool.map(({ t }) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, "tcgplayer-bubble"), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
+        // One in three a single card (owner, 2026-12-19; lib/ad-singles.ts): the tiers order the sealed tiles, then the split is dealt.
+        const tiered = (s: TcgPoolTile[]) => s.map((t, i) => ({ t, i, tier: sealedTier(t.name) })).sort((a, b) => a.tier - b.tier || a.i - b.i).map(({ t }) => t);
+        bubblePool.current = remix(getTcgPool(), tiered);
+        return bubblePool.current.map((t) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-bubble", t)), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
       }}
-      onPick={() => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: "tcgplayer-bubble" })}
+      onPick={(i) => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: tilePlacement("tcgplayer-bubble", bubblePool.current[i]) })}
       onEvent={(k, v) => track("bubble", { k, v })}
     />
   );
