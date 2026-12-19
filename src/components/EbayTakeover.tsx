@@ -16,7 +16,7 @@
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl } from "@/lib/affiliate";
+import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl } from "@/lib/affiliate";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { acceptResponse, formatAge, formatPrice, listingsUrl, parseRegion, shipLabel } from "@/lib/ebay-context";
 import {
@@ -50,6 +50,10 @@ import type { Region } from "@/lib/regions";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
+import { DealsBubble } from "./DealsBubble";
+import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { xpArm, xpSeen } from "@/lib/xp";
+import { sealedTier } from "@/lib/sealed-rank";
 
 /** Version 4 (owner, 2026-12-15): TCGplayer fills the pop-up instead of eBay (lib/ebay-takeover.ts TAKEOVER_NETWORK). */
 const TCG = TAKEOVER_NETWORK === "tcgplayer";
@@ -357,11 +361,66 @@ function EbayTakeoverShown() {
   );
 }
 
+/**
+ * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone the takeover's holdout did not take, the browsers in arm
+ * "bubble" get the deals bubble INSTEAD of the pop-up; arm "popup" (the control), desktop and the holdout are exactly as before. The
+ * visit's pages are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd.
+ */
+function TakeoverOrBubble() {
+  const pathname = usePathname() ?? "/";
+  const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
+  const [view, setView] = useState(0);
+  const [phoneTest, setPhoneTest] = useState(false);
+  const region: Region = parseRegion(pathname.split("/")[1]) ?? savedRegion() ?? "us";
+
+  useEffect(() => {
+    const now = Date.now();
+    if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || takeoverHeldOut()) {
+      setMode("kit");
+      return;
+    }
+    const arm = xpArm(PB1.id, now);
+    if (!arm) return setMode("kit");
+    setPhoneTest(true);
+    if (arm === "bubble") document.documentElement.dataset.tko = "bubble";
+    setMode(arm === "bubble" ? "bubble" : "kit");
+  }, []);
+
+  useEffect(() => {
+    if (!phoneTest) return;
+    const v = countBubbleView();
+    if (bubbleDue(v)) xpSeen(PB1.id, Date.now(), true);
+    setView(v);
+  }, [phoneTest, pathname]);
+
+  if (mode === null) return null;
+  if (mode === "kit") return <EbayTakeoverShown />;
+  if (!view || !takeoverPathAllowed(pathname) || !bubblePathAllowed(pathname)) return null;
+  return (
+    <DealsBubble
+      key={pathname}
+      site="mtg"
+      siteName="MTG Compare"
+      what="sealed Magic"
+      converted={region !== "us"}
+      allHref={tcgplayerSearchUrl("", region, "tcgplayer-bubble")}
+      view={view}
+      load={async () => {
+        // The page's TCGplayer pool (components/TakeoverTcgFeed.tsx), cases first, then boxes, then the rest, each in the pool's order.
+        const pool = [...getTcgPool()].map((t, i) => ({ t, i, tier: sealedTier(t.name) })).sort((a, b) => a.tier - b.tier || a.i - b.i);
+        return pool.map(({ t }) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, "tcgplayer-bubble"), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
+      }}
+      onPick={() => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: "tcgplayer-bubble" })}
+      onEvent={(k, v) => track("bubble", { k, v })}
+    />
+  );
+}
+
 /** Never for Premium members (owner, 2026-12-13): see NoPopupsForPremium. */
 export function EbayTakeover() {
   return (
     <NoPopupsForPremium>
-      <EbayTakeoverShown />
+      <TakeoverOrBubble />
     </NoPopupsForPremium>
   );
 }
