@@ -4441,3 +4441,12 @@ the pop-ups less mandatory … like 3 seconds". The takeover pop-up now locks it
 second page, never comes back on a page after it was closed (the 45-60 s same-page repeat is gone), and shows at most 6 times a visit
 (was 8-12). Holdouts, Premium exclusion and the window are unchanged. Events carry a new settings version so the old and new periods
 read apart.
+
+## 2026-12-19: Set-launch reveal hubs on pre-order pages
+
+Owner, 19 Dec (traffic plateau, picked "Hubs + weekly movers + Reddit"): while a set is on pre-order, its pre-order page also shows
+"<set> spoilers: every card revealed so far" (`lib/reveals.ts`, `components/RevealHub.tsx`): every card of the set and its Commander
+decks that the card import holds (`data/cards/sets/<slug>.json`, TCGplayer via TCGCSV), newest first by the day the import first saw
+it, the dearest priced ones picked out, each tile to its card page. The set page links to it. Nothing is typed by hand, so Nauctis
+(25 cards on 19 Dec) and Marvel: Darkhold Destiny (12) fill in as TCGplayer lists cards. No title, URL or robots change; card pages
+stay out of Google (`CARD_PAGES_IN_GOOGLE`), the pre-order page is the indexed one.
