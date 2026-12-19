@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import {
   CLOSE_LOCK_MS,
   TAKEOVER_VERSION,
-  FIRST_PAGE_MS,
   LATER_PAGE_MS,
   MAX_PER_VISIT,
   MIN_GAP_MS,
@@ -35,8 +34,9 @@ test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it 
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Jan");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
-  assert.equal(CLOSE_LOCK_MS, 3000, "v6 (owner, 19 Dec): 3 seconds");
-  assert.equal(TAKEOVER_VERSION, 6, "v6 (owner, 19 Dec): calmer, 3 s lock, no same-page repeat");
+  assert.equal(CLOSE_LOCK_MS, 2000, "v7 (owner, 19 Dec): under 5 s, toned down to 2 s");
+  assert.equal(TAKEOVER_VERSION, 7, "v7 (owner, 19 Dec): toned down, no landing page, at most 2 a visit");
+  assert.equal(MAX_PER_VISIT, 2);
 });
 
 test("the grid is tailored: the page, then products viewed, then the region's hottest sealed", () => {
@@ -108,10 +108,11 @@ test("the component: never while typing, eBay only, same for every visitor (no u
   assert.match(readFileSync("src/lib/track.ts", "utf8"), /"takeover",/);
 });
 
-test("v6 frequency: first page, then every 2nd page, never again on the same page, capped", () => {
+test("v7 frequency: never the landing page, then every 2nd page, never again on the same page, capped", () => {
   const now = 10_000_000;
   const none = parseState(null);
-  assert.equal(nextOpenIn(none, 1, now), FIRST_PAGE_MS);
+  assert.equal(nextOpenIn(none, 1, now), null, "never the landing page (v7)");
+  assert.equal(nextOpenIn(none, 2, now), LATER_PAGE_MS);
   assert.equal(nextOpenIn(none, 3, now), LATER_PAGE_MS, "a visit whose first pages had no listings");
   assert.equal(nextOpenIn(none, 1, now, true), null, "never while it is open");
   const shownOn2 = { shows: 1, lastPage: 2, closedAt: 0 };
