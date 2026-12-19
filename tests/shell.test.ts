@@ -185,8 +185,9 @@ test("Header with no region: the whole header, built for the default region (the
 
 test("the menu's groups: product types, sets, deals and the rest, every link a real region path; no sidebar draws them any more", () => {
   const groups = navGroups("au", "2026-10-28");
-  assert.deepEqual(groups.map((g) => g.title), ["Shop by product", "Sets", "Sets by series", "Deals & stock", "More"]);
-  for (const l of groups.flatMap((g) => g.links)) assert.match(l.href, /^\/au\/|^\/blog$|^\/creators$|^\/forum$|^\/giveaway$/, l.href);
+  assert.deepEqual(groups.map((g) => g.title), ["Shop by product", "Sets", "Sets by series", "Card prices", "Deals & stock", "More"]);
+  // Card prices (owner, 2026-12-19: singles back) are region-less pages.
+  for (const l of groups.flatMap((g) => g.links)) assert.match(l.href, /^\/au\/|^\/blog$|^\/creators$|^\/forum$|^\/giveaway$|^\/card-prices(\/movers|\/search)?$/, l.href);
   assert.deepEqual(groups[1].links[0], { href: "/au/preorders/star-trek", label: "Star Trek pre-orders" }, "an open pre-order hub leads the sets");
   // Every open pre-order hub leads (sets found by the import included: lib/set-discovery.ts), then the newest released set.
   const firstSet = (g: typeof groups) => g[1].links.find((l) => !l.href.includes("/preorders/"))!;
@@ -197,8 +198,8 @@ test("the menu's groups: product types, sets, deals and the rest, every link a r
   assert.equal(groups[1].links.at(-1)!.href, "/au/sets");
   // By series (era): each to its block on the sets page.
   assert.ok(groups[2].links.length >= 3 && groups[2].links.every((l) => /^\/au\/sets#[a-z0-9-]+$/.test(l.href)), "series links");
-  assert.ok(navGroups("us", "2026-11-25")[3].links.some((l) => l.label === "Black Friday"), "Black Friday in season");
-  assert.ok(!groups[3].links.some((l) => l.label === "Black Friday"));
+  assert.ok(navGroups("us", "2026-11-25")[4].links.some((l) => l.label === "Black Friday"), "Black Friday in season");
+  assert.ok(!groups[4].links.some((l) => l.label === "Black Friday"));
   // ONE navigation (owner, 2026-11-13: "we're making things too complicated"): the desktop sidebar that repeated the header's menus
   // down the left of every page is gone. The phone menu draws these groups; the header's mega menus and the footer carry the links
   // on a desktop.

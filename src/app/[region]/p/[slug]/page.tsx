@@ -28,6 +28,8 @@ import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { XpSeen, XpShow } from "@/components/Xp";
 import { BoxSplit } from "@/components/BoxSplit";
+import { ChaseCards } from "@/components/ChaseCards";
+import { CARDS_HUB, readTop } from "@/lib/cards";
 import { QuietAbout, QuietLink, QuietNavChip, type QuietTarget } from "@/components/QuietLinks";
 import { TcgAlso } from "@/components/TcgAlso";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -278,6 +280,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const grid = set ? setNeighbours(related, toCard({ ...(here ?? { lowestPriceCents: null, inStockStores: 0, listedStores: 0, marketplaceOpen: false, medianOpenCents: null }), product: { slug: p.slug, name: p.name, productType: p.productType, setCode: p.setCode, imageUrl: p.imageUrl } })) : [];
   // The TCGplayer strip's tiles (2026-10-28): this set's products on TCGplayer, topped up with the newest sets', never this product.
   const tcgTiles = await setTcgplayerTiles(p.setCode, p.slug).catch(() => []);
+  const chaseCards = p.setCode ? readTop().bySealed[p.setCode] ?? [] : [];
   // In-stock products of the type: "In stock instead" on a sold-out page, "More <type> in <region>" on an in-stock one with no set.
   // The page's one new read (LIMIT 4; the headline types' cheapest when the type has none open). Sold out: the cheapest in stock, same
   // set first. In stock with no set: its four neighbours in the type's name order (typeNeighbours), so these pages link each other
@@ -964,6 +967,11 @@ export default async function ProductPage({ params }: { params: { region: string
       </XpShow>
       <XpSeen id="s1" />
       <XpSeen id="q1" />
+
+      {/* The set's chase cards (owner, 2026-12-19: singles back; components/ChaseCards.tsx): five dearest, paid links, graded for US$20+. */}
+      {set && chaseCards.length > 0 && (
+        <ChaseCards setName={set.name} region={r.region} cards={chaseCards} setHref={`${CARDS_HUB}/${chaseCards[0].set}`} />
+      )}
 
       {/* eBay and TCGplayer are rows of the table now (pinned at its top), so an in-stock page has no separate marketplaces panel. Sold out
           everywhere, the callout still says so plainly and leads to the marketplaces and to what is in stock instead. */}

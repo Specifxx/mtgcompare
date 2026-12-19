@@ -6,6 +6,9 @@ import { slugify } from "@/lib/sealed-title";
 import { SERIES_ORDER, SET_BY_CODE, SETS } from "@/lib/sets";
 import { sectionHref, type SectionKey } from "@/lib/site";
 
+/** The card prices hub (lib/cards.ts CARDS_HUB; cards.ts reads the disk, this file reaches the browser). */
+const CARDS_HUB = "/card-prices";
+
 export type MenuLink = { href: string; label: string };
 /** `href`: the column's heading is a link too (the series columns go to their block on the sets page). */
 export type MenuColumn = { title: string; links: MenuLink[]; href?: string };
@@ -106,6 +109,8 @@ export function dealsMenuColumns(region: Region, today: string = new Date().toIS
   const sale = !inSeason(today) ? [] : [{ ...(saleStrip(today)?.key === "cyberMonday" ? cm : bf), label: `★ ${saleStrip(today)?.key === "cyberMonday" ? "Cyber Monday" : "Black Friday"}` }];
   return [
     { title: "Deals", href: sectionHref(region, "deals"), links: [...sale, s("deals", "Today's deals"), s("perPack", "Cheapest per pack"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves")] },
+    // Single cards (owner, 2026-12-19): the card prices hub had no menu link (lib/nav.ts has the phone menu's copy).
+    { title: "Card prices", href: CARDS_HUB, links: [{ href: CARDS_HUB, label: "Most valuable cards" }, { href: `${CARDS_HUB}/movers`, label: "Rising card prices" }, { href: `${CARDS_HUB}/search`, label: "Search a card" }] },
   ];
 }
 
