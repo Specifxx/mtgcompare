@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-19T08:56:01.697Z",
+ "generatedAt": "2026-12-19T15:01:41.669Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -512,7 +512,7 @@
    "currency": "EUR",
    "store": "Mana Market EU",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 6000,
+   "refCents": 5999,
    "refLabel": "median store price",
    "savingPct": 48
   },
