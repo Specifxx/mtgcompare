@@ -4498,7 +4498,7 @@ Read on 2 Jan 2027: clicks on the three placements (Vercel buy_click by placemen
 Owner, 19 Dec: "we need some popular single cards in the ad listings … It should be a 1:2 split between singles:sealed on the ads."
 This replaces the sealed-only rule of 2026-12-08 for every TCGplayer ad that lists products: the side rails, the phone top strip and
 phone strip, the takeover pop-up, the deals bubble, the landing banners and the in-page strips. `lib/ad-singles.ts` deals the cards in:
-positions 3, 6, 9 … are singles, so any three tiles hold two sealed products and one card. The cards are the chase cards
+positions 2, 5, 8 … are singles, so any three tiles hold two sealed products and one card. The cards are the chase cards
 (data/cards/top.json) of the sets whose sealed product is most viewed right now, round-robin across those sets, US$10-500 at
 TCGplayer's market price, one printing per name, each linking to its TCGplayer product page through Impact. A set page puts its own
 cards first; the boxes-first pin reorders only the sealed tiles. Every card tile reads under the "-single" twin of its surface's

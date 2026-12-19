@@ -1,7 +1,8 @@
 // SINGLES IN THE ADS (owner, 2026-12-19: "we need some popular single cards in the ad listings … It should be a 1:2 split between
 // singles:sealed on the ads"). Replaces the sealed-only rule of 2026-12-08 for the TCGplayer ad tiles (side rails, phone strips,
-// the takeover pop-up, the deals bubble, the landing banners and the in-page strips): every THIRD tile is a single card, so any
-// run of three tiles holds two sealed products and one card.
+// the takeover pop-up, the deals bubble, the landing banners and the in-page strips): the order runs sealed, CARD, sealed, sealed,
+// CARD, sealed … so any run of three tiles holds two sealed products and one card, the lead tile stays the most popular sealed
+// product, and a short row (five rail tiles, eight in a strip) gets its full share (2 of 5, 3 of 8).
 //
 //   • Which cards: the chase cards of the sets whose sealed product is most popular right now (the rails' own popularity order),
 //     taken round-robin (the dearest card of the hottest set, then of the next set …), so no one set fills the row. US$10 to US$500
@@ -13,7 +14,7 @@
 //
 // Pure: no React, no fetch, no file reads, so the rules are tested (tests/ad-singles.test.ts). The SAME file on DexCompare and MTG Compare.
 
-/** Every SINGLE_EVERY-th tile is a single: 1 single to 2 sealed. */
+/** One tile in SINGLE_EVERY is a single (the 2nd, 5th, 8th …): 1 single to 2 sealed. */
 export const SINGLE_EVERY = 3;
 /** TCGplayer market price floor and ceiling of an ad single, US cents. */
 export const SINGLE_MIN_CENTS = 1000;
@@ -39,7 +40,7 @@ export function baseName(name: string): string {
 }
 
 /**
- * Sealed and singles in the 1:2 order: positions 3, 6, 9 … (1-based) are singles, the rest sealed, each list in its own order.
+ * Sealed and singles in the 1:2 order: positions 2, 5, 8 … (1-based) are singles, the rest sealed, each list in its own order.
  * Out of singles: sealed only from there. Out of sealed: it stops, so singles never outnumber the split. At most `take`. Pure.
  */
 export function mixSingles<T>(sealed: readonly T[], singles: readonly T[], take = Infinity): T[] {
@@ -47,7 +48,7 @@ export function mixSingles<T>(sealed: readonly T[], singles: readonly T[], take 
   let s = 0;
   let c = 0;
   while (out.length < take) {
-    const cardTurn = (out.length + 1) % SINGLE_EVERY === 0;
+    const cardTurn = out.length % SINGLE_EVERY === 1;
     if (cardTurn && c < singles.length) out.push(singles[c++]);
     else if (s < sealed.length) out.push(sealed[s++]);
     else break;

@@ -8,15 +8,18 @@ import { orderTcgTiles, type TcgPoolTile } from "../src/lib/ebay-takeover";
 const S = (n: number): { slug: string; kind?: "single" } => ({ slug: `s${n}` });
 const C = (n: number) => ({ slug: `c${n}`, kind: "single" as const });
 
-test("every third tile is a single: any run of three holds two sealed and one card", () => {
+test("one tile in three is a single, from the second: any run of three holds two sealed and one card", () => {
   const out = mixSingles([1, 2, 3, 4, 5, 6, 7, 8].map(S), [1, 2, 3, 4, 5].map(C));
-  assert.deepEqual(out.map((t) => t.slug), ["s1", "s2", "c1", "s3", "s4", "c2", "s5", "s6", "c3", "s7", "s8", "c4"]);
+  assert.deepEqual(out.map((t) => t.slug), ["s1", "c1", "s2", "s3", "c2", "s4", "s5", "c3", "s6", "s7", "c4", "s8"]);
   for (let i = 0; i + 3 <= out.length; i += 3) assert.equal(out.slice(i, i + 3).filter(isSingle).length, 1);
 });
 
 test("short of singles it stays sealed; short of sealed it stops, so cards never outnumber the split", () => {
-  assert.deepEqual(mixSingles([1, 2, 3, 4, 5].map(S), [C(1)]).map((t) => t.slug), ["s1", "s2", "c1", "s3", "s4", "s5"]);
-  assert.deepEqual(mixSingles([S(1)], [1, 2, 3].map(C)).map((t) => t.slug), ["s1"]);
+  assert.deepEqual(mixSingles([1, 2, 3, 4, 5].map(S), [C(1)]).map((t) => t.slug), ["s1", "c1", "s2", "s3", "s4", "s5"]);
+  // A five-tile rail gets two cards, an eight-tile strip three.
+  assert.equal(mixSingles([1, 2, 3, 4, 5, 6].map(S), [1, 2, 3].map(C), 5).filter(isSingle).length, 2);
+  assert.equal(mixSingles([1, 2, 3, 4, 5, 6].map(S), [1, 2, 3].map(C), 8).filter(isSingle).length, 3);
+  assert.deepEqual(mixSingles([S(1)], [1, 2, 3].map(C)).map((t) => t.slug), ["s1", "c1"]);
   assert.deepEqual(mixSingles([], [C(1)]), []);
   assert.equal(mixSingles([1, 2, 3, 4, 5, 6].map(S), [1, 2, 3].map(C), 4).length, 4);
 });
@@ -24,7 +27,7 @@ test("short of singles it stays sealed; short of sealed it stops, so cards never
 test("remix reorders only the sealed tiles, then deals the split again", () => {
   const mixed = mixSingles([1, 2, 3, 4].map(S), [1, 2].map(C));
   const out = remix(mixed, (s) => [...s].reverse());
-  assert.deepEqual(out.map((t) => t.slug), ["s4", "s3", "c1", "s2", "s1", "c2"]);
+  assert.deepEqual(out.map((t) => t.slug), ["s4", "c1", "s3", "s2", "c2", "s1"]);
 });
 
 test("a set page's own cards come first", () => {
@@ -67,7 +70,7 @@ test("the takeover keeps the page's product and viewed ones first among the seal
   const t = (slug: string, kind?: "single"): TcgPoolTile => ({ slug, name: slug, imageUrl: "x", priceCents: 100, url: "https://www.tcgplayer.com/product/1", ...(kind ? { kind } : {}) });
   const pool = [t("a"), t("b"), t("k1", "single"), t("c"), t("d"), t("k2", "single"), t("e")];
   const out = orderTcgTiles(pool, "/us/p/d", ["c"], 8);
-  assert.deepEqual(out.map((o) => o.tile.slug), ["d", "c", "k1", "a", "b", "k2", "e"]);
+  assert.deepEqual(out.map((o) => o.tile.slug), ["d", "k1", "c", "a", "k2", "b", "e"]);
   assert.equal(out[0].source, "page");
-  assert.equal(out[1].source, "viewed");
+  assert.equal(out[2].source, "viewed");
 });
