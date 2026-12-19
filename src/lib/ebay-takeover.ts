@@ -48,12 +48,15 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // viewed first), tagged through Impact under placement "tcgplayer-takeover". Events carry v=4 and net=tcg; v=3 = the eBay arm.
 // VERSION 5 (owner, 2026-12-16): version 4 kept on as the lead after the test ended on 16 Dec 02:00 UTC; events carry v=5 so the
 // kept-on period reads apart from the 15-16 Dec A/B.
-export const TAKEOVER_VERSION = 5;
+// CALMER from 19 Dec 2026 (owner, after a visitor wrote "a really annoying site with mandatory pop up ads, with countdown timers …
+// avoid it": "make the pop-ups less mandatory … like 3 seconds"): the close lock is 3 s (was 5), a close stays closed on that page
+// (the same-page repeat is off: SAME_PAGE_REPEAT), and at most 6 a visit (was 8). Events carry v=6 from here.
+export const TAKEOVER_VERSION = 6;
 export type TakeoverNetwork = "ebay" | "tcgplayer";
 /** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
 export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
 /** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
-export const CLOSE_LOCK_MS = 5000;
+export const CLOSE_LOCK_MS = 3000;
 /** A visit's first page: the page the visitor came for shows first. v1: 8000. */
 export const FIRST_PAGE_MS = 6000;
 /** A later page of the visit that is due. v1: 2500. */
@@ -62,10 +65,12 @@ export const LATER_PAGE_MS = 2000;
 export const PAGE_EVERY = 2;
 /** A visitor still on the same page this long after closing it sees it again. */
 export const REPEAT_AFTER_MS = 60_000;
+/** Off since 19 Dec 2026 (v6): once closed, it never comes back on the same page. */
+export const SAME_PAGE_REPEAT = false;
 /** Never two shows closer than this, whatever the pages. */
 export const MIN_GAP_MS = 30_000;
 /** A ceiling a visit (one tab session). */
-export const MAX_PER_VISIT = 8;
+export const MAX_PER_VISIT = 6;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer listings than this and it does not open (recorded "empty"). */
@@ -102,7 +107,7 @@ export function nextOpenIn(s: TakeoverState, page: number, now: number, open = f
   if (!s.closedAt) return null; // still open on another page, or never closed: wait for the close
   const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
   if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
-  if (page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
+  if (SAME_PAGE_REPEAT && page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
   return null;
 }
 
