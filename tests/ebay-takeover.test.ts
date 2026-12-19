@@ -35,7 +35,7 @@ test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it 
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Jan");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
-  assert.equal(CLOSE_LOCK_MS, 5000, "v3 (owner, 11 Dec 08:35 UTC): 5 seconds");
+  assert.equal(CLOSE_LOCK_MS, 3000, "owner, 19 Dec: 3 seconds");
   assert.equal(TAKEOVER_VERSION, 5, "v5 (owner, 16 Dec): the TCGplayer version kept on as the lead");
 });
 
