@@ -3286,6 +3286,17 @@
     ]
   },
   {
+    "key": "boutiqueludik",
+    "name": "Ludik",
+    "base": "https://boutique-ludik.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-mtg-vente-tcg"
+    ]
+  },
+  {
     "key": "brothersincards",
     "name": "Brothers in Cards",
     "base": "https://brothersincards.nl",
@@ -3442,6 +3453,17 @@
     ]
   },
   {
+    "key": "cityof",
+    "name": "City Of Cards",
+    "base": "https://cityof.cards",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "collectorstorecards",
     "name": "Collector Store Cards",
     "base": "https://collectorstorecards.it",
@@ -3450,6 +3472,17 @@
     "country": "IT",
     "collections": [
       "magic"
+    ]
+  },
+  {
+    "key": "comicattack",
+    "name": "Comic Attack",
+    "base": "https://comic-attack.de",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -3631,6 +3664,17 @@
     ]
   },
   {
+    "key": "gameslink",
+    "name": "Games Link",
+    "base": "https://gameslink.gr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "gamestimeaversa",
     "name": "Games Time Aversa",
     "base": "https://gamestimeaversa.com",
@@ -3664,6 +3708,17 @@
     ]
   },
   {
+    "key": "goodiesstore",
+    "name": "GOODIES STORE",
+    "base": "https://goodies-store.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "goosegames",
     "name": "Goose Games",
     "base": "https://goose-games.de",
@@ -3672,6 +3727,18 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "goretrogaming",
+    "name": "GoRetroGaming",
+    "base": "https://goretrogaming.com",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering",
+      "magicthegathering"
     ]
   },
   {
@@ -3708,6 +3775,17 @@
     ]
   },
   {
+    "key": "hobbyhub",
+    "name": "HobbyHub",
+    "base": "https://hobbyhub.gr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "ikigaicomicstienda",
     "name": "IKIGAI COMICS",
     "base": "https://ikigaicomicstienda.com",
@@ -3736,6 +3814,17 @@
     "market": "EU",
     "platform": "shopify",
     "country": "ES",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "kaizencards",
+    "name": "Kaizen Cards",
+    "base": "https://kaizencards.de",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
     "collections": [
       "magic-the-gathering"
     ]
@@ -3796,6 +3885,17 @@
     ]
   },
   {
+    "key": "konobacards",
+    "name": "Konoba Cards",
+    "base": "https://konobacards.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "laescotillajuegos",
     "name": "La Escotilla",
     "base": "https://laescotillajuegos.com",
@@ -3842,6 +3942,28 @@
     ]
   },
   {
+    "key": "lantredepo",
+    "name": "L'Antre de Po",
+    "base": "https://lantredepo.com",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "laregledujeu",
+    "name": "La regle du jeu",
+    "base": "https://laregledujeu.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "laroccadelwargaming",
     "name": "La Rocca Del Wargaming",
     "base": "https://laroccadelwargaming.it",
@@ -3853,12 +3975,34 @@
     ]
   },
   {
+    "key": "lebarjeu",
+    "name": "Le Bar'Jeu",
+    "base": "https://lebarjeu.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "lemantcg",
     "name": "Leman TCG",
     "base": "https://lemantcg.fr",
     "market": "EU",
     "platform": "shopify",
     "country": "FR",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "lesdesmaskes",
+    "name": "Les Dés Maskés",
+    "base": "https://lesdesmaskes.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
     "collections": [
       "magic-the-gathering"
     ]
@@ -3974,6 +4118,17 @@
     ]
   },
   {
+    "key": "manavortex",
+    "name": "MANA VORTEX SHOP",
+    "base": "https://manavortex.es",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "mazeek",
     "name": "Mazeek di Andrea Fiore ",
     "base": "https://mazeek.it",
@@ -3991,6 +4146,17 @@
     "market": "EU",
     "platform": "shopify",
     "country": "IE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "metamorfo",
+    "name": "Metamorfo (Santiago Palacios)",
+    "base": "https://metamorfo.es",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
     "collections": [
       "magic-the-gathering"
     ]
@@ -4151,12 +4317,34 @@
     ]
   },
   {
+    "key": "ohmygame",
+    "name": "Oh My Game",
+    "base": "https://ohmygame.fi",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "search:magic the gathering"
+    ]
+  },
+  {
     "key": "oportogg",
     "name": "OportoGG",
     "base": "https://oportogg.com",
     "market": "EU",
     "platform": "shopify",
     "country": "PT",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "orksendorks",
+    "name": "Orks & Dorks",
+    "base": "https://orksendorks.nl",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
     "collections": [
       "magic-the-gathering"
     ]
@@ -4182,6 +4370,17 @@
     "collections": [
       "magic-the-gathering",
       "mtg-precommande"
+    ]
+  },
+  {
+    "key": "ozjuegos",
+    "name": "OZ JUEGOS",
+    "base": "https://ozjuegos.com",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -4215,6 +4414,20 @@
     "country": "NL",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "planeswalkers",
+    "name": "Planeswalkers Valencia",
+    "base": "https://planeswalkers.shop",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "mtg",
+      "magic-the-gathering-x-marvel-superheroes",
+      "magic-x-avatar",
+      "magic-x-final-fantasy"
     ]
   },
   {
@@ -4367,6 +4580,18 @@
     ]
   },
   {
+    "key": "riplay",
+    "name": "RiPlay",
+    "base": "https://ri-play.com",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering-en",
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "ronintcg",
     "name": "Ronin il Covo dei Samurai",
     "base": "https://ronintcg.it",
@@ -4466,6 +4691,17 @@
     ]
   },
   {
+    "key": "spelenmeer",
+    "name": "Spel en Meer",
+    "base": "https://spelenmeer.nl",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "spellnexus",
     "name": "SpellNexus",
     "base": "https://spellnexus.com",
@@ -4499,6 +4735,17 @@
     ]
   },
   {
+    "key": "taschengelddieb",
+    "name": "Taschengelddieb",
+    "base": "https://taschengelddieb.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "tcgplatform",
     "name": "TCG Platform",
     "base": "https://tcgplatform.nl",
@@ -4507,6 +4754,17 @@
     "country": "NL",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "tcgsphere",
+    "name": "TCG Sphere",
+    "base": "https://tcgsphere.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic"
     ]
   },
   {
@@ -4567,6 +4825,17 @@
     ]
   },
   {
+    "key": "thelabgamestore",
+    "name": "The Lab Game Store",
+    "base": "https://thelabgamestore.com",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "threestonesgames",
     "name": "Three Stones Games",
     "base": "https://threestonesgames.com",
@@ -4608,6 +4877,17 @@
     "base": "https://tobistoys.de",
     "market": "EU",
     "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "topdeck",
+    "name": "TopDeck",
+    "base": "https://topdeck.es",
+    "market": "EU",
+    "platform": "woocommerce",
     "country": "DE",
     "collections": [
       "magic-the-gathering"
@@ -4722,6 +5002,17 @@
     "country": "PT",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "welpietoys",
+    "name": "Welpie Toys (Corio Center)",
+    "base": "https://welpietoys.nl",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic"
     ]
   },
   {

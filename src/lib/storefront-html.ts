@@ -34,6 +34,13 @@ export function parseMoneyCents(text: string, currency: string): number | null {
   const t = decodeEntities(text).trim();
   const codes = t.match(/\b[A-Z]{3}\b/g) ?? [];
   if (codes.some((c) => c !== currency)) return null;
+  // A European storefront writes "149,99 €" or "1.299,00 €" (a comma before exactly two digits is the decimal mark); an English
+  // one "1,299.00". A comma before three digits stays a thousands separator.
+  const eu = /(\d{1,3}(?:[.\s\u00a0]\d{3})+|\d+),(\d{2})(?!\d)/.exec(t);
+  if (eu) {
+    const cents = Math.round(Number(`${eu[1].replace(/[.\s\u00a0]/g, "")}.${eu[2]}`) * 100);
+    return Number.isFinite(cents) && cents > 0 ? cents : null;
+  }
   const m = /(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?/.exec(t);
   if (!m) return null;
   const cents = Math.round(Number(`${m[1].replace(/,/g, "")}.${m[2] ?? "0"}`) * 100);
