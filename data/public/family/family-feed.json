@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-18T19:29:13.752Z",
+ "generatedAt": "2026-12-19T00:08:38.269Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -268,15 +268,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes Commander Deck - The Fantastic Four (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-commander-deck-the-fantastic-four-collectors-edition",
-   "cents": 7199,
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 2375,
    "currency": "USD",
-   "store": "Wulf Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675629_in_1000x1000.jpg",
-   "refCents": 13000,
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 3999,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 41
   },
   {
    "kind": "deal",
@@ -520,13 +520,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Teenage Mutant Ninja Turtles Draft Night",
-   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-draft-night",
-   "cents": 5990,
+   "title": "Marvel's Spider-Man Bundle",
+   "url": "https://mtgcompare.app/eu/p/marvels-spider-man-bundle",
+   "cents": 3499,
    "currency": "EUR",
-   "store": "Fire & Dice",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
-   "refCents": 11000,
+   "store": "CardyX",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/621115_in_1000x1000.jpg",
+   "refCents": 6495,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13300,
+   "cents": 13400,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 37
+   "savingPct": 36
   },
   {
    "kind": "deal",
