@@ -4433,3 +4433,11 @@ has been TCGplayer since 15 Dec (12-18 Dec tags: TCGplayer takeover A$49.45 from
 li[data-row="tcgplayer"] a soft blue wash, a blue left edge and a ring on its button (CSS only, nothing moves, the Ad tag stays). The
 calm-palette rule gives way for this row only, by the owner's ask. Goal TCGplayer clicks per visit, guard paid; 19 Dec to 2 Jan,
 sequential, pooled with Dex and TCG Prices. eBay's untagged phone-app sales are why it is a guarded test, not a switch.
+
+## 2026-12-19: calmer pop-ups (owner)
+
+A visitor wrote that a site of ours was "really annoying … mandatory pop up ads, with countdown timers … avoid it". The owner: "make
+the pop-ups less mandatory … like 3 seconds". The takeover pop-up now locks its close button for 3 s (was 5), shows at most every
+second page, never comes back on a page after it was closed (the 45-60 s same-page repeat is gone), and shows at most 6 times a visit
+(was 8-12). Holdouts, Premium exclusion and the window are unchanged. Events carry a new settings version so the old and new periods
+read apart.
