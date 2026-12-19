@@ -144,6 +144,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    to TCGplayer's listing of the same set's case (lib/case-line.ts, components/CaseLine.tsx), against none (off). The count and the
   //    per-box figure only from the case's own title. Rows and their order never change. Exposure: a box list that could draw the line.
   //    Goals: paid, then buy, then tcg; guard buy. SEQUENTIAL (TCGEmpire experiments.ts cm1). Starts after f1 and k1 end.
+  // pb1 REVENUE + RETENTION, PHONES ONLY (owner, 2026-12-19: "a little bubble in the bottom left ... TCG player deals ... the three
+  //    dots and then dismiss ... it's either the pop-up ads or that"; lib/deals-bubble.ts, the same file on Rift, Dex and TCG Prices).
+  //    "popup" (control): the toned-down takeover as it is. "bubble": no pop-up; from the visit's 2nd page a "TCGplayer deals" pill
+  //    bottom-left opens a sheet of TCGplayer's sealed deals, cases first (components/DealsBubble.tsx). Exposed: a phone the takeover's
+  //    holdout did not take, on its visit's 2nd page (components/EbayTakeover.tsx), `deep` on its 3rd. Goal paid; guard buy; deep and
+  //    back are the retention answer. SEQUENTIAL (TCGEmpire experiments.ts pb1, pooled with Dex and TCG Prices).
+  { id: "pb1", arms: ["popup", "bubble"], start: "2026-12-20T00:00:00Z", end: "2027-01-03T00:00:00Z" },
   { id: "cm1", arms: ["off", "line"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 

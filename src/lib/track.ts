@@ -10,6 +10,7 @@ const SENT: ReadonlySet<string> = new Set([
   "xp", // the test kit (lib/xp.ts, from 5 Dec): {k: "<test>:<arm>:<stage>"}, each stage once a visit
   "return_visit", // the retention programme's return beacon (lib/return-visit.ts, 2026-11-18): one per returning visitor a day
   "buy_click",
+  "bubble", // pb1, the phone deals bubble (components/DealsBubble.tsx, 20 Dec 2026-2 Jan 2027): {k: shown|open|click|close|dismiss|empty, v}
   "bx", // the boxes and cases programme holdout (lib/bx.ts, 22 Dec 2026-16 Jan 2027): {k: "<arm>:seen|sealed|buy|paid|case"}, once a visit each
   "ad_seen", // placement impressions (lib/ad-seen.ts, from 18 Dec): {k: placement, w: 5}, one page view in five, once per placement
   "buy_tier", // the sealed tier of a buy click (boxes and cases, 18 Dec): {k: case|box|bundle|other, placement}
