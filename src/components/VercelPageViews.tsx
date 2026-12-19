@@ -8,8 +8,29 @@ import { isAutomatedBrowser } from "@/lib/automated-browser";
 // from every page view so what a visitor typed into search is never sent.
 // A scripted browser (navigator.webdriver, or a UA naming itself a bot) sends nothing: each event is billed, and scraper fleets
 // running real Chrome were most of MTG's events (lib/automated-browser.ts). People are never filtered; links are untouched.
+// Page views are sampled 1 in 3 VISITORS (owner, 2026-12-19: Vercel Web Analytics was about $1.1 a day on this site). The same visitors are
+// kept on every page, so a visit stays whole; a read of Visitors and Page Views multiplies by PAGE_VIEW_SAMPLE. Custom events
+// (buy_click and the rest) are never sampled here.
+export const PAGE_VIEW_SAMPLE = 3;
+let pvSampled: boolean | null = null;
+function inPageViewSample(): boolean {
+  if (pvSampled != null) return pvSampled;
+  try {
+    let v = window.localStorage.getItem("pv-sample3");
+    if (v !== "1" && v !== "0") {
+      v = Math.random() < 1 / PAGE_VIEW_SAMPLE ? "1" : "0";
+      window.localStorage.setItem("pv-sample3", v);
+    }
+    pvSampled = v === "1";
+  } catch {
+    pvSampled = Math.random() < 1 / PAGE_VIEW_SAMPLE;
+  }
+  return pvSampled;
+}
+
 function stripQuery(event: BeforeSendEvent): BeforeSendEvent | null {
   if (isAutomatedBrowser()) return null;
+  if (event.type === "pageview" && !inPageViewSample()) return null;
   try {
     const u = new URL(event.url);
     if (u.search) {
