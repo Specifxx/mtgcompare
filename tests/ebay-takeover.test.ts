@@ -35,8 +35,8 @@ test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it 
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Jan");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
-  assert.equal(CLOSE_LOCK_MS, 5000, "v3 (owner, 11 Dec 08:35 UTC): 5 seconds");
-  assert.equal(TAKEOVER_VERSION, 5, "v5 (owner, 16 Dec): the TCGplayer version kept on as the lead");
+  assert.equal(CLOSE_LOCK_MS, 3000, "v6 (owner, 19 Dec): 3 seconds");
+  assert.equal(TAKEOVER_VERSION, 6, "v6 (owner, 19 Dec): softer timing");
 });
 
 test("the grid is tailored: the page, then products viewed, then the region's hottest sealed", () => {
@@ -118,9 +118,11 @@ test("v2 frequency: first page, then every 2nd page, again after a minute on the
   assert.equal(nextOpenIn(shownOn2, 3, now), null, "not until it was closed");
   const closed = { shows: 1, lastPage: 2, closedAt: now - 5000 };
   assert.equal(nextOpenIn(closed, 3, now), null, "the very next page is free");
-  assert.equal(nextOpenIn(closed, 4, now), MIN_GAP_MS - 5000, "two pages on, but not within 30 s of the close");
-  assert.equal(nextOpenIn({ ...closed, closedAt: now - 120_000 }, 4, now), LATER_PAGE_MS);
-  assert.equal(nextOpenIn(closed, 2, now), REPEAT_AFTER_MS - 5000, "same page: again a minute after the close");
+  assert.equal(nextOpenIn(closed, 4, now), null, "two pages on is still free");
+  assert.equal(nextOpenIn(closed, 5, now), MIN_GAP_MS - 5000, "three pages on, but not within 30 s of the close");
+  assert.equal(nextOpenIn({ ...closed, closedAt: now - 120_000 }, 5, now), LATER_PAGE_MS);
+  assert.equal(nextOpenIn(closed, 2, now), null, "a closed pop-up never comes back on the same page");
+  assert.equal(nextOpenIn({ ...closed, closedAt: now - 10 * REPEAT_AFTER_MS }, 2, now), null);
   assert.equal(nextOpenIn({ ...closed, shows: MAX_PER_VISIT }, 10, now), null);
   assert.deepEqual(parseState("garbage"), { shows: 0, lastPage: 0, closedAt: 0 });
 });

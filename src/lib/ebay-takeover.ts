@@ -48,24 +48,31 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // viewed first), tagged through Impact under placement "tcgplayer-takeover". Events carry v=4 and net=tcg; v=3 = the eBay arm.
 // VERSION 5 (owner, 2026-12-16): version 4 kept on as the lead after the test ended on 16 Dec 02:00 UTC; events carry v=5 so the
 // kept-on period reads apart from the 15-16 Dec A/B.
-export const TAKEOVER_VERSION = 5;
+// SOFTER (owner, 2026-12-19: a visitor called one of our sites "really annoying with mandatory pop up ads, with countdown timers …
+// Avoid it"; "make the pop-ups less mandatory … like 3 seconds"; the same change as the shared takeover kit's "k2" on every other
+// site): the close lock 5 s -> 3 s, every third page instead of every second, at most 4 a visit, and a closed pop-up never comes back
+// on the same page (REOPEN_SAME_PAGE). Events carry the new version so the softer period reads apart.
+export const TAKEOVER_VERSION = 6;
 export type TakeoverNetwork = "ebay" | "tcgplayer";
 /** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
 export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
 /** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
-export const CLOSE_LOCK_MS = 5000;
+export const CLOSE_LOCK_MS = 3000;
 /** A visit's first page: the page the visitor came for shows first. v1: 8000. */
 export const FIRST_PAGE_MS = 6000;
 /** A later page of the visit that is due. v1: 2500. */
 export const LATER_PAGE_MS = 2000;
 /** It shows again on every PAGE_EVERY-th page view after the last show (v1: once a visit). */
-export const PAGE_EVERY = 2;
-/** A visitor still on the same page this long after closing it sees it again. */
+export const PAGE_EVERY = 3;
+/** Off since the softer version: a closed pop-up stays closed on that page. On, a visitor still on the same page REPEAT_AFTER_MS
+ *  after closing it would see it again. */
+export const REOPEN_SAME_PAGE = false;
+/** Only read when REOPEN_SAME_PAGE is on. */
 export const REPEAT_AFTER_MS = 60_000;
 /** Never two shows closer than this, whatever the pages. */
 export const MIN_GAP_MS = 30_000;
 /** A ceiling a visit (one tab session). */
-export const MAX_PER_VISIT = 8;
+export const MAX_PER_VISIT = 4;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer listings than this and it does not open (recorded "empty"). */
@@ -102,7 +109,7 @@ export function nextOpenIn(s: TakeoverState, page: number, now: number, open = f
   if (!s.closedAt) return null; // still open on another page, or never closed: wait for the close
   const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
   if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
-  if (page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
+  if (page === s.lastPage && REOPEN_SAME_PAGE) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
   return null;
 }
 
