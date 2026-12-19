@@ -51,13 +51,16 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // CALMER from 19 Dec 2026 (owner, after a visitor wrote "a really annoying site with mandatory pop up ads, with countdown timers …
 // avoid it": "make the pop-ups less mandatory … like 3 seconds"): the close lock is 3 s (was 5), a close stays closed on that page
 // (the same-page repeat is off: SAME_PAGE_REPEAT), and at most 6 a visit (was 8). Events carry v=6 from here.
-export const TAKEOVER_VERSION = 6;
+// TONED DOWN from 19 Dec 2026 (owner, after the pop-up retention read: pages per phone visit -26%, a third of shows ended with the
+// tab hidden; "Tone it down then please. And also reduce the time - make it less than 5 seconds"): never on the visit's first
+// (landing) page, then the 2nd and 4th page, at most 2 a visit, lock 2 s. Events carry v=7 from here.
+export const TAKEOVER_VERSION = 7;
 export type TakeoverNetwork = "ebay" | "tcgplayer";
 /** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
 export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
 /** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
-export const CLOSE_LOCK_MS = 3000;
-/** A visit's first page: the page the visitor came for shows first. v1: 8000. */
+export const CLOSE_LOCK_MS = 2000;
+/** Unused since v7 (never on the landing page); kept for the record. A visit's first page. v1: 8000. */
 export const FIRST_PAGE_MS = 6000;
 /** A later page of the visit that is due. v1: 2500. */
 export const LATER_PAGE_MS = 2000;
@@ -70,7 +73,7 @@ export const SAME_PAGE_REPEAT = false;
 /** Never two shows closer than this, whatever the pages. */
 export const MIN_GAP_MS = 30_000;
 /** A ceiling a visit (one tab session). */
-export const MAX_PER_VISIT = 6;
+export const MAX_PER_VISIT = 2;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer listings than this and it does not open (recorded "empty"). */
@@ -98,12 +101,12 @@ export function parseState(raw: string | null): TakeoverState {
 
 /**
  * When it next opens on this page (ms from now), or null for not on this page. `page` is the visit's page number (1 = the first).
- * First show: on the visit's first page it is on. After that: on every PAGE_EVERY-th page after the last show, or on the same page
+ * First show: on the visit's first page it is on after the landing page (never the landing page, v7). After that: on every PAGE_EVERY-th page after the last show, or on the same page
  * REPEAT_AFTER_MS after it was closed; never within MIN_GAP_MS of the last close, never more than MAX_PER_VISIT a visit.
  */
 export function nextOpenIn(s: TakeoverState, page: number, now: number, open = false): number | null {
   if (open || s.shows >= MAX_PER_VISIT) return null;
-  if (s.shows === 0) return page <= 1 ? FIRST_PAGE_MS : LATER_PAGE_MS;
+  if (s.shows === 0) return page <= 1 ? null : LATER_PAGE_MS;
   if (!s.closedAt) return null; // still open on another page, or never closed: wait for the close
   const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
   if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
