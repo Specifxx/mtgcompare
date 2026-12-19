@@ -9,6 +9,8 @@ import { Ago } from "@/components/Ago";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PreorderMarketplaces } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
+import { RevealHub } from "@/components/RevealHub";
+import { revealsFor } from "@/lib/reveals";
 import { Empty, Section } from "@/components/Section";
 import { lastCheckedAt, setMarketplaceOffers, setOfferGroups, setStoreReach, type SetOfferGroup, type UsMarketplaceOffer } from "@/lib/data";
 import { cardOpen } from "@/lib/compact";
@@ -128,6 +130,8 @@ export default async function PreorderPage({ params }: Params) {
   const reachText = reachLine(set, reach);
   const msrpRows = msrpPerPack(set, guide, r);
   const path = `/${r.region}/preorders/${set.slug}`;
+  // The set-launch reveal hub (lib/reveals.ts): every card TCGplayer lists for the set so far, while it is on pre-order.
+  const reveals = pre ? revealsFor(set.code, today) : null;
 
   const ld = [
     {
@@ -203,6 +207,14 @@ export default async function PreorderPage({ params }: Params) {
         </p>
       )}
 
+      {reveals && (
+        <p className="mt-3 text-sm">
+          <a href="#spoilers" className="font-semibold text-brand hover:underline">
+            {plural(reveals.cards.length, `${set.name} card`)} revealed so far{reveals.fresh ? `, ${reveals.fresh} new this week` : ""} ↓
+          </a>
+        </p>
+      )}
+
       {pre && <SummaryStrip r={r} s={summary} reach={reachText} />}
 
       <ReleaseGlance set={set} facts={glanceFacts(set, guide)} today={today} />
@@ -233,6 +245,8 @@ export default async function PreorderPage({ params }: Params) {
             </Empty>
           </Section>
         ))}
+
+      {reveals && <RevealHub setName={set.name} rv={reveals} today={today} />}
 
       {/* A blank guide (an automatic page, lib/preorder-guides.ts) has no announced contents: no section. */}
       {guide.products.length > 0 && (
