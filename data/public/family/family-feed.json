@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-19T15:01:41.669Z",
+ "generatedAt": "2026-12-19T19:04:05.017Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -324,34 +324,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "Marvel Super Heroes - Heroes United Scene Box",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-heroes-united-scene-box",
-   "cents": 2000,
-   "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-heroes-united-magic-the-gathering.jpg?v=1769587671",
-   "refCents": 3295,
-   "refLabel": "median store price",
-   "savingPct": 39
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
-   "title": "Marvel Super Heroes - Scene Box [Villains Unleashed] - Marvel Super Heroes",
-   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-scene-box-villains-unleashed-marvel-super-heroes",
-   "cents": 2000,
-   "currency": "GBP",
-   "store": "Mox in the Hole",
-   "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-villains-unleashed-magic-the-gathering.jpg?v=1769587641",
-   "refCents": 3295,
-   "refLabel": "median store price",
-   "savingPct": 39
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
    "title": "Secret Lair x The Last of Us Part I - Non-Foil Edition",
    "url": "https://mtgcompare.app/uk/p/secret-lair-x-the-last-of-us-part-i-non-foil-edition",
    "cents": 2995,
@@ -361,6 +333,34 @@
    "refCents": 4745,
    "refLabel": "median store price",
    "savingPct": 37
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
+   "title": "The Hobbit Bundle",
+   "url": "https://mtgcompare.app/uk/p/the-hobbit-bundle",
+   "cents": 3999,
+   "currency": "GBP",
+   "store": "Neo Cards & Collectables",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692966_in_1000x1000.jpg",
+   "refCents": 6295,
+   "refLabel": "median store price",
+   "savingPct": 36
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-bundle",
+   "cents": 4499,
+   "currency": "GBP",
+   "store": "Japan2UK",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6995,
+   "refLabel": "median store price",
+   "savingPct": 36
   },
   {
    "kind": "deal",
@@ -526,7 +526,7 @@
    "currency": "EUR",
    "store": "CardyX",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/621115_in_1000x1000.jpg",
-   "refCents": 6497,
+   "refCents": 6495,
    "refLabel": "median store price",
    "savingPct": 46
   },
