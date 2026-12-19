@@ -28,6 +28,7 @@
 // test keeps its 5 days. When the Search Status Dashboard shows the update STARTED: set false and release at once; when it shows
 // it COMPLETED: set true, add the hours off to PAUSED_HOURS, release.
 import { CORE_QUIET } from "./core-quiet";
+import { isSingle, mixSingles } from "./ad-singles";
 export const TAKEOVER_ON = true;
 export const PAUSED_HOURS = 2;
 // KEPT ON (owner, 2026-12-16 07:39 UTC: "action all of your recommendations … deploy it urgently"; the 11-16 Dec read: human earnings
@@ -202,6 +203,8 @@ export interface TakeoverTile {
   source: TileSource;
   /** When eBay's data was read (ms), for the tile's age line. */
   fetchedAtMs: number;
+  /** A single card's tile (lib/ad-singles.ts): its click reads under the "-single" placement. */
+  single?: boolean;
 }
 
 /**
@@ -242,6 +245,8 @@ export interface TcgPoolTile {
   priceCents: number;
   url: string;
   fx?: Record<string, number>;
+  /** "single": a single card (lib/ad-singles.ts, owner 2026-12-19), dealt in one tile in three. */
+  kind?: "single";
 }
 let tcgPool: TcgPoolTile[] = [];
 export function setTcgPool(tiles: readonly TcgPoolTile[]): void {
@@ -254,11 +259,11 @@ export function getTcgPool(): TcgPoolTile[] {
 }
 
 /** The TCGplayer tiles in pop-up order: this product page's own product, then products viewed (newest first), then the pool's own
- *  order (most popular first). One tile per product, at most `max`. */
+ *  order (most popular first). One tile per product, at most `max`. Since 2026-12-19 (owner: 1 single to 2 sealed) the pool's single
+ *  cards are dealt into every third place after that order is set (lib/ad-singles.ts). */
 export function orderTcgTiles(pool: readonly TcgPoolTile[], path: string, recent: readonly string[], max = MAX_TILES): { tile: TcgPoolTile; source: TileSource }[] {
   const seg = path.split("?")[0].split("/").filter(Boolean);
   const here = seg[1] === "p" && seg[2] ? seg[2] : null;
-  const by = new Map(pool.map((t) => [t.slug, t]));
   const out: { tile: TcgPoolTile; source: TileSource }[] = [];
   const seen = new Set<string>();
   const push = (t: TcgPoolTile | undefined, source: TileSource) => {
@@ -266,10 +271,13 @@ export function orderTcgTiles(pool: readonly TcgPoolTile[], path: string, recent
     seen.add(t.slug);
     out.push({ tile: t, source });
   };
-  if (here) push(by.get(here), "page");
-  for (const s of recent) push(by.get(s), "viewed");
-  for (const t of pool) push(t, "hot");
-  return out;
+  const sealed = pool.filter((t) => !isSingle(t));
+  const bySealed = new Map(sealed.map((t) => [t.slug, t]));
+  if (here) push(bySealed.get(here), "page");
+  for (const s of recent) push(bySealed.get(s), "viewed");
+  for (const t of sealed) push(t, "hot");
+  const cards = pool.filter(isSingle).map((tile) => ({ tile, source: "hot" as TileSource }));
+  return mixSingles(out, cards, max);
 }
 
 /** HOLDOUT (from 16 Dec 2026; the rollout of the owner's "apply the optimal recommendation to all our other sites"): this share of

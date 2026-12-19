@@ -21,6 +21,7 @@ import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
+import { remix, uniqueTiles } from "@/lib/ad-singles";
 import { MascotGuide } from "@/components/MascotGuide";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js CDN_PAGES, "/"), like the region pages, never ISR and never
@@ -124,7 +125,7 @@ export default async function Landing() {
       <div className="page mt-8 max-w-5xl">
         <RailTilesProvider tiles={gutterTiles}>
           <LandingAds tcg={tcgTiles} />
-          <TakeoverTcgFeed tiles={[...railTiles, ...tcgTiles]} />
+          <TakeoverTcgFeed tiles={remix(uniqueTiles([...railTiles, ...tcgTiles]))} />
         </RailTilesProvider>
       </div>
 

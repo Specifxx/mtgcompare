@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { AFFILIATE_NOTE_SHORT, ebayLabel, ebayRetailerForHref, ebaySearchUrl, ebayRetailer, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, type Placement } from "@/lib/affiliate";
+import { AFFILIATE_NOTE_SHORT, ebayLabel, ebayRetailerForHref, ebaySearchUrl, ebayRetailer, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import { formatPrice } from "@/lib/ebay-context";
 import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
@@ -56,7 +56,7 @@ export function LayoutInlineAds({ region, tiles }: { region: Region; tiles: Tcgp
   return <InlineAds key={`${region}|${path}`} region={region} tiles={tiles} className="mb-6 mt-8" />;
 }
 
-type Tile = { key: string; href: string; img: string; title: string; price: string };
+type Tile = { key: string; href: string; img: string; title: string; price: string; /** A single card's tile reads under its own placement (lib/ad-singles.ts). */ placement?: Placement };
 
 /** One banner: every height set (phone / desktop), so nothing moves when the tiles arrive. */
 const BANNER = "promo-box flex h-[286px] min-w-0 flex-col p-3.5 sm:h-[300px] sm:p-4";
@@ -100,7 +100,7 @@ function TileLink({ t, kind, region, placement }: { t: Tile; kind: "ebay" | "tcg
         href={t.href}
         rel={REL_SPONSORED}
         retailer={kind === "ebay" ? ebayRetailerForHref(t.href, region) : TCGPLAYER_RETAILER}
-        placement={placement ?? (kind === "ebay" ? EBAY : TCG)}
+        placement={t.placement ?? placement ?? (kind === "ebay" ? EBAY : TCG)}
         title={`${t.title} · ${t.price}`}
         className="group flex h-[184px] flex-col rounded-xl border border-line bg-surface p-1.5 transition-colors hover:border-ink/40 sm:h-[200px]"
       >
@@ -150,7 +150,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
   const us = region === "us";
   const ebay: Tile[] =
     state.status === "ready" ? state.a.items.slice(0, INLINE_MAX).map((i) => ({ key: `e${i.id}`, href: i.href, img: i.imageUrl, title: i.title, price: formatPrice(i.price) })) : [];
-  const tcg: Tile[] = tiles.slice(0, INLINE_MAX).map((t) => ({ key: `t${t.slug}`, href: tcgplayerAffiliateUrl(t.url, region, TCG), img: thumb(t.imageUrl, 400) ?? t.imageUrl, title: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
+  const tcg: Tile[] = tiles.slice(0, INLINE_MAX).map((t) => ({ key: `t${t.slug}`, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(TCG, t)), img: thumb(t.imageUrl, 400) ?? t.imageUrl, title: t.name, price: tcgAdPrice(t.priceCents, region, t.fx), placement: tilePlacement(TCG, t) }));
   const ebaySearch = ebaySearchUrl("", region, EBAY);
   const tcgSearch = tcgplayerSearchUrl("", region, TCG);
   // Browser only (as the one block always was): the server HTML holds two empty boxes of the banners' exact height, so no crawler
@@ -245,10 +245,11 @@ export function phoneTcgTiles(tiles: TcgplayerTile[], region: Region): Tile[] {
   if (tiles.length < 2) return [];
   return tiles.slice(0, PHONE_TCG_MAX).map((t) => ({
     key: `p${t.slug}`,
-    href: tcgplayerAffiliateUrl(t.url, region, PHONE),
+    href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(PHONE, t)),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,
     title: t.name,
     price: tcgAdPrice(t.priceCents, region, t.fx),
+    placement: tilePlacement(PHONE, t),
   }));
 }
 
@@ -272,13 +273,13 @@ function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles:
   return (
     <div data-inline-ad data-ad={PHONE} className={`${className} ${PHONE_TCG_HIDE}`}>
       <Banner
-        label="Ad: popular sealed on TCGplayer"
+        label="Ad: popular sealed and singles on TCGplayer"
         brand={
           <span className="shrink-0 text-lg font-black leading-none tracking-tight sm:text-xl" aria-label="TCGplayer">
             TCG<span className="text-[#1f6fe5]">player</span>
           </span>
         }
-        headline="Popular sealed"
+        headline="Popular sealed and singles"
         sub={us ? "Most popular first" : "Most popular · ≈ from US$"}
         cta={
           <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={PHONE} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
