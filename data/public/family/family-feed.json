@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-20T15:13:28.326Z",
+ "generatedAt": "2026-12-20T19:03:30.203Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -240,6 +240,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Kaldheim Draft Booster Pack",
+   "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
+   "cents": 499,
+   "currency": "USD",
+   "store": "Funtime Toys and Gifts",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
+   "refCents": 900,
+   "refLabel": "median store price",
+   "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
    "cents": 2999,
@@ -263,20 +277,6 @@
    "refCents": 11800,
    "refLabel": "median store price",
    "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
-   "cents": 2375,
-   "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
-   "refCents": 3999,
-   "refLabel": "median store price",
-   "savingPct": 41
   },
   {
    "kind": "deal",
