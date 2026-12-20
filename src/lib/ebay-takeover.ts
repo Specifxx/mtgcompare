@@ -55,12 +55,16 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // TONED DOWN from 19 Dec 2026 (owner, after the pop-up retention read: pages per phone visit -26%, a third of shows ended with the
 // tab hidden; "Tone it down then please. And also reduce the time - make it less than 5 seconds"): never on the visit's first
 // (landing) page, then the 2nd and 4th page, at most 2 a visit, lock 2 s. Events carry v=7 from here.
-export const TAKEOVER_VERSION = 7;
+// VERSION 8, NO TIMER (owner, 2026-12-20: "I think it's scaring a lot of people away … make it more subtle … maybe we even just get
+// rid of the timer altogether"): no lock at all, ✕/Escape/a tap outside close it at once, and the dim is lighter (50%). Timing is v7's.
+// Never put a countdown back without the owner.
+export const TAKEOVER_VERSION = 8;
 export type TakeoverNetwork = "ebay" | "tcgplayer";
 /** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
 export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
-/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
-export const CLOSE_LOCK_MS = 2000;
+/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000, v7: 2000.
+ *  0 since v8 (owner, 20 Dec 2026: no timer). */
+export const CLOSE_LOCK_MS = 0;
 /** Unused since v7 (never on the landing page); kept for the record. A visit's first page. v1: 8000. */
 export const FIRST_PAGE_MS = 6000;
 /** A later page of the visit that is due. v1: 2500. */
