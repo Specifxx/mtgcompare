@@ -4512,3 +4512,12 @@ accessible". This reverses the 2026-11-13 removal of the guides list from the ho
 first. `HomeGuides` (`components/home/HomeGuides.tsx`, picks in `content/guides/home.ts`) is the second block of the landing page and
 of every region home, right after the in-stock products and their one ad block: four guides with real product photos (photos.ts), a
 swipe row on phones, four across on a desktop, newest indexable guides first (a pinned analysis can lead). Plain links, server-drawn.
+
+## 2026-12-20: The pop-up has no timer at all (owner)
+
+Bill, 20 Dec: "I think it's scaring a lot of people away from our websites … maybe make it more subtle … maybe we even just get rid
+of the timer altogether." `CLOSE_LOCK_MS` goes from 2000 to 0 (`TAKEOVER_VERSION` 8, #558): ✕, Escape and a tap outside close it the
+moment it opens, and the dim is lighter (50%, was 85%). When it opens is v7's (never the landing page, the visit's 2nd and 4th page,
+at most 2). The quieter format he means by "like YouTube" is the phone deals bubble already in test against the pop-up (pb1, 20 Dec
+to 3 Jan); if it wins, it replaces the pop-up. Released at once with `[owner-now]` on his "Deploy anything urgently" (20 Dec 04:35
+UTC): #558's own release fell inside the 12-hour gap. Never put a countdown back without the owner.
