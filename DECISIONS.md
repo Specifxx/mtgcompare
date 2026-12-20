@@ -4521,3 +4521,11 @@ moment it opens, and the dim is lighter (50%, was 85%). When it opens is v7's (n
 at most 2). The quieter format he means by "like YouTube" is the phone deals bubble already in test against the pop-up (pb1, 20 Dec
 to 3 Jan); if it wins, it replaces the pop-up. Released at once with `[owner-now]` on his "Deploy anything urgently" (20 Dec 04:35
 UTC): #558's own release fell inside the 12-hour gap. Never put a countdown back without the owner.
+
+## The store fold test (f1) ended: every store shows (owner, 2026-12-20)
+
+The owner, 20 Dec: a price comparison site must show every store, not only eBay and TCGplayer; people should be able to click
+the other store prices without pressing "show more". f1's fold arm (18 Dec) hid every store but the cheapest behind "Compare N
+more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
+full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
+to raise the paid share again.
