@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-19T23:48:15.784Z",
+ "generatedAt": "2026-12-20T09:10:34.733Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -58,20 +58,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
-   "title": "Teenage Mutant Ninja Turtles Play Booster Box",
-   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-play-booster-box",
-   "cents": 13500,
-   "currency": "AUD",
-   "store": "Pro Gamers",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 24900,
-   "refLabel": "median store price",
-   "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "AU",
    "title": "Teenage Mutant Ninja Turtles - Prerelease Pack",
    "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-prerelease-pack",
    "cents": 2995,
@@ -100,13 +86,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
+   "title": "Teenage Mutant Ninja Turtles Play Booster Box",
+   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-play-booster-box",
+   "cents": 13500,
+   "currency": "AUD",
+   "store": "Pro Gamers",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
+   "refCents": 23999,
+   "refLabel": "median store price",
+   "savingPct": 44
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "AU",
    "title": "Teenage Mutant Ninja Turtles Draft Night",
    "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-draft-night",
    "cents": 10000,
    "currency": "AUD",
    "store": "HobbiShack",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
-   "refCents": 17000,
+   "refCents": 16900,
    "refLabel": "median store price",
    "savingPct": 41
   },
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13400,
+   "cents": 13450,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",

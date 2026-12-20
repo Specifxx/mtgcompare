@@ -11,7 +11,7 @@
   "c18": ["CA","UK","US"],
   "c19": ["AU","CA","EU","SG","US"],
   "clb": ["AU","CA","EU","SG","UK","US"],
-  "cmm": ["AU","CA","EU","SG","UK","US"],
+  "cmm": ["AU","CA","EU","UK","US"],
   "cmr": ["AU","CA","EU","SG","UK","US"],
   "dbl": ["AU","CA","EU","SG","UK","US"],
   "dft": ["AU","CA","EU","NZ","SG","UK","US"],
