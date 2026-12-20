@@ -280,7 +280,7 @@ function EbayTakeoverShown() {
       onClick={(e) => {
         if (e.target === e.currentTarget) close("outside");
       }}
-      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
+      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
     >
       <div
         ref={panel}
