@@ -4504,3 +4504,11 @@ TCGplayer's market price, one printing per name, each linking to its TCGplayer p
 cards first; the boxes-first pin reorders only the sealed tiles. Every card tile reads under the "-single" twin of its surface's
 placement (`gutter-tcg-single` …), so card earnings stay attributable. The eBay strips stay sealed: the eBay feeds hold no
 single-card listings and adding them would spend eBay calls. Tests: `tests/ad-singles.test.ts`.
+
+## 2026-12-20: Guides back on the home pages, under the products (owner)
+
+Owner, 20 Dec: guides are "our biggest lever to get visitors … I see a lot of sites putting it on the homepage … very easily
+accessible". This reverses the 2026-11-13 removal of the guides list from the home pages, but keeps that decision's point: products
+first. `HomeGuides` (`components/home/HomeGuides.tsx`, picks in `content/guides/home.ts`) is the second block of the landing page and
+of every region home, right after the in-stock products and their one ad block: four guides with real product photos (photos.ts), a
+swipe row on phones, four across on a desktop, newest indexable guides first (a pinned analysis can lead). Plain links, server-drawn.
