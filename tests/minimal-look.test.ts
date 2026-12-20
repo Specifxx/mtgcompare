@@ -120,14 +120,14 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 });
 
 test("the region home in order: hero, the two ad banners, the shelf, the sets, the weekly email, the folds; nothing the owner cut", () => {
-  const page = inOrder("app/[region]/page.tsx", ["<Hero>", "</Hero>", "<Tabs tabs={shelf}", "<InlineAds", 'title="Latest sets"', "<WeeklyDropsBox", "<Folds", "<MarketReport", "<SetIndex", "</Folds>", "<RecentlyViewed"]);
+  const page = inOrder("app/[region]/page.tsx", ["<Hero>", "</Hero>", "<Tabs tabs={shelf}", "<InlineAds", "<HomeGuides", 'title="Latest sets"', "<WeeklyDropsBox", "<Folds", "<MarketReport", "<SetIndex", "</Folds>", "<RecentlyViewed"]);
   const hero = page.slice(page.indexOf("<Hero>"), page.indexOf("</Hero>"));
   assert.doesNotMatch(hero, /ProductCard|ProductGrid|HeroCards|<img|ComingSoon|EbayStrip|InlineAds/, "words, a search and ways in: no product and no ad in the hero");
   assert.match(hero, /<h1 className="hero-h1 hero-h1-long rise-solid">\s*Compare MTG booster box, bundle &amp; Commander deck prices in <span className="text-brand">\{r\.inName\}<\/span>/, "the same headline");
   assert.match(hero, /<SearchBox region=\{r\.region\} size="lg" \/>/);
   // What left the page (each still a page of its own, in the header's menus or the footer): the featured cards in the hero, the type
   // and stat chips, the "Coming soon" and sale cards, the deals rail, both eBay strips, the older-sets rows, the guides list, "How
-  // MTG Compare works" and the reviews.
+  // MTG Compare works" and the reviews. The guides came back on 2026-12-20 (owner) as the HomeGuides shelf, under the products.
   assert.doesNotMatch(page, /HeroCards|ComingSoon|SiteReviews|HowItWorks|<EbayStrip|<ProductRail|salesInSeason|CORE_SALES|olderInStock|GuideCard/);
   for (const f of ["components/SideNav.tsx", "components/home/HeroCards.tsx", "components/home/SoftHeroCards.tsx", "components/ComingSoon.tsx", "components/ComingSoonSwitch.tsx", "lib/coming-soon.ts", "lib/coming-soon-data.ts"])
     assert.ok(!existsSync(new URL(`../src/${f}`, import.meta.url)), `${f} is deleted, not hidden`);
@@ -159,7 +159,7 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
     }
     // The outline: the shelf, the sets, then the reading matter (folded), by their own headings.
     const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]).trim());
-    assert.deepEqual(h2.slice(0, 3), ["In stock today", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
+    assert.deepEqual(h2.slice(0, 4), ["In stock today", "Guides & price analysis", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
     assert.equal(h2.at(-1), `Every set and product type in ${REGIONS[region].inName}`);
     const folds = [...html.matchAll(/<details class="fold" data-fold="([^"]+)"/g)].map((m) => m[1]);
     for (const id of ["report-h", "regions-compared-h", "every-set-h"]) assert.ok(folds.includes(id), `${region}: the ${id} fold`);
