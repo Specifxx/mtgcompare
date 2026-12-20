@@ -29,7 +29,7 @@
 // it COMPLETED: set true, add the hours off to PAUSED_HOURS, release.
 import { CORE_QUIET } from "./core-quiet";
 import { isSingle, mixSingles } from "./ad-singles";
-export const TAKEOVER_ON = true;
+export const TAKEOVER_ON = false; // OFF (owner, 2026-12-20: pop-ups hurt the sites; reversible)
 export const PAUSED_HOURS = 2;
 // KEPT ON (owner, 2026-12-16 07:39 UTC: "action all of your recommendations … deploy it urgently"; the 11-16 Dec read: human earnings
 // +53%, TCGplayer tiles 3.6% clicks per show vs eBay 0.4%). The TCGplayer version leads; second window to 16 Jan 2027 (PAUSED_HOURS
