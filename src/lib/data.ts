@@ -639,7 +639,7 @@ export async function tcgplayerTiles(opts: { setCode?: string; exclude?: string;
     picked.push(r);
   }
   const fx = adFx();
-  return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, fx }));
+  return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, fx, type: r.product.productType }));
 }
 
 /**
