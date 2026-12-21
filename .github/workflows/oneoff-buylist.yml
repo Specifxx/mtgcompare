@@ -20,3 +20,4 @@ jobs:
       - run: |
           cat data/buylist/meta.json; ls data/buylist/sets | wc -l; du -sh data/buylist
           node -e 'const f=require("fs");const d="data/buylist/sets/";const s=f.readdirSync(d)[0];const j=JSON.parse(f.readFileSync(d+s));console.log(s,Object.entries(j).slice(0,3))'
+# rerun 1797857074
