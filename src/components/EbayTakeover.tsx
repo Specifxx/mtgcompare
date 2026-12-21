@@ -16,8 +16,8 @@
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement } from "@/lib/affiliate";
-import { remix } from "@/lib/ad-singles";
+import { ebayRetailer, ebayRetailerForHref, ebaySearchUrl, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement } from "@/lib/affiliate";
+import { isSingle, remix } from "@/lib/ad-singles";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { acceptResponse, formatAge, formatPrice, listingsUrl, parseRegion, shipLabel } from "@/lib/ebay-context";
 import {
@@ -53,7 +53,7 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
 import { DealsBubble } from "./DealsBubble";
-import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { PB1, bubbleDue, bubblePathAllowed, bubbleStore, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live, type BubbleStore } from "@/lib/deals-bubble";
 import { xpArm, xpSeen } from "@/lib/xp";
 import { sealedTier } from "@/lib/sealed-rank";
 
@@ -379,6 +379,7 @@ function TakeoverOrBubble() {
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
   const [db1, setDb1] = useState<string | null>(null);
+  const [store, setStore] = useState<BubbleStore>("tcgplayer");
   // The bubble's tiles as last loaded, so a pick knows whether it was a single card (its own placement, lib/ad-singles.ts).
   const bubblePool = useRef<TcgPoolTile[]>([]);
   const region: Region = parseRegion(pathname.split("/")[1]) ?? savedRegion() ?? "us";
@@ -392,6 +393,8 @@ function TakeoverOrBubble() {
       if (!arm) return setMode("kit");
       setDb1(id);
       setPhoneTest(true);
+      // Which store fills the bubble: half eBay, half TCGplayer (owner, 2026-12-21), drawn only for a browser that gets one.
+      if (arm === "bubble") setStore(bubbleStore());
       setMode(arm === "bubble" ? "bubble" : "kit");
       return;
     }
@@ -416,23 +419,34 @@ function TakeoverOrBubble() {
   if (mode === null) return null;
   if (mode === "kit") return <EbayTakeoverShown />;
   if (!view || !takeoverPathAllowed(pathname) || !bubblePathAllowed(pathname)) return null;
+  const EBAY = store === "ebay";
   return (
     <DealsBubble
-      key={pathname}
+      key={`${pathname}:${store}`}
       site="mtg"
       siteName="MTG Compare"
       what="sealed Magic"
+      store={store}
       converted={region !== "us"}
-      allHref={tcgplayerSearchUrl("", region, "tcgplayer-bubble")}
+      allHref={EBAY ? ebaySearchUrl("", region, "ebay-bubble") : tcgplayerSearchUrl("", region, "tcgplayer-bubble")}
       view={view}
       load={async () => {
         // The page's TCGplayer pool (components/TakeoverTcgFeed.tsx), cases first, then boxes, then the rest, each in the pool's order.
         // One in three a single card (owner, 2026-12-19; lib/ad-singles.ts): the tiers order the sealed tiles, then the split is dealt.
         const tiered = (s: TcgPoolTile[]) => s.map((t, i) => ({ t, i, tier: sealedTier(t.name) })).sort((a, b) => a.tier - b.tier || a.i - b.i).map(({ t }) => t);
+        if (EBAY) {
+          // eBay half (owner, 2026-12-21): the same sealed products, cases first, each a tagged eBay search (no eBay price of ours).
+          bubblePool.current = tiered(getTcgPool().filter((t) => !isSingle(t)));
+          return bubblePool.current.map((t) => ({ key: t.slug, href: ebaySearchUrl(t.name, region, "ebay-bubble"), image: t.imageUrl, name: t.name, price: null }));
+        }
         bubblePool.current = remix(getTcgPool(), tiered);
         return bubblePool.current.map((t) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-bubble", t)), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
       }}
-      onPick={(i) => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: tilePlacement("tcgplayer-bubble", bubblePool.current[i]) })}
+      onPick={(i) =>
+        EBAY
+          ? track("buy_click", { retailer: ebayRetailer(region), placement: "ebay-bubble" })
+          : track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: tilePlacement("tcgplayer-bubble", bubblePool.current[i]) })
+      }
       onEvent={(k, v) => track("bubble", { k, v: db1 ? `${v}:${db1}` : v })}
     />
   );
