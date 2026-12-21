@@ -1,10 +1,10 @@
 // One-off live audit: does any site show a blocking overlay, countdown or scroll lock?
 import { chromium, devices } from "playwright";
 const SITES = {
-  mtg: ["https://www.mtgcompare.com/", "https://www.mtgcompare.com/us/sealed"],
+  mtg: ["https://mtgcompare.app/", "https://mtgcompare.app/us/sealed"],
   rift: ["https://riftcompare.com/", "https://riftcompare.com/sealed"],
   dex: ["https://dexcompare.io/", "https://dexcompare.io/us/sealed"],
-  op: ["https://opcompare.com/"],
+  op: ["https://opcompare.app/"],
   tcgp: ["https://tcgprices.app/"],
 };
 const WAIT = Number(process.env.WAIT_MS || 90000);
@@ -29,7 +29,7 @@ const probe = () => {
 const results = [];
 const browser = await chromium.launch();
 for (const [dev, opts] of [["phone", devices["iPhone 13"]], ["desktop", { viewport: { width: 1366, height: 860 } }]]) {
-  for (const [site, urls] of Object.entries(SITES)) {
+  for (const [site, urls] of Object.entries(SITES).filter(([k]) => !process.env.SITE || k === process.env.SITE)) {
     for (const visit of ["fresh", "returning"]) {
       const ctx = await browser.newContext(opts);
       const page = await ctx.newPage();
@@ -63,4 +63,4 @@ for (const [dev, opts] of [["phone", devices["iPhone 13"]], ["desktop", { viewpo
   }
 }
 await browser.close();
-const fs = await import("node:fs"); fs.writeFileSync("overlay-audit.json", JSON.stringify(results, null, 1));
+const fs = await import("node:fs"); fs.writeFileSync(`overlay-audit-${process.env.SITE||"all"}.json`, JSON.stringify(results, null, 1));
