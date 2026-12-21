@@ -4529,3 +4529,13 @@ the other store prices without pressing "show more". f1's fold arm (18 Dec) hid 
 more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
 full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
 to raise the paid share again.
+
+## 2026-12-21 — Launch fortnight: Nauctis launch alert and launch board
+
+Owner's yes to the launch fortnight (Nauctis out 5 Feb 2027). The pre-order page carries a launch alert (`LaunchAlert`) on
+RiftCompare's shared service for the feed item `launch:<set code>`, which `buildAlertFeed` publishes ONLY after the street date
+and for 45 days (`lib/launch.ts`): the cheapest in-stock Play Booster Box price per region. So a pre-order never fires it. Where
+Wizards published a US MSRP for the box (`lib/rrp.ts`) the US alert is a price alert at that MSRP; elsewhere (Nauctis has none)
+a back-in-stock watch, and the form says no MSRP is published. After release the page shows a launch board (in stock / sold out /
+cheapest / vs MSRP per product, from the last run) for the same window. Events `launch_alert_submit`, `alert_created`
+surface=launch. Gate: the Rift Legacy signup's 150 by 29 Jan. tests/launch.test.ts.
