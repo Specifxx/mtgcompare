@@ -28,7 +28,8 @@
 // test keeps its 5 days. When the Search Status Dashboard shows the update STARTED: set false and release at once; when it shows
 // it COMPLETED: set true, add the hours off to PAUSED_HOURS, release.
 import { CORE_QUIET } from "./core-quiet";
-export const TAKEOVER_ON = true;
+import { isSingle, mixSingles } from "./ad-singles";
+export const TAKEOVER_ON = false; // OFF (owner, 2026-12-20: pop-ups hurt the sites; reversible)
 export const PAUSED_HOURS = 2;
 // KEPT ON (owner, 2026-12-16 07:39 UTC: "action all of your recommendations … deploy it urgently"; the 11-16 Dec read: human earnings
 // +53%, TCGplayer tiles 3.6% clicks per show vs eBay 0.4%). The TCGplayer version leads; second window to 16 Jan 2027 (PAUSED_HOURS
@@ -54,12 +55,16 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 11, 0, 0), end: Date.UTC(202
 // TONED DOWN from 19 Dec 2026 (owner, after the pop-up retention read: pages per phone visit -26%, a third of shows ended with the
 // tab hidden; "Tone it down then please. And also reduce the time - make it less than 5 seconds"): never on the visit's first
 // (landing) page, then the 2nd and 4th page, at most 2 a visit, lock 2 s. Events carry v=7 from here.
-export const TAKEOVER_VERSION = 7;
+// VERSION 8, NO TIMER (owner, 2026-12-20: "I think it's scaring a lot of people away … make it more subtle … maybe we even just get
+// rid of the timer altogether"): no lock at all, ✕/Escape/a tap outside close it at once, and the dim is lighter (50%). Timing is v7's.
+// Never put a countdown back without the owner.
+export const TAKEOVER_VERSION = 8;
 export type TakeoverNetwork = "ebay" | "tcgplayer";
 /** Which network fills the pop-up. "ebay" puts the eBay version back exactly as it was (v=3 events then need TAKEOVER_VERSION 3). */
 export const TAKEOVER_NETWORK: TakeoverNetwork = "tcgplayer";
-/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000. */
-export const CLOSE_LOCK_MS = 2000;
+/** The close button (and Escape, and a tap outside) do nothing for this long after the pop-up opens. v1: 5000, v2: 8000, v3: 5000, v7: 2000.
+ *  0 since v8 (owner, 20 Dec 2026: no timer). */
+export const CLOSE_LOCK_MS = 0;
 /** Unused since v7 (never on the landing page); kept for the record. A visit's first page. v1: 8000. */
 export const FIRST_PAGE_MS = 6000;
 /** A later page of the visit that is due. v1: 2500. */
@@ -202,6 +207,8 @@ export interface TakeoverTile {
   source: TileSource;
   /** When eBay's data was read (ms), for the tile's age line. */
   fetchedAtMs: number;
+  /** A single card's tile (lib/ad-singles.ts): its click reads under the "-single" placement. */
+  single?: boolean;
 }
 
 /**
@@ -242,6 +249,8 @@ export interface TcgPoolTile {
   priceCents: number;
   url: string;
   fx?: Record<string, number>;
+  /** "single": a single card (lib/ad-singles.ts, owner 2026-12-19), dealt in one tile in three. */
+  kind?: "single";
 }
 let tcgPool: TcgPoolTile[] = [];
 export function setTcgPool(tiles: readonly TcgPoolTile[]): void {
@@ -254,11 +263,11 @@ export function getTcgPool(): TcgPoolTile[] {
 }
 
 /** The TCGplayer tiles in pop-up order: this product page's own product, then products viewed (newest first), then the pool's own
- *  order (most popular first). One tile per product, at most `max`. */
+ *  order (most popular first). One tile per product, at most `max`. Since 2026-12-19 (owner: 1 single to 2 sealed) the pool's single
+ *  cards are dealt into every third place after that order is set (lib/ad-singles.ts). */
 export function orderTcgTiles(pool: readonly TcgPoolTile[], path: string, recent: readonly string[], max = MAX_TILES): { tile: TcgPoolTile; source: TileSource }[] {
   const seg = path.split("?")[0].split("/").filter(Boolean);
   const here = seg[1] === "p" && seg[2] ? seg[2] : null;
-  const by = new Map(pool.map((t) => [t.slug, t]));
   const out: { tile: TcgPoolTile; source: TileSource }[] = [];
   const seen = new Set<string>();
   const push = (t: TcgPoolTile | undefined, source: TileSource) => {
@@ -266,10 +275,13 @@ export function orderTcgTiles(pool: readonly TcgPoolTile[], path: string, recent
     seen.add(t.slug);
     out.push({ tile: t, source });
   };
-  if (here) push(by.get(here), "page");
-  for (const s of recent) push(by.get(s), "viewed");
-  for (const t of pool) push(t, "hot");
-  return out;
+  const sealed = pool.filter((t) => !isSingle(t));
+  const bySealed = new Map(sealed.map((t) => [t.slug, t]));
+  if (here) push(bySealed.get(here), "page");
+  for (const s of recent) push(bySealed.get(s), "viewed");
+  for (const t of sealed) push(t, "hot");
+  const cards = pool.filter(isSingle).map((tile) => ({ tile, source: "hot" as TileSource }));
+  return mixSingles(out, cards, max);
 }
 
 /** HOLDOUT (from 16 Dec 2026; the rollout of the owner's "apply the optimal recommendation to all our other sites"): this share of

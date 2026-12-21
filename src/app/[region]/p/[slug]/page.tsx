@@ -28,6 +28,8 @@ import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { XpSeen, XpShow } from "@/components/Xp";
 import { BoxSplit } from "@/components/BoxSplit";
+import { ChaseCards } from "@/components/ChaseCards";
+import { CARDS_HUB, readTop } from "@/lib/cards";
 import { QuietAbout, QuietLink, QuietNavChip, type QuietTarget } from "@/components/QuietLinks";
 import { TcgAlso } from "@/components/TcgAlso";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -55,7 +57,8 @@ import { RecentTracker } from "@/components/Recent";
 import { ebayLabel, ebayRetailer, ebaySearchUrl, offerLink, REL_SPONSORED, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
 import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
-import { productPage, setTcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
+import { productPage, setTcgplayerTiles, tcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
+import { GoesWith, goesWithPicks, gw1Live } from "@/components/GoesWith";
 import { InlineAds } from "@/components/InlineAds";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { drawablePhoto, thumb } from "@/lib/images";
@@ -278,6 +281,9 @@ export default async function ProductPage({ params }: { params: { region: string
   const grid = set ? setNeighbours(related, toCard({ ...(here ?? { lowestPriceCents: null, inStockStores: 0, listedStores: 0, marketplaceOpen: false, medianOpenCents: null }), product: { slug: p.slug, name: p.name, productType: p.productType, setCode: p.setCode, imageUrl: p.imageUrl } })) : [];
   // The TCGplayer strip's tiles (2026-10-28): this set's products on TCGplayer, topped up with the newest sets', never this product.
   const tcgTiles = await setTcgplayerTiles(p.setCode, p.slug).catch(() => []);
+  // gw1 (components/GoesWith.tsx, lib/xp.ts): this set's other products in stock on TCGplayer, cases first, for "Goes with this".
+  const goesWith = set && gw1Live() ? goesWithPicks(await tcgplayerTiles({ setCode: p.setCode!, exclude: p.slug, take: 12 }).catch(() => []), p.slug) : [];
+  const chaseCards = p.setCode ? readTop().bySealed[p.setCode] ?? [] : [];
   // In-stock products of the type: "In stock instead" on a sold-out page, "More <type> in <region>" on an in-stock one with no set.
   // The page's one new read (LIMIT 4; the headline types' cheapest when the type has none open). Sold out: the cheapest in stock, same
   // set first. In stock with no set: its four neighbours in the type's name order (typeNeighbours), so these pages link each other
@@ -891,6 +897,16 @@ export default async function ProductPage({ params }: { params: { region: string
             Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline decoration-line underline-offset-2 hover:text-ink">How we compare</Link>
           </p>
         )}
+        {/* gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this", this set's case, box or bundle on TCGplayer, for half of the visitors.
+            Exposure only where the row has something to show (2+ picks), in both arms. */}
+        {set && goesWith.length > 0 && (
+          <>
+            <XpShow id="gw1" arm="on">
+              <GoesWith region={r.region} setName={set.name} picks={goesWith} />
+            </XpShow>
+            <XpSeen id="gw1" />
+          </>
+        )}
         {/* Amazon card-care picks (owner, 2026-12-10: more Amazon clicks; lib/amazon-accessories.ts): US, UK and Canada only, only while a store has it in stock (never on a sold-out page), never on a pre-order. */}
         {best && !pre && !topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} className="mt-5 max-w-3xl" />}
         {/* The test kit's t1 (lib/xp.ts, retention): the weekly price drops email under the table, for half of the visitors. */}
@@ -964,6 +980,11 @@ export default async function ProductPage({ params }: { params: { region: string
       </XpShow>
       <XpSeen id="s1" />
       <XpSeen id="q1" />
+
+      {/* The set's chase cards (owner, 2026-12-19: singles back; components/ChaseCards.tsx): five dearest, paid links, graded for US$20+. */}
+      {set && chaseCards.length > 0 && (
+        <ChaseCards setName={set.name} region={r.region} cards={chaseCards} setHref={`${CARDS_HUB}/${chaseCards[0].set}`} />
+      )}
 
       {/* eBay and TCGplayer are rows of the table now (pinned at its top), so an in-stock page has no separate marketplaces panel. Sold out
           everywhere, the callout still says so plainly and leads to the marketplaces and to what is in stock instead. */}

@@ -4473,6 +4473,73 @@ websites ... make sure like it's pretty beautiful."
 - **Ship rule.** Bubble wins if paid clicks per exposed visitor hold or rise and buy, deep and back do not fall: then the bubble
   replaces the pop-up on phones. Otherwise the pop-up stays and the bubble is removed.
 
+## 2026-12-19: Singles back on the pages people visit: chase cards on product pages, card prices in the menus (owner)
+
+Owner, 19 Dec: "If CCG individual cards is number 1 in search on eBay shouldn't we put some focus on those? … bring back some of
+the singles features". The card pages never went away; they were cut off from visitors. Since 10 Dec they are out of Google
+(`CARD_PAGES_IN_GOOGLE`), and no menu linked `/card-prices`: the hub drew 38 visits in the 28 days to 19 Dec and no card page reached
+10 (data/demand.json), while product pages drew 12,657. The singles money that exists is eBay's and high-ticket: the network's
+biggest untagged eBay commissions in the 30 days to 18 Dec were singles bought after a visit (Gaea's Cradle CGC 9 A$69, raw A$58,
+Lumra raised foil A$55), and 91% of TCGplayer commission comes from sealed pages. So singles go where the visitors already are:
+
+- **Product pages** carry "The cards worth pulling from <set>" (`components/ChaseCards.tsx`, ported from DexCompare 2026-12-07): the
+  set's five dearest cards from `top.json` (TCGplayer market price, US$, the dearest finish), each linked to its card page, with a
+  TCGplayer link, an eBay search and, for a card worth US$20 or more, eBay US's graded copies (CCG cards, Graded = Yes). Placements
+  `product-chase-tcgplayer`, `product-chase-ebay`, `product-chase-graded`. Under the price history, never beside a buy button.
+- **Both menus link card prices**: the phone menu's "Card prices" group and a second column in the Deals mega menu (most valuable
+  cards, rising card prices, card search).
+- **Not changed:** card pages stay noindex and out of the sitemap, and the back-catalogue release holds to 15 Jan 2027; no URL,
+  title or robots change. Whether card pages go back to Google is the owner's call after the December core update settles.
+
+Read on 2 Jan 2027: clicks on the three placements (Vercel buy_click by placement), `/card-prices` visits, EPN `product-chase-*` sales.
+
+## 2026-12-19: Singles back in the TCGplayer ads, one tile in three (owner)
+
+Owner, 19 Dec: "we need some popular single cards in the ad listings … It should be a 1:2 split between singles:sealed on the ads."
+This replaces the sealed-only rule of 2026-12-08 for every TCGplayer ad that lists products: the side rails, the phone top strip and
+phone strip, the takeover pop-up, the deals bubble, the landing banners and the in-page strips. `lib/ad-singles.ts` deals the cards in:
+positions 2, 5, 8 … are singles, so any three tiles hold two sealed products and one card. The cards are the chase cards
+(data/cards/top.json) of the sets whose sealed product is most viewed right now, round-robin across those sets, US$10-500 at
+TCGplayer's market price, one printing per name, each linking to its TCGplayer product page through Impact. A set page puts its own
+cards first; the boxes-first pin reorders only the sealed tiles. Every card tile reads under the "-single" twin of its surface's
+placement (`gutter-tcg-single` …), so card earnings stay attributable. The eBay strips stay sealed: the eBay feeds hold no
+single-card listings and adding them would spend eBay calls. Tests: `tests/ad-singles.test.ts`.
+
+## 2026-12-20: Guides back on the home pages, under the products (owner)
+
+Owner, 20 Dec: guides are "our biggest lever to get visitors … I see a lot of sites putting it on the homepage … very easily
+accessible". This reverses the 2026-11-13 removal of the guides list from the home pages, but keeps that decision's point: products
+first. `HomeGuides` (`components/home/HomeGuides.tsx`, picks in `content/guides/home.ts`) is the second block of the landing page and
+of every region home, right after the in-stock products and their one ad block: four guides with real product photos (photos.ts), a
+swipe row on phones, four across on a desktop, newest indexable guides first (a pinned analysis can lead). Plain links, server-drawn.
+
+## 2026-12-20: The pop-up has no timer at all (owner)
+
+Bill, 20 Dec: "I think it's scaring a lot of people away from our websites … maybe make it more subtle … maybe we even just get rid
+of the timer altogether." `CLOSE_LOCK_MS` goes from 2000 to 0 (`TAKEOVER_VERSION` 8, #558): ✕, Escape and a tap outside close it the
+moment it opens, and the dim is lighter (50%, was 85%). When it opens is v7's (never the landing page, the visit's 2nd and 4th page,
+at most 2). The quieter format he means by "like YouTube" is the phone deals bubble already in test against the pop-up (pb1, 20 Dec
+to 3 Jan); if it wins, it replaces the pop-up. Released at once with `[owner-now]` on his "Deploy anything urgently" (20 Dec 04:35
+UTC): #558's own release fell inside the 12-hour gap. Never put a countdown back without the owner.
+
+## The store fold test (f1) ended: every store shows (owner, 2026-12-20)
+
+The owner, 20 Dec: a price comparison site must show every store, not only eBay and TCGplayer; people should be able to click
+the other store prices without pressing "show more". f1's fold arm (18 Dec) hid every store but the cheapest behind "Compare N
+more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
+full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
+to raise the paid share again.
+
+## 2026-12-21 — Launch fortnight: Nauctis launch alert and launch board
+
+Owner's yes to the launch fortnight (Nauctis out 5 Feb 2027). The pre-order page carries a launch alert (`LaunchAlert`) on
+RiftCompare's shared service for the feed item `launch:<set code>`, which `buildAlertFeed` publishes ONLY after the street date
+and for 45 days (`lib/launch.ts`): the cheapest in-stock Play Booster Box price per region. So a pre-order never fires it. Where
+Wizards published a US MSRP for the box (`lib/rrp.ts`) the US alert is a price alert at that MSRP; elsewhere (Nauctis has none)
+a back-in-stock watch, and the form says no MSRP is published. After release the page shows a launch board (in stock / sold out /
+cheapest / vs MSRP per product, from the last run) for the same window. Events `launch_alert_submit`, `alert_created`
+surface=launch. Gate: the Rift Legacy signup's 150 by 29 Jan. tests/launch.test.ts.
+
 ## 2026-12-19 — Today's biggest movers and a weekly winners & losers post
 
 Owner, 19 Dec, after "have we peaked?" (traffic flat 20-25% under the November peak while revenue grew): "Hubs + weekly movers +

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ebayRetailerForHref, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, type Placement } from "@/lib/affiliate";
+import { ebayRetailerForHref, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tilePlacement, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import { formatPrice } from "@/lib/ebay-context";
 import { tcgAdPrice } from "@/lib/ad-price";
@@ -98,7 +98,7 @@ function DockAds({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) 
     sides.push({
       key: "tcgplayer",
       items: tiles.slice(0, MAX_TILES).map((t) => (
-        <OutboundLink key={t.slug} href={tcgplayerAffiliateUrl(t.url, region, tcgPlacement)} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={tcgPlacement} className={DOCK_LINK} title={`${t.name} · ${price(t)}`}>
+        <OutboundLink key={t.slug} href={tcgplayerAffiliateUrl(t.url, region, tilePlacement(tcgPlacement, t))} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={tilePlacement(tcgPlacement, t)} className={DOCK_LINK} title={`${t.name} · ${price(t)}`}>
           <DockTile img={thumb(t.imageUrl, 100) ?? t.imageUrl} alt={t.name} brand={tcgBrand} title={t.name} price={price(t)} cta="View" plate />
           <span className="sr-only">, on TCGplayer</span>
         </OutboundLink>

@@ -34,8 +34,8 @@ test("it runs 11-16 Dec 2026 only (5 days), and the Vercel variable switches it 
   assert.equal(takeoverOn(TAKEOVER.end, undefined), false, "ends by itself on 16 Jan");
   assert.equal(takeoverOn(TAKEOVER.start + 1, "off"), false);
   assert.equal(takeoverOn(TAKEOVER.start + 1, " OFF "), false);
-  assert.equal(CLOSE_LOCK_MS, 2000, "v7 (owner, 19 Dec): under 5 s, toned down to 2 s");
-  assert.equal(TAKEOVER_VERSION, 7, "v7 (owner, 19 Dec): toned down, no landing page, at most 2 a visit");
+  assert.equal(CLOSE_LOCK_MS, 0, "v8 (owner, 20 Dec): no timer at all");
+  assert.equal(TAKEOVER_VERSION, 8, "v8 (owner, 20 Dec): no timer; v7 timing");
   assert.equal(MAX_PER_VISIT, 2);
 });
 

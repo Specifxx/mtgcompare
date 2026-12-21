@@ -16,7 +16,8 @@
 // and for every tile click a buy_click {retailer, placement: "ebay-takeover"}, so Empire HQ's placement reads count it.
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl } from "@/lib/affiliate";
+import { ebayRetailerForHref, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement } from "@/lib/affiliate";
+import { remix } from "@/lib/ad-singles";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { acceptResponse, formatAge, formatPrice, listingsUrl, parseRegion, shipLabel } from "@/lib/ebay-context";
 import {
@@ -42,6 +43,7 @@ import {
   takeoverRegion,
   type TakeoverContext,
   type TakeoverTile,
+  type TcgPoolTile,
 } from "@/lib/ebay-takeover";
 import { track } from "@/lib/track";
 import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
@@ -51,7 +53,7 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
 import { DealsBubble } from "./DealsBubble";
-import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
 import { xpArm, xpSeen } from "@/lib/xp";
 import { sealedTier } from "@/lib/sealed-rank";
 
@@ -103,7 +105,8 @@ function tcgTiles(region: Region, path: string): TakeoverTile[] {
   const now = Date.now();
   return orderTcgTiles(getTcgPool(), path, readRecent(region)).map(({ tile, source }) => ({
     id: tile.slug,
-    href: tcgplayerAffiliateUrl(tile.url, region, "tcgplayer-takeover"),
+    href: tcgplayerAffiliateUrl(tile.url, region, tilePlacement("tcgplayer-takeover", tile)),
+    single: tile.kind === "single",
     image: tile.imageUrl,
     title: tile.name,
     price: tcgAdPrice(tile.priceCents, region, tile.fx),
@@ -261,7 +264,7 @@ function EbayTakeoverShown() {
   const onTile = (t: TakeoverTile, pos: number) => {
     send({ k: "click", pos: pos + 1, src: t.source, cents: t.cents, cur: t.currency, nth: nthRef.current });
     try {
-      if (TCG) track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: "tcgplayer-takeover" });
+      if (TCG) track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: t.single ? "tcgplayer-takeover-single" : "tcgplayer-takeover" });
       else track("buy_click", { retailer: ebayRetailerForHref(t.href, regionRef.current), placement: "ebay-takeover" });
     } catch {
       /* never in the way */
@@ -277,7 +280,7 @@ function EbayTakeoverShown() {
       onClick={(e) => {
         if (e.target === e.currentTarget) close("outside");
       }}
-      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
+      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
     >
       <div
         ref={panel}
@@ -365,16 +368,33 @@ function EbayTakeoverShown() {
  * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone the takeover's holdout did not take, the browsers in arm
  * "bubble" get the deals bubble INSTEAD of the pop-up; arm "popup" (the control), desktop and the holdout are exactly as before. The
  * visit's pages are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd.
+ *
+ * db1 (lib/deals-bubble.ts, lib/xp.ts db1p/db1d; owner, 2026-12-21): while NO takeover runs, the bubble on its own, phones and desktop,
+ * against nothing: arm "bubble" gets it from the visit's 2nd page, arm "hold" (the control) gets nothing. A coin per device (db1p under
+ * 768px, db1d from 768px), so the two read apart. Both arms count the visit's pages.
  */
 function TakeoverOrBubble() {
   const pathname = usePathname() ?? "/";
   const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
+  const [db1, setDb1] = useState<string | null>(null);
+  // The bubble's tiles as last loaded, so a pick knows whether it was a single card (its own placement, lib/ad-singles.ts).
+  const bubblePool = useRef<TcgPoolTile[]>([]);
   const region: Region = parseRegion(pathname.split("/")[1]) ?? savedRegion() ?? "us";
 
   useEffect(() => {
     const now = Date.now();
+    if (!takeoverOn(now)) {
+      if (!db1Live(now)) return setMode("kit");
+      const id = db1Id(window.innerWidth);
+      const arm = xpArm(id, now);
+      if (!arm) return setMode("kit");
+      setDb1(id);
+      setPhoneTest(true);
+      setMode(arm === "bubble" ? "bubble" : "kit");
+      return;
+    }
     if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || takeoverHeldOut()) {
       setMode("kit");
       return;
@@ -389,9 +409,9 @@ function TakeoverOrBubble() {
   useEffect(() => {
     if (!phoneTest) return;
     const v = countBubbleView();
-    if (bubbleDue(v)) xpSeen(PB1.id, Date.now(), true);
+    if (bubbleDue(v) && (!db1 || (takeoverPathAllowed(pathname) && bubblePathAllowed(pathname)))) xpSeen(db1 ?? PB1.id, Date.now(), true);
     setView(v);
-  }, [phoneTest, pathname]);
+  }, [phoneTest, db1, pathname]);
 
   if (mode === null) return null;
   if (mode === "kit") return <EbayTakeoverShown />;
@@ -407,11 +427,13 @@ function TakeoverOrBubble() {
       view={view}
       load={async () => {
         // The page's TCGplayer pool (components/TakeoverTcgFeed.tsx), cases first, then boxes, then the rest, each in the pool's order.
-        const pool = [...getTcgPool()].map((t, i) => ({ t, i, tier: sealedTier(t.name) })).sort((a, b) => a.tier - b.tier || a.i - b.i);
-        return pool.map(({ t }) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, "tcgplayer-bubble"), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
+        // One in three a single card (owner, 2026-12-19; lib/ad-singles.ts): the tiers order the sealed tiles, then the split is dealt.
+        const tiered = (s: TcgPoolTile[]) => s.map((t, i) => ({ t, i, tier: sealedTier(t.name) })).sort((a, b) => a.tier - b.tier || a.i - b.i).map(({ t }) => t);
+        bubblePool.current = remix(getTcgPool(), tiered);
+        return bubblePool.current.map((t) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-bubble", t)), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
       }}
-      onPick={() => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: "tcgplayer-bubble" })}
-      onEvent={(k, v) => track("bubble", { k, v })}
+      onPick={(i) => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: tilePlacement("tcgplayer-bubble", bubblePool.current[i]) })}
+      onEvent={(k, v) => track("bubble", { k, v: db1 ? `${v}:${db1}` : v })}
     />
   );
 }

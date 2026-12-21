@@ -19,6 +19,7 @@ import { floorCents, TYPE_BY_LABEL } from "./sealed-title";
 import { SETS, type MtgSet } from "./sets";
 import { CASE_OF } from "./case-link";
 import { starWarsSets, STAR_WARS_ALERT_ID, STAR_WARS_ALERT_NAME, STAR_WARS_PATH } from "./star-wars";
+import { inLaunchWindow, launchAlertId, LAUNCH_BOX_LABEL } from "./launch";
 
 export const ALERT_SITE_KEY = "mtg";
 
@@ -83,6 +84,18 @@ export function buildAlertFeed(dir = path.join(process.cwd(), "data", "public"),
       if (!p[s.market] || s.lowestPriceCents < p[s.market]) p[s.market] = s.lowestPriceCents;
     }
     if (Object.keys(p).length) items[STAR_WARS_ALERT_ID] = { n: STAR_WARS_ALERT_NAME, u: `/{r}${STAR_WARS_PATH}`, p };
+  }
+  // Launch alerts (lib/launch.ts): after the street date only, the cheapest in-stock store price of each launching set's Play
+  // Booster Box, per region. Absent before release, so a pre-order can never fire a launch alert.
+  for (const set of sets) {
+    if (!inLaunchWindow(set, now)) continue;
+    const p: Record<string, number> = {};
+    for (const s of stats) {
+      const prod = products.get(s.productId);
+      if (prod?.setCode !== set.code || prod.productType !== LAUNCH_BOX_LABEL || !s.lowestPriceCents || s.lowestPriceCents <= 0 || s.inStockStores < 1) continue;
+      if (!p[s.market] || s.lowestPriceCents < p[s.market]) p[s.market] = s.lowestPriceCents;
+    }
+    if (Object.keys(p).length) items[launchAlertId(set.code)] = { n: `${set.name} Play Booster Box (in stock after release)`, u: `/{r}/preorders/${set.slug}`, p };
   }
   const deals: AlertFeed["deals"] = [];
   for (const list of dealsByMarket.values()) {

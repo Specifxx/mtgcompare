@@ -20,6 +20,8 @@ import { Tabs, type Tab } from "@/components/Tabs";
 import { Folds } from "@/components/Fold";
 import { homeRails, regionOverview, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
+import { HomeGuides } from "@/components/home/HomeGuides";
+import { homeGuides } from "@/content/guides/home";
 import { dealsCopy, dealsInMarket, nearestRegion } from "@/lib/deals";
 import { cardOpen } from "@/lib/compact";
 import { money, plural, timeAgo } from "@/lib/format";
@@ -312,8 +314,11 @@ export default async function RegionHome({ params }: { params: { region: string 
         {/* The ads sit under the in-stock shelf, never above the page's own content (2026-11-19, core-update quality pass). */}
         <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" />
 
+        {/* Guides and price analysis, the second block (owner, 2026-12-20: guides "very easily accessible" on the home page). */}
+        <HomeGuides r={r} guides={homeGuides(r.region)} />
+
         {/* Today's biggest movers, three up and three down, and the way to this week's winners & losers (owner, 2026-12-19: the
-            MTGStocks habit loop; components/MoversBox.tsx). Under the shelf and its ad block, so the products still lead. */}
+            MTGStocks habit loop; components/MoversBox.tsx). After the products and the guides. */}
         {movers && <MoversBox data={movers} r={r} className="reveal mt-16 sm:mt-24" />}
 
         {latestSets.length > 0 && (
