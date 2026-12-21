@@ -46,11 +46,15 @@ function catalogue(): Map<number, BuyCard> {
 
 async function scryfallMap(): Promise<Map<string, number>> {
   const list = (await (await fetch("https://api.scryfall.com/bulk-data", { headers, signal: AbortSignal.timeout(30_000) })).json()) as {
-    data?: { type?: string; download_uri?: string }[];
+    data?: Record<string, unknown>[];
     details?: string;
   };
-  const uri = list.data?.find((d) => d.type === "default_cards")?.download_uri;
-  if (!uri) throw new Error(`Scryfall: no default_cards in the bulk-data list (${list.details ?? JSON.stringify(list).slice(0, 200)})`);
+  const entry = list.data?.find((d) => d.type === "default_cards");
+  const uri = typeof entry?.download_uri === "string" ? entry.download_uri : null;
+  if (!uri) {
+    const seen = (list.data ?? []).map((d) => `${String(d.type)}[${Object.keys(d).join(",")}]`).join(" ");
+    throw new Error(`Scryfall: no default_cards download_uri in the bulk-data list (${list.details ?? seen.slice(0, 600)})`);
+  }
   const res = await fetch(uri, { headers, signal: AbortSignal.timeout(15 * 60_000) });
   if (!res.ok || !res.body) throw new Error(`Scryfall bulk: HTTP ${res.status}`);
   const map = new Map<string, number>();
