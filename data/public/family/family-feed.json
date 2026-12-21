@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-21T00:08:01.885Z",
+ "generatedAt": "2026-12-21T10:03:35.174Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -506,20 +506,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-klingon-fury",
-   "cents": 3099,
-   "currency": "EUR",
-   "store": "Mana Market EU",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 5999,
-   "refLabel": "median store price",
-   "savingPct": 48
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
    "title": "Marvel's Spider-Man Bundle",
    "url": "https://mtgcompare.app/eu/p/marvels-spider-man-bundle",
    "cents": 3499,
@@ -527,6 +513,20 @@
    "store": "CardyX",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/621115_in_1000x1000.jpg",
    "refCents": 6495,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Teenage Mutant Ninja Turtles Draft Night",
+   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-draft-night",
+   "cents": 5990,
+   "currency": "EUR",
+   "store": "Fire & Dice",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
+   "refCents": 10999,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13500,
+   "cents": 13600,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 36
+   "savingPct": 35
   },
   {
    "kind": "deal",
