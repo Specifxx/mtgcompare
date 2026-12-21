@@ -104,7 +104,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    light snowfall in the top band and Penny in a hat and scarf. Prices, buttons, paid rows and the layout never change. Against
   //    today's look (off). Exposure: every page (layout.tsx). Goals: buy clicks per visit, then a second page in the visit (`deep`,
   //    the opposite of a bounce), sign-ups and coming back. SEQUENTIAL. It ends on 1 January, and the winter look with it.
-  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // wt1 CUT 21 Dec 2026 under the cut rule (owner, 20 Dec: "if they're significantly underperforming, we need to cut them early"):
+  //    buy clicks per visitor 48% lower on the winter look (Dex 64% lower), a second page 37% lower, p < 0.01 (TCGEmpire experiments.ts harmOf). Everyone gets "off", today's site.
+  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2026-12-21T02:00:00Z" },
   // f1 REVENUE (owner, 2026-12-17: "we want ... 80% of the buy clicks to be on eBay or TCG Player or Amazon ... we're giving the other
   //    ones too much room"). 3-16 Dec only 48% of MTG buy clicks (and 42% of Dex's without the pop-ups) went to a paying row; the store
   //    rows UNDER the paid rows took the rest (quick view 654, product table 412). Arm "fold": every price list
@@ -123,7 +125,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    called the cheapest. Arm "off": today's tile (the holdout). Exposure: a US tile with TCGplayer in stock was drawn. Goal: paid
   //    clicks per visit, then tcg; guard: buy. SEQUENTIAL (TCGEmpire experiments.ts tt1). Remove rule: ends 1 Jan; if paid is not up or
   //    buy falls, the line goes; if paid is up with buy flat or up, it ships to every tile.
-  { id: "tt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // tt1 CUT 21 Dec 2026 under the cut rule (owner, 20 Dec: "if they're significantly underperforming, we need to cut them early"):
+  //    buy clicks per visitor 49% lower with the TCGplayer line on tiles (paid 38% lower), p < 0.01 (TCGEmpire experiments.ts harmOf). Everyone gets "off", today's site.
+  { id: "tt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2026-12-21T02:00:00Z" },
   // th1 GROWTH, the default theme (owner, 2026-12-18: "the default theme for … our compare sites except for TCG prices should be dark
   //    theme. Actually, we should do some A/B testing on the theme … see which themes are better for users"). The site has opened dark
   //    since 24 Oct; arm "light" opens it light instead, ONLY for a browser that had no saved theme of its own when it first met the
