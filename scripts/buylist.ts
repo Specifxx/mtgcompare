@@ -2,8 +2,8 @@
 // the card import; the cloud sandbox cannot reach either host). Two public files, each read once:
 //   1. Card Kingdom's price list, api.cardkingdom.com/api/v2/pricelist (its robots.txt allows every path).
 //   2. Scryfall's bulk "default_cards" file (printing -> TCGplayer id), found through the bulk-data LIST and streamed, never held
-//      whole. TCG Singles DB's copy of this script asked /bulk-data/default-cards and never got a download_uri, so its buylist never
-//      ran once and nobody noticed (tcgsinglesdb, 18 Nov to 8 Dec 2026). Here the list is read and the error names what came back.
+//      whole. Scryfall moved its bulk files to JSON Lines (`jsonl_download_uri`); TCG Singles DB's copy only knew `download_uri`, so
+//      its buylist never ran once and nobody noticed (tcgsinglesdb, 18 Nov to 8 Dec 2026). The error names what came back.
 // Writes data/buylist/sets/<set>.json and data/buylist/meta.json. A failed read leaves yesterday's files and meta.readAt untouched
 // (pages stop showing them after BUY_MAX_AGE_HOURS) and exits non-zero so the step shows red; the card commit still goes ahead.
 import fs from "node:fs";
@@ -50,25 +50,43 @@ async function scryfallMap(): Promise<Map<string, number>> {
     details?: string;
   };
   const entry = list.data?.find((d) => d.type === "default_cards");
-  const uri = typeof entry?.download_uri === "string" ? entry.download_uri : null;
-  if (!uri) {
+  // Scryfall now publishes the bulk files as JSON Lines (`jsonl_download_uri`, one card a line, often gzipped); the old JSON array
+  // (`download_uri`) is read when it is the one offered. This is why TCG Singles DB's read failed from its first day.
+  const jsonl = typeof entry?.jsonl_download_uri === "string" ? entry.jsonl_download_uri : null;
+  const array = typeof entry?.download_uri === "string" ? entry.download_uri : null;
+  if (!jsonl && !array) {
     const seen = (list.data ?? []).map((d) => `${String(d.type)}[${Object.keys(d).join(",")}]`).join(" ");
-    throw new Error(`Scryfall: no default_cards download_uri in the bulk-data list (${list.details ?? seen.slice(0, 600)})`);
+    throw new Error(`Scryfall: no default_cards file in the bulk-data list (${list.details ?? seen.slice(0, 600)})`);
   }
-  const res = await fetch(uri, { headers, signal: AbortSignal.timeout(15 * 60_000) });
+  const uri = (jsonl ?? array)!;
+  const res = await fetch(uri, { headers: { ...headers, Accept: "*/*" }, signal: AbortSignal.timeout(15 * 60_000) });
   if (!res.ok || !res.body) throw new Error(`Scryfall bulk: HTTP ${res.status}`);
+  const gz = /\.gz(\?|$)/.test(uri) || /gzip/.test(res.headers.get("content-type") ?? "");
+  const body = gz ? (res.body as unknown as ReadableStream<Uint8Array>).pipeThrough(new DecompressionStream("gzip") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>) : (res.body as unknown as ReadableStream<Uint8Array>);
   const map = new Map<string, number>();
-  const split = new JsonArraySplitter((text) => {
+  const take = (text: string) => {
     try {
       const o = JSON.parse(text) as { id?: string; tcgplayer_id?: number };
       if (o.id && Number.isInteger(o.tcgplayer_id)) map.set(o.id, o.tcgplayer_id!);
     } catch {
       // One unreadable object is skipped, never guessed.
     }
-  });
+  };
   const dec = new TextDecoder();
-  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) split.push(dec.decode(chunk, { stream: true }));
-  split.push(dec.decode());
+  if (jsonl) {
+    let rest = "";
+    for await (const chunk of body as unknown as AsyncIterable<Uint8Array>) {
+      const lines = (rest + dec.decode(chunk, { stream: true })).split("\n");
+      rest = lines.pop() ?? "";
+      for (const l of lines) if (l.trim()) take(l);
+    }
+    rest += dec.decode();
+    if (rest.trim()) take(rest);
+  } else {
+    const split = new JsonArraySplitter(take);
+    for await (const chunk of body as unknown as AsyncIterable<Uint8Array>) split.push(dec.decode(chunk, { stream: true }));
+    split.push(dec.decode());
+  }
   return map;
 }
 

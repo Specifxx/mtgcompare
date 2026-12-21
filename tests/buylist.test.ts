@@ -71,6 +71,7 @@ test("the script finds Scryfall's file through the bulk-data LIST (the old /bulk
   const src = readFileSync("scripts/buylist.ts", "utf8");
   assert.match(src, /api\.scryfall\.com\/bulk-data"/);
   assert.match(src, /type === "default_cards"/);
+  assert.match(src, /jsonl_download_uri/);
   assert.doesNotMatch(src, /fetch\("https:\/\/api\.scryfall\.com\/bulk-data\/default-cards/);
 });
 
