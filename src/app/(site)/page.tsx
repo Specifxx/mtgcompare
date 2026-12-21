@@ -82,7 +82,9 @@ export default async function Landing() {
           the search, the region row and six ways in, centred. Same h1, same search form. Nothing else lives here: no stat chips, no
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}
       <Hero>
-        <ChristmasGifts />
+        <div className="max-md:hidden">
+          <ChristmasGifts />
+        </div>
         <h1 className="hero-h1 hero-h1-long rise-solid">
           MTG booster box, bundle &amp; Commander deck prices, <span className="text-brand">cheapest first.</span>
         </h1>
@@ -99,14 +101,17 @@ export default async function Landing() {
             </button>
           </form>
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Final Fantasy", "Collector Booster", "Commander Deck"]} submit />
-        {/* The region row, with flags (owner, 2026-11-02): picks in place, like the header's switcher. */}
-        <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
+        {/* Penny suggests a first search (owner, 2026-11-27); the region row, with flags (owner, 2026-11-02). */}
+        {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
+            any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
+        <div className="max-md:hidden">
+          <MascotGuide examples={["Final Fantasy", "Collector Booster", "Commander Deck"]} submit />
+          <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
+        </div>
         <SoftWaysIn formId="landing-search" links={HERO_LINKS} />
       </Hero>
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
-      <FlagshipSisters className="mt-4" />
+      <FlagshipSisters className="mt-4 max-md:hidden" />
       {/* The giveaway, while it is open (owner, 2026-11-22: "feature it on our homepage"). */}
       <div className="home-give page">
         {/* While it is open (owner, 2026-11-26) the giveaway strip is the home page's one promo banner, signed in or out, with the

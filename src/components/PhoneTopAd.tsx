@@ -16,10 +16,10 @@ import type { Region } from "@/lib/regions";
 import { OutboundLink } from "./OutboundLink";
 import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
 import { useRailTiles } from "./RailTiles";
-import { CORE_QUIET } from "@/lib/core-quiet";
 
-/** Off while the core update rolls out (lib/core-quiet.ts); the strip is back below the content on phones meanwhile. */
-export const PHONE_TOP_ON = !CORE_QUIET;
+/** OFF for good (owner, 2026-12-21: "The top banner ad … adds nothing … we probably should just get rid of it completely"; a visitor's
+ *  phone showed a search bar and 21 things to tap before any product). Not moved: phones keep the price rows' paid links. */
+export const PHONE_TOP_ON = false;
 const TOP: Placement = "phone-tcg-top";
 /** The strip's height on a phone: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;

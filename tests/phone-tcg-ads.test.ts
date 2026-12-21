@@ -45,7 +45,7 @@ test("it hands over to the rails at exactly their width, is TCGplayer only, labe
 
 test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", () => {
   const s = code("src/components/PhoneTopAd.tsx");
-  assert.match(s, /PHONE_TOP_ON = !CORE_QUIET;/);
+  assert.match(s, /PHONE_TOP_ON = false;/, "the top banner ad is gone for good (owner, 2026-12-21)");
   assert.match(s, /md:hidden/, "phones only; the lower strip takes over from md");
   assert.match(s, /PHONE_TOP_H = 116/);
   assert.match(s, /style=\{\{ height: PHONE_TOP_H \}\}/, "same height before and after it draws (CLS 0)");
