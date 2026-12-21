@@ -138,8 +138,9 @@ export default async function RegionHome({ params }: { params: { region: string 
                 heading={`Booster boxes and cases in stock in ${r.inName}, newest sets first`}
                 note="Each set's case and box side by side, at its cheapest in-stock store."
                 products={boxesAndCases}
-                href={`/${r.region}/type/play-booster-box-cases`}
-                all="All booster box cases"
+                // A region that lists no Play Booster Box Case (NZ and SG today) has no cases page: a 404, so "see all" goes to the boxes.
+                href={listedTypes.has("Play Booster Box Case") ? `/${r.region}/type/play-booster-box-cases` : `/${r.region}/type/play-booster-boxes`}
+                all={listedTypes.has("Play Booster Box Case") ? "All booster box cases" : "All play booster boxes"}
               />
             ),
           },

@@ -4539,3 +4539,23 @@ Wizards published a US MSRP for the box (`lib/rrp.ts`) the US alert is a price a
 a back-in-stock watch, and the form says no MSRP is published. After release the page shows a launch board (in stock / sold out /
 cheapest / vs MSRP per product, from the last run) for the same window. Events `launch_alert_submit`, `alert_created`
 surface=launch. Gate: the Rift Legacy signup's 150 by 29 Jan. tests/launch.test.ts.
+
+## 2026-12-21: Technical SEO audit: redirects that shadowed live pages, and links to 404s (owner's audit brief)
+
+A production build crawled locally (all 3,244 sitemap URLs, every internal link on them) found the indexing rules sound (one canonical
+per page, self-referencing and absolute; reciprocal hreflang; no noindex URL in the sitemap; query strings never indexed; Product
+JSON-LD only with open offers and always matching the visible price) and four real bugs, fixed here:
+
+- **Old-site redirect rules caught live pages.** `/methodology` and `/feedback` were in the singles site's `→ /about` rules, so the
+  footer link on every page and a sitemap URL 308'd to /about; and `/:region(au|uk|ca|eu|sg)/sealed/:slug+` caught the browse pages'
+  own `/sealed/page/<n>`, so page 2 and on in five regions went back to page 1. `tests/seo-audit.test.ts` now fails when any redirect
+  catches a page that exists (the (site) pages, every region route in every region) or a static sitemap URL.
+- **Followed links to 404s.** "Goes with this" (gw1) draws TCGplayer's US tiles and linked `/<region>/p/<slug>` in every region: about
+  200 links to products with no page outside the US. The name is now a link only where the product has a page in that region
+  (`setSlugsWithPage`). The set timeline guide linked sets a region lists nothing of, and the NZ/SG home's "All booster box cases"
+  linked a cases page those regions do not have. The region switcher's own 404 links were already nofollow (RegionSwitcher.tsx).
+- **Two identical BreadcrumbList blocks** on the card-price pages and /compare-magic-sealed-prices: `<Breadcrumbs>` already emits it.
+- /advertise had no og:image (its own openGraph replaced the root's).
+
+Left as they are, on purpose: the "middle" product tier stays indexable and out of the sitemap (index-tiers.ts); regional copies of a
+guide share a title (they are hreflang alternates); titles and descriptions untouched (core-update freeze to 25 Dec).

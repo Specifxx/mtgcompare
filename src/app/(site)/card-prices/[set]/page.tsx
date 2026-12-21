@@ -6,7 +6,7 @@ import { CardTiles } from "@/components/CardTiles";
 import { Section } from "@/components/Section";
 import { CARDS_HUB, cardIndexable, cardPath, cardValue, rarityName, readSet, readSets, setBySlug, usd } from "@/lib/cards";
 import { shortDate } from "@/lib/hub-copy";
-import { breadcrumbJsonLd, itemListJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
+import { itemListJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
 import { SET_BY_CODE } from "@/lib/sets";
 import { SITE_NAME } from "@/lib/site";
 
@@ -68,7 +68,6 @@ export default function SetCardPrices({ params, searchParams }: Props) {
   const crumbs = [{ href: "/", label: SITE_NAME }, { href: CARDS_HUB, label: "Card prices" }, { label: set.name }];
   return (
     <div className="page py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(itemListJsonLd({ name: `${set.name} card prices`, path, items: top.map((c) => ({ path: cardPath(set.slug, c.s), name: c.n })) })) }} />
       <Breadcrumbs items={crumbs} />
       <h1 className="page-title">{withMtg(set.name)} card prices</h1>

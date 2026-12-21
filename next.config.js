@@ -78,7 +78,9 @@ const nextConfig = {
       // "/AU/:path*" → "/au/:path*" would match /au too and loop.
       { source: "/sealed", destination: "/us/sealed", permanent: true },
       { source: "/sealed/:slug*", destination: "/us/sealed", permanent: true },
-      { source: "/:region(au|uk|ca|eu|sg)/sealed/:slug+", destination: "/:region/sealed", permanent: true },
+      // Not /<region>/sealed/page/<n>: the browse pages' own pagination (until 2026-12-21 this rule sent page 2 and on to page 1 in
+      // AU, UK, CA, EU and SG, so their "Next" links led back to the first page).
+      { source: "/:region(au|uk|ca|eu|sg)/sealed/:slug((?!page/\\d+$).+)", destination: "/:region/sealed", permanent: true },
       { source: "/sets", destination: "/us/sets", permanent: true },
       { source: "/sets/:set*", destination: "/us/sets", permanent: true },
       { source: "/stores", destination: "/us/stores", permanent: true },
@@ -95,8 +97,10 @@ const nextConfig = {
       // sent /au/tools and every tool page outside the US and NZ to the sealed list.
       { source: "/:region(au|uk|ca|eu|sg)/tools/:rest((?!value-checker$|selling-fee-calculator$|is-this-a-good-price$).+)", destination: "/:region/sealed", permanent: true },
       // /premium and /account are live again (accounts, 2026-11-18): the old singles site's deeper URLs under them still 301, to the new page.
-      { source: "/:path(login|profile|dashboard|portfolio|watching|watchlist|alerts|newsletter|unsubscribe|support|feedback|learn|methodology|editorial-policy|authors|admin)", destination: "/about", permanent: true },
-      { source: "/:path(login|profile|dashboard|portfolio|watching|watchlist|alerts|newsletter|unsubscribe|support|feedback|learn|methodology|editorial-policy|authors|admin)/:rest*", destination: "/about", permanent: true },
+      // /methodology and /feedback are pages again (methodology: AEO 2026-12-18; feedback: 2026-11-18), so they are not in the two
+      // rules below: until 2026-12-21 the rules shadowed both pages, and the footer link on every page and the sitemap entry 308'd to /about.
+      { source: "/:path(login|profile|dashboard|portfolio|watching|watchlist|alerts|newsletter|unsubscribe|support|learn|editorial-policy|authors|admin)", destination: "/about", permanent: true },
+      { source: "/:path(login|profile|dashboard|portfolio|watching|watchlist|alerts|newsletter|unsubscribe|support|learn|editorial-policy|authors|admin)/:rest*", destination: "/about", permanent: true },
       { source: "/premium/:rest((?!return$).+)", destination: "/premium", permanent: true },
       { source: "/account/:rest((?!verify$).+)", destination: "/account", permanent: true },
       // The old singles site's creator pages: /creators is the creators hub again (2026-10-30); anything under it goes there.
