@@ -63,6 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The season and theme boot scripts below stamp data-season and data-theme on this element before React hydrates; React must not report that.
     <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
+        <link rel="search" type="application/opensearchdescription+xml" title="MTG Compare" href="/opensearch.xml" />
         <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} guides`} href="/feed.xml" />
         {/* Seasonal theme (Halloween, 16-31 October): data-season on <html> from the visitor's own date, before first paint, so the
             one CDN copy of every page serves everyone and the theme goes on 1 November with no deploy. lib/season.ts. */}

@@ -4540,6 +4540,20 @@ a back-in-stock watch, and the form says no MSRP is published. After release the
 cheapest / vs MSRP per product, from the last run) for the same window. Events `launch_alert_submit`, `alert_created`
 surface=launch. Gate: the Rift Legacy signup's 150 by 29 Jan. tests/launch.test.ts.
 
+## 2026-12-21: Losing A/B arms cut early (owner, 2026-12-20)
+
+Owner, 20 Dec: "if they're significantly underperforming, we need to cut them early ... the one that fucked everything up is not
+the answer." Under the cut rule (a variant 20%+ under the control on paid or buy clicks at p < 0.01, TCGEmpire experiments.ts
+`harmOf`), two tests end now and everyone gets the control: wt1, the winter look (buy clicks per visitor 48% lower pooled, 64% on
+Dex, a second page 37% lower) and tt1, the "or TCGplayer $…" tile line (buy clicks 49% lower, paid 38% lower; Dex and MTG only).
+Their `end` in `lib/xp.ts` is 2026-12-21T02:00Z; past it no boot draws an arm.
+
+## 2026-12-18: Address-bar search (OpenSearch)
+
+Bill asked how to get people to check us instead of Google. `/opensearch.xml` (lib/opensearch.ts, one static file) and a
+`<link rel="search">` in the root layout let Chrome, Edge and Firefox add the site as a search engine (type the address,
+press Tab, search). The template is the page the site's own search box opens, tagged `utm_source=browser-search` so these
+searches are counted (Vercel query params). No suggestions endpoint: it would be a function per keystroke.
 ## 2026-12-21: Technical SEO audit: redirects that shadowed live pages, and links to 404s (owner's audit brief)
 
 A production build crawled locally (all 3,244 sitemap URLs, every internal link on them) found the indexing rules sound (one canonical
