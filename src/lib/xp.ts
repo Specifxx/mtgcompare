@@ -161,6 +161,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    visit, guard buy, then tcg, deep and back. SEQUENTIAL (TCGEmpire experiments.ts db1p, db1d, pooled with Dex and TCG Prices).
   { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
   { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
+  // gw1 REVENUE (owner, 2026-12-21, idea 4 of the 21 Dec growth ideas, "Ok go"): under the product page's price table, "Goes with
+  //    this": this set's case, booster box or bundle in stock on TCGplayer (cases first, 2 to 4 of them), each with TCGplayer's price as
+  //    its button, labelled Ad (on), against none (off, the holdout). An extra product offered, not a click moved: the table, its order
+  //    and the best price never change. Exposure: a product page whose set has 2+ such products (both arms). Goal: paid clicks per
+  //    visit, then tcg; guard: buy. SEQUENTIAL (TCGEmpire experiments.ts gw1, pooled with DexCompare). Remove rule: paid not up or buy
+  //    down, the row goes; else it ships.
+  { id: "gw1", arms: ["off", "on"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
   { id: "cm1", arms: ["off", "line"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 

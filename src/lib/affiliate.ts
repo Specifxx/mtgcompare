@@ -134,6 +134,7 @@ export const PLACEMENTS = [
   "quiet-facts", // q1: Quick facts' last line, "Also listed on TCGplayer and eBay" (plain text links, Ad)
   "quiet-about", // q1: the About text's last sentence, "You can also check it on TCGplayer or browse eBay listings" (Ad)
   "product-sold", // "See recent eBay sales" under the product page's price history: eBay's own sold listings (owner, 2026-12-07)
+  "goes-with", // gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this" under the price table, this set's case, box or bundle on TCGplayer
   "tcgplayer-bubble", // pb1 (lib/deals-bubble.ts, owner 2026-12-19): the phone deals bubble's sheet, tested against the takeover
   "tcgplayer-takeover", // the takeover test's TCGplayer arm (lib/ebay-takeover.ts TAKEOVER_NETWORK, version 4, owner 2026-12-15)
   "ebay-takeover", // the full-screen eBay takeover test, every visitor once a visit (lib/ebay-takeover.ts, 11-25 Dec 2026, owner 2026-12-11)
