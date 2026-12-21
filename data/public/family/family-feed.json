@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-20T19:03:30.203Z",
+ "generatedAt": "2026-12-21T00:08:01.885Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -268,13 +268,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
+   "title": "Nauctis: The Sunken Realm Secret Lair Bundle",
+   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-secret-lair-bundle",
+   "cents": 8999,
    "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11800,
+   "store": "Kollect Korner",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733602_in_1000x1000.jpg",
+   "refCents": 16247,
    "refLabel": "median store price",
    "savingPct": 45
   },
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13450,
+   "cents": 13500,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
