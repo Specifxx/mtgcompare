@@ -47,7 +47,11 @@ export const accessoryXmas = (now: number = Date.now()): boolean => now < ACCESS
 
 /** Regions shown the picks: Amazon converts for us there (US, UK, Canada). */
 export const ACCESSORY_REGIONS: ReadonlySet<Region> = new Set<Region>(["us", "uk", "ca"]);
-export const showsAccessories = (region: Region | null | undefined): boolean => !!region && ACCESSORY_REGIONS.has(region) && amazonFor(region) != null;
+export const accessoryEligible = (region: Region | null | undefined): boolean => !!region && ACCESSORY_REGIONS.has(region) && amazonFor(region) != null;
+// SWITCHED OFF (owner, 2026-12-21: "get rid of" what performs badly, it "repels people"): the card-care picks drew ~0
+// recorded clicks in the 6-20 Dec read (/ops/non-row-ads-2026-12-20). Set true to restore; nothing else was removed.
+export const AMAZON_PICKS_ON: boolean = false;
+export const showsAccessories = (region: Region | null | undefined): boolean => AMAZON_PICKS_ON && accessoryEligible(region);
 
 export type AccessoryPlacement = "amazon-accessory" | "amazon-accessory-top" | "amazon-accessory-quickview";
 

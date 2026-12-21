@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ACCESSORY_PICKS, accessoryUrl, showsAccessories } from "../src/lib/amazon-accessories";
+import { AMAZON_PICKS_ON, accessoryEligible, ACCESSORY_PICKS, accessoryUrl, showsAccessories } from "../src/lib/amazon-accessories";
 import { AMAZON_DISCLOSURE as AMAZON_ASSOCIATE_STATEMENT, REL_AMAZON as AMAZON_REL, amazonFor } from "../src/lib/amazon";
 import { PLACEMENTS as AMAZON_PLACEMENTS } from "../src/lib/affiliate";
 import { AmazonAccessories } from "../src/components/AmazonAccessories";
@@ -14,10 +14,12 @@ import { AmazonAccessories } from "../src/components/AmazonAccessories";
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
 
 test("only the US, the UK and Canada", () => {
-  for (const r of ["us", "au", "uk", "ca", "nz", "eu", "sg"] as const) assert.equal(showsAccessories(r), ["us", "uk", "ca"].includes(r), r);
+  for (const r of ["us", "au", "uk", "ca", "nz", "eu", "sg"] as const) assert.equal(accessoryEligible(r), ["us", "uk", "ca"].includes(r), r);
+  assert.equal(AMAZON_PICKS_ON, false, "picks switched off 21 Dec");
+  assert.equal(showsAccessories("us"), false);
 });
 
-test("each link: exact product-name search on the region's Amazon, its tag, the accessory sub-tag", () => {
+test("each link: exact product-name search on the region's Amazon, its tag, the accessory sub-tag", { skip: AMAZON_PICKS_ON ? false : "picks switched off (owner, 2026-12-21)" }, () => {
   assert.ok((AMAZON_PLACEMENTS as readonly string[]).includes("amazon-accessory"));
   for (const region of ["us", "uk", "ca"] as const) {
     const a = amazonFor(region)!;
@@ -34,7 +36,7 @@ test("each link: exact product-name search on the region's Amazon, its tag, the 
   assert.equal(accessoryUrl("eu", ACCESSORY_PICKS[0]), null);
 });
 
-test("the block: Ad label, statement, sponsored links, no price; nothing outside US/UK/CA", () => {
+test("the block: Ad label, statement, sponsored links, no price; nothing outside US/UK/CA", { skip: AMAZON_PICKS_ON ? false : "picks switched off (owner, 2026-12-21)" }, () => {
   const html = renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "us", page: "/us/p/x" }));
   assert.match(html, />Ad</);
   assert.ok(html.includes(AMAZON_ASSOCIATE_STATEMENT));
@@ -53,7 +55,7 @@ test("placed under the price table, never on a sold-out page or a pre-order, nev
   assert.doesNotMatch(src("components/EbayStrip.tsx"), /AmazonAccessories/);
 });
 
-test("the quick view (owner, 2026-12-16): the strip under the rows, own placement and sub-tag, never on a pre-order", () => {
+test("the quick view (owner, 2026-12-16): the strip under the rows, own placement and sub-tag, never on a pre-order", { skip: AMAZON_PICKS_ON ? false : "picks switched off (owner, 2026-12-21)" }, () => {
   assert.ok((AMAZON_PLACEMENTS as readonly string[]).includes("amazon-accessory-quickview"));
   assert.match(src("components/QuickView.tsx"), /\{got && !got\.preorder && <AmazonAccessories region=\{head\.region\} page=\{head\.href\} variant="quickview"/);
   const html = renderToStaticMarkup(React.createElement(AmazonAccessories, { region: "us", page: "/us/p/x", variant: "quickview" }));
@@ -63,7 +65,7 @@ test("the quick view (owner, 2026-12-16): the strip under the rows, own placemen
   assert.doesNotMatch(html.replace(/href="[^"]*"/g, ""), /[$£€]\s?\d|\d+\.\d{2}/, "no price");
 });
 
-test("the strip (2026-12-16): top placement and sub-tag, six picks, Christmas wording until 26 Dec, card goes when the strip shows", async () => {
+test("the strip (2026-12-16): top placement and sub-tag, six picks, Christmas wording until 26 Dec, card goes when the strip shows", { skip: AMAZON_PICKS_ON ? false : "picks switched off (owner, 2026-12-21)" }, async () => {
   const { ACCESSORY_TOP_FROM, ACCESSORY_XMAS_UNTIL, accessoryTopLive, accessoryXmas } = await import("../src/lib/amazon-accessories");
   assert.equal(accessoryTopLive(ACCESSORY_TOP_FROM - 1), false);
   assert.equal(accessoryTopLive(ACCESSORY_TOP_FROM), true);

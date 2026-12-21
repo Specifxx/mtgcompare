@@ -4573,3 +4573,11 @@ JSON-LD only with open offers and always matching the visible price) and four re
 
 Left as they are, on purpose: the "middle" product tier stays indexable and out of the sitemap (index-tiers.ts); regional copies of a
 guide share a title (they are hreflang alternates); titles and descriptions untouched (core-update freeze to 25 Dec).
+
+
+## 2026-12-21: Amazon card-care picks switched off (owner: get rid of what performs badly, it "repels people")
+
+The accessory picks (strip above the price table, quick-view row, the older card under the rows) drew about 0 recorded clicks
+in the 6-20 Dec non-row ads read, while every pick took space beside the prices. `AMAZON_PICKS_ON = false` in
+`lib/amazon-accessories.ts` turns every one off through `showsAccessories`; `accessoryEligible` keeps the old market rule and
+the render tests skip while it is off. Set it true to restore. Amazon rows in the price table are unchanged.
