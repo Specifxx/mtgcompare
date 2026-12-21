@@ -174,6 +174,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    visit, then tcg; guard: buy. SEQUENTIAL (TCGEmpire experiments.ts gw1, pooled with DexCompare). Remove rule: paid not up or buy
   //    down, the row goes; else it ships.
   { id: "gw1", arms: ["off", "on"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
+  // gb1 REVENUE (owner, 2026-12-21: "there are things ads that we should start putting on the websites just as a test"): a set guide
+  //    (components/GuideSetBox.tsx GUIDE_SET, 13 "which product to buy" / "sealed prices" guides) gets "Open the set" under its
+  //    contents: the set's case, then its booster box, on TCGplayer, TCGplayer's price as the button, labelled Ad (on), against none
+  //    (off, the holdout). Ported from DexCompare's guides, where it runs for all but the bx holdout. Exposure: a set guide whose set
+  //    has a case or box in stock on TCGplayer (both arms). Goal: paid clicks per visit, then tcg; guard: buy; the whole visit decides
+  //    (TCGEmpire experiments.ts). SEQUENTIAL. Remove rule: paid not up or buy down, the box goes; else it ships.
+  { id: "gb1", arms: ["off", "on"], start: "2026-12-22T00:00:00Z", end: "2027-01-05T00:00:00Z" },
   { id: "cm1", arms: ["off", "line"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 

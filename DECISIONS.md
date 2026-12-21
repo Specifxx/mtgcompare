@@ -4581,3 +4581,10 @@ The accessory picks (strip above the price table, quick-view row, the older card
 in the 6-20 Dec non-row ads read, while every pick took space beside the prices. `AMAZON_PICKS_ON = false` in
 `lib/amazon-accessories.ts` turns every one off through `showsAccessories`; `accessoryEligible` keeps the old market rule and
 the render tests skip while it is off. Set it true to restore. Amazon rows in the price table are unchanged.
+
+## 2026-12-21: gb1, "Open the set" on set guides (owner: "there are things ads that we should start putting on the websites just as a test")
+
+The 13 guides about one set (`GUIDE_SET` in components/GuideSetBox.tsx) get the set's case, then its booster box, on TCGplayer under
+their contents, TCGplayer's price as the button, labelled Ad, placement `guide-box`: ported from DexCompare's guides. A kit test
+against a holdout, 22 Dec 2026 to 5 Jan 2027, sequential; goal paid then tcg, guard buy, and the whole visit decides (TCGEmpire
+experiments.ts). The page reads TCGplayer's tiles only while the test runs. tests/gb1.test.ts.

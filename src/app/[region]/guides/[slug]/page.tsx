@@ -1,4 +1,9 @@
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
+import { GUIDE_SET, GuideSetBox, gb1Live, guideBoxPicks } from "@/components/GuideSetBox";
+import { XpSeen, XpShow } from "@/components/Xp";
+import { tcgplayerTiles } from "@/lib/data";
+import { setSlugsWithPage } from "@/lib/product-data";
+import { SETS } from "@/lib/sets";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import { ShareButton } from "@/components/ShareButton";
@@ -57,6 +62,10 @@ export default async function GuidePage({ params }: { params: { region: string; 
   const mod = GUIDE_MODULES[g.slug];
   const title = guideTitleIn(g, r);
   const data = await loadGuideData(g.slug, r);
+  // gb1 (components/GuideSetBox.tsx, lib/xp.ts): a set guide's case then box on TCGplayer, for half of the visitors; a failed read draws nothing.
+  const boxSet = GUIDE_SET[g.slug] ? SETS.find((s) => s.slug === GUIDE_SET[g.slug]) ?? null : null;
+  const boxTiles = boxSet && gb1Live() ? guideBoxPicks(await tcgplayerTiles({ setCode: boxSet.code, take: 40 }).catch(() => []), boxSet.code) : [];
+  const boxLinkable = boxSet && boxTiles.length ? await setSlugsWithPage(r.market, boxSet.code).catch(() => null) : null;
   const toc = mod.outline(r, data).sections.map(({ id, title }) => ({ id, title }));
   const path = `/${r.region}/guides/${g.slug}`;
   const more = guidesFor(r.region).filter((x) => x.slug !== g.slug);
@@ -95,6 +104,15 @@ export default async function GuidePage({ params }: { params: { region: string; 
             </p>
           </header>
           <TocDisclosure sections={toc} />
+          {/* gb1 (lib/xp.ts, owner 2026-12-21): "Open the set", the set's case then box on TCGplayer, for half of the visitors. */}
+          {boxSet && boxTiles.length > 0 && (
+            <>
+              <XpShow id="gb1" arm="on">
+                <GuideSetBox region={r.region} setName={boxSet.name} tiles={boxTiles} linkable={boxLinkable} />
+              </XpShow>
+              <XpSeen id="gb1" />
+            </>
+          )}
           <mod.Body r={r} data={data} />
         </article>
         <aside className="hidden lg:block">
