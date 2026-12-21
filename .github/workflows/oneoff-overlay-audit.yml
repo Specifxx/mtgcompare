@@ -13,7 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - run: |
           mkdir /tmp/pw && cp .oneoff/overlay-audit.mjs /tmp/pw/ && cd /tmp/pw
           npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
@@ -21,4 +22,22 @@ jobs:
           SITE=${{ matrix.site }} node overlay-audit.mjs
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: overlay-audit-${{ matrix.site }}, path: /tmp/pw/overlay-audit-*.json }
+        with:
+          name: overlay-audit-${{ matrix.site }}
+          path: /tmp/pw/overlay-audit-*.json
+  buylist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-a4dmoe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: npx tsx scripts/buylist.ts
+      - run: |
+          cat data/buylist/meta.json; ls data/buylist/sets | wc -l; du -sh data/buylist
+          node -e 'const f=require("fs");const d="data/buylist/sets/";const s=f.readdirSync(d)[0];const j=JSON.parse(f.readFileSync(d+s));console.log(s,Object.entries(j).slice(0,3))'
