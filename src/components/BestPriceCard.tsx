@@ -269,6 +269,19 @@ export function EbayAltLine({ alt, market, region }: { alt: EbayAlt; market: str
   );
 }
 
+/** What a marketplace row is, said wherever its price is shown: many sellers, the price one seller's listing, none vetted by us. */
+export const MARKETPLACE_NOTE = "marketplace: price from one of many sellers";
+
+/**
+ * The best-price heading (Reddit feedback, 2026-12-21: "Lowest among tracked shops", with the count): the low is the cheapest of the
+ * shops we read, never a claim about every shop in the country. Counts the stores with it in stock plus TCGplayer as one.
+ */
+export function lowLabel(p: Pick<BestPriceCardProps, "preorder" | "openStores" | "tcgOpen">): string {
+  const n = p.openStores + (p.tcgOpen ? 1 : 0);
+  if (n <= 1) return p.preorder ? "Only pre-order among the shops we track" : "Only one tracked shop has it in stock";
+  return `${p.preorder ? "Cheapest pre-order" : "Lowest"} among ${n} tracked shops`;
+}
+
 function StoreTop(props: BestPriceCardProps) {
   const { preorder, store, packs, market } = props;
   const perPack = packs ? Math.round(store.cents / packs) : null;
@@ -280,7 +293,7 @@ function StoreTop(props: BestPriceCardProps) {
         <div>
           {/* the shipping note sits by the price, as eBay's version says its shipping on the same line */}
           <div className="text-sm font-medium text-muted">
-            {preorder ? "Cheapest pre-order" : "Best price in stock"}
+            {lowLabel(props)}
             <span className="font-normal"> · prices exclude shipping</span>
           </div>
           <div className="tabular font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{money(store.cents, market)}</div>
@@ -292,7 +305,10 @@ function StoreTop(props: BestPriceCardProps) {
           )}
           <div className="mt-1 text-sm text-muted">
             {store.where}
-            {store.sponsored && <span> · marketplace · affiliate link</span>}
+            {/* A marketplace is many sellers, not one shop we checked (Reddit feedback, 2026-12-21: say who the seller is before the
+                click); an affiliate link is said as such, never as "marketplace" (a tagged store was labelled one). */}
+            {store.marketplace && <span> · {MARKETPLACE_NOTE}</span>}
+            {store.sponsored && <span> · affiliate link</span>}
             {store.checked && (
               <span>
                 {" "}

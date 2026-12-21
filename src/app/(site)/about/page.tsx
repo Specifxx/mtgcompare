@@ -21,7 +21,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "How often are prices and stock checked?",
-    a: "About twice a day. Every listing says when it was last read, and a store that hasn’t answered for three days is marked as not checked recently, never guessed.",
+    a: "About every six hours. Every listing says when it was last read, and a store that hasn’t answered for a day (four reads) is marked as not checked recently, never guessed.",
   },
   {
     q: "Does MTG Compare sell cards?",
@@ -90,12 +90,12 @@ export default function About() {
         </p>
         <p>
           AI tools help us write the code and draft the guides, and we check what they produce before it goes up. Prices are never typed
-          in: a program reads each store&rsquo;s own listings twice a day.
+          in: a program reads each store&rsquo;s own listings every six hours.
         </p>
 
         <h2>Where the prices come from</h2>
         <p>
-          About twice a day we read each store&rsquo;s public product listings (the same catalogue feed their own website uses), in the
+          About every six hours we read each store&rsquo;s public product listings (the same catalogue feed their own website uses), in the
           store&rsquo;s own currency. Every price you see is that store&rsquo;s listed price, excluding shipping. We never convert currencies:
           a region only compares stores that charge in its currency.
         </p>
@@ -117,7 +117,7 @@ export default function About() {
             <b>Sold out</b> — listed, but not available.
           </li>
           <li>
-            <b>Not checked recently</b> — we couldn&rsquo;t read that store for over three days, so we don&rsquo;t know.
+            <b>Not checked recently</b> — we couldn&rsquo;t read that store for over a day (four reads in a row), so we don&rsquo;t know.
           </li>
         </ul>
         <p>
@@ -191,9 +191,9 @@ export default function About() {
 
         <h2 id="freshness">Freshness</h2>
         <p>
-          Every store is read about twice a day, and the site is updated from the latest read once a day: a &ldquo;from&rdquo; price, a stock
+          Every store is read about every six hours, and every read goes live within minutes, no release needed: a &ldquo;from&rdquo; price, a stock
           status, a store&rsquo;s listing count, the median a region&rsquo;s stores are asking. Each listing shows how long ago its store was
-          read. When a store cannot be read for three days its listings are marked &ldquo;not checked recently&rdquo; and drop out of the
+          read. When a store cannot be read for a day its listings are marked &ldquo;not checked recently&rdquo; and drop out of the
           &ldquo;from&rdquo; price; after two weeks they are removed. A store that lists twenty or more products and had none of them in stock
           at the last read is treated as dormant, and so is one whose &ldquo;in stock&rdquo; prices sat far below the other stores&rsquo; on many
           products (we do not trust those): its listings stay on product pages, marked sold out, but it no longer counts towards
@@ -312,7 +312,7 @@ export default function About() {
           If you sell English Magic sealed product online on Shopify or WooCommerce, we can list you for free. Email{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your store&rsquo;s address and it goes through the same checks as every
           other store (<a href="#which-stores">above</a>). If you&rsquo;d rather not be listed, email us and we&rsquo;ll remove you within a day.
-          We read a few pages of your catalogue twice a day and respect robots.txt. Listing is free and cannot be bought; nothing changes the
+          We read a few pages of your catalogue every six hours and respect robots.txt. Listing is free and cannot be bought; nothing changes the
           ranking except price and stock.
         </p>
         <p>

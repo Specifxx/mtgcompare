@@ -218,7 +218,7 @@ test("the best-price card's server HTML is the store's: eBay's top only an invis
   const [storeCell, ebayCell] = cells;
   assert.match(storeCell, /^ ?"/, "the store's cell carries no `invisible`");
   assert.doesNotMatch(storeCell.slice(0, storeCell.indexOf(">")), /aria-hidden/);
-  assert.match(storeCell, /Best price in stock/);
+  assert.match(storeCell, /Lowest among 9 tracked shops/, "the low says it is among the shops we track, with their count");
   assert.match(storeCell, /\$129\.90/);
   assert.match(storeCell, /≈ \$14\.43 per pack/);
   assert.match(storeCell, /href="https:\/\/tcgora\.example\/p"/, "the store's button, in the shown cell");

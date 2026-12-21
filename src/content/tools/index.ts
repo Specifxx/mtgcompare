@@ -56,8 +56,8 @@ export const TOOLS: readonly Tool[] = [
     ],
     faq: [
       { q: "Which links does it work with?", a: "Product pages at any independent store MTG Compare reads in your region, and in other regions too (it compares with that store's own region). For eBay, Amazon and stores we don't read, it finds the product from the link's words and you type the price." },
-      { q: "Do you open the page I paste?", a: "No. The checker only reads the store's address and the product's part of the link, then looks it up in the listings we already read from that store, about twice a day." },
-      { q: "Why is the store's price different from the page?", a: "We read each store about twice a day, so a price can change in between. Type the price the page shows now and the verdict updates." },
+      { q: "Do you open the page I paste?", a: "No. The checker only reads the store's address and the product's part of the link, then looks it up in the listings we already read from that store, about every six hours." },
+      { q: "Why is the store's price different from the page?", a: "We read each store about every six hours, so a price can change in between. Type the price the page shows now and the verdict updates." },
       { q: "What counts as a good price?", a: "The cheapest in-stock price at the stores we compare, or within 1% of it. Under the median (the middle in-stock store price) is fair; about the median is typical; above it, you can usually pay less elsewhere." },
       { q: "Does it include shipping?", a: "No. Every price is the store's own listed price before shipping, the same way the rest of MTG Compare compares them. Check postage at checkout." },
     ],
@@ -71,7 +71,7 @@ export const TOOLS: readonly Tool[] = [
     kicker: "Value checker",
     lede: "Search any Magic: The Gathering sealed product to see what independent stores charge for it today, and how a price you were quoted compares.",
     about: [
-      "The value checker reads the same data as the rest of MTG Compare: every independent store we track in your region, read about twice a day, with each store's own listed price and whether it has the product in stock. Search a Play Booster box, Collector Booster box, bundle or Commander deck, and it shows the cheapest in-stock price, the median of the stores that have it in stock, how many stores have it, and, where the pack count is certain, what a single booster works out to inside it.",
+      "The value checker reads the same data as the rest of MTG Compare: every independent store we track in your region, read about every six hours, with each store's own listed price and whether it has the product in stock. Search a Play Booster box, Collector Booster box, bundle or Commander deck, and it shows the cheapest in-stock price, the median of the stores that have it in stock, how many stores have it, and, where the pack count is certain, what a single booster works out to inside it.",
       "Type a price into the box under the result and the checker tells you where that price sits: under the cheapest store, between the cheapest and the median, or above what most stores ask. That makes it useful when a local game store quotes a price, a friend offers you a box, or a marketplace listing looks cheap: you can see in a few seconds what the same product costs from a store right now.",
       "Sealed product only. For a single card, check recent sold listings on eBay or a card marketplace instead. The checker never guesses what a product will be worth later: it reports what stores ask today, and says when they were last checked.",
     ],
@@ -82,7 +82,7 @@ export const TOOLS: readonly Tool[] = [
       "Optional: type the price you were offered to see how it compares.",
     ],
     faq: [
-      { q: "Where do the prices come from?", a: "From the independent online stores MTG Compare reads in your region, about twice a day. Each price is the store's own listed price, excluding shipping, and the result says when the stores were last checked." },
+      { q: "Where do the prices come from?", a: "From the independent online stores MTG Compare reads in your region, about every six hours. Each price is the store's own listed price, excluding shipping, and the result says when the stores were last checked." },
       { q: "What does the median mean here?", a: "The middle price of the stores that have the product in stock today. Half of those stores ask less and half ask more. It needs at least two stores in stock; with fewer, the checker shows the cheapest price alone." },
       { q: "Can it value a single card?", a: "No. MTG Compare compares sealed product: booster boxes, Collector boxes, bundles, Commander decks and other sealed Magic. For a single card, look at recent sold listings for the same card in the same condition." },
       { q: "Does a price under the median mean it is a good buy?", a: "It means it is cheaper than most stores ask today. Check the seller, the shipping cost and the shrink-wrap before you pay, especially when a price is far below every store's." },

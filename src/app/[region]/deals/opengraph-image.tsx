@@ -32,7 +32,7 @@ export default async function OG({ params }: { params: { region: string } }) {
       [`in ${r.inName}`, false],
       [best ? `up to ${best}% under` : "cheapest per pack", true],
     ],
-    sub: count ? dealsCopy.summary(count, best) : "Checked twice a day across every store we track",
+    sub: count ? dealsCopy.summary(count, best) : "Checked every six hours across every store we track",
     chips: [r.short, r.currency],
     tag: "Deals",
     size: 60,

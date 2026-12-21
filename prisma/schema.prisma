@@ -54,6 +54,7 @@ model Offer {
   priceCents Int
   inStock    Boolean
   imageUrl   String?
+  quantity   Int? // units at this price where the source says (TCGplayer's cheapest listing); null = not stated
   lastSeen   DateTime // the importer's last successful read of this store
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)

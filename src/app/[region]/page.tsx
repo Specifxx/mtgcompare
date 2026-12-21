@@ -281,7 +281,7 @@ export default async function RegionHome({ params }: { params: { region: string 
           <span aria-hidden="true" className="max-[479px]:hidden">
             ·
           </span>
-          <span className="max-[479px]:basis-full">checked {overview.lastChecked ? <><Ago iso={overview.lastChecked.toISOString()} initial={timeAgo(overview.lastChecked)} /> (<span data-checked-date="">{dayMonthYear(overview.lastChecked)}</span>)</> : "twice a day"}</span>
+          <span className="max-[479px]:basis-full">checked {overview.lastChecked ? <><Ago iso={overview.lastChecked.toISOString()} initial={timeAgo(overview.lastChecked)} /> (<span data-checked-date="">{dayMonthYear(overview.lastChecked)}</span>)</> : "every six hours"}</span>
         </p>
       </Hero>
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}

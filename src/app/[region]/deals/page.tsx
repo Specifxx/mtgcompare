@@ -112,7 +112,7 @@ export default async function DealsPage({ params }: { params: { region: string }
           <ShareButton title={dealsCopy.title(r)} path={`/${r.region}/deals`} kind="deals" className="mt-3" />
         </div>
         <p className="page-lead mt-3">
-          {lede.lead} {checked ? <><Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> (<span data-checked-date="">{dayMonthYear(checked)}</span>)</> : "twice a day"}
+          {lede.lead} {checked ? <><Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> (<span data-checked-date="">{dayMonthYear(checked)}</span>)</> : "every six hours"}
           {lede.tail}
         </p>
         {deals.length > 0 && (

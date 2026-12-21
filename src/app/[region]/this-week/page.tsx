@@ -74,7 +74,7 @@ export default async function ThisWeekPage({ params }: { params: { region: strin
         <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-muted">
           <Icon name="clock" size={16} />
           <span>
-            Updated {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}
+            Updated {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}
           </span>
         </p>
         <p className="mt-3 leading-7 text-muted">{digestCopy.intro(r)}</p>
