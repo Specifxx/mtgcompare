@@ -15,7 +15,7 @@ import { Empty, Section } from "@/components/Section";
 import { FamilyCluster } from "@/components/FamilyCluster";
 import { lastCheckedAt, type ProductCardData } from "@/lib/data";
 import { belowMsrpUS, dealPct, dealsBySection, dealsCopy, nearestRegion, perPackLeaders, stockLabel, type PerPackRow } from "@/lib/deals";
-import { money, plural, timeAgo } from "@/lib/format";
+import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { isPreorderSet } from "@/lib/release";
 import { REGIONS, regionOrNotFound, type Market, type RegionInfo } from "@/lib/regions";
 import { RRP_NOTE } from "@/lib/rrp";
@@ -112,7 +112,7 @@ export default async function DealsPage({ params }: { params: { region: string }
           <ShareButton title={dealsCopy.title(r)} path={`/${r.region}/deals`} kind="deals" className="mt-3" />
         </div>
         <p className="page-lead mt-3">
-          {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}
+          {lede.lead} {checked ? <><Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> (<span data-checked-date="">{dayMonthYear(checked)}</span>)</> : "twice a day"}
           {lede.tail}
         </p>
         {deals.length > 0 && (

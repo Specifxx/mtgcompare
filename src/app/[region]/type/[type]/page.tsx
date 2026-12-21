@@ -14,7 +14,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { lastCheckedAt, marketsWithType } from "@/lib/data";
 import { gridPageHasRoomForFooter } from "@/lib/ebay-ads";
-import { money, plural, timeAgo } from "@/lib/format";
+import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { dealsAnchor, shortDate, titleText, typeMsrpFact, typeName, typePacksFact, typePerPackRows } from "@/lib/hub-copy";
 import { typeCopyIndexable } from "@/lib/index-tiers";
 import { typeIndexRows, typePageData, typeLabelsInMarket } from "@/lib/hub-data";
@@ -136,7 +136,7 @@ export default async function TypePage({ params }: { params: { region: string; t
         {checked && (
           <>
             {" "}
-            · prices checked <Ago iso={checked.toISOString()} initial={timeAgo(checked)} />
+            · prices checked <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> (<span data-checked-date="">{dayMonthYear(checked)}</span>)
           </>
         )}
       </p>

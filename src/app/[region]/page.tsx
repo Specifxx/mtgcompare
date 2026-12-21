@@ -24,7 +24,7 @@ import { HomeGuides } from "@/components/home/HomeGuides";
 import { homeGuides } from "@/content/guides/home";
 import { dealsCopy, dealsInMarket, nearestRegion } from "@/lib/deals";
 import { cardOpen } from "@/lib/compact";
-import { money, plural, timeAgo } from "@/lib/format";
+import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { thumb } from "@/lib/images";
 import { FEATURE_MIN_USD_CENTS, featured as featuredByPrice, featureWorthy, priciestFirst } from "@/lib/feature-floor";
 import { openPreorderGuides } from "@/lib/preorder-guides";
@@ -281,7 +281,7 @@ export default async function RegionHome({ params }: { params: { region: string 
           <span aria-hidden="true" className="max-[479px]:hidden">
             ·
           </span>
-          <span className="max-[479px]:basis-full">checked {overview.lastChecked ? <Ago iso={overview.lastChecked.toISOString()} initial={timeAgo(overview.lastChecked)} /> : "twice a day"}</span>
+          <span className="max-[479px]:basis-full">checked {overview.lastChecked ? <><Ago iso={overview.lastChecked.toISOString()} initial={timeAgo(overview.lastChecked)} /> (<span data-checked-date="">{dayMonthYear(overview.lastChecked)}</span>)</> : "twice a day"}</span>
         </p>
       </Hero>
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
