@@ -4588,3 +4588,12 @@ The 13 guides about one set (`GUIDE_SET` in components/GuideSetBox.tsx) get the 
 their contents, TCGplayer's price as the button, labelled Ad, placement `guide-box`: ported from DexCompare's guides. A kit test
 against a holdout, 22 Dec 2026 to 5 Jan 2027, sequential; goal paid then tcg, guard buy, and the whole visit decides (TCGEmpire
 experiments.ts). The page reads TCGplayer's tiles only while the test runs. tests/gb1.test.ts.
+
+## 2026-12-21: The median on the delivered basis under "Price + shipping"
+
+Reddit feedback (owner's reddit-feedback.md, item 3: "show the median alongside the low on the same cost basis"). Under "Price +
+shipping" (the default) the best-price card's headline is a delivered total, but its "X% below the median" badge and its "Median
+in-stock price" line were item prices. Now, in that ranking, both use the median DELIVERED total of the in-stock stores whose
+shipping is measured (`medianDelivered`, lib/shipping-rank.ts; 3 or more such stores, else no figure), worded "median delivered
+price … with measured shipping". Stores with unknown shipping are left out, never counted as free. Under "Price" nothing changes.
+MSRP stays compared with the item price. The deals page and JSON-LD keep the item-price median. `tests/median-delivered.test.ts`.
