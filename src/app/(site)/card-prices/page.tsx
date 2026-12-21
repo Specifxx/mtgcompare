@@ -7,7 +7,7 @@ import { CardSearchForm } from "@/components/CardSearchForm";
 import { Section } from "@/components/Section";
 import { CARDS_HUB, freshSets, readSets, readTop } from "@/lib/cards";
 import { shortDate } from "@/lib/hub-copy";
-import { breadcrumbJsonLd, jsonLd, pageMeta } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 
 // The card prices hub (DECISIONS.md "Card prices: every card"): a card search, the most valuable cards, then every set by year.
@@ -39,7 +39,6 @@ export default function CardPricesHub() {
   const crumbs = [{ href: "/", label: SITE_NAME }, { label: "Card prices" }];
   return (
     <div className="page py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
       <Breadcrumbs items={crumbs} />
       <h1 className="page-title">MTG card prices</h1>
       <p className="mt-3 max-w-3xl text-muted">

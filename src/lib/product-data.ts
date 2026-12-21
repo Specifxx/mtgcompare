@@ -148,6 +148,18 @@ export async function relatedWithFormats(market: Market, setCode: string, exclud
 }
 
 /**
+ * The slugs of `setCode`'s products that have a page in `market` (a ProductStat row there: product page load()), for links drawn from
+ * data that is not the market's own, such as TCGplayer's US tiles in "Goes with this" (technical SEO audit, 2026-12-21: outside the
+ * US those tiles linked about 200 product pages that 404 there). Null when the files are not what the site reads: link as before.
+ */
+export async function setSlugsWithPage(market: Market, setCode: string): Promise<ReadonlySet<string> | null> {
+  return routeRaw<ReadonlySet<string> | null>(
+    () => new Set(statsInMarket(market).filter(({ p }) => p.setCode === setCode).map(({ p }) => String(p.slug))),
+    async () => null,
+  );
+}
+
+/**
  * The names a product's <title> is told apart from (seo-titles.ts productTitle, 2026-11-14): `here`, the products of its set (or, with
  * no set, every set-less product) this market lists; `all`, the same in every market, so the words a title keeps are chosen against
  * the whole set and stay the same from one region to the next. From the files; nothing in "db" mode (the title is then the plain one).

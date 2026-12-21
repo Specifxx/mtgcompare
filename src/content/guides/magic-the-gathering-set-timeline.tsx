@@ -53,7 +53,8 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
   const thisYear = data.today.slice(0, 4);
   const row = (s: MtgSet) => ({
     key: s.code,
-    th: <SetLink r={r} slug={s.slug}>{s.name}</SetLink>,
+    // A set this region lists nothing of has no page here (a 404): its name is shown unlinked (setCountsOf is the set page's own query).
+    th: <SetLink r={r} slug={s.slug} linked={!data.sets || (counts[s.code]?.products ?? 0) > 0}>{s.name}</SetLink>,
     cells: [
       formatRelease(s.releaseDate),
       s.series,

@@ -13,7 +13,7 @@ import { FetchCardRow } from "@/components/FetchCardRow";
 import { CARDS_HUB, cardImage, cardInGoogle, cardPath, cardTitle, cardValue, rarityName, readPrintings, readSet, readSets, setBySlug, tcgplayerCardUrl, usd, type CardRow, type CardSet } from "@/lib/cards";
 import { FINISH, cardRead, cheapestFinish, ordinal, times } from "@/lib/card-read";
 import { shortDate } from "@/lib/hub-copy";
-import { breadcrumbJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
+import { pageMeta, withMtg } from "@/lib/seo";
 import { SET_BY_CODE } from "@/lib/sets";
 import { SITE_NAME } from "@/lib/site";
 
@@ -121,7 +121,6 @@ export default function CardPricePage({ params }: { params: { set: string; card:
     ]);
   return (
     <div className="page py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
       <Breadcrumbs items={crumbs} />
       <div className="grid gap-6 sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] sm:gap-10">
         <div className="mx-auto w-full max-w-[16rem] sm:max-w-[18rem]">

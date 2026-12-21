@@ -73,7 +73,7 @@ import { PackOpener } from "@/components/box-worth/PackOpener";
 import { prevNextSet } from "@/lib/hub-copy";
 import { setCountsGrouped } from "@/lib/hub-data";
 import { TYPE_ABOUT } from "@/lib/type-about";
-import { inStockAlternatives, relatedWithFormats, setNeighbours, titleSiblings, typeNeighbours } from "@/lib/product-data";
+import { inStockAlternatives, relatedWithFormats, setNeighbours, setSlugsWithPage, titleSiblings, typeNeighbours } from "@/lib/product-data";
 import { caseFor } from "@/lib/case-link";
 import { caseLineFor } from "@/lib/case-line";
 import { detailIndexed, productNoindex } from "@/lib/index-tiers";
@@ -283,6 +283,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const tcgTiles = await setTcgplayerTiles(p.setCode, p.slug).catch(() => []);
   // gw1 (components/GoesWith.tsx, lib/xp.ts): this set's other products in stock on TCGplayer, cases first, for "Goes with this".
   const goesWith = set && gw1Live() ? goesWithPicks(await tcgplayerTiles({ setCode: p.setCode!, exclude: p.slug, take: 12 }).catch(() => []), p.slug) : [];
+  const goesWithLinkable = goesWith.length ? await setSlugsWithPage(r.market, p.setCode!) : null;
   const chaseCards = p.setCode ? readTop().bySealed[p.setCode] ?? [] : [];
   // In-stock products of the type: "In stock instead" on a sold-out page, "More <type> in <region>" on an in-stock one with no set.
   // The page's one new read (LIMIT 4; the headline types' cheapest when the type has none open). Sold out: the cheapest in stock, same
@@ -902,7 +903,7 @@ export default async function ProductPage({ params }: { params: { region: string
         {set && goesWith.length > 0 && (
           <>
             <XpShow id="gw1" arm="on">
-              <GoesWith region={r.region} setName={set.name} picks={goesWith} />
+              <GoesWith region={r.region} setName={set.name} picks={goesWith} linkable={goesWithLinkable} />
             </XpShow>
             <XpSeen id="gw1" />
           </>

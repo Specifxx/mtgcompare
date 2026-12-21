@@ -7,7 +7,7 @@ import { Section } from "@/components/Section";
 import { loadComparePage } from "@/lib/compare-magic-sealed-page";
 import { money, plural, timeAgo } from "@/lib/format";
 import { regionOrNotFound } from "@/lib/regions";
-import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
+import { faqJsonLd, itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 import { seoCopy, seoTitleText } from "@/lib/seo-titles";
 
 // The "Compare Magic sealed prices" landing page: the search intent the home
@@ -63,7 +63,6 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
   ];
   return (
     <div className="page py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ href: `/${r.region}`, label: r.name }, { label: "Compare Magic sealed prices" }])) }} />
       {data.popular.length > 0 && (
         <script
           type="application/ld+json"

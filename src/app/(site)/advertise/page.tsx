@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
 import { SpotlightSignup } from "@/components/advertise/SpotlightSignup";
 import { adSite } from "@/lib/advertise/packages";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // ADVERTISE WITH US (owner, 2026-12-07): the companies' page. Static; the forms talk to RiftCompare's shared service,
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/advertise` },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE_URL}/advertise` },
+  // A page's openGraph replaces the root's whole, image included (lib/seo.ts DEFAULT_OG_IMAGE): name the site's card here.
+  openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE_URL}/advertise`, siteName: SITE_NAME, type: "website", images: [DEFAULT_OG_IMAGE] },
 };
 
 export default function AdvertisePage() {

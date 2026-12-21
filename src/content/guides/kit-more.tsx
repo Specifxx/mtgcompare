@@ -86,7 +86,9 @@ export function CardTable({
 }
 
 /** A set's page link. */
-export function SetLink({ r, slug, children }: { r: RegionInfo; slug: string; children: ReactNode }) {
+/** `linked` false: the set has no page in this region (nothing listed there, so /<region>/sets/<slug> is a 404): the name, unlinked. */
+export function SetLink({ r, slug, children, linked = true }: { r: RegionInfo; slug: string; children: ReactNode; linked?: boolean }) {
+  if (!linked) return <span className="font-semibold">{children}</span>;
   return (
     <Link href={`/${r.region}/sets/${slug}`} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
       {children}

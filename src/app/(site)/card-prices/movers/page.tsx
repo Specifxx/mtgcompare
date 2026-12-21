@@ -4,7 +4,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Section } from "@/components/Section";
 import { CARDS_HUB, cardImage, cardPath, readMovers, readSets, usd, type CardMover } from "@/lib/cards";
 import { shortDate } from "@/lib/hub-copy";
-import { breadcrumbJsonLd, jsonLd } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 
 // Rising and falling cards (owner, 2026-11-19, the collector side; lib/cards.ts "Card movers"): the biggest TCGplayer market price
@@ -65,7 +64,6 @@ export default function CardMoversPage() {
   const span = (d: string) => (d ? `since ${shortDate(d)}` : "");
   return (
     <div className="page py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(crumbs)) }} />
       <Breadcrumbs items={crumbs} />
       <h1 className="page-title">Rising and falling MTG card prices</h1>
       <p className="mt-3 max-w-3xl text-muted">
