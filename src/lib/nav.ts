@@ -5,6 +5,8 @@ import { isRegion, type Region } from "./regions";
 import { SERIES_ORDER, SET_BY_CODE, SETS } from "./sets";
 import { sectionHref, type SectionKey } from "./site";
 import { slugify } from "./sealed-title";
+/** The card prices hub (lib/cards.ts CARDS_HUB; repeated here because cards.ts reads the disk and this file reaches the browser). */
+const CARDS_HUB = "/card-prices";
 
 export type NavItem = { href: string; label: string };
 export type NavGroup = { title: string; links: NavItem[] };
@@ -45,6 +47,16 @@ export function navGroups(region: Region, today: string = new Date().toISOString
     {
       title: "Sets by series",
       links: SERIES_ORDER.filter((series) => SETS.some((x) => x.series === series && (!listed || listed.has(x.code)))).map((series) => ({ href: `/${region}/sets#${slugify(series)}`, label: series })),
+    },
+    // Single cards (owner, 2026-12-19: "bring back some of the singles features"): the card prices hub had no menu link at all and drew
+    // 38 visits in 28 days. Region-less pages, so retargetHref leaves them alone.
+    {
+      title: "Card prices",
+      links: [
+        { href: CARDS_HUB, label: "Most valuable cards" },
+        { href: `${CARDS_HUB}/movers`, label: "Rising card prices" },
+        { href: `${CARDS_HUB}/search`, label: "Search a card" },
+      ],
     },
     {
       title: "Deals & stock",

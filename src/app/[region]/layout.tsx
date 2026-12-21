@@ -1,6 +1,6 @@
 import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { LayoutInlineAds } from "@/components/InlineAds";
-import { listedSetCodes, railTcgplayerTiles, tcgplayerTiles, type TcgplayerTile } from "@/lib/data";
+import { boxFirstTiles, hotSingleTiles, listedSetCodes, railTcgplayerTiles, tcgplayerTiles, withSingles, type TcgplayerTile } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HolidayStrip } from "@/components/HolidayStrip";
@@ -10,6 +10,7 @@ import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { regionOrNotFound } from "@/lib/regions";
+import { uniqueTiles } from "@/lib/ad-singles";
 
 // Nothing here is prerendered at build: every region page is force-dynamic and kept by Vercel's CDN
 // (next.config.js, CDN_PAGES; ISR until 2026-10-17). A build must not depend on the database being
@@ -23,11 +24,17 @@ export default async function RegionLayout({ children, params }: { children: Rea
   // The pre-footer TCGplayer strip's products: read at request time (pages are force-dynamic), never at build; a failure shows none.
   // The sets with a product here, so the menus and footer never link a set page that would 404 (lib/release.ts menuSets); a
   // failed read links every set, as before.
-  const [tcg, rail, listed] = await Promise.all([
+  const [tcg, pool, listed] = await Promise.all([
     tcgplayerTiles().catch((): TcgplayerTile[] => []),
-    railTcgplayerTiles().catch((): TcgplayerTile[] => []),
+    railTcgplayerTiles(30).catch((): TcgplayerTile[] => []),
     listedSetCodes(r.market).catch(() => null),
   ]);
+  // The rails and phone strips: boxes and cases first (lib/sealed-rank.ts, owner 2026-12-18), 20 so a set page can pin its own.
+  // The takeover keeps its own feed: the most popular ten, as before.
+  // One tile in three is a hot single card (owner, 2026-12-19; lib/ad-singles.ts): the chase cards of the sets people view most.
+  const singles = hotSingleTiles(pool);
+  const rail = withSingles(boxFirstTiles(pool, 20), singles);
+  const strip = withSingles(tcg, singles);
   return (
     <>
       <Header region={r.region} listed={listed} />
@@ -44,7 +51,7 @@ export default async function RegionLayout({ children, params }: { children: Rea
             that can negatively impact our indexing let's remove and have more strategically placed ads"). The server HTML holds the
             banners at their final height (components/InlineAds.tsx). The legal pages are not under [region]. */}
         <div className="page">
-          <LayoutInlineAds region={r.region} tiles={tcg} />
+          <LayoutInlineAds region={r.region} tiles={strip} />
         </div>
         {/* The gutter ads (owner, 2026-11-25): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px (owner, 2026-12-06),
             most popular first at the top of both sides (owner, 2026-12-08: railTcgplayerTiles). */}
@@ -52,13 +59,13 @@ export default async function RegionLayout({ children, params }: { children: Rea
         {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
         <SponsorAds site="mtg" />
         {/* The takeover pop-up's TCGplayer tiles (version 4, owner 2026-12-15): the rails' most popular first, then the strip's. */}
-        <TakeoverTcgFeed tiles={[...rail, ...tcg]} />
+        <TakeoverTcgFeed tiles={withSingles(uniqueTiles([...pool.slice(0, 10), ...tcg]), singles)} />
         </RailTilesProvider>
       </main>
       <Footer region={r.region} listed={listed} />
       {/* Narrow screens only, drawn in the browser after a scroll: the phone dock (components/SideAds.tsx, AdDock.tsx). The side rails are gone
           (2026-11-13). Nothing in the server HTML. */}
-      <SideAds region={r.region} tiles={tcg} />
+      <SideAds region={r.region} tiles={strip} />
     </>
   );
 }

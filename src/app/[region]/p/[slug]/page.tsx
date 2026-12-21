@@ -20,13 +20,16 @@ import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
-import { EbaySoldLink, hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
+import { OutboundLink } from "@/components/OutboundLink";
+import { AdPill, EbaySoldLink, hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
 import { marketplaceOf } from "@/lib/ebay-context";
 import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { XpSeen, XpShow } from "@/components/Xp";
 import { BoxSplit } from "@/components/BoxSplit";
+import { ChaseCards } from "@/components/ChaseCards";
+import { CARDS_HUB, readTop } from "@/lib/cards";
 import { QuietAbout, QuietLink, QuietNavChip, type QuietTarget } from "@/components/QuietLinks";
 import { TcgAlso } from "@/components/TcgAlso";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -51,10 +54,11 @@ import { ShareButton } from "@/components/ShareButton";
 import { VaultAddButton } from "@/components/vault/VaultAddButton";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { RecentTracker } from "@/components/Recent";
-import { ebayRetailer, ebaySearchUrl, offerLink, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
+import { ebayLabel, ebayRetailer, ebaySearchUrl, offerLink, REL_SPONSORED, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
 import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
-import { productPage, setTcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
+import { productPage, setTcgplayerTiles, tcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
+import { GoesWith, goesWithPicks, gw1Live } from "@/components/GoesWith";
 import { InlineAds } from "@/components/InlineAds";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { drawablePhoto, thumb } from "@/lib/images";
@@ -71,6 +75,7 @@ import { setCountsGrouped } from "@/lib/hub-data";
 import { TYPE_ABOUT } from "@/lib/type-about";
 import { inStockAlternatives, relatedWithFormats, setNeighbours, titleSiblings, typeNeighbours } from "@/lib/product-data";
 import { caseFor } from "@/lib/case-link";
+import { caseLineFor } from "@/lib/case-line";
 import { detailIndexed, productNoindex } from "@/lib/index-tiers";
 import { productFaq } from "@/lib/product-faq";
 import { isPreorderSet } from "@/lib/release";
@@ -79,7 +84,7 @@ import { RRP_NOTE, usMsrpCents } from "@/lib/rrp";
 import { RIFT_REL, riftHistoryHref } from "@/lib/riftcompare";
 import { offerStock } from "@/lib/sealed-offers";
 import { TYPE_BY_LABEL } from "@/lib/sealed-title";
-import { jsonLd, pageMeta, productJsonLd, regionAlternates, withMtg } from "@/lib/seo";
+import { faqJsonLd, jsonLd, pageMeta, productJsonLd, regionAlternates, withMtg } from "@/lib/seo";
 import { fitDescription, seoCopy, shortName } from "@/lib/seo-titles";
 import { SET_BY_CODE } from "@/lib/sets";
 import { shippingCell } from "@/lib/shipping";
@@ -88,6 +93,7 @@ import { bfStripOn, lowCue, lowCueText } from "@/lib/bf-strip";
 import { saleStrip } from "@/lib/black-friday";
 import { isoOfDay } from "@/lib/price-history-days";
 import { rankRows } from "@/lib/shipping-rank";
+import { RememberSealed } from "@/components/ReturnCard";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -275,6 +281,9 @@ export default async function ProductPage({ params }: { params: { region: string
   const grid = set ? setNeighbours(related, toCard({ ...(here ?? { lowestPriceCents: null, inStockStores: 0, listedStores: 0, marketplaceOpen: false, medianOpenCents: null }), product: { slug: p.slug, name: p.name, productType: p.productType, setCode: p.setCode, imageUrl: p.imageUrl } })) : [];
   // The TCGplayer strip's tiles (2026-10-28): this set's products on TCGplayer, topped up with the newest sets', never this product.
   const tcgTiles = await setTcgplayerTiles(p.setCode, p.slug).catch(() => []);
+  // gw1 (components/GoesWith.tsx, lib/xp.ts): this set's other products in stock on TCGplayer, cases first, for "Goes with this".
+  const goesWith = set && gw1Live() ? goesWithPicks(await tcgplayerTiles({ setCode: p.setCode!, exclude: p.slug, take: 12 }).catch(() => []), p.slug) : [];
+  const chaseCards = p.setCode ? readTop().bySealed[p.setCode] ?? [] : [];
   // In-stock products of the type: "In stock instead" on a sold-out page, "More <type> in <region>" on an in-stock one with no set.
   // The page's one new read (LIMIT 4; the headline types' cheapest when the type has none open). Sold out: the cheapest in stock, same
   // set first. In stock with no set: its four neighbours in the type's name order (typeNeighbours), so these pages link each other
@@ -297,6 +306,8 @@ export default async function ProductPage({ params }: { params: { region: string
   // "Buying several? The case" (lib/case-link.ts, 2026-12-17): the same set's case page, when this is a play or collector box or a
   // bundle and the case is buyable here. A case order through its paid rows earns what 6 box orders do; no new read.
   const sameSetCase = caseFor(p, related);
+  // cm1 (lib/case-line.ts, 2-15 Jan 2027): the same case at TCGplayer, a line under the paid rows for the test's "line" arm.
+  const caseLine = pre ? null : await caseLineFor(p, related, r.region);
   const caseLink = sameSetCase && (
     <Link href={`/${r.region}/p/${sameSetCase.slug}`} prefetch={false} data-case-link=""
       className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-open focus-visible:outline-offset-4">
@@ -613,6 +624,8 @@ export default async function ProductPage({ params }: { params: { region: string
 
   return (
     <div className="page pb-8 pt-4 sm:pt-8">
+      {/* Boxes and cases W4 step 2: remembered in this browser for the return card (lib/bx-last.ts). */}
+      <RememberSealed slug={p.slug} name={p.name} href={`/${r.region}/p/${p.slug}`} img={thumb(p.imageUrl, 200)} />
       {!preFooter && <NoPreFooter />}
       <Breadcrumbs
         items={[
@@ -668,6 +681,15 @@ export default async function ProductPage({ params }: { params: { region: string
                 <ShareButton title={heading} path={`/${r.region}/p/${p.slug}`} kind="product" deal={`/${r.region}/deals`} text={shareText(heading, priceGap(open.filter((o) => !o.marketplace).map((o) => ({ priceCents: o.priceCents, storeName: o.storeName }))), (c) => money(c, r.market))} className="float-right -mt-1 ml-2" />
                 <h1 className="text-balance font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">{heading}</h1>
               </div>
+              {/* One quotable sentence for answer engines (AEO review, 2026-12-18): the cheapest in-stock STORE (never a
+                  marketplace row), the day it was checked and how many stores have it. */}
+              {splitStore && (
+                <p className="mt-1 text-sm text-muted" data-answer="">
+                  {pre ? "Cheapest pre-order price" : "Cheapest in-stock price"} for {heading} in {r.inName} (checked {dayMonthYear(splitStore.lastSeen ?? new Date(now).toISOString())}):{" "}
+                  <strong className="text-ink">{money(splitStore.priceCents, r.market)}</strong> at {splitStore.storeName}
+                  {stores.length ? `, ${openStores} of ${plural(stores.length, `${r.adjective} store`)} ${pre ? "taking pre-orders" : "in stock"}` : ""}.
+                </p>
+              )}
               {/* My collection (lib/vault.ts): valued in this region from /prices.json, kept in the browser only. */}
               <VaultAddButton id={p.id} name={heading} href={`/${r.region}/p/${p.slug}`} image={img?.small ?? null} market={r.market} currency={r.currency} addedCents={here?.lowestPriceCents ?? 0} className="mt-3" />
             </div>
@@ -744,6 +766,24 @@ export default async function ProductPage({ params }: { params: { region: string
                 {stores.length
                   ? `No ${r.adjective} store we track${r.market === "US" ? " and no TCGplayer seller" : ""} has it ${pre ? "open for pre-order" : "in stock"} right now. The stores that list it are below.`
                   : `None of the ${r.adjective} stores we track list it right now.`}
+              </p>
+              {/* Where to get it now, on the first screen (2026-12-19, a European visitor: "couldn't really give me EU prices"): most
+                  sold-out pages are EU/UK ones, and the eBay box under the table was the only action. One labelled, tagged link to the
+                  region's own eBay site (soldout-top-ebay), then a jump to every option; the in-stock alternative is the link below. */}
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-soldout-now="">
+                <OutboundLink
+                  href={ebaySearchUrl(ebayQ, r.region, "soldout-top-ebay")}
+                  rel={REL_SPONSORED}
+                  retailer={ebayRetailer(r.region)}
+                  placement="soldout-top-ebay"
+                  className="btn-ghost min-h-11 px-4 py-2"
+                >
+                  Find it on {ebayLabel(r.region)} <span aria-hidden="true">↗</span>
+                </OutboundLink>
+                <AdPill />
+                <a href="#soldout" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
+                  Every way to buy it <span aria-hidden="true">↓</span>
+                </a>
               </p>
               {optionLink}
               {caseLink}
@@ -840,6 +880,7 @@ export default async function ProductPage({ params }: { params: { region: string
             ebay={{ slug: p.slug, query: ebayQ, floor: ebayFloor, packs: rowPacks(type?.key, packs) }}
             pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region), noAmazon: !amazonCarries(type?.key, !!amazonLiveFor(p.slug, r.region)) }}
             notes={notes}
+            caseLine={caseLine}
           />
         ) : (
           <div className="card px-6 py-8 text-muted">
@@ -855,6 +896,16 @@ export default async function ProductPage({ params }: { params: { region: string
           <p className="mt-2 text-xs text-muted">
             Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline decoration-line underline-offset-2 hover:text-ink">How we compare</Link>
           </p>
+        )}
+        {/* gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this", this set's case, box or bundle on TCGplayer, for half of the visitors.
+            Exposure only where the row has something to show (2+ picks), in both arms. */}
+        {set && goesWith.length > 0 && (
+          <>
+            <XpShow id="gw1" arm="on">
+              <GoesWith region={r.region} setName={set.name} picks={goesWith} />
+            </XpShow>
+            <XpSeen id="gw1" />
+          </>
         )}
         {/* Amazon card-care picks (owner, 2026-12-10: more Amazon clicks; lib/amazon-accessories.ts): US, UK and Canada only, only while a store has it in stock (never on a sold-out page), never on a pre-order. */}
         {best && !pre && !topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} className="mt-5 max-w-3xl" />}
@@ -929,6 +980,11 @@ export default async function ProductPage({ params }: { params: { region: string
       </XpShow>
       <XpSeen id="s1" />
       <XpSeen id="q1" />
+
+      {/* The set's chase cards (owner, 2026-12-19: singles back; components/ChaseCards.tsx): five dearest, paid links, graded for US$20+. */}
+      {set && chaseCards.length > 0 && (
+        <ChaseCards setName={set.name} region={r.region} cards={chaseCards} setHref={`${CARDS_HUB}/${chaseCards[0].set}`} />
+      )}
 
       {/* eBay and TCGplayer are rows of the table now (pinned at its top), so an in-stock page has no separate marketplaces panel. Sold out
           everywhere, the callout still says so plainly and leads to the marketplaces and to what is in stock instead. */}
@@ -1060,6 +1116,8 @@ export default async function ProductPage({ params }: { params: { region: string
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
       <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" />
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
+      {/* GEO (Bill, 18 Dec 2026): the questions the page answers in its visible FAQ, as FAQPage, so answer engines can quote them. */}
+      {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(faq)) }} />}
     </div>
   );
 }

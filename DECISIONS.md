@@ -4359,6 +4359,194 @@ Collector box, eight at most. Most popular moves to the second tab. Every visito
 paid clicks per home visitor, 7 days after the release against the 7 before) on 25 Dec. The Dex/MTG tests running to 31 Dec sit on
 product pages, not the home, so they are not disturbed.
 
+## Bot traffic and the analytics bill: scripted browsers send no events (2026-12-18)
+
+Owner, 18 Dec: "follow the same principle that TCGplayer uses, like their type of bot protection". Read from TCGplayer's public
+responses that day: every page is one static app shell served from CloudFront (`x-cache: Hit`, the same ETag on the home page
+and a product page), so a bot costs them a cache hit; prices load from separate APIs behind their own protection. Nothing a bot
+does on a page touches anything billed per request. Here the closest billed-per-request line a bot reaches from a page is Vercel
+Web Analytics: the 15-18 Dec billing export showed MTG 47,546 events (US$1.43) and Dex 34,871 (US$1.05) in four days, while
+scraper fleets running real Chrome had already inflated MTG's visitors ~10x (26 Nov) and its ebay_pop "seen" counts.
+
+So `<Analytics beforeSend>` drops every page view and custom event from a browser that is scripted (`lib/automated-browser.ts`):
+`navigator.webdriver` is true (WebDriver/CDP automation, never a person) or the user agent names itself a crawler, script or
+headless browser (Rift's `lib/bot-click.ts` list, Cubot taken out). It ONLY decides what analytics sends: no link, affiliate tag,
+click, redirect or page changes, nothing is challenged, and every in-app, privacy and old-phone browser still counts
+(`tests/automated-browser.test.ts`). Expect visitor, buy_click and A/B "seen" counts to drop slightly from the first release that
+carries it: the drop is bots that were never people; compare tests within one side of that date.
+## 2026-12-18: Boxes and cases everywhere (ranking, 80/20 holdout, tier tracking, rails, search)
+
+Owner, 18 Dec: "boxes and cases everywhere", planned by Fable, built in one pass; Rift Compare holds the reader and the shared files
+(TCGEmpire DECISIONS.md, same day; DexCompare's entry has the same shape).
+
+- `lib/sealed-rank.ts`, `lib/bx-boot.ts`, `lib/bx.ts`, `lib/ad-seen.ts` are byte copies of Rift's.
+- The programme holdout (`bx-arm`: 80% on, 20% hold, 22 Dec-16 Jan, then 5%) boots in `<head>`; `bx-only` blocks hide for the hold.
+  `bx`, `ad_seen` and `buy_tier` {k: case|box|bundle|other, placement} join lib/track.ts's allowlist. The tier comes from a
+  `data-tier` wrapper or the product page's own slug.
+- Side rails and the phone strips: the popular SET first, then case, box, bundle (`boxFirstTiles`), replacing strict popularity
+  (2026-12-08) there; on a set page that set's case and box come first. The takeover's TCGplayer feed keeps the most popular ten, as
+  before (another thread owns it).
+- Search: a query about one set leads with that set's case and box from the whole index, TCGplayer-open only, at most two
+  (`lib/search-box-first.ts`), "on" arm from 22 Dec.
+- No guide box here yet: MTG's guides name product types, not sets. cm1 (2-15 Jan) and the 2 Jan gated items come later.
+
+
+## 2026-12-18: Boxes and cases in price alert emails (W9)
+
+Owner, 2026-12-18: "boxes and cases everywhere". The alert feed (`/alert-feed.json`) gives a box, ETB or bundle item an optional
+`c`: the id of its same-set case, itself an item of the feed (lib/case-link.ts pairing). RiftCompare's shared alert email then adds one
+line under a fired box alert: the case's own lowest in-stock store price in that region and a link to its page (utm `email-case`).
+No count or per-box figure is claimed; no extra email is sent.
+
+## 2026-12-18: cm1, the case line under a box's paid rows (A/B, 2-15 Jan 2027)
+
+Owner, 2026-12-18: "boxes and cases everywhere" (plan W2; pooled with DexCompare, reader TCGEmpire experiments.ts `cm1`). A box's price
+list on the product page and in the quick view carries one line under the paid rows for the "line" arm: "Case of N: $X at TCGplayer
+(≈ $Y a box) · Ad", straight to TCGplayer's own listing of the same set's case (`lib/case-line.ts`, `components/CaseLine.tsx`,
+placement `case-line`). The case is `caseFor`'s; its price is TCGplayer's US price shown as `tcgAdPrice` (≈ local currency outside
+the US); N and the per-box figure only when the case's own title states the count, so most cases show their name instead.
+Exposure: a box list that could draw the line, both arms. Rows and their order never change; pre-order lists get no line. It starts
+the day after f1 and k1 end. Ship rule: paid up with buy flat or up; remove if paid is not up or buy falls.
+## 2026-12-18: "Still looking at …?" return card (boxes and cases programme, W4 step 2)
+
+Bill's idea in the plan: remember what a visitor looked at and show it again. From 2 Jan 2027, for the programme's "on" arm only
+(`bx-only`), a sealed product page remembers itself in the browser (`lib/bx-last.ts`, localStorage `bx-last`, the last 5, product
+slug, name, own-page link and photo; no cookie, nothing sent anywhere). On a later visit (the newest entry 30 minutes old or more)
+the sealed browse page and the type pages show ONE inline card above the grid (not the home page: its boxes tab is another thread's): "Still looking at <product>?" linking its own page.
+No price is claimed (a stored price can be days old; today's is one click away). Inline, never a pop-up, so it is outside the
+one-prompt rule. An inline boot marks `<html data-bxl="1">` before paint so CSS reserves the card's height (CLS 0). Placement
+`return-card` (ad_seen), event `return_card` on click. Remove (plan W4): under 20 clicks a week network-wide after 14 days.
+The rail's last-viewed first tile (the other half of W4 step 2) is not built here: the rails draw TCGplayer's own tiles, and a
+product the visitor viewed is often not among them.
+
+## 2026-12-18: Advertising prices cut to the rate rule (owner: "way too expensive ... around $50 a month")
+
+The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
+visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
+shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
+
+## 2026-12-18 — tg1: the TCGplayer row glows (A/B)
+
+Owner, 18 Dec: "TCG player is our biggest lever … the price rows should be more focused on TCG player. Maybe TCG player can have a bit
+of a glow." 1-17 Dec here: TCGplayer A$425 tagged from 841 clicks (A$0.51 a click) against eBay A$141 from 487 (A$0.29); the takeover
+has been TCGplayer since 15 Dec (12-18 Dec tags: TCGplayer takeover A$49.45 from 5 orders, eBay takeover A$0). tg1 "glow" gives
+li[data-row="tcgplayer"] a soft blue wash, a blue left edge and a ring on its button (CSS only, nothing moves, the Ad tag stays). The
+calm-palette rule gives way for this row only, by the owner's ask. Goal TCGplayer clicks per visit, guard paid; 19 Dec to 2 Jan,
+sequential, pooled with Dex and TCG Prices. eBay's untagged phone-app sales are why it is a guarded test, not a switch.
+
+## 2026-12-19: calmer pop-ups (owner)
+
+A visitor wrote that a site of ours was "really annoying … mandatory pop up ads, with countdown timers … avoid it". The owner: "make
+the pop-ups less mandatory … like 3 seconds". The takeover pop-up now locks its close button for 3 s (was 5), shows at most every
+second page, never comes back on a page after it was closed (the 45-60 s same-page repeat is gone), and shows at most 6 times a visit
+(was 8-12). Holdouts, Premium exclusion and the window are unchanged. Events carry a new settings version so the old and new periods
+read apart.
+
+## 2026-12-19: Set-launch reveal hubs on pre-order pages
+
+Owner, 19 Dec (traffic plateau, picked "Hubs + weekly movers + Reddit"): while a set is on pre-order, its pre-order page also shows
+"<set> spoilers: every card revealed so far" (`lib/reveals.ts`, `components/RevealHub.tsx`): every card of the set and its Commander
+decks that the card import holds (`data/cards/sets/<slug>.json`, TCGplayer via TCGCSV), newest first by the day the import first saw
+it, the dearest priced ones picked out, each tile to its card page. The set page links to it. Nothing is typed by hand, so Nauctis
+(25 cards on 19 Dec) and Marvel: Darkhold Destiny (12) fill in as TCGplayer lists cards. No title, URL or robots change; card pages
+stay out of Google (`CARD_PAGES_IN_GOOGLE`), the pre-order page is the indexed one.
+## 2026-12-19: pb1, the phone deals bubble against the pop-up (owner)
+
+Owner, 19 Dec: "a little bubble in the bottom left ... TCG player deals ... you can also have the three dots and you can just
+dismiss that ... we shouldn't include it when we have pop-up ads ... It's either the pop-up ads or that ... do it on our flagship
+websites ... make sure like it's pretty beautiful."
+
+- **The test.** pb1, 20 Dec 2026 to 2 Jan 2027, phones (<768px) only, while the takeover runs, on RiftCompare, DexCompare, MTG
+  Compare and TCG Prices. Arm `popup` (control) keeps the toned-down takeover (k3) exactly as it is; arm `bubble` gets NO pop-up and
+  instead, from the visit's 2nd page, a "TCGplayer deals" pill bottom-left (`components/DealsBubble.tsx`, the same file on all four
+  sites; rules in `lib/deals-bubble.ts`). A tap opens a bottom sheet of TCGplayer's sealed deals, cases first, then boxes; the ⋮
+  menu hides it for the visit or for good. Desktop and each site's existing holdout (Rift 20%, Dex and MTG 10%) are untouched;
+  TCG Prices' takeover has no holdout.
+- **Rules it keeps.** TCGplayer only (no Amazon, no eBay), labelled Ad, rel sponsored; never on the landing page; never while
+  typing, over another dialog or over the phone ad dock; never for Premium (inside `NoPopupsForPremium`); stays dismissed; fixed
+  and slid in from off-screen, so no layout shift and nothing in the page's flow; lifts itself above a fixed or floating bottom menu.
+  Light or dark is read from the page's own background.
+- **Exposure and goals.** Exposed: a phone in the test on its visit's 2nd page, both arms; `deep` on its 3rd. Goal paid; guard buy;
+  `deep` and `back` (return within 14 days) answer Bill's retention worry. SEQUENTIAL (daily look from day 3, early call at
+  p<0.005 with 100+ hits). Reader: TCGEmpire `experiments.ts` lines `pb1` (Dex + MTG + TCG Prices pooled, event `xp`) and `rc-pb1`
+  (Rift, own coin `pb1-arm`, event `rift_pb1`). Bubble events: `bubble` {k: shown|open|close|click|dismiss|empty, v}.
+- **Ship rule.** Bubble wins if paid clicks per exposed visitor hold or rise and buy, deep and back do not fall: then the bubble
+  replaces the pop-up on phones. Otherwise the pop-up stays and the bubble is removed.
+
+## 2026-12-19: Singles back on the pages people visit: chase cards on product pages, card prices in the menus (owner)
+
+Owner, 19 Dec: "If CCG individual cards is number 1 in search on eBay shouldn't we put some focus on those? … bring back some of
+the singles features". The card pages never went away; they were cut off from visitors. Since 10 Dec they are out of Google
+(`CARD_PAGES_IN_GOOGLE`), and no menu linked `/card-prices`: the hub drew 38 visits in the 28 days to 19 Dec and no card page reached
+10 (data/demand.json), while product pages drew 12,657. The singles money that exists is eBay's and high-ticket: the network's
+biggest untagged eBay commissions in the 30 days to 18 Dec were singles bought after a visit (Gaea's Cradle CGC 9 A$69, raw A$58,
+Lumra raised foil A$55), and 91% of TCGplayer commission comes from sealed pages. So singles go where the visitors already are:
+
+- **Product pages** carry "The cards worth pulling from <set>" (`components/ChaseCards.tsx`, ported from DexCompare 2026-12-07): the
+  set's five dearest cards from `top.json` (TCGplayer market price, US$, the dearest finish), each linked to its card page, with a
+  TCGplayer link, an eBay search and, for a card worth US$20 or more, eBay US's graded copies (CCG cards, Graded = Yes). Placements
+  `product-chase-tcgplayer`, `product-chase-ebay`, `product-chase-graded`. Under the price history, never beside a buy button.
+- **Both menus link card prices**: the phone menu's "Card prices" group and a second column in the Deals mega menu (most valuable
+  cards, rising card prices, card search).
+- **Not changed:** card pages stay noindex and out of the sitemap, and the back-catalogue release holds to 15 Jan 2027; no URL,
+  title or robots change. Whether card pages go back to Google is the owner's call after the December core update settles.
+
+Read on 2 Jan 2027: clicks on the three placements (Vercel buy_click by placement), `/card-prices` visits, EPN `product-chase-*` sales.
+
+## 2026-12-19: Singles back in the TCGplayer ads, one tile in three (owner)
+
+Owner, 19 Dec: "we need some popular single cards in the ad listings … It should be a 1:2 split between singles:sealed on the ads."
+This replaces the sealed-only rule of 2026-12-08 for every TCGplayer ad that lists products: the side rails, the phone top strip and
+phone strip, the takeover pop-up, the deals bubble, the landing banners and the in-page strips. `lib/ad-singles.ts` deals the cards in:
+positions 2, 5, 8 … are singles, so any three tiles hold two sealed products and one card. The cards are the chase cards
+(data/cards/top.json) of the sets whose sealed product is most viewed right now, round-robin across those sets, US$10-500 at
+TCGplayer's market price, one printing per name, each linking to its TCGplayer product page through Impact. A set page puts its own
+cards first; the boxes-first pin reorders only the sealed tiles. Every card tile reads under the "-single" twin of its surface's
+placement (`gutter-tcg-single` …), so card earnings stay attributable. The eBay strips stay sealed: the eBay feeds hold no
+single-card listings and adding them would spend eBay calls. Tests: `tests/ad-singles.test.ts`.
+
+## 2026-12-20: Guides back on the home pages, under the products (owner)
+
+Owner, 20 Dec: guides are "our biggest lever to get visitors … I see a lot of sites putting it on the homepage … very easily
+accessible". This reverses the 2026-11-13 removal of the guides list from the home pages, but keeps that decision's point: products
+first. `HomeGuides` (`components/home/HomeGuides.tsx`, picks in `content/guides/home.ts`) is the second block of the landing page and
+of every region home, right after the in-stock products and their one ad block: four guides with real product photos (photos.ts), a
+swipe row on phones, four across on a desktop, newest indexable guides first (a pinned analysis can lead). Plain links, server-drawn.
+
+## 2026-12-20: The pop-up has no timer at all (owner)
+
+Bill, 20 Dec: "I think it's scaring a lot of people away from our websites … maybe make it more subtle … maybe we even just get rid
+of the timer altogether." `CLOSE_LOCK_MS` goes from 2000 to 0 (`TAKEOVER_VERSION` 8, #558): ✕, Escape and a tap outside close it the
+moment it opens, and the dim is lighter (50%, was 85%). When it opens is v7's (never the landing page, the visit's 2nd and 4th page,
+at most 2). The quieter format he means by "like YouTube" is the phone deals bubble already in test against the pop-up (pb1, 20 Dec
+to 3 Jan); if it wins, it replaces the pop-up. Released at once with `[owner-now]` on his "Deploy anything urgently" (20 Dec 04:35
+UTC): #558's own release fell inside the 12-hour gap. Never put a countdown back without the owner.
+
+## The store fold test (f1) ended: every store shows (owner, 2026-12-20)
+
+The owner, 20 Dec: a price comparison site must show every store, not only eBay and TCGplayer; people should be able to click
+the other store prices without pressing "show more". f1's fold arm (18 Dec) hid every store but the cheapest behind "Compare N
+more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
+full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
+to raise the paid share again.
+
+## 2026-12-21 — Launch fortnight: Nauctis launch alert and launch board
+
+Owner's yes to the launch fortnight (Nauctis out 5 Feb 2027). The pre-order page carries a launch alert (`LaunchAlert`) on
+RiftCompare's shared service for the feed item `launch:<set code>`, which `buildAlertFeed` publishes ONLY after the street date
+and for 45 days (`lib/launch.ts`): the cheapest in-stock Play Booster Box price per region. So a pre-order never fires it. Where
+Wizards published a US MSRP for the box (`lib/rrp.ts`) the US alert is a price alert at that MSRP; elsewhere (Nauctis has none)
+a back-in-stock watch, and the form says no MSRP is published. After release the page shows a launch board (in stock / sold out /
+cheapest / vs MSRP per product, from the last run) for the same window. Events `launch_alert_submit`, `alert_created`
+surface=launch. Gate: the Rift Legacy signup's 150 by 29 Jan. tests/launch.test.ts.
+
+## 2026-12-21: Losing A/B arms cut early (owner, 2026-12-20)
+
+Owner, 20 Dec: "if they're significantly underperforming, we need to cut them early ... the one that fucked everything up is not
+the answer." Under the cut rule (a variant 20%+ under the control on paid or buy clicks at p < 0.01, TCGEmpire experiments.ts
+`harmOf`), two tests end now and everyone gets the control: wt1, the winter look (buy clicks per visitor 48% lower pooled, 64% on
+Dex, a second page 37% lower) and tt1, the "or TCGplayer $…" tile line (buy clicks 49% lower, paid 38% lower; Dex and MTG only).
+Their `end` in `lib/xp.ts` is 2026-12-21T02:00Z; past it no boot draws an arm.
 
 ## 2026-12-18: Address-bar search (OpenSearch)
 

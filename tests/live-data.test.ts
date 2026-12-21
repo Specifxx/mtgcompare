@@ -142,3 +142,9 @@ test("publish-live-data.sh packs data/public into a manifest and gzipped files",
   assert.match(out, /2026-12-03T20:47:00.000Z as 20261203T204700Z-[0-9a-f]{6}: 2 files/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("only the sealed runs purge the CDN, and share images are never purged (Vercel cost pass, 18 Dec 2026)", () => {
+  assert.match(read(".github/workflows/ebay-import.yml"), /LIVE_DATA_PURGE: "0"/);
+  assert.doesNotMatch(read(".github/workflows/sealed-import.yml"), /LIVE_DATA_PURGE: "0"/);
+  assert.match(read("next.config.js"), /source: "\/:path\(\(\?!_next\/\|og\/\)\.\*\)"/);
+});

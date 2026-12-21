@@ -72,6 +72,14 @@ prices into the git-ignored `data/amazon-live/`; `lib/amazon-live.ts` gives the 
   `EBAY_DAILY_CAP` says otherwise. Never raise a cap on your own initiative.
 - eBay rows are labelled ads, in their own block, never counted as a store and never re-ranked into store rows.
 
+## Guide and blog thumbnails: a real product photo, always (owner, 2026-12-18)
+
+"Make sure all the guides we output have an image thumbnail of an actual product or card or item ... a requirement for any guide
+or blog we write in the future." Every guide and blog post gets one to three TCGplayer product ids in `src/content/guides/photos.ts`
+(`GUIDE_PHOTOS`, `POST_PHOTOS`): the boxes, bundles, decks or cards it is about, hotlinked from TCGplayer's CDN, never copied. They
+are its card thumbnail and its link preview (`photoOg`). Never a drawn text-only cover, a generic illustration or AI art as the
+picture. `tests/guide-photos.test.ts` fails a guide or post without one.
+
 ## Legal copy
 
 Wizards of the Coast's Fan Content Policy line (`FAN_CONTENT_DISCLAIMER`, `src/lib/site.ts`) stays in the footer, `/about` and

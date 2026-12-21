@@ -27,6 +27,7 @@ import { thumb } from "@/lib/images";
 import { cheapestPerPackByType, type PerPackPick } from "@/lib/per-pack";
 import { isPreorderSet } from "@/lib/release";
 import { preorderPath } from "@/lib/preorder-guides";
+import { revealsFor } from "@/lib/reveals";
 import { regionOfMarket, regionOrNotFound, type Market, type RegionInfo } from "@/lib/regions";
 import { RRP_NOTE } from "@/lib/rrp";
 import { itemListJsonLd, jsonLd, pageMeta, regionAlternates, withMtg } from "@/lib/seo";
@@ -117,6 +118,9 @@ export default async function SetPage({ params }: { params: { region: string; se
     />
   );
   const topSetCards = readTop().bySealed[s.code] ?? [];
+  // An upcoming set's reveal hub lives on its pre-order page (lib/reveals.ts): one link to it from here.
+  const spoilerHref = isPreorderSet(s.code) ? preorderPath(r.region, s.code) : null;
+  const reveals = spoilerHref ? revealsFor(s.code, new Date().toISOString().slice(0, 10)) : null;
   const ld = itemListJsonLd({
     name: `${name} sealed products in ${r.inName}`,
     path,
@@ -127,6 +131,13 @@ export default async function SetPage({ params }: { params: { region: string; se
       {!(gridPageHasRoomForFooter(products.length) && products.length >= FOOTER_STRIP_MIN) && <NoPreFooter />}
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { href: `/${r.region}/sets`, label: "Sets" }, { label: s.name }]} />
       <NewCardsStrip className="mt-2" />
+      {reveals && spoilerHref && (
+        <p className="mt-3 text-sm">
+          <Link href={`${spoilerHref}#spoilers`} prefetch={false} className="font-semibold text-brand hover:underline">
+            {s.name} spoilers: {reveals.cards.length.toLocaleString("en")} cards revealed so far{reveals.fresh ? `, ${reveals.fresh} new this week` : ""} →
+          </Link>
+        </p>
+      )}
 
       {/* The set's header, on the page's own ground (no box around it since 2026-11-13), then the products: the sentence that sat
           here opens "About" below. */}

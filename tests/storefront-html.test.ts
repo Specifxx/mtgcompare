@@ -14,6 +14,12 @@ test("money: a Stencil price with or without a currency code, never another curr
   assert.equal(parseMoneyCents("699.95$ AUD", "USD"), null);
   assert.equal(parseMoneyCents("", "USD"), null);
   assert.equal(parseMoneyCents("$0.00", "USD"), null);
+  // European storefronts (Shopware 6 in the EU, 2026-12-19)
+  assert.equal(parseMoneyCents("149,99 €*", "EUR"), 14999);
+  assert.equal(parseMoneyCents("1.299,00 €", "EUR"), 129900);
+  assert.equal(parseMoneyCents("€ 5,49", "EUR"), 549);
+  assert.equal(parseMoneyCents("3,096.00$ AUD", "AUD"), 309600);
+  assert.equal(parseMoneyCents("1,299", "USD"), 129900);
 });
 
 test("BigCommerce (Grand J Games, AU): title, price in AUD, Add to Cart vs Out of stock", () => {

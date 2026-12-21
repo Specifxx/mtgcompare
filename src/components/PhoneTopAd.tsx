@@ -10,7 +10,7 @@
 //     md up by CSS, so nothing moves when it draws (CLS 0) and no crawler sees an ad unit. The lower strip (InlineAds PhoneTcgAds) now
 //     starts at md, so a phone sees one TCGplayer block, not two.
 import { useEffect, useState } from "react";
-import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, type Placement } from "@/lib/affiliate";
+import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import type { Region } from "@/lib/regions";
 import { OutboundLink } from "./OutboundLink";
@@ -34,15 +34,15 @@ export function PhoneTopAd({ region, tiles = [], className = "" }: { region: Reg
   const box = `page md:hidden ${className}`;
   if (!mounted) return <div aria-hidden="true" data-phone-top className={box}><div style={{ height: PHONE_TOP_H }} /></div>;
   // phoneTcgTiles' order, photo and price; the link under this strip's own placement.
-  const items = phoneTcgTiles(source, region).map((t, i) => ({ ...t, href: tcgplayerAffiliateUrl(source[i].url, region, TOP) }));
+  const items = phoneTcgTiles(source, region).map((t, i) => ({ ...t, href: tcgplayerAffiliateUrl(source[i].url, region, tilePlacement(TOP, source[i])), placement: tilePlacement(TOP, source[i]) }));
   const search = tcgplayerSearchUrl("", region, TOP);
   return (
     <div data-phone-top data-ad={TOP} className={box}>
-      <section role="group" aria-label="Ad: popular sealed on TCGplayer" className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-2" style={{ height: PHONE_TOP_H }}>
+      <section role="group" aria-label="Ad: popular sealed and singles on TCGplayer" className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-2" style={{ height: PHONE_TOP_H }}>
         <div className="flex h-5 shrink-0 items-center gap-1.5">
           <span className="ad-pill">Ad</span>
           <span className="min-w-0 flex-1 truncate text-xs font-bold text-ink">
-            Popular sealed on TCG<span className="text-[#1f6fe5]">player</span>
+            Popular on TCG<span className="text-[#1f6fe5]">player</span>
             {region !== "us" && <span className="font-normal text-muted"> · ≈ from US$</span>}
           </span>
           <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TOP} className="shrink-0 text-xs font-semibold text-ink underline-offset-2 hover:underline">
@@ -56,7 +56,7 @@ export function PhoneTopAd({ region, tiles = [], className = "" }: { region: Reg
                 href={t.href}
                 rel={REL_SPONSORED}
                 retailer={TCGPLAYER_RETAILER}
-                placement={TOP}
+                placement={t.placement}
                 title={`${t.title} · ${t.price}`}
                 className="flex h-full items-center gap-2 rounded-lg border border-line bg-surface p-1.5 hover:border-ink/40"
               >

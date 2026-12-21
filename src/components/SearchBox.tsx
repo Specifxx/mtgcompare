@@ -5,6 +5,8 @@ import { track } from "@/lib/track";
 import { gaEvent } from "@/lib/gtag";
 import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
+import { bxArmNow } from "@/lib/bx";
+import { boxFirstProducts } from "@/lib/search-box-first";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { ProductCardData } from "@/lib/data";
@@ -138,7 +140,13 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
   }, [load, region]);
 
   const term = q.trim();
-  const ranked = useMemo(() => (engine && ix && term ? engine.rankSearch(ix.cards, term, LIMIT) : { products: [], total: 0 }), [engine, ix, term]);
+  const ranked = useMemo(() => {
+    if (!(engine && ix && term)) return { products: [], total: 0 };
+    const r = engine.rankSearch(ix.cards, term, LIMIT);
+    // Boxes and cases (lib/search-box-first.ts): a search about one set leads with its case and box; not for the holdout.
+    if (!r.total || bxArmNow() !== "on") return r;
+    return { ...r, products: boxFirstProducts(r.products, ix.cards, term, LIMIT).products };
+  }, [engine, ix, term]);
   // Single cards (DECISIONS.md "Card prices: every card"): asked from three characters, 300 ms after the last keystroke, from the
   // CDN-cached /api/cards/search; up to four, under the products. A stale answer (the words changed since) is dropped.
   const [cardHits, setCardHits] = useState<{ q: string; hits: CardHit[] }>({ q: "", hits: [] });

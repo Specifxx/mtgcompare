@@ -110,7 +110,37 @@ async function detectPlatform(base: string, declared?: string): Promise<"shopify
   await sleep(REQUEST_DELAY_MS);
   const woo = await get(`${base}${WOO_API}/products?per_page=1`);
   if (Array.isArray(woo)) return "woocommerce";
+  await sleep(REQUEST_DELAY_MS);
+  const home = (await get(`${base}/`, "text")) as string | null;
+  if (home && isShopware6(home)) return "shopware";
   return null;
+}
+
+/** A Shopware 6 storefront (its theme's asset paths and product-box markup). */
+function isShopware6(html: string): boolean {
+  return /\/theme\/[0-9a-f]{32}\/|data-shopware|sw-cookie|class="card product-box/i.test(html);
+}
+
+/** Magic sealed category paths a Shopware 6 home page links (its main navigation), best first. */
+async function shopwareCategories(base: string): Promise<string[]> {
+  const home = (await get(`${base}/`, "text")) as string | null;
+  if (!home) return [];
+  const host = new URL(base).host;
+  const paths = new Set<string>();
+  for (const m of home.matchAll(/href="([^"#?]+)"/g)) {
+    let u: URL;
+    try {
+      u = new URL(m[1], base);
+    } catch {
+      continue;
+    }
+    if (u.host !== host) continue;
+    const p = decodeURI(u.pathname);
+    if (!/magic|mtg/i.test(p) || /single|einzel|losse|graded|sleeve|zubeh|accessor|\/detail\/|\.html$/i.test(p)) continue;
+    paths.add(p.endsWith("/") ? p : `${p}/`);
+  }
+  const score = (p: string) => (/display|booster|sealed|box|bundle|commander|deck|vorbestell|pre-?order/i.test(p) ? 2 : 0) - p.split("/").length * 0.01;
+  return [...paths].sort((a, b) => score(b) - score(a)).slice(0, MAX_CANDIDATES);
 }
 
 async function probe(c: Candidate & { key: string; base: string; market: Market }): Promise<ProbeResult> {
@@ -138,7 +168,7 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
   try {
     res.platform = await detectPlatform(c.base, c.platform);
     if (!res.platform) {
-      res.error = "no public Shopify or WooCommerce feed";
+      res.error = "no public Shopify, WooCommerce or Shopware 6 storefront";
       return res;
     }
 
@@ -162,6 +192,7 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
       }
     } else if (res.platform === "bigcommerce" || res.platform === "shopware") {
       let paths = c.collections ?? [];
+      if (!paths.length && res.platform === "shopware") paths = await shopwareCategories(c.base);
       if (!paths.length && res.platform === "bigcommerce") {
         paths = (await bigCommerceCategories(c.base)).filter((p) => isMagicCollection(p) && !/single|graded|accessor|sleeve|supplies/i.test(p)).slice(0, MAX_CANDIDATES);
       }
@@ -182,12 +213,14 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
     } else {
       const cats = await wooCategories(c.base);
       const ids = new Map(cats.map((x) => [x.slug, x.id]));
-      const pokemonCats = cats
-        .filter((x) => /pok[eé]?mon|pkmn/i.test(`${x.name} ${x.slug}`))
-        .filter((x) => rankCollections([x.slug]).length > 0 || /pok[eé]?mon/i.test(x.slug))
+      // Magic categories (this was DexCompare's Pokémon filter until 2026-12-19, so every WooCommerce candidate was read for
+      // Pokémon and "found" no Magic: 25 EU Woo shops in the 19 Dec probe).
+      const magicCats = cats
+        .filter((x) => /\bmagic\b|\bmtg\b|magic-the-gathering/i.test(`${x.name} ${x.slug}`))
+        .filter((x) => !/single|einzel|losse|carte-a-l|cartas-sueltas|graded|sleeve|accessor|zubeh/i.test(`${x.name} ${x.slug}`))
         .sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
-      const slugs = rankCollections(pokemonCats.map((x) => x.slug)).slice(0, 6);
-      if (!slugs.length) slugs.push("search:pokemon");
+      const slugs = [...new Set([...rankCollections(magicCats.map((x) => x.slug)), ...magicCats.map((x) => x.slug)])].slice(0, 6);
+      if (!slugs.length) slugs.push("search:magic the gathering");
       for (const s of slugs) {
         await sleep(REQUEST_DELAY_MS);
         reads.push(await readWooCategory(c.base, s, ids, PROBE_PAGES));

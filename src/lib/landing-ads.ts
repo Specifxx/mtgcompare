@@ -1,19 +1,20 @@
-import { railTcgplayerTiles, tcgplayerTiles, type TcgplayerTile } from "./data";
+import { boxFirstTiles, hotSingleTiles, railTcgplayerTiles, tcgplayerTiles, withSingles, type TcgplayerTile } from "./data";
 import { FEATURE_MIN_USD_CENTS } from "./feature-floor";
 
 /** The landing page's banner: the TCGplayer half, the newest sets' sealed products with TCGplayer's own price (components/home/LandingAds.tsx). */
 export const LANDING_TCG_TILES = 8;
 
 export function landingTcgTiles(): Promise<TcgplayerTile[]> {
-  return tcgplayerTiles({ take: LANDING_TCG_TILES, minCents: FEATURE_MIN_USD_CENTS });
+  // One tile in three a hot single (owner, 2026-12-19; lib/ad-singles.ts).
+  return tcgplayerTiles({ take: LANDING_TCG_TILES, minCents: FEATURE_MIN_USD_CENTS }).then((t) => withSingles(t, hotSingleTiles([])));
 }
 
 /** The side rails' TCGplayer tiles on the landing page (components/SideAds.tsx SoftSideAds): ten, as on the region pages. */
 export function landingRailTiles(): Promise<TcgplayerTile[]> {
-  return tcgplayerTiles({ minCents: FEATURE_MIN_USD_CENTS });
+  return tcgplayerTiles({ minCents: FEATURE_MIN_USD_CENTS }).then((t) => withSingles(t, hotSingleTiles([])));
 }
 
 /** The side rails' tiles (owner, 2026-12-08): sealed products on TCGplayer, most popular first (lib/data.ts `railTcgplayerTiles`). */
 export function landingGutterTiles(): Promise<TcgplayerTile[]> {
-  return railTcgplayerTiles();
+  return railTcgplayerTiles(30).then((t) => withSingles(boxFirstTiles(t, 20), hotSingleTiles(t)));
 }

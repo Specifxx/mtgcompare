@@ -6,7 +6,7 @@ import { SITE_URL } from "../src/lib/site";
 import { STORES } from "../src/lib/stores";
 import { GUIDE_BY_SLUG, GUIDE_NOINDEX_IN, GUIDES, guideCopyIndexable, guideRegions } from "../src/content/guides";
 import { COUNTRY_GUIDE } from "../src/content/guides/country-prices";
-import { RELEASES_NOINDEX_IN, releasesIndexed, TYPE_NOINDEX_IN, typeCopyIndexable } from "../src/lib/index-tiers";
+import { RELEASES_NOINDEX_IN, releasesIndexed, SETS_INDEX_NOINDEX_IN, setsIndexIndexed, TYPE_NOINDEX_IN, typeCopyIndexable } from "../src/lib/index-tiers";
 import { PRODUCT_TYPES } from "../src/lib/sealed-title";
 import { POSTS, postPath } from "../src/lib/blog";
 
@@ -43,7 +43,7 @@ test("static sitemap: root, trust pages, every region's landing pages, the store
   onSite(entries);
   const urls = new Set(entries.map((e) => e.url));
   for (const p of ["", "/about", "/terms", "/privacy", "/contact"]) assert.ok(urls.has(`${SITE_URL}${p}`), p);
-  for (const r of REGION_LIST) for (const p of ["", "/sealed", "/sets", "/stores", ...(releasesIndexed(r.region) ? ["/releases"] : []), "/deals", "/compare-magic-sealed-prices", "/cheapest-packs", "/this-week", "/guides"]) assert.ok(urls.has(`${SITE_URL}/${r.region}${p}`), `${r.region}${p}`);
+  for (const r of REGION_LIST) for (const p of ["", "/sealed", ...(setsIndexIndexed(r.region) ? ["/sets"] : []), "/stores", ...(releasesIndexed(r.region) ? ["/releases"] : []), "/deals", "/compare-magic-sealed-prices", "/cheapest-packs", "/this-week", "/guides"]) assert.ok(urls.has(`${SITE_URL}/${r.region}${p}`), `${r.region}${p}`);
   const at = (p: string) => entries.find((e) => e.url === `${SITE_URL}${p}`)!;
   assert.deepEqual([at("/au/deals").changeFrequency, at("/au/deals").priority, at("/au/deals").lastModified], ["daily", 0.7, when]);
   assert.deepEqual([at("/au/compare-magic-sealed-prices").changeFrequency, at("/au/compare-magic-sealed-prices").priority, at("/au/compare-magic-sealed-prices").lastModified], ["daily", 0.7, when]);
@@ -174,4 +174,11 @@ test("type pages: copies on TYPE_NOINDEX_IN are noindex, left out of the sitemap
     const usListed = regionSitemap(REGIONS.us, { typeLabels: [t.label], setCodes: [], productSlugs: [], lastmod: new Date("2026-12-01T00:00:00Z") }).map((e) => e.url);
     assert.ok(usListed.some((u) => u.endsWith(`/us/type/${slug}`)), `${slug}: US copy listed`);
   }
+});
+
+test("static sitemap: sets index copies on SETS_INDEX_NOINDEX_IN are left out; the US copy stays (page scorecard, 2026-12-14)", () => {
+  const urls = new Set(staticSitemap({}).map((e) => e.url));
+  assert.ok(!SETS_INDEX_NOINDEX_IN.includes("us"));
+  assert.ok([...urls].some((u) => u.endsWith("/us/sets")));
+  for (const r of SETS_INDEX_NOINDEX_IN) assert.ok(![...urls].some((u) => u.endsWith(`/${r}/sets`)), r);
 });

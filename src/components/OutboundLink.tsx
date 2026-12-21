@@ -4,6 +4,8 @@ import { abClick, useAb } from "@/lib/ab-client";
 import { ebayPopClick } from "@/lib/ebay-pop";
 import { barTestClick } from "@/lib/bar-test";
 import { track } from "@/lib/track";
+import { bxClick } from "@/lib/bx";
+import { tierName } from "@/lib/sealed-rank";
 import { isCheckoutLink } from "@/lib/checkout-link";
 import { gaEvent } from "@/lib/gtag";
 import { readCampaign } from "@/lib/campaign";
@@ -96,6 +98,17 @@ export function OutboundLink({
     abClick(ab, retailer, placement, rel);
     if (/^ebay/i.test(retailer)) ebayPopClick(el);
     barTestClick(el, rel);
+    // Boxes and cases programme (lib/bx.ts, lib/sealed-rank.ts): the click's tier (a wrapper may name it with data-tier, else the
+    // product page's own slug) in its own event, and the holdout's stages.
+    try {
+      const tierEl = el?.closest<HTMLElement>("[data-tier]");
+      const slug = /\/p\/([^/?#]+)/.exec(window.location.pathname)?.[1];
+      const tier = tierEl?.dataset.tier ?? (slug ? tierName(slug.replace(/-/g, " ")) : undefined);
+      if (tier) track("buy_tier", { k: tier, placement });
+      bxClick((n, p) => track(n, p as Record<string, string | number | boolean | null>), { paid: /\bsponsored\b/.test(rel ?? ""), sealed: !!tier, tier });
+    } catch {
+      /* never in the link's way */
+    }
     try {
       track("buy_click", { retailer: retailer.slice(0, 255), placement: placement.slice(0, 255), link_type: isCheckoutLink(href) ? "checkout" : "product" });
       // GA4 (lib/gtag.ts, a no-op without NEXT_PUBLIC_GA_ID): a paid link (eBay, TCGplayer: rel "sponsored") is affiliate_click.

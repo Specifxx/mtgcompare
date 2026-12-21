@@ -25,7 +25,9 @@ test("tt1 is a two-arm holdout test of 14 days, and the tile line sits outside t
   const t = XP_TESTS.find((x) => x.id === "tt1");
   assert.ok(t);
   assert.deepEqual([...t.arms], ["off", "on"]);
-  assert.equal((Date.parse(t.end) - Date.parse(t.start)) / 864e5, 14);
+  // Cut 21 Dec 2026 by the cut rule (buy clicks 49% lower): it ends early, never later than its planned 14 days.
+  assert.ok((Date.parse(t.end) - Date.parse(t.start)) / 864e5 <= 14);
+  assert.equal(t.end, "2026-12-21T02:00:00Z");
   const card = readFileSync(new URL("../src/components/ProductCard.tsx", import.meta.url), "utf8");
   const tail = card.slice(card.lastIndexOf("</Link>"));
   assert.match(tail, /<XpShow id="tt1" arm="on">\s*<TileTcg/);

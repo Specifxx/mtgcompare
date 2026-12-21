@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import Link from "@/components/Link";
 import { pickShareArm, SHARE_ARM_KEY, shareUrl, type ShareArm } from "@/lib/share-link";
 import { Icon } from "./Icon";
+import { myRef, withRef } from "@/lib/member-ref";
 
 // Share this page: the phone's own share sheet (navigator.share) where there is one, else the link copied to the clipboard with a short
 // "Link copied" note. It shares the page's CANONICAL URL (SITE_URL + path: never the address bar, which may carry a query string), and
@@ -46,7 +47,9 @@ export function ShareButton({ title, path, kind, text, deal, className = "" }: {
 
   async function share() {
     // utm_source=share (lib/share-link.ts, 2026-11-02): the growth report counts the visits a shared link brings.
-    const url = shareUrl(SITE_URL, path, kind);
+    // A signed-in member's link carries their invite code (lib/member-ref.ts).
+    const ref = myRef();
+    const url = withRef(shareUrl(SITE_URL, path, kind), ref);
     try {
       track("share", deal ? { kind, arm } : { kind });
     } catch {
@@ -64,7 +67,7 @@ export function ShareButton({ title, path, kind, text, deal, className = "" }: {
     }
     try {
       await navigator.clipboard.writeText(text ? `${text} ${url}` : url);
-      say("Link copied");
+      say(ref ? "Link copied · with your invite" : "Link copied");
       unlock();
     } catch {
       say("Couldn’t copy the link");

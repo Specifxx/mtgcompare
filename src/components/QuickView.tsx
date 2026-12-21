@@ -4,6 +4,7 @@
 // price rows from /api/quick/<region>/<slug> (CDN-cached for a day), drawn by the table's own OfferRowsWithEbay: eBay first, then
 // TCGplayer and Amazon, then the stores, as on the page. The card stays a real link: crawlers, new tabs and modified clicks go to the
 // product page, whose server HTML keeps every price.
+import type { CaseLineData } from "@/lib/case-line";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { PriceFloor } from "@/lib/ebay-offer-row";
@@ -33,6 +34,8 @@ interface Head {
 }
 interface Data {
   stores: number;
+  /** cm1 (lib/case-line.ts): this box's case at TCGplayer, under the paid rows for the test's "line" arm. */
+  caseLine?: CaseLineData | null;
   /** the share message (lib/share-link.ts) */
   share?: string;
   inStock: number;
@@ -259,7 +262,7 @@ export function QuickView() {
             <Skeleton />
           ) : data ? (
             <div className="card shrink-0 overflow-hidden">
-              <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} />
+              <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} caseLine={data.caseLine ?? null} />
             </div>
           ) : (
             <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>

@@ -10,7 +10,9 @@ import { SoftGutterAds } from "@/components/GutterAds";
 import { HomeRegionGrid } from "@/components/HomeRegionGrid";
 import { RegionChips } from "@/components/RegionChips";
 import { regionPicks } from "@/lib/picks";
-import { REGION_LIST, X_DEFAULT_REGION } from "@/lib/regions";
+import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
+import { HomeGuides } from "@/components/home/HomeGuides";
+import { homeGuides } from "@/content/guides/home";
 import { DEFAULT_OG_IMAGE, breadcrumbJsonLd, jsonLd } from "@/lib/seo";
 import { SITE_NAME, SITE_URL, sectionHref } from "@/lib/site";
 import { STORES } from "@/lib/stores";
@@ -21,6 +23,7 @@ import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
+import { remix, uniqueTiles } from "@/lib/ad-singles";
 import { MascotGuide } from "@/components/MascotGuide";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js CDN_PAGES, "/"), like the region pages, never ISR and never
@@ -124,8 +127,13 @@ export default async function Landing() {
       <div className="page mt-8 max-w-5xl">
         <RailTilesProvider tiles={gutterTiles}>
           <LandingAds tcg={tcgTiles} />
-          <TakeoverTcgFeed tiles={[...railTiles, ...tcgTiles]} />
+          <TakeoverTcgFeed tiles={remix(uniqueTiles([...railTiles, ...tcgTiles]))} />
         </RailTilesProvider>
+      </div>
+
+      {/* Guides and price analysis, right after the products and the one ad block (owner, 2026-12-20). */}
+      <div className="page">
+        <HomeGuides r={REGIONS[X_DEFAULT_REGION]} guides={homeGuides(X_DEFAULT_REGION)} />
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ href: "/", label: SITE_NAME }])) }} />
