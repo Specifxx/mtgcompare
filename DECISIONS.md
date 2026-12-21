@@ -4588,3 +4588,22 @@ The 13 guides about one set (`GUIDE_SET` in components/GuideSetBox.tsx) get the 
 their contents, TCGplayer's price as the button, labelled Ad, placement `guide-box`: ported from DexCompare's guides. A kit test
 against a holdout, 22 Dec 2026 to 5 Jan 2027, sequential; goal paid then tcg, guard buy, and the whole visit decides (TCGEmpire
 experiments.ts). The page reads TCGplayer's tiles only while the test runs. tests/gb1.test.ts.
+
+## 2026-12-21: "Selling a card?" on card pages (Card Kingdom's buylist), and a public changelog
+
+From the owner's Reddit feedback brief: an r/mtgfinance reader asked for selling offers next to buying prices. A prototype, one
+buyer: `scripts/buylist.ts` (a step in `card-prices.yml`, never fatal) reads Card Kingdom's public price list once a day and keeps a
+row ONLY by id: Card Kingdom's `scryfall_id` → Scryfall's default-cards bulk file (`jsonl_download_uri`; the list no longer offers
+`download_uri`, which is why tcgsinglesdb's copy never ran) → `tcgplayer_id` → our card and printing (Normal/Foil; etched and other
+finishes refused). Cards under US$1, offers under US$0.25 or outside 10-125% of the printing's market price are left out. Dry run in
+Actions, 21 Dec: 155,469 rows, 43,508 kept in 386 sets, 2.7 MB in `data/buylist/`. A run that matches under 1,000 or reads under
+50,000 Scryfall ids fails and keeps yesterday's files; rows older than 72 hours are not shown, and `freshness.yml` turns red.
+`SellCalculator` (below the buy rows) takes printing, condition, copies (capped at what Card Kingdom is buying), the seller's own
+postage, and cash or store credit, and shows what each copy pays and what the seller keeps. Condition payouts and the 30% store
+credit bonus (on the whole order) are Card Kingdom's published rules (cardkingdom.com/purchasing/how_to_sell and its first-time
+seller help article, read 21 Dec 2026), in `CONDITION_TIERS` / `CREDIT_BONUS`; Card Kingdom names no fees, so we invent none. The
+link is plain, nofollow, unpaid and says so. Event `sell_calc`. More buyers only by id, never by title.
+
+`/changelog` (noindex, follow; a new URL, nothing else moved) lists every visible change, newest first, with who asked when a visitor
+did (`src/lib/changelog.ts`); /feedback's "You asked, we built it" is the same list filtered to `from`. Add a line with every visible
+change; never invent one.
