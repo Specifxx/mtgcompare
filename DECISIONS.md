@@ -4539,3 +4539,21 @@ Wizards published a US MSRP for the box (`lib/rrp.ts`) the US alert is a price a
 a back-in-stock watch, and the form says no MSRP is published. After release the page shows a launch board (in stock / sold out /
 cheapest / vs MSRP per product, from the last run) for the same window. Events `launch_alert_submit`, `alert_created`
 surface=launch. Gate: the Rift Legacy signup's 150 by 29 Jan. tests/launch.test.ts.
+
+## 2026-12-19 — Today's biggest movers and a weekly winners & losers post
+
+Owner, 19 Dec, after "have we peaked?" (traffic flat 20-25% under the November peak while revenue grew): "Hubs + weekly movers +
+Reddit". This is the MTGStocks habit loop: a reason to come back every day, and one named post a week to share.
+
+- `lib/winners.ts` (pure, `tests/winners.test.ts`) reads only `data/public/price-history.json`. A move: in stock at 2+ stores on
+  both days, 5%+ and 3.00+ either way, at most 50% (the market wrap's bar plus a money floor). Nothing estimated, no "why".
+- The home page gains ONE block, `MoversBox`, under the shelf and its ad block: three up, three down since yesterday (3% bar), or
+  the last seven days on a quiet day, rows opening the quick view. It breaks the "six blocks and no more" rule of 2026-11-13 on the
+  owner's own 19 Dec ask; `tests/minimal-look.test.ts` now allows it between the shelf and the sets.
+- `/<region>/winners-losers/<yyyy-mm-dd>`: one week's post, the date a THURSDAY (day 0 was a Thursday, so an edition day is a
+  multiple of 7). Complete by Thursday night's import, so Friday's email and Discord roundup (the weekend earns most) carry it. A
+  past week never changes (points are only appended). Not a Thursday or in the future: 404; older than the 400-day history: an
+  empty state, noindex, never a 404. `/<region>/winners-losers` lists every week.
+- Indexing (core update rules): only the default region's weeks with 6+ moves are indexable and in the sitemap; other regions'
+  weeks are noindex, follow. The index page leaves the sitemap while its latest week is thin (`thinSections`). The link preview is
+  the week's biggest mover's product photo (`/og/p/...`), never a drawn cover.

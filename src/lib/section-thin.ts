@@ -5,6 +5,8 @@
 import { dealsBySection, perPackLeaders } from "./deals";
 import type { Market } from "./regions";
 import { priceMovesData } from "./stock-data";
+import { readPriceHistory } from "./price-history";
+import { edition, editionIndexable, latestEdition } from "./winners";
 
 /** Deals: fewer than this many deals AND fewer per-pack leaders (the page then leads with the per-pack ranking). */
 export const DEALS_THIN = 6;
@@ -24,5 +26,9 @@ export async function thinSections(market: Market): Promise<string[]> {
   if (dealsThin(sections.reduce((n, s) => n + s.deals.length, 0), leaders.top10.length)) out.push("/deals");
   if (packsThin(leaders.top10.length)) out.push("/cheapest-packs");
   if (movesThin(moves.up.length + moves.down.length)) out.push("/price-moves");
+  // Winners & losers (lib/winners.ts): the index is noindex while the latest week is thin.
+  const h = readPriceHistory();
+  const latest = latestEdition(h);
+  if (latest == null || !editionIndexable(edition(h, market, latest))) out.push("/winners-losers");
   return out;
 }
