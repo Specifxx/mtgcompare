@@ -651,6 +651,7 @@
 "secret-lair-x-sonic-friends-and-foes-regular-edition":{"asin":null,"checked":"2026-11-23"},
 "secret-lair-x-stardew-valley-nonfoil":{"asin":null,"checked":"2026-12-02"},
 "secret-lair-x-street-fighter-foil-edition":{"asin":null,"checked":"2026-11-23"},
+"secret-lair-x-the-last-of-us-part-1-chasing-hope-non-foil-edition":{"asin":null,"checked":"2026-12-21"},
 "secret-lair-x-the-last-of-us-part-2-non-foil-edition":{"asin":null,"checked":"2026-12-12"},
 "secret-lair-x-the-last-of-us-part-i-non-foil-edition":{"asin":"B0G2J2ZYRT","checked":"2026-11-20"},
 "secret-lair-x-the-last-of-us-part-ii-non-foil-edition":{"asin":"B0G2JXM2QK","checked":"2026-11-20"},
@@ -719,7 +720,6 @@
 "streets-of-new-capenna-collector-booster-pack":{"asin":"B09SVNS9M9","checked":"2026-11-21"},
 "streets-of-new-capenna-commander-deck-bedecked-brokers":{"asin":null,"checked":"2026-11-23"},
 "streets-of-new-capenna-commander-deck-maestros-massacre":{"asin":null,"checked":"2026-12-11"},
-"streets-of-new-capenna-commander-deck-obscura-operation":{"asin":null,"checked":"2026-11-23"},
 "streets-of-new-capenna-commander-deck-riveteers-rampage":{"asin":null,"checked":"2026-11-23"},
 "streets-of-new-capenna-draft-booster-box":{"asin":null,"checked":"2026-12-21"},
 "streets-of-new-capenna-draft-booster-pack":{"asin":null,"checked":"2026-12-20"},
@@ -841,5 +841,4 @@
 "zendikar-rising-lands-wrath-commander-deck":{"asin":"B08D1XX766","checked":"2026-11-22"},
 "zendikar-rising-prerelease-pack":{"asin":"B08GCWZC4D","checked":"2026-11-22"},
 "zendikar-rising-set-booster-box":{"asin":null,"checked":"2026-11-23"},
-"zendikar-rising-set-booster-pack":{"asin":null,"checked":"2026-12-21"},
-"zendikar-rising-sneak-attack-commander-deck":{"asin":"B08D214D91","checked":"2026-12-18"}}
+"zendikar-rising-set-booster-pack":{"asin":null,"checked":"2026-12-21"}}

@@ -1357,7 +1357,9 @@
 "secret-lair-x-stardew-valley-nonfoil":{"asin":null,"checked":"2026-12-02"},
 "secret-lair-x-street-fighter-foil-edition":{"asin":"B09THG48MV","checked":"2026-11-11"},
 "secret-lair-x-thalia-beyond-the-helvault":{"asin":"B0CLM8M5HB","checked":"2026-12-13"},
+"secret-lair-x-the-balance-of-power-ingles":{"asin":null,"checked":"2026-12-21"},
 "secret-lair-x-the-deserts-of-arrakis-ingles":{"asin":null,"checked":"2026-12-19"},
+"secret-lair-x-the-last-of-us-part-1-chasing-hope-non-foil-edition":{"asin":null,"checked":"2026-12-21"},
 "secret-lair-x-the-last-of-us-part-2-non-foil-edition":{"asin":null,"checked":"2026-12-12"},
 "secret-lair-x-the-last-of-us-part-i-non-foil-edition":{"asin":"B0G27G777L","checked":"2026-12-10"},
 "secret-lair-x-the-last-of-us-part-i-rainbow-foil-edition":{"asin":"B0G27K6Z9D","checked":"2026-11-11"},
@@ -1410,7 +1412,6 @@
 "star-trek-bundle":{"asin":"B0H6H1XTK6","checked":"2026-11-10"},
 "star-trek-bundle-case":{"asin":null,"checked":"2026-12-12"},
 "star-trek-christmas-captain-bundle":{"asin":null,"checked":"2026-12-09"},
-"star-trek-collector-beam-me-up-bundle-box":{"asin":null,"checked":"2026-12-21"},
 "star-trek-collector-booster-box":{"asin":"B0H6H2VXJB","checked":"2026-12-10"},
 "star-trek-collector-booster-box-case":{"asin":null,"checked":"2026-12-12"},
 "star-trek-collector-booster-pack":{"asin":"B0H6H4TXPZ","checked":"2026-12-10"},
@@ -1632,5 +1633,4 @@
 "zendikar-rising-lands-wrath-commander-deck":{"asin":"B08D1XX766","checked":"2026-11-11"},
 "zendikar-rising-prerelease-pack":{"asin":"B08GCWZC4D","checked":"2026-11-12"},
 "zendikar-rising-set-booster-box":{"asin":null,"checked":"2026-12-10"},
-"zendikar-rising-set-booster-pack":{"asin":null,"checked":"2026-12-11"},
-"zendikar-rising-sneak-attack-commander-deck":{"asin":"B08D214D91","checked":"2026-12-18"}}
+"zendikar-rising-set-booster-pack":{"asin":null,"checked":"2026-12-11"}}
