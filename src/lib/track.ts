@@ -35,6 +35,7 @@ const SENT: ReadonlySet<string> = new Set([
   "pack_open", // the pack opener (components/box-worth/PackOpener.tsx, test p1 15-29 Dec 2026): {k: open|again|prices|worth}, clicks only
   "takeover", // the eBay takeover test (lib/ebay-takeover.ts, 11-25 Dec 2026): {k: shown|empty|close|click|next, …}, never sampled
   "popup_ab", // the pop-up advertiser test (lib/popup-ab.ts, 3-10 Dec): {k: "<arm>:shown|click"}
+  "sell_calc", // the card page's "Selling this card?" prototype (components/SellCalculator.tsx, from 21 Dec 2026): {k: change|go}, clicks only
   "insights", // Market Insights (the /<region>/insights page, from 17 Dec 2026): {k: lock|row|screen}, clicks only; views are page views
   "hot_nudge", // the Hot 100 buy prompt A/B (lib/hot-nudge.ts, 2026-11-20): {k: "<arm>:seen|shown|buy"}
   ...["ab_seen", "ab_paid", "ab_tcg", "ab_ebay", "ab_amazon", "ab_store", "ab_mini_tcg", "ab_mini_ebay"],
