@@ -153,6 +153,14 @@ export const XP_TESTS: readonly XpTest[] = [
   //    holdout did not take, on its visit's 2nd page (components/EbayTakeover.tsx), `deep` on its 3rd. Goal paid; guard buy; deep and
   //    back are the retention answer. SEQUENTIAL (TCGEmpire experiments.ts pb1, pooled with Dex and TCG Prices).
   { id: "pb1", arms: ["popup", "bubble"], start: "2026-12-20T00:00:00Z", end: "2027-01-03T00:00:00Z" },
+  // db1p / db1d REVENUE + RETENTION (owner, 2026-12-21, pop-ups off since 20 Dec: "Yes let's do that and we can also have something
+  //    similar on the desktops websites"): the deals bubble on its own, against nothing. "hold" (the control) gets no bubble; "bubble"
+  //    gets the bottom-left "TCGplayer deals" pill from the visit's 2nd page (phone: a sheet; desktop: a small panel above the pill, no
+  //    backdrop). db1p is read on phones (under 768px), db1d on desktops; a browser is exposed only to its own device's test. Never while
+  //    a takeover runs, never for Premium. Exposure: the visit's 2nd page on an allowed path (EbayTakeover.tsx). Goal: paid clicks per
+  //    visit, guard buy, then tcg, deep and back. SEQUENTIAL (TCGEmpire experiments.ts db1p, db1d, pooled with Dex and TCG Prices).
+  { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
+  { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
   { id: "cm1", arms: ["off", "line"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 

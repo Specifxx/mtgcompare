@@ -53,7 +53,7 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
 import { DealsBubble } from "./DealsBubble";
-import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
 import { xpArm, xpSeen } from "@/lib/xp";
 import { sealedTier } from "@/lib/sealed-rank";
 
@@ -368,18 +368,33 @@ function EbayTakeoverShown() {
  * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone the takeover's holdout did not take, the browsers in arm
  * "bubble" get the deals bubble INSTEAD of the pop-up; arm "popup" (the control), desktop and the holdout are exactly as before. The
  * visit's pages are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd.
+ *
+ * db1 (lib/deals-bubble.ts, lib/xp.ts db1p/db1d; owner, 2026-12-21): while NO takeover runs, the bubble on its own, phones and desktop,
+ * against nothing: arm "bubble" gets it from the visit's 2nd page, arm "hold" (the control) gets nothing. A coin per device (db1p under
+ * 768px, db1d from 768px), so the two read apart. Both arms count the visit's pages.
  */
 function TakeoverOrBubble() {
   const pathname = usePathname() ?? "/";
   const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
+  const [db1, setDb1] = useState<string | null>(null);
   // The bubble's tiles as last loaded, so a pick knows whether it was a single card (its own placement, lib/ad-singles.ts).
   const bubblePool = useRef<TcgPoolTile[]>([]);
   const region: Region = parseRegion(pathname.split("/")[1]) ?? savedRegion() ?? "us";
 
   useEffect(() => {
     const now = Date.now();
+    if (!takeoverOn(now)) {
+      if (!db1Live(now)) return setMode("kit");
+      const id = db1Id(window.innerWidth);
+      const arm = xpArm(id, now);
+      if (!arm) return setMode("kit");
+      setDb1(id);
+      setPhoneTest(true);
+      setMode(arm === "bubble" ? "bubble" : "kit");
+      return;
+    }
     if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || takeoverHeldOut()) {
       setMode("kit");
       return;
@@ -394,9 +409,9 @@ function TakeoverOrBubble() {
   useEffect(() => {
     if (!phoneTest) return;
     const v = countBubbleView();
-    if (bubbleDue(v)) xpSeen(PB1.id, Date.now(), true);
+    if (bubbleDue(v) && (!db1 || (takeoverPathAllowed(pathname) && bubblePathAllowed(pathname)))) xpSeen(db1 ?? PB1.id, Date.now(), true);
     setView(v);
-  }, [phoneTest, pathname]);
+  }, [phoneTest, db1, pathname]);
 
   if (mode === null) return null;
   if (mode === "kit") return <EbayTakeoverShown />;
@@ -418,7 +433,7 @@ function TakeoverOrBubble() {
         return bubblePool.current.map((t) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-bubble", t)), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
       }}
       onPick={(i) => track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: tilePlacement("tcgplayer-bubble", bubblePool.current[i]) })}
-      onEvent={(k, v) => track("bubble", { k, v })}
+      onEvent={(k, v) => track("bubble", { k, v: db1 ? `${v}:${db1}` : v })}
     />
   );
 }
