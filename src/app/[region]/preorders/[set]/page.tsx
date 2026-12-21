@@ -10,6 +10,9 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PreorderMarketplaces } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { RevealHub } from "@/components/RevealHub";
+import { LaunchAlert } from "@/components/LaunchAlert";
+import { LaunchBoard, launchRows } from "@/components/LaunchBoard";
+import { inLaunchWindow, launchSignupOpen } from "@/lib/launch";
 import { revealsFor } from "@/lib/reveals";
 import { Empty, Section } from "@/components/Section";
 import { lastCheckedAt, setMarketplaceOffers, setOfferGroups, setStoreReach, type SetOfferGroup, type UsMarketplaceOffer } from "@/lib/data";
@@ -39,7 +42,7 @@ import { guideShowsMsrp, preorderGuideBySlug, type PreorderGuide } from "@/lib/p
 import { setPricedIn } from "@/lib/priced-sets";
 import { formatRelease, isPreorderSet } from "@/lib/release";
 import { REGION_LIST, regionOrNotFound, type RegionInfo } from "@/lib/regions";
-import { RRP_NOTE, usMsrpCents } from "@/lib/rrp";
+import { RRP_NOTE, usMsrpCents, usMsrpForCard } from "@/lib/rrp";
 import { offerStock } from "@/lib/sealed-offers";
 import { storesInMarket } from "@/lib/stores";
 import { jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
@@ -113,15 +116,19 @@ export default async function PreorderPage({ params }: Params) {
   const us = r.market === "US";
   // Three scoped reads while the set is upcoming: the market's price lists (setOfferGroups), outside the US the set's TCGplayer offers
   // in US$ for the marketplace rows (≤ 30 rows), and the set's reach across every market (one GROUP BY by store).
-  const [groups, checked, tcgOffers, reach] = await Promise.all([
-    pre ? getGroups(r.market, set.code) : Promise.resolve([]),
+  const [fetched, checked, tcgOffers, reach] = await Promise.all([
+    // The launch board (lib/launch.ts) reads the same price lists for LAUNCH_WINDOW_DAYS after release.
+    pre || inLaunchWindow(set) ? getGroups(r.market, set.code) : Promise.resolve([]),
     lastCheckedAt(r.market),
     pre && !us ? setMarketplaceOffers(set.code) : Promise.resolve(new Map<string, UsMarketplaceOffer>()),
     pre ? setStoreReach(set.code) : Promise.resolve(null),
   ]);
+  // Everything below reads the pre-order price lists only while the set is upcoming; after release only the launch board does.
+  const groups = pre ? fetched : [];
   const now = Date.now();
   const today = new Date(now).toISOString().slice(0, 10);
   const listed = groups.filter((g) => g.offers.length > 0);
+  const launchMsrp = usMsrpForCard(r.market, "Play Booster Box", set.code);
   const open = listed.filter((g) => cardOpen(g.product));
   // The FAQ's live answers and the summary strip: the cheapest open STORE pre-order of each type and who has it, from the price lists
   // this page renders (no extra read). TCGplayer is a marketplace row, never the "cheapest store".
@@ -213,6 +220,30 @@ export default async function PreorderPage({ params }: Params) {
             {plural(reveals.cards.length, `${set.name} card`)} revealed so far{reveals.fresh ? `, ${reveals.fresh} new this week` : ""} ↓
           </a>
         </p>
+      )}
+
+      {/* Launch fortnight (owner, 2026-12-21; lib/launch.ts): the launch alert until LAUNCH_WINDOW_DAYS after release, and the
+          launch board once the set is out. */}
+      {launchSignupOpen(set.code) && (
+        <LaunchAlert
+          setCode={set.code}
+          setName={set.name}
+          region={r.market}
+          regionName={r.name}
+          msrpCents={launchMsrp}
+          msrpLabel={launchMsrp != null ? money(launchMsrp, r.market) : null}
+          released={!pre}
+        />
+      )}
+      {!pre && inLaunchWindow(set) && (
+        <LaunchBoard
+          setName={set.name}
+          rows={launchRows(fetched, (type) => usMsrpForCard(r.market, type, set.code))}
+          region={r.region}
+          regionName={r.name}
+          market={r.market}
+          checked={checked ? timeAgo(checked) : null}
+        />
       )}
 
       {pre && <SummaryStrip r={r} s={summary} reach={reachText} />}
