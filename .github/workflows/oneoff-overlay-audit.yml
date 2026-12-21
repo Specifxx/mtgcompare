@@ -2,6 +2,7 @@ name: One-off overlay audit (delete after)
 on:
   push:
     branches: [claude/oneoff-overlay-audit]
+    paths: ['.oneoff/**']
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -25,19 +26,3 @@ jobs:
         with:
           name: overlay-audit-${{ matrix.site }}
           path: /tmp/pw/overlay-audit-*.json
-  buylist:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: claude/project-thread-a4dmoe
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci --no-audit --no-fund --ignore-scripts
-      - run: npx tsx scripts/buylist.ts
-      - run: |
-          cat data/buylist/meta.json; ls data/buylist/sets | wc -l; du -sh data/buylist
-          node -e 'const f=require("fs");const d="data/buylist/sets/";const s=f.readdirSync(d)[0];const j=JSON.parse(f.readFileSync(d+s));console.log(s,Object.entries(j).slice(0,3))'
