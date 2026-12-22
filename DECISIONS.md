@@ -4814,6 +4814,12 @@ every product they led, on `/price-moves`, the product charts and Market Insight
   holds (12 of 497 so far): scored, it would count the correction itself as a rise. `tests/insights.test.ts`.
 - When another shop is refused later, its old lows stay in the history until this is done again for it.
 
+## 2026-12-22: Crawl audit: pages Google can read whole, and reach
+
+Bill: "I want fully optimised for crawling", and visitors first. From a crawl of the network's sites as phone and desktop Google.
+
+- **/widgets has a way in.** It was in the sitemap with no link to it; /about now links it.
+
 ## 2026-12-22: The shops that post nothing are shared with TCG Prices
 
 `data/public/closed-shops.json` (`nextClosedShops`, `src/lib/page-stock-check.ts`, written by `scripts/import.ts`): the shops the entry
