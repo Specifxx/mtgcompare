@@ -30,10 +30,21 @@ export interface PriceFloor {
 /** How far under the stores' median an eBay listing may be and still be the best price. */
 export const EBAY_BEST_MIN_OF_MEDIAN = 0.75;
 
-/** The eBay row's floor: 40% of the cheapest store price (cheaper is a part or a single), and the best-price bar under the median. */
+/**
+ * The lowest share of the cheapest store price an eBay listing may ask and still be shown. 40%: cheaper is a part or a single. With
+ * EBAY_FLOOR_STORES or more stores in stock the store price is a firm reference and the bar is 60% (2026-12-22: a US$200 "Destined
+ * Rivals Booster Box" led a page whose cheapest of 62 stores asked US$359.99): that far under every store, it is a half box, another
+ * product or a listing too good to be true, and the next listing up takes the row.
+ */
+export const EBAY_FLOOR_OF_LOWEST = 0.4;
+export const EBAY_FLOOR_OF_LOWEST_FIRM = 0.6;
+export const EBAY_FLOOR_STORES = 3;
+
+/** The eBay row's floor (a share of the cheapest store price, above), and the best-price bar under the median. */
 export function ebayFloorFor(cheapestCents: number | null, currency: string, medianCents: number | null | undefined, inStockStores: number): PriceFloor | null {
   if (cheapestCents == null) return null;
-  const floor: PriceFloor = { value: (cheapestCents * 0.4) / 100, currency };
+  const share = inStockStores >= EBAY_FLOOR_STORES ? EBAY_FLOOR_OF_LOWEST_FIRM : EBAY_FLOOR_OF_LOWEST;
+  const floor: PriceFloor = { value: (cheapestCents * share) / 100, currency };
   if (medianCents && medianCents > 0 && inStockStores >= 2) floor.bestMinCents = Math.round(medianCents * EBAY_BEST_MIN_OF_MEDIAN);
   return floor;
 }
@@ -122,7 +133,7 @@ export function rowPacks(type: TypeKey | null | undefined, packs: number | null)
 
 /**
  * The listing the table shows for eBay: the lowest-priced of the product's OWN feed (never its type's or generic listings), skipping one
- * under `floor` (40% of the cheapest store price, when the stores price in the eBay site's currency: that cheap, it is a part of the
+ * under `floor` (ebayFloorFor: 40 or 60% of the cheapest store price, when the stores price in the eBay site's currency: that cheap, it is a part of the
  * product or a single card, not the product) and one whose title states another pack count than the product's `packs`. Ties keep the
  * feed's order (lowest price first, as stored).
  */

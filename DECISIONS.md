@@ -4733,3 +4733,11 @@ immediately and deploy urgently".
 - **Real people are flat.** Phone visitors from western countries: 143 130 183 114 121 on 15 to 19 Dec, about 140 a day since. Buy
   clickers: 52 to 70 a day all week. The visitors ChatGPT sends fell from about 50 a day to about 25 from the evening of 17 Dec, as on
   every site of ours at the same hour (DexCompare DECISIONS.md, same day).
+
+## 2026-12-22: The eBay row refuses a price under 60% of the cheapest store
+
+The same change as DexCompare, where a US$200 listing led a US$359.99 booster box. The floor was 40% of the cheapest store price; it is
+now 60% when three or more stores have the product in stock (`EBAY_FLOOR_OF_LOWEST_FIRM`, `lib/ebay-offer-row.ts`), still 40% with one
+or two. The next listing up takes the row; with none, the row is an eBay search. On the 22 Dec data 12 of 1,619 rows with three or more
+stores change, nearly all another product: a single card on a Secret Lair page, a theme booster box on the draft box, a US$180
+"Collector Booster Box" against US$414.95. Owner brief, 21 Dec: "Fix incorrect prices".
