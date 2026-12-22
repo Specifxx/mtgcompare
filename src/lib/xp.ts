@@ -22,6 +22,7 @@
 // The rules were fixed before any number: no verdict before the end date; then p < 0.05 two-sided on the test's FIRST goal ships the
 // winner to everyone, otherwise the control stays (ops/ab-daily/RULES.md). Nothing about the visitor is sent.
 import { track as send } from "./track";
+import { visitStep } from "./visit-signals";
 
 export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep" | "switch";
 export interface XpTest {
@@ -325,7 +326,10 @@ export function xpGoal(stages: XpStage | XpStage[], now: number = Date.now()): v
 
 /** A buy click (OutboundLink, the track wrapper): its goals for every test seen this visit. */
 export function xpBuy(retailer: string, sponsored = false, now: number = Date.now()): void {
-  xpGoal(buyStages(retailer, sponsored), now);
+  const stages = buyStages(retailer, sponsored);
+  visitStep("buy");
+  if (stages.includes("paid")) visitStep("paid");
+  xpGoal(stages, now);
 }
 
 /** Which tests a return on `today` counts as `back` for: first seen on an earlier day, within XP_BACK_DAYS, not yet counted. Pure. */
