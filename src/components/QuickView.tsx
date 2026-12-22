@@ -19,10 +19,6 @@ import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/q
 import dynamic from "next/dynamic";
 import { expandPoints } from "@/lib/price-history-days";
 import { AbContext, abSeen, abVisit } from "@/lib/ab-client";
-import { ebayRetailer, ebaySearchUrl, REL_SPONSORED } from "@/lib/affiliate";
-import { track } from "@/lib/track";
-import { xpArm, xpSeen } from "@/lib/xp";
-import { OutboundLink } from "./OutboundLink";
 
 interface Head {
   api: string;
@@ -228,6 +224,7 @@ export function QuickView() {
         <div className="flex min-w-0 flex-col p-4 sm:p-5">
           {/* The cheapest-price box leads; the price history now sits below the rows (owner, 2026-11-17). The paid
               pair and the rows are in every arm untouched. */}
+          {/* No buy button in the box (owner, 2026-12-22; test k1 ended): it took too much space and pulled buyers past the paid rows. */}
           {cheapest && (
             <div className="mb-4 shrink-0 rounded-xl border border-line p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cheapest price</p>
@@ -240,7 +237,6 @@ export function QuickView() {
                   {cheapest.ship.total && <> · <b className="font-semibold text-ink">{cheapest.ship.total}</b></>}
                 </p>
               )}
-              <QvHero key={got!.ebay.slug} cheapest={cheapest} tcg={got!.tcg} query={got!.ebay.query} region={head.region} />
             </div>
           )}
           {data && data !== "loading" && (
@@ -322,52 +318,5 @@ function Skeleton() {
         </div>
       ))}
     </div>
-  );
-}
-
-/**
- * k1 (lib/xp.ts, 18-31 Dec 2026), the A/B/C test of the cheapest-price box: nothing in "off" (the box as it was), in "go" one large
- * button to the cheapest offer, in "duo" that button and the two paid alternatives under it, each marked Ad (TCGplayer with its price
- * or its search, and an eBay search; never called cheaper). The panel exists only in the browser, so the arm is read at render; the
- * exposure is a quick view that drew the box. `qv_hero` counts the box's own clicks.
- */
-function QvHero({ cheapest, tcg, query, region }: { cheapest: StoreRowData; tcg: StoreRowData | null; query: string; region: Region }) {
-  useEffect(() => xpSeen("k1"), []);
-  const arm = xpArm("k1") ?? "off";
-  if (arm === "off") return null;
-  const hero = (which: "main" | "tcg" | "ebay") => () => track("qv_hero", { k: `${arm}:${which}` });
-  const q = query.trim();
-  const alt = tcg && tcg !== cheapest && (tcg.open || tcg.search) ? tcg : null;
-  return (
-    <>
-      <span className="mt-3 block" onClickCapture={hero("main")} onAuxClickCapture={hero("main")}>
-        <OutboundLink href={cheapest.href} rel={cheapest.rel} retailer={cheapest.retailer} placement="quickview-table" className="btn-primary flex min-h-12 w-full justify-center px-5 py-3 text-base">
-          <span className="truncate">View deal at {cheapest.name}</span> <span aria-hidden="true">↗</span>
-          {cheapest.kind === "tcgplayer" && <span className="sr-only"> (ad)</span>}
-        </OutboundLink>
-      </span>
-      {arm === "duo" && (alt || q) && (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-ad="quickview-hero">
-          <span className="text-xs text-muted">Also on</span>
-          <span className="ad-pill">Ad</span>
-          {alt && (
-            <span onClickCapture={hero("tcg")} onAuxClickCapture={hero("tcg")}>
-              <OutboundLink href={alt.href} rel={alt.rel} retailer={alt.retailer} placement="quickview-table" className="btn-soft min-h-10 px-3 py-1.5">
-                TCGplayer{alt.search ? "" : <b className="tabular ml-1 font-bold">{alt.price}</b>} <span aria-hidden="true">↗</span>
-                <span className="sr-only"> (ad)</span>
-              </OutboundLink>
-            </span>
-          )}
-          {q && (
-            <span onClickCapture={hero("ebay")} onAuxClickCapture={hero("ebay")}>
-              <OutboundLink href={ebaySearchUrl(q, region, "listings-best-price")} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement="listings-best-price" className="btn-soft min-h-10 px-3 py-1.5">
-                eBay <span aria-hidden="true">↗</span>
-                <span className="sr-only"> (ad)</span>
-              </OutboundLink>
-            </span>
-          )}
-        </div>
-      )}
-    </>
   );
 }

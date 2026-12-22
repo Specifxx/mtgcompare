@@ -4605,6 +4605,17 @@ After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of 
 over the page. Off here behind a hard `false`: the sign-in/giveaway slide in the corner (`SIGNIN_CORNER_ON`), the return nudge card (`RETURN_CARD_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
 
+## 2026-12-22: No "View deal at <store>" button in the quick view; test k1 ended
+
+Bill, 22 Dec, with a screenshot of Dex's Chaos Rising quick view: "we should get rid of the 'view deal at' on all the quickview opens as
+that takes up too much space and diverts away from ebay / tcgplayer price rows. Same for all the other sites mtgcompare included".
+
+- The cheapest-price box is text again: price, store, shipping and the total. The large button and the "Also on TCGplayer / eBay"
+  buttons under it (test k1's "go" and "duo" arms) are deleted, not switched off. The live eBay listings and every price row stay.
+- k1 ended on his decision, not by a rule: on 21 Dec "go" led on buy clicks (53% vs 38% of visits, p about 0.008, not yet a call) and
+  "duo" was flat on paid clicks (16% vs 19%). The reader (RiftCompare `lib/earnings/experiments.ts`) prints it as ended by the owner.
+  Watch buy clicks per quick view in the weekly read. `tests/quickview-no-hero-button.test.ts`.
+
 ## 2026-12-21: The median on the delivered basis under "Price + shipping"
 
 Reddit feedback (owner's reddit-feedback.md, item 3: "show the median alongside the low on the same cost basis"). Under "Price +
