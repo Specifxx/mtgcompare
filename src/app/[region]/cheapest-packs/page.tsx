@@ -90,7 +90,7 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
         <div className="eyebrow">Price per pack · {r.name}</div>
         <h1 className="mt-2 page-title">{packsCopy.h1(r)}</h1>
         <p className="page-lead mt-3">
-          {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}
+          {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}
           {lede.tail}
         </p>
       </header>

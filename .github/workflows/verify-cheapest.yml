@@ -1,0 +1,48 @@
+name: Verify the cheapest offers before quoting them
+
+# Run before a price leaves the site (a Reddit post, a deals roundup; Reddit feedback, 2026-12-21: "$94 became $108", "couldn't find
+# the advertised Star Trek box"). Re-reads the cheapest few in-stock offers' own product pages (Shopify /products/<handle>.js, robots.txt
+# obeyed, one request a second) and writes a table to the run's summary: which match the store, which changed or sold out, and the
+# first price safe to quote (scripts/verify-cheapest.ts). It changes no data and commits nothing; the next import corrects the listings.
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Region (us, uk, ca, au, nz, eu, sg)"
+        required: true
+        default: "us"
+      products:
+        description: "Product slugs, comma-separated. Blank = the products the most stores have in stock."
+        required: false
+        default: ""
+      top:
+        description: "With no slugs: how many products"
+        required: false
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - name: Re-check at the stores
+        env:
+          REGION: ${{ inputs.region }}
+          PRODUCTS: ${{ inputs.products }}
+          TOP: ${{ inputs.top }}
+        run: npx tsx scripts/verify-cheapest.ts --region "$REGION" --products "$PRODUCTS" --top "$TOP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verify-cheapest
+          path: verify-cheapest.json

@@ -26,7 +26,7 @@ export default function Methodology() {
 
         <h2 id="track">What we track</h2>
         <ul>
-          <li>The price and stock of sealed product at the stores listed on <Link href="/how-we-pick-stores">How we pick stores</Link>, read from each store&rsquo;s own site about twice a day. Every row shows when it was last read, and each product page says when its prices were checked.</li>
+          <li>The price and stock of sealed product at the stores listed on <Link href="/how-we-pick-stores">How we pick stores</Link>, read from each store&rsquo;s own site about every six hours. Every row shows when it was last read, and each product page says when its prices were checked.</li>
           <li>Each store&rsquo;s measured shipping for one item, where we have measured it. Where we have not, the row says shipping is at checkout; shipping is never added silently to a price.</li>
           <li>TCGplayer and eBay listings and Amazon search links, labelled as marketplaces. They are never counted as a store.</li>
         </ul>

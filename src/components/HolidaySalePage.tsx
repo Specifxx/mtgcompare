@@ -120,10 +120,10 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
           {saleRows.length > 0 ? (
             <>
               <b className="text-ink">{plural(saleRows.length, "deal")}</b> today{best != null ? <>, up to <b className="text-ink">{best}% off</b></> : ""}, checked{" "}
-              {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}.
+              {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}.
             </>
           ) : (
-            <>Prices checked {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}.</>
+            <>Prices checked {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}.</>
           )}{" "}
           {when}{" "}
           <a href="#how-we-calculate" className="font-semibold text-brand hover:underline">How we calculate</a>
@@ -309,7 +309,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
         <h2 id="how-h" className="font-display text-2xl font-bold tracking-tight sm:text-3xl text-ink">How we calculate</h2>
         <p className="mt-3">
           Stores set their own prices, so this page doesn&rsquo;t guess at sales. Each deal row uses the cheapest in-stock offer a shopper can order now from the {r.adjective} stores we
-          check about twice a day, and measures it two ways. <b>Biggest price drops</b> compares it with the product&rsquo;s own typical price: the median of its cheapest in-stock price on
+          check about every six hours, and measures it two ways. <b>Biggest price drops</b> compares it with the product&rsquo;s own typical price: the median of its cheapest in-stock price on
           each of the last 30 days we recorded (two weeks of records at least; a day far under the rest is left out as a wrong listing, and a product whose records swing more than
           twofold is not listed). <b>Under other stores today</b> compares it with the middle price of the {r.adjective} stores that have it in stock (three or more stores, at least 10%
           under, never under half).

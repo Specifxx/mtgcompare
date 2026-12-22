@@ -69,14 +69,14 @@ export function relativeDay(iso: string, today = new Date().toISOString().slice(
  * ProductStat.lowestPriceCents may be TCGplayer's (US) while the median is the
  * stores' — a fact about now either way, never history.
  */
-export function medianSaving(lowestCents: number | null | undefined, medianCents: number | null | undefined, inStockStores: number): string | null {
+export function medianSaving(lowestCents: number | null | undefined, medianCents: number | null | undefined, inStockStores: number, basis: "item" | "delivered" = "item"): string | null {
   if (!lowestCents || !medianCents || inStockStores < 3) return null;
   // The 10% bar is on the exact ratio; only the printed figure is rounded, so
   // 9.6% under never reads as "10% below".
   if (lowestCents > medianCents * 0.9) return null;
   const pct = pctOf(lowestCents, medianCents);
   if (pct == null) return null;
-  return `${-pct}% below the median of ${plural(inStockStores, "store")}`;
+  return basis === "delivered" ? `${-pct}% below the median delivered price of ${plural(inStockStores, "store")}` : `${-pct}% below the median of ${plural(inStockStores, "store")}`;
 }
 
 export interface MsrpBadge {

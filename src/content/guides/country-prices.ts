@@ -97,7 +97,7 @@ export function countryFaqs(lead: { name: string; lines: readonly MarketLine[] }
     },
     {
       q: "How often are these prices updated?",
-      a: "We read each store’s listings about twice a day. A store’s own page is final: prices and stock can change between reads.",
+      a: "We read each store’s listings about every six hours. A store’s own page is final: prices and stock can change between reads.",
     },
   ];
 }

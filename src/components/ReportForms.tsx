@@ -7,7 +7,7 @@
 // Nothing asks for an email address, and the hint says reports are public. Styling is inherited (currentColor and
 // translucent borders) so the same file sits on light and dark sites; a site
 // passes its own button class.
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 
 export interface ReportStore {
   /** the store's name as the page shows it */
@@ -32,20 +32,34 @@ const ISSUES: [string, string][] = [
   ["other", "Something else"],
 ];
 
-type State = { status: "idle" | "sending" | "sent" } | { status: "error"; message: string };
+type State = { status: "idle" | "sending" } | { status: "sent"; ref?: string } | { status: "error"; message: string };
 
 async function send(body: Record<string, unknown>): Promise<State> {
   try {
     const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, page: location.pathname }) });
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-    return r.ok && j.ok ? { status: "sent" } : { status: "error", message: j.error || "Couldn't send that. Please try again." };
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; ref?: string };
+    return r.ok && j.ok ? { status: "sent", ...(typeof j.ref === "string" && /^[A-Z0-9]{4,10}$/.test(j.ref) ? { ref: j.ref } : {}) } : { status: "error", message: j.error || "Couldn't send that. Please try again." };
   } catch {
     return { status: "error", message: "Couldn't send that. Check your connection and try again." };
   }
 }
 
+/** "?product=…&region=…&store=…" on the page's own URL: how a product page's "Suggest a store" link prefills the form. */
+export function prefillFromQuery(search: string): { product: string; region: string; store: string } {
+  const q = new URLSearchParams(search);
+  const get = (k: string) => (q.get(k) ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 160);
+  return { product: get("product"), region: get("region").toUpperCase().slice(0, 12), store: get("store") };
+}
+
 function Result({ state, sentText }: { state: State; sentText: string }) {
-  if (state.status === "sent") return <p role="status" style={{ ...hint, opacity: 1, fontWeight: 600 }}>{sentText}</p>;
+  if (state.status === "sent")
+    return (
+      <p role="status" style={{ ...hint, opacity: 1, fontWeight: 600 }}>
+        {sentText}
+        {/* The acknowledgement (Reddit feedback, 2026-12-21): a reference the visitor can quote, and when a fix shows. */}
+        {state.ref ? ` Your reference: ${state.ref}.` : ""}
+      </p>
+    );
   if (state.status === "error") return <p role="alert" style={{ ...hint, opacity: 1, color: "#c0392b" }}>{state.message}</p>;
   return null;
 }
@@ -58,6 +72,7 @@ export function ReportPrice({
   className,
   buttonClassName,
   summary = "Report a wrong price",
+  defaultIssue = "wrong-price",
 }: {
   /** the product's name (and id, if useful to us) */
   product: string;
@@ -66,6 +81,8 @@ export function ReportPrice({
   className?: string;
   buttonClassName?: string;
   summary?: string;
+  /** The issue picked when the form opens: "wrong-price", "out-of-stock", "broken-link", … */
+  defaultIssue?: string;
 }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const uniq = stores.filter((s, i) => s.name && stores.findIndex((x) => x.name === s.name) === i).slice(0, 60);
@@ -96,7 +113,7 @@ export function ReportPrice({
       <summary style={{ cursor: "pointer", opacity: 0.8, textDecoration: "underline", textUnderlineOffset: 3, width: "fit-content" }}>{summary}</summary>
       {state.status === "sent" ? (
         <div style={box}>
-          <Result state={state} sentText="Thanks. We check every report and fix the price if it's wrong." />
+          <Result state={state} sentText="Thanks, we've got it. We check every report, usually within a day; when the price or stock was wrong, the page is fixed at our next price read." />
         </div>
       ) : (
         <form onSubmit={submit} style={box}>
@@ -115,7 +132,7 @@ export function ReportPrice({
             <input id="rp-store" name="store" style={field} maxLength={160} placeholder="Store name" />
           )}
           <label style={label} htmlFor="rp-issue">What&apos;s wrong?</label>
-          <select id="rp-issue" name="issue" style={field} defaultValue="wrong-price">
+          <select id="rp-issue" name="issue" style={field} defaultValue={ISSUES.some(([v]) => v === defaultIssue) ? defaultIssue : "wrong-price"}>
             {ISSUES.map(([v, t]) => (
               <option key={v} value={v}>{t}</option>
             ))}
@@ -151,30 +168,40 @@ export function SuggestStore({
   what?: string;
 }) {
   const [state, setState] = useState<State>({ status: "idle" });
+  // Prefilled from the link a product page carries (Reddit feedback, 2026-12-21: "with product and region prefilled").
+  const [pre, setPre] = useState({ product: "", region: "", store: "" });
+  useEffect(() => setPre(prefillFromQuery(location.search)), []);
+  const regionValue = regions?.some(([v]) => v === pre.region) ? pre.region : undefined;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setState({ status: "sending" });
-    setState(await send({ kind: "suggest-store", store: fd.get("store"), storeUrl: fd.get("storeUrl"), region: fd.get("region"), note: fd.get("note"), website: fd.get("website") }));
+    setState(await send({ kind: "suggest-store", store: fd.get("store"), storeUrl: fd.get("storeUrl"), region: fd.get("region"), product: fd.get("product") || null, note: fd.get("note"), website: fd.get("website") }));
   }
 
   if (state.status === "sent")
     return (
       <div style={box} data-suggest-store>
-        <Result state={state} sentText="Thanks! We'll look at the store and add it if we can read its prices." />
+        <Result state={state} sentText="Thanks, we've got it. We check every suggested store (that it's real, sells this product and ships from that country) and add it if we can read its prices." />
       </div>
     );
   return (
-    <form onSubmit={submit} style={{ ...box, maxWidth: 560 }} data-suggest-store>
-      <label style={{ ...label, marginTop: 0 }} htmlFor="ss-store">Store name</label>
-      <input id="ss-store" name="store" style={field} maxLength={160} required />
+    <form onSubmit={submit} style={{ ...box, maxWidth: 560 }} data-suggest-store key={`${pre.product}|${pre.region}|${pre.store}`}>
+      {pre.product ? (
+        <p style={{ ...hint, marginTop: 0 }}>
+          For: <b>{pre.product}</b>
+          <input type="hidden" name="product" value={pre.product} />
+        </p>
+      ) : null}
+      <label style={{ ...label, marginTop: pre.product ? 10 : 0 }} htmlFor="ss-store">Store name</label>
+      <input id="ss-store" name="store" style={field} maxLength={160} required defaultValue={pre.store} />
       <label style={label} htmlFor="ss-url">Website</label>
       <input id="ss-url" name="storeUrl" style={field} maxLength={300} placeholder="example.com" inputMode="url" autoCapitalize="none" />
       {regions?.length ? (
         <>
           <label style={label} htmlFor="ss-region">Where does it ship from?</label>
-          <select id="ss-region" name="region" style={field} defaultValue={regions[0]?.[0]}>
+          <select id="ss-region" name="region" style={field} defaultValue={regionValue ?? regions[0]?.[0]}>
             {regions.map(([v, t]) => (
               <option key={v} value={v}>{t}</option>
             ))}

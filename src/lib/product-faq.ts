@@ -60,7 +60,7 @@ export function productFaq(o: FaqInput): FaqItem[] {
     } else {
       a = listed ? `Not at our latest check: all ${store(listed)} that list it are sold out. The price table keeps each store's last price.` : `No store we track has it right now.`;
     }
-    out.push({ q: `Is ${o.heading} ${o.preorder ? "available to pre-order" : "in stock"} in ${o.inName}?`, a: `${a} Stores are read about twice a day.` });
+    out.push({ q: `Is ${o.heading} ${o.preorder ? "available to pre-order" : "in stock"} in ${o.inName}?`, a: `${a} Stores are read about every six hours.` });
   }
 
   // The next question a buyer has (owner, 2026-11-30: "answer the next question someone has"): is today's price a good one? Answered

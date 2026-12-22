@@ -313,7 +313,7 @@ export function tcgFeedProducts(products: TcgProduct[]): FeedProduct[] {
       title: tcgTitle(p),
       url: tcgProductUrl(p),
       imageUrl: tcgImageUrl(id),
-      variants: listings.map((l) => ({ priceCents: Math.round(l.price * 100), available: true })),
+      variants: listings.map((l) => ({ priceCents: Math.round(l.price * 100), available: true, ...(l.quantity ? { quantity: l.quantity } : {}) })),
       currency: "USD",
     });
   }
