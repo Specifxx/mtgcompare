@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductRail } from "@/components/ProductRail";
 import { Empty, Section } from "@/components/Section";
 import { StockRow } from "@/components/StockRow";
 import { WebPushButton } from "@/components/WebPushButton";
+import { restockAnswer } from "@/lib/answer-lines";
+import { lastCheckedAt } from "@/lib/data";
 import { newlyTracked, digestCopy } from "@/lib/deals";
 import { isoOfDay } from "@/lib/price-history";
 import { formatRelease } from "@/lib/release";
@@ -12,12 +15,16 @@ import { itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 import { seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { BACK_DAYS, MIN_DAYS_BACK } from "@/lib/stock";
 import { backInStockData } from "@/lib/stock-data";
+import { storesInMarket } from "@/lib/stores";
 
 // /<region>/back-in-stock: products the daily price history (lib/price-history.ts) shows with nothing open in one snapshot and in
 // stock in a later one, within the last week, and still in stock in the latest (lib/stock.ts backInStock). Under two days of
 // snapshots it says so and shows nothing. Below it, what MTG Compare started tracking lately (deals.ts newlyTracked), labelled as
 // exactly that. Rendered per request and kept by Vercel's CDN for a day (next.config.js CDN_PAGES), never ISR; reads no cookie.
 export const dynamic = "force-dynamic";
+
+/** At most this many returns are listed (lib/stock-data.ts backInStockData). */
+const BACK_SHOWN = 48;
 
 export async function generateMetadata({ params }: { params: { region: string } }): Promise<Metadata> {
   const r = regionOrNotFound(params.region);
@@ -31,7 +38,7 @@ export async function generateMetadata({ params }: { params: { region: string } 
 
 export default async function BackInStockPage({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
-  const [data, fresh] = await Promise.all([backInStockData(r.market), newlyTracked(r.market, 12)]);
+  const [data, fresh, checked] = await Promise.all([backInStockData(r.market, BACK_SHOWN), newlyTracked(r.market, 12), lastCheckedAt(r.market)]);
   const path = `/${r.region}/back-in-stock`;
   const ld = data.items.length ? itemListJsonLd({ name: `Back in stock in ${r.inName}`, path, items: data.items.map(({ card }) => ({ path: `/${r.region}/p/${card.slug}`, name: card.name, image: card.imageUrl })) }) : null;
   const latest = data.through != null ? formatRelease(isoOfDay(data.through)) : null;
@@ -41,9 +48,14 @@ export default async function BackInStockPage({ params }: { params: { region: st
       <header className="max-w-3xl">
         <div className="eyebrow">Stock · {r.name}</div>
         <h1 className="mt-2 page-title">Back in stock in {r.inName}</h1>
-        <p className="page-lead mt-3">
-          Magic sealed product that no {r.adjective} store we track had in stock in one daily check, and that a store has in stock again in a later one (in the last {BACK_DAYS} days), most recent first.
-          Store counts are independent stores; TCGplayer is shown apart. Stock moves fast: the store&rsquo;s own page is final.
+        <AnswerLine
+          parts={data.enough ? restockAnswer(r, data.items.map(({ card, back }) => ({ card, day: isoOfDay(back.day) })), BACK_DAYS, data.items.length >= BACK_SHOWN) : []}
+          stores={storesInMarket(r.market).length}
+          adjective={r.adjective}
+          checked={checked}
+        />
+        <p className="mt-2 text-sm text-muted">
+          Listed here: sold out at every {r.adjective} store in one daily check, in stock now. TCGplayer is shown apart. Stock moves fast: the store&rsquo;s own page is final.
         </p>
         <p className="mt-2 text-sm text-muted">
           {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}

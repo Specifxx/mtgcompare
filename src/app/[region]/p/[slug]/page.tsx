@@ -4,7 +4,7 @@ import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
 import { Flag } from "@/components/Flag";
 import { DiscordCta } from "@/components/DiscordCta";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
-import { DISCORD_INVITE } from "@/lib/site";
+import { DISCORD_INVITE, SITE_NAME } from "@/lib/site";
 import { barcodeOf, tcgplayerIdOf } from "@/lib/barcodes";
 import { gtinLabel } from "@/lib/gtin";
 import Link from "@/components/Link";
@@ -687,7 +687,7 @@ export default async function ProductPage({ params }: { params: { region: string
                   marketplace row), the day it was checked and how many stores have it. */}
               {splitStore && (
                 <p className="mt-1 text-sm text-muted" data-answer="">
-                  {pre ? "Cheapest pre-order price" : "Cheapest in-stock price"} for {heading} in {r.inName} (checked {dayMonthYear(splitStore.lastSeen ?? new Date(now).toISOString())}):{" "}
+                  {pre ? "Cheapest pre-order price" : "Cheapest in-stock price"} for {heading} in {r.inName} (checked by {SITE_NAME} {dayMonthYear(splitStore.lastSeen ?? new Date(now).toISOString())}):{" "}
                   <strong className="text-ink">{money(splitStore.priceCents, r.market)}</strong> at {splitStore.storeName}
                   {stores.length ? `, ${openStores} of ${plural(stores.length, `${r.adjective} store`)} ${pre ? "taking pre-orders" : "in stock"}` : ""}.
                 </p>

@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { AddToCalendar } from "@/components/AddToCalendar";
-import { Ago } from "@/components/Ago";
+import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter, setSealedHighlight } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -18,10 +18,11 @@ import { StockFilter } from "@/components/StockFilter";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerSearchUrl } from "@/lib/affiliate";
+import { setAnswer } from "@/lib/answer-lines";
 import { lastCheckedAt, marketsWithSet, productsBySet, setTcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { cardOpen } from "@/lib/compact";
 import { gridPageHasRoomForFooter } from "@/lib/ebay-ads";
-import { money, timeAgo } from "@/lib/format";
+import { money } from "@/lib/format";
 import { cheapestWayIn, prevNextSet, releaseChip, setDescription, setFacts, setIntro, shortDate, soldWithoutBox, titleText } from "@/lib/hub-copy";
 import { thumb } from "@/lib/images";
 import { cheapestPerPackByType, type PerPackPick } from "@/lib/per-pack";
@@ -37,6 +38,7 @@ import { PRODUCT_TYPES } from "@/lib/sealed-title";
 import { SET_BY_SLUG, type MtgSet } from "@/lib/sets";
 import { setCountsGrouped } from "@/lib/hub-data";
 import { SITE_URL } from "@/lib/site";
+import { storesInMarket } from "@/lib/stores";
 import { CardTiles } from "@/components/CardTiles";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { CARDS_HUB, readTop } from "@/lib/cards";
@@ -140,11 +142,11 @@ export default async function SetPage({ params }: { params: { region: string; se
       )}
 
       {/* The set's header, on the page's own ground (no box around it since 2026-11-13), then the products: the sentence that sat
-          here opens "About" below. */}
+          here opens "About" below. Since 2026-12-22 today's answer stands under the title in one line (lib/answer-lines.ts). */}
       <section aria-labelledby="set-title">
         {/* Phone: the picture beside the title, the chips under both. From sm: the picture spans the title and the chips. */}
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 sm:gap-x-7 sm:gap-y-3">
-          <div className="sm:row-span-2">
+          <div className="sm:row-span-3">
             <SetVisual s={s} products={products} />
           </div>
           <div className="min-w-0 sm:self-end">
@@ -156,6 +158,13 @@ export default async function SetPage({ params }: { params: { region: string; se
               <ShareButton title={name} path={`/${r.region}/sets/${s.slug}`} kind="set" deal={`/${r.region}/deals`} />
             </div>
           </div>
+          <AnswerLine
+            parts={setAnswer(name, r, products, pre, checked)}
+            stores={storesInMarket(r.market).length}
+            adjective={r.adjective}
+            checked={checked}
+            className="col-span-2 max-w-3xl text-sm leading-6 text-muted sm:col-span-1 sm:col-start-2"
+          />
           <ul className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:col-start-2 sm:self-start">
             <SetChips s={s} pre={pre} open={open.length} total={products.length} />
           </ul>
@@ -194,11 +203,6 @@ export default async function SetPage({ params }: { params: { region: string; se
               </div>
             )}
           </div>
-        )}
-        {checked && products.length > 0 && (
-          <p className="mt-4 text-xs text-muted">
-            Prices and stock in {r.inName}, checked <Ago iso={checked.toISOString()} initial={timeAgo(checked)} />.
-          </p>
         )}
       </section>
 

@@ -4754,3 +4754,20 @@ are "A or B" questions, the shape that earns search visits here, and each is rea
 - **`magic-draft-night-vs-play-booster-box`** (stores list Draft Night for nine sets and no page explained it): cost per player from the
   kit, the box and loose packs. Sets before 2026 are left out: Draft Night began with Lorwyn Eclipsed.
 - Pack counts stay out of `lib/packs.ts`: both products mix pack kinds, so no per-pack price is shown for them anywhere.
+
+## 2026-12-22: The first line under a heading is the answer
+
+The same change as DexCompare, the same day (owner: "Im starting to realise how important AEO is so we need to focus"). Free ChatGPT
+answers from its own index, which keeps a page's address, its whole title and about 200 characters from the heading on, and opens no
+page at all in most of those answers (RESONEO and Peec's studies, December 2026). On our set, pre-order, restock and price-move pages
+those 200 characters were chatter or chips. ChatGPT opened 131 set pages, 70 pre-order pages, 29 price-move pages and 21 restock pages
+here in one day.
+
+- `lib/answer-lines.ts` writes the sentence, `components/AnswerLine.tsx` draws it straight after the h1: what is cheapest, the price,
+  the store or how many stores have it, the day, then "MTG Compare checked 313 US stores". Our name is in it because these pages'
+  titles do not carry it, and an answer can only credit a name it was given. The product and type pages' own lines now name the site.
+- Every number is one the page already shows. TCGplayer is "on TCGplayer", never a store; eBay and Amazon are never in it; a page with
+  nothing open says so. What stood there before was cut or moved under it, so no page got longer to read.
+- Not changed: titles, headings and links (the core-update freeze ends 25 Dec), and `/deals` and the sale pages, where a "biggest deal"
+  line would put the likeliest wrong listing first. `tests/answer-lines.test.ts`. Read about 5 January: ChatGPT visitors per page it
+  opened (22 Dec baseline: about 2.9 per 100).
