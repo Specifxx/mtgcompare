@@ -165,8 +165,8 @@ export const XP_TESTS: readonly XpTest[] = [
   //    visit, guard buy, then tcg, deep and back. SEQUENTIAL (TCGEmpire experiments.ts db1p, db1d, pooled with Dex and TCG Prices).
   //    From 21 Dec ~11:00 UTC (owner's card: "Yes, 50/50 eBay and TCGplayer") half the bubble arm sees eBay deals instead (a second coin,
   //    lib/deals-bubble.ts bubbleStore; event v `<site>:b3-<store>`, placement ebay-bubble): the arms and goals are unchanged.
-  { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
-  { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
+  { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
+  { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
   // gw1 REVENUE (owner, 2026-12-21, idea 4 of the 21 Dec growth ideas, "Ok go"): under the product page's price table, "Goes with
   //    this": this set's case, booster box or bundle in stock on TCGplayer (cases first, 2 to 4 of them), each with TCGplayer's price as
   //    its button, labelled Ad (on), against none (off, the holdout). An extra product offered, not a click moved: the table, its order

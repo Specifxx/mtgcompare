@@ -25,7 +25,15 @@ const arm = (): "on" | "off" => {
   }
 };
 
+// OFF (owner, 2026-12-22: "I want all the intrusive stuff removed", after visitor feedback on pop-ups). This card
+// appears uninvited over the page, so it is gone; set true only with the owner's yes.
+export const RETURN_CARD_ON: boolean = false;
+
 export function ReturnNudge() {
+  return RETURN_CARD_ON ? <ReturnNudgeOn /> : null;
+}
+
+function ReturnNudgeOn() {
   const [view, setView] = useState<View | null>(null);
 
   useEffect(() => {

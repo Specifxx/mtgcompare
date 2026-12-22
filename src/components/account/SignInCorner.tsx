@@ -39,7 +39,15 @@ function quiet(path: string): boolean {
   return S.productPath.test(path) && !window.matchMedia("(min-width: 1024px)").matches;
 }
 
+// OFF (owner, 2026-12-22: "I want all the intrusive stuff removed", after visitor feedback on pop-ups). This card
+// appears uninvited over the page, so it is gone; set true only with the owner's yes.
+export const SIGNIN_CORNER_ON: boolean = false;
+
 export function SignInCorner() {
+  return SIGNIN_CORNER_ON ? <SignInCornerOn /> : null;
+}
+
+function SignInCornerOn() {
   const path = usePathname() || "/";
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState(false);
