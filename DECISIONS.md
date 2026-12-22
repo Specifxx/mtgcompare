@@ -4700,6 +4700,13 @@ service, so it stays hidden until that side is live and needs no Vercel variable
 is most of the traffic. Read: `push_optin` by topic, and `return_visit` with via `push` (unsampled), at two and four weeks; if fewer
 than 1 in 100 visitors of those pages opt in after four weeks, take the button off. `tests/web-push.test.ts`.
 
+## Pack counts, set by set (2026-12-22)
+
+`/guides/how-many-packs-in-magic-products` is shown about 2,500 times in 28 days at position 12 and gets 3 clicks. Every search is "how many packs in a
+... booster box", and the page answered "30 or 36, check the listing" although `lib/packs.ts` knows which. The first line now says 30 from
+Aetherdrift on and 36 before it, a table gives the count for every Play Booster set that is out, and the page ends with the four
+questions people type. Wizards' statement is cited (Star City Games, 27 Nov 2024). Title and URL unchanged. Read on 19 Jan 2027: position and
+clicks for "how many packs" searches against 12.3 and 3.
 ## 2026-12-22: Pages that hold still, lighter pictures, more life
 
 Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more

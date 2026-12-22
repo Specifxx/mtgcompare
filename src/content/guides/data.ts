@@ -197,6 +197,8 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("mdd");
     case "foundations-mtg-sealed-prices":
       return setOf("fdn");
+    case "how-many-packs-in-magic-products":
+      return { sets: await setCountsOf(market, SETS.filter((x) => x.boosters?.includes("play")).map((x) => x.code)) };
     case "magic-the-gathering-set-timeline":
       return { sets: await setCountsOf(market, SETS.map((x) => x.code)) };
     case "mtg-draft-booster-box-prices":

@@ -1,18 +1,21 @@
 // Guide: how many packs are in each Magic sealed product. Only the counts that hold for every product of a kind (src/content/live.ts
-// FAMILIES: Collector, Draft and Set Booster boxes), the Star Trek contents Wizards lists (src/content/star-trek.ts), and today's
+// FAMILIES: Collector, Draft and Set Booster boxes), the Star Trek contents Wizards lists (src/content/star-trek.ts), the box sizes set by set (lib/packs.ts, the figures the price tables divide by), and today's
 // cheapest box of each kind in the region with its price per pack where the count is known.
 import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
+import { packsFor } from "@/lib/packs";
+import { SETS, type MtgSet } from "@/lib/sets";
 import { FAMILY } from "../families";
 import { STAR_TREK_PRODUCTS, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
 import { GuideBody, guideHref, Lede, linesOf, LiveBlock, Note, PriceTable, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { faqSection, SetLink } from "./kit-more";
 
 const GUIDE = GUIDE_BY_SLUG.get("how-many-packs-in-magic-products")!;
 
 export const PACK_ROWS: { product: string; packs: string; note: string }[] = [
-  { product: "Play Booster box", packs: "30 or 36", note: "Depends on the set: check the listing. Play Boosters replaced Draft and Set Boosters in 2024." },
+  { product: "Play Booster box", packs: "30 or 36", note: "30 from Aetherdrift (February 2025) on, 36 in the sets before it. Play Boosters replaced Draft and Set Boosters in 2024." },
   { product: "Collector Booster box", packs: String(FAMILY["collector-box"].packs), note: "Twelve Collector Boosters." },
   { product: "Draft Booster box", packs: String(FAMILY["draft-box"].packs), note: "Sets before Play Boosters." },
   { product: "Set Booster box", packs: String(FAMILY["set-box"].packs), note: "Sets before Play Boosters." },
@@ -20,12 +23,28 @@ export const PACK_ROWS: { product: string; packs: string; note: string }[] = [
   { product: "Prerelease Pack (Star Trek)", packs: "6", note: "Play Boosters, with a foil rare or mythic rare promo." },
 ];
 
+/** Wizards' own word on the change from 36 to 30, as reported the day after it was given (read 2026-12-22). */
+export const THIRTY_PACK_SOURCE = {
+  label: "Star City Games, 27 November 2024",
+  url: "https://articles.starcitygames.com/news/aetherdrift-play-booster-boxes-reduced-to-30-packs-magics-publisher-confirms/",
+};
+
+/** Every set sold in Play Boosters and out by `today`, newest first, with the counts packsFor() gives the price tables. */
+export function playEraSets(today: string): (MtgSet & { playBox: number; collectorBox: number | null; bundle: number | null })[] {
+  return SETS.flatMap((set) => {
+    const playBox = set.boosters?.includes("play") && set.releaseDate <= today ? packsFor("play-booster-box", set.code) : null;
+    return playBox == null ? [] : [{ ...set, playBox, collectorBox: packsFor("collector-booster-box", set.code), bundle: packsFor("bundle", set.code) }];
+  });
+}
+
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
+  const sets = playEraSets(data.today);
   return {
     intro: (
       <Lede>
-        A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong> packs. A <strong>Play Booster box</strong> holds 30 or 36,
-        depending on the set, and a recent <strong>Bundle</strong> 9 Play Boosters. Here is every common product, and what a pack costs in each at {storesPhrase(r)} today.
+        A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong> packs. A <strong>Play Booster box</strong> holds{" "}
+        <strong>30</strong> in every set from Aetherdrift (February 2025) on and <strong>36</strong> in the sets before it. A recent <strong>Bundle</strong> holds{" "}
+        <strong>9</strong> Play Boosters. Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.
       </Lede>
     ),
     sections: [
@@ -47,6 +66,36 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                 {WIZARDS_COLLECTING_STAR_TREK.label}
               </a>
               . Bundles and Prerelease Packs of other sets can differ.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "by-set",
+        title: "Packs in a booster box, set by set",
+        body: (
+          <>
+            <div className="card my-6 px-4 py-2 sm:px-5 sm:py-3">
+              <StackTable
+                caption="Packs in a Play Booster box, a Collector Booster box and a Bundle, by Magic set"
+                head={["Set", "Play box", "Collector box", "Bundle"]}
+                rows={sets.map((x) => ({
+                  key: x.code,
+                  th: (
+                    <SetLink r={r} slug={x.slug} linked={(data.sets?.[x.code]?.products ?? 0) > 0}>
+                      {x.name}
+                    </SetLink>
+                  ),
+                  cells: [x.playBox, x.collectorBox ?? "—", x.bundle ?? "—"],
+                }))}
+              />
+            </div>
+            <p className="text-xs leading-5 text-muted">
+              Newest first. Wizards cut the Play Booster box from 36 packs to 30 with Aetherdrift and said 30 would be the norm for future sets (
+              <a href={THIRTY_PACK_SOURCE.url} rel="noopener" className="font-medium text-brand underline underline-offset-2">
+                {THIRTY_PACK_SOURCE.label}
+              </a>
+              ).
             </p>
           </>
         ),
@@ -100,6 +149,12 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           </>
         ),
       },
+      faqSection([
+        { q: "How many packs are in a Magic booster box?", a: "A Play Booster box holds 30 packs in every set from Aetherdrift (February 2025) on, and 36 in the Play Booster sets before it, from Murders at Karlov Manor to Innistrad Remastered. Older Draft Booster boxes usually hold 36 and Set Booster boxes 30." },
+        { q: "How many packs are in a Collector Booster box?", a: "12 Collector Boosters." },
+        { q: "How many packs are in a Magic Bundle?", a: "9 Play Boosters in a regular Bundle since Play Boosters began in 2024. Gift Bundles and older Bundles differ: check the listing." },
+        { q: "Why does my Play Booster box have 30 packs, not 36?", a: "Wizards of the Coast cut the box from 36 packs to 30 with Aetherdrift in February 2025 and said 30 would be the norm for future sets." },
+      ]),
       whereToBuy(r, { tcg: { query: "Magic Play Booster Box", label: "Magic booster boxes" } }),
     ],
   };
