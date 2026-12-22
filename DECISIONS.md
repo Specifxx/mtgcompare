@@ -4615,6 +4615,7 @@ that takes up too much space and diverts away from ebay / tcgplayer price rows. 
 - k1 ended on his decision, not by a rule: on 21 Dec "go" led on buy clicks (53% vs 38% of visits, p about 0.008, not yet a call) and
   "duo" was flat on paid clicks (16% vs 19%). The reader (RiftCompare `lib/earnings/experiments.ts`) prints it as ended by the owner.
   Watch buy clicks per quick view in the weekly read. `tests/quickview-no-hero-button.test.ts`.
+- Released out of turn on 22 Dec: the owner chose "Release now on all three" on the decision card (`[owner-now]`).
 
 ## 2026-12-21: The median on the delivered basis under "Price + shipping"
 
