@@ -118,7 +118,7 @@ test("every public read waits for the live check, and the CDN-held responses car
 
 test("both imports publish live, only one sealed run a day is a release, and freshness reads the live site", () => {
   for (const wf of ["sealed-import.yml", "ebay-import.yml"]) assert.match(read(`.github/workflows/${wf}`), /bash scripts\/publish-live-data\.sh/);
-  assert.match(read(".github/workflows/sealed-import.yml"), /github\.event\.schedule == '47 20 \* \* \*'\) && 'release' \|\| ''/);
+  assert.match(read(".github/workflows/sealed-import.yml"), /github\.event\.schedule == '47 20 \* \* \*'\) && !inputs\.prices_only && 'release' \|\| ''/);
   assert.match(read(".github/workflows/freshness.yml"), /\/api\/live-data"/);
 });
 

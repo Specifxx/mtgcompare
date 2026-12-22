@@ -5238,3 +5238,10 @@ online. Until now this site read only what a shop says about all its orders.
   those the only one.
 - Gator's Card Den's "Pokemon sealed products are only available in-store" is a rule on DexCompare and not here.
 - `tests/page-stock-check.test.ts`. Undo: the `verifyCheapestPages` line in `runImport`.
+
+## 2026-12-22: A price import can be started by hand without a release
+
+A fix in how prices are read shows at the next import, and GitHub starts the scheduled ones one to nine hours late. Started by hand, the import was
+always a release, so a wrong price stayed up until the schedule got round to it. `sealed-import.yml` now takes `prices_only`: the run a schedule
+would have made, started now. Its prices go live the usual way (`publish-live-data.sh`); its data commit carries no `[deploy]`, so nothing builds. Left
+unticked, a run by hand is a release as before, and so are the runs the freshness check starts. `tests/vercel-ignore-build.test.ts`.
