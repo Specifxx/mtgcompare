@@ -5280,6 +5280,12 @@ price from them. They now open as the deals pages do: the two deals most shopper
 list, in stock and never a pre-order, at the price and the discount the list shows, so the first line cannot disagree with it. A country with no deal under its
 stores' median keeps the count. `HolidaySalePage.tsx`, `topDeals` in `lib/deals.ts`, `tests/black-friday.test.ts`.
 
+## Blank product photos show the site's mark (Bill, 2026-12-22)
+
+The live audit found dead store photos leaving empty tiles. `ImageFallback` (one listener in the layout) retries a failed photo once,
+then shows the site's mark at 35% on the same plate. It also catches a photo that failed before the script ran. Nothing moves, and
+no store photo is copied or replaced in our data. `tests/image-fallback.test.ts`.
+
 ## 2026-12-22: Offers most visitors cannot take, in the shops' own words
 
 The pages of the two cheapest shops of every product were read for what they say about who may buy and how it arrives (6,259 pages here, 7,724 on
