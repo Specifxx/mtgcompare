@@ -16,6 +16,8 @@ import { shortDate } from "@/lib/hub-copy";
 import { pageMeta, withMtg } from "@/lib/seo";
 import { SET_BY_CODE } from "@/lib/sets";
 import { SITE_NAME } from "@/lib/site";
+import { buyRowsFor } from "@/lib/buylist-data";
+import { SellCalculator } from "@/components/SellCalculator";
 
 // One card's price page (DECISIONS.md "Card prices: every card"). The price is TCGplayer's market price only (recent sales, US$),
 // never a seller's ask. Rows: "Check on eBay" first (a tagged search, no eBay API call), TCGplayer second. One page per card, not
@@ -62,6 +64,9 @@ export default function CardPricePage({ params }: { params: { set: string; card:
   if (!x) notFound();
   const { set, c, cards } = x;
   const { generatedAt } = readSets();
+  // "Selling this card?" (prototype, lib/buylist.ts): Card Kingdom's cash buy price for this printing, read once a day; absent when
+  // Card Kingdom is not buying it or the last good read is over 72 hours old.
+  const buy = buyRowsFor(set.slug, c.s);
   const lowest = cheapestFinish(c.p);
   const value = lowest?.[0] ?? null;
   const rarity = rarityName(c.r);
@@ -238,6 +243,12 @@ export default function CardPricePage({ params }: { params: { set: string; card:
           )}
         </div>
       </div>
+
+      {buy.rows.length > 0 && (
+        <Section id="sell" title={`Selling ${c.n}? What a store pays`} className="mt-12 sm:mt-16">
+          <SellCalculator cardName={c.n} setName={set.name} rows={buy.rows} readAt={buy.readAt} market={{ ...(c.p[0] ? { Normal: c.p[0] } : {}), ...(c.p[1] ? { Foil: c.p[1] } : {}) }} />
+        </Section>
+      )}
 
       {/* Below the buy rows, never above a price: the card in context (server HTML, data only, no prose wall). */}
       {facts.length > 0 && (
