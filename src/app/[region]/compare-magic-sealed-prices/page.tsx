@@ -115,13 +115,13 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
 
       {data.sets.length > 0 && (
         <Section title="Compare by set" href={`/${r.region}/sets`} linkLabel="All sets" className="mt-16 sm:mt-20">
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.sets.map(({ set, products, inStock }) => (
               <li key={set.code}>
                 <Link href={`/${r.region}/sets/${set.slug}`} prefetch={false} className="chip min-h-11 w-full justify-between">
                   <span className="min-w-0 truncate">{set.name}</span>
                   <span className="shrink-0 text-xs text-muted">
-                    {plural(inStock, "in stock")} · {plural(products, "product")}
+                    {inStock.toLocaleString("en")} in stock · {plural(products, "product")}
                   </span>
                 </Link>
               </li>
@@ -132,7 +132,7 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
 
       <Section title="Compare by market" className="mt-16 sm:mt-20">
         <p className="-mt-1 mb-5 text-sm text-muted">The same comparison in the other six markets, each in its own currency.</p>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {data.markets
             .filter((m) => m.region.region !== r.region)
             .map((m) => (

@@ -10,6 +10,8 @@ import { Avatar, readAvatarCache, type AvatarCache } from "@/components/account/
 // "Sign in" with its words from 400px wide (the person icon alone on the narrowest phones, so search keeps its room) while this browser has no account token; once signed in, the person icon (with "Account"
 // from xl), and a gold dot for a Premium member. It opens /account, the account hub. Browser-only: the server HTML is the same for
 // everyone (the CDN keeps one copy of every page), so it starts as "Sign in".
+// Seven things share a phone's row here (Premium's star is on every width), so from 340 to 389px "Sign in" stands without the person:
+// with it the menu button was 9px off a 360px screen (2026-12-22).
 export function AccountHeaderLink({ className = "" }: { className?: string }) {
   const v = usePremium();
   const signedIn = v.status === "member" || v.status === "free";
@@ -31,7 +33,7 @@ export function AccountHeaderLink({ className = "" }: { className?: string }) {
       data-account-link
       className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold transition sm:px-3.5 ${signedIn ? "border border-line bg-surface text-ink hover:border-ink/30" : "bg-brand text-brand-ink shadow-sm hover:brightness-110"} ${className}`}
     >
-{showPic ? <Avatar pick={pic!.pick} photo={pic!.photo} who={pic!.handle || pic!.who} size={22} className="-ml-1" /> : <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.7"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.1 3.2-4.8 6.2-4.8s5.4 1.7 6.2 4.8" strokeLinecap="round" /></svg>}
+{showPic ? <Avatar pick={pic!.pick} photo={pic!.photo} who={pic!.handle || pic!.who} size={22} className="-ml-1" /> : <svg aria-hidden viewBox="0 0 20 20" className={`h-4 w-4 fill-none stroke-current ${signedIn ? "" : "min-[340px]:max-[390px]:hidden"}`} strokeWidth="1.7"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.1 3.2-4.8 6.2-4.8s5.4 1.7 6.2 4.8" strokeLinecap="round" /></svg>}
       {signedIn ? <span className="hidden xl:inline">Account</span> : <span className="hidden whitespace-nowrap min-[340px]:inline">Sign in</span>}
       {v.status === "member" && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-bg" />}
     </a>

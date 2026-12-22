@@ -71,7 +71,7 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
-            className={`min-h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none sm:px-4 ${on ? "bg-ink text-surface shadow-card" : "text-muted hover:text-ink"}`}
+            className={`min-h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none max-[359.98px]:px-2 max-[359.98px]:text-xs sm:px-4 ${on ? "bg-ink text-surface shadow-card" : "text-muted hover:text-ink"}`}
           >
             {o.label}
           </button>
