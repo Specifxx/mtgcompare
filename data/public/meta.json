@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generatedAt": "2026-12-21T22:28:16.200Z",
+ "generatedAt": "2026-12-22T01:28:39.031Z",
  "source": "actions-postgres",
  "counts": {
   "Product": 1790,
@@ -715,7 +715,7 @@
   "tcgdragon": "2026-12-21T22:17:57.229Z",
   "tcgmanavault": "2026-12-21T22:17:57.229Z",
   "tcgplatform": "2026-12-21T22:17:57.229Z",
-  "tcgplayer": "2026-12-21T22:17:57.229Z",
+  "tcgplayer": "2026-12-22T01:26:57.744Z",
   "tcgroupau": "2026-12-21T22:17:57.229Z",
   "tcgsphere": "2026-12-21T22:17:57.229Z",
   "tcgstar": "2026-12-21T22:17:57.229Z",
