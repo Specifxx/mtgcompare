@@ -130,3 +130,16 @@ export function mergedPages(
   }
   return out;
 }
+
+/**
+ * Pages the cull leaves out whose name reads as a product we list: each goes to that product's page, not to its type's. Their listings have
+ * moved there already, and the product is only still in the database for an old row of a store we could not read since (2026-12-22: "Fallout:
+ * Out of the Vault - Science! Commander Deck", whose address led to the list of every Commander deck). When that row goes too the page has
+ * ended, and mergedPages keeps it where it went. Pure.
+ */
+export function movedAway(products: readonly ProductPage[], keep: ReadonlySet<string>): Map<string, MovedPage> {
+  return mergedPages(
+    products.filter((p) => keep.has(p.id)),
+    { products: products.filter((p) => !keep.has(p.id)), culled: {} },
+  );
+}
