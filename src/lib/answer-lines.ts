@@ -39,6 +39,8 @@ const onDay = (checked: Day): Part[] => {
   return date ? [" on ", { date }] : [" today"];
 };
 const list = (items: Part[][]): Part[] => items.flatMap((x, i) => (i ? [", ", ...x] : x));
+/** The full stop after a shop's name, unless the name ends in its own ("Geek & Co."). */
+const stopAfter = (store: string): string => (store.endsWith(".") ? "" : ".");
 
 /** "3 stores", or "on TCGplayer" when only the marketplace has it. */
 const who = (stores: number): string => (stores > 0 ? plural(stores, "store") : "on TCGplayer");
@@ -48,9 +50,35 @@ const atWho = (stores: number): string => (stores > 0 ? `at ${plural(stores, "st
 export function preorderAnswer(setName: string, r: R, open: readonly { productType: string; cents: number; store: string }[], checked: Day): Part[] {
   const top = askedFirst(open);
   if (!top.length) return [`No ${r.adjective} store we check was taking ${setName} pre-orders`, ...onDay(checked), "."];
-  // A shop whose own name ends in a full stop ("Geek & Co.") ends the sentence with it.
-  const stop = top[top.length - 1].store.endsWith(".") ? "" : ".";
-  return [`Cheapest ${setName} pre-orders in ${r.inName}`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }, ` at ${x.store}`])), stop];
+  return [`Cheapest ${setName} pre-orders in ${r.inName}`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }, ` at ${x.store}`])), stopAfter(top[top.length - 1].store)];
+}
+
+/**
+ * Both home pages and All sealed, which cover everything: the box most shoppers here want (lib/home-line.ts), at the cheapest store that
+ * has it, on the day we read that price. "in US stores", never "in the US": a TCGplayer seller may ask less, and is not a store.
+ */
+export function wantedAnswer(r: R, x: { name: string; cents: number; store: string; seen: Day } | null): Part[] {
+  if (!x) return [];
+  return [`Cheapest ${x.name} in ${r.adjective} stores`, ...onDay(x.seen), ": ", { price: money(x.cents, r.market) }, ` at ${x.store}${stopAfter(x.store)}`];
+}
+
+/** A product and how far its cheapest price is under the median of the stores that have it. */
+export interface DealFact {
+  name: string;
+  cents: number;
+  pct: number;
+}
+
+/** /<region>/deals and the sale pages: the deals most people want (deals.ts topDeals), never the widest gap, which is the likeliest wrong listing. */
+export function dealsAnswer(r: R, top: readonly DealFact[], checked: Day): Part[] {
+  if (!top.length) return [];
+  return [
+    `Top ${top.length === 1 ? "deal" : "deals"} in ${r.inName}`,
+    ...onDay(checked),
+    ": ",
+    ...list(top.map((x, i) => [`${x.name} `, { price: money(x.cents, r.market) }, ` (${x.pct}% under${i ? "" : " the store median"})`])),
+    ".",
+  ];
 }
 
 /** What a hub's line needs of a product card. */

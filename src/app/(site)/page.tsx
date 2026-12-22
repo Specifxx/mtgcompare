@@ -9,6 +9,7 @@ import { SoftSideAds } from "@/components/SideAds";
 import { SoftGutterAds } from "@/components/GutterAds";
 import { HomeRegionGrid } from "@/components/HomeRegionGrid";
 import { RegionChips } from "@/components/RegionChips";
+import { homeLine } from "@/lib/home-line";
 import { regionPicks } from "@/lib/picks";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
 import { HomeGuides } from "@/components/home/HomeGuides";
@@ -18,6 +19,7 @@ import { SITE_NAME, SITE_URL, sectionHref } from "@/lib/site";
 import { STORES } from "@/lib/stores";
 import { ChristmasGifts } from "@/components/home/ChristmasGifts";
 import { Hero, riseAt, type Way } from "@/components/home/Hero";
+import { HomeLine } from "@/components/home/HomeLine";
 import { FlagshipSisters } from "@/components/FlagshipSisters";
 import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { LandingAds } from "@/components/home/LandingAds";
@@ -70,7 +72,7 @@ export default async function Landing() {
   const [railTiles, gutterTiles] = await Promise.all([landingRailTiles().catch(() => []), landingGutterTiles().catch(() => [])]);
   // The default region's ten, from the public data files: the server HTML is already filled. The banner's TCGplayer half (the
   // newest sets' sealed products, from the same files); its eBay half is fetched in the browser.
-  const [initialPicks, tcgTiles] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => [])]);
+  const [initialPicks, tcgTiles, line] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => [])]);
   return (
     <div className="home-flow">
       {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
@@ -88,9 +90,10 @@ export default async function Landing() {
         <h1 className="hero-h1 hero-h1-long rise-solid">
           MTG booster box, bundle &amp; Commander deck prices, <span className="text-brand">cheapest first.</span>
         </h1>
-        <p className="hero-sub rise" style={riseAt(1)}>
-          {STORES.length} independent stores in {REGION_LIST.length} regions, read about every six hours. Free, no sign-up.
-        </p>
+        {/* Today's price first (lib/home-line.ts, 2026-12-22): the page an assistant opens most said how many stores, never a price. */}
+        <HomeLine initial={line}>
+          {SITE_NAME} reads {STORES.length} stores in {REGION_LIST.length} regions. Free, no sign-up.
+        </HomeLine>
         {/* The 404's search markup: a plain GET form, so it works without script. SoftWaysIn points it at the visitor's region. */}
         <div className="hero-search rise" style={riseAt(2)}>
           <form id="landing-search" action={`/${X_DEFAULT_REGION}/sealed`} method="get" role="search" className="flex items-center gap-2 border p-1.5">

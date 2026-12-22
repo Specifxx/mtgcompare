@@ -6,6 +6,7 @@ import { dealsThin } from "@/lib/section-thin";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
+import { AnswerParts } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -13,8 +14,9 @@ import { Icon } from "@/components/Icon";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { FamilyCluster } from "@/components/FamilyCluster";
+import { dealsAnswer } from "@/lib/answer-lines";
 import { lastCheckedAt, type ProductCardData } from "@/lib/data";
-import { belowMsrpUS, dealPct, dealsBySection, dealsCopy, nearestRegion, perPackLeaders, stockLabel, type PerPackRow } from "@/lib/deals";
+import { belowMsrpUS, dealPct, dealsBySection, dealsCopy, nearestRegion, perPackLeaders, stockLabel, topDeals, type PerPackRow } from "@/lib/deals";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { isPreorderSet } from "@/lib/release";
 import { REGIONS, regionOrNotFound, type Market, type RegionInfo } from "@/lib/regions";
@@ -71,7 +73,8 @@ export default async function DealsPage({ params }: { params: { region: string }
   const thin = deals.length < THIN;
   const best = deals.length ? Math.max(...deals.map(dealPct)) : null;
   const msrp = belowMsrp.slice(0, 8);
-  const lede = dealsCopy.lede(r);
+  const answer = dealsAnswer(r, topDeals(deals), checked);
+  const lede = dealsCopy.lede(r, answer.length > 0);
   const firstWithDeals = sections.findIndex((s) => s.deals.length > 0);
   const other = REGIONS[nearestRegion(r.region)];
   // A page led by the per-pack ranking also shows the cheapest per pack of each type, as cards (only when deals are thin).
@@ -111,8 +114,20 @@ export default async function DealsPage({ params }: { params: { region: string }
           <h1 className="mt-2 page-title">{dealsCopy.h1(r)}</h1>
           <ShareButton title={dealsCopy.title(r)} path={`/${r.region}/deals`} kind="deals" className="mt-3" />
         </div>
-        <p className="page-lead mt-3">
-          {lede.lead} {checked ? <><Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> (<span data-checked-date="">{dayMonthYear(checked)}</span>)</> : "every six hours"}
+        {/* Today's two best first, each with its price and the day (2026-12-22, lib/answer-lines.ts dealsAnswer). */}
+        <p className="page-lead mt-3" data-answer={answer.length > 0 ? "" : undefined}>
+          {answer.length > 0 && (
+            <>
+              <AnswerParts parts={answer} />{" "}
+            </>
+          )}
+          {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}
+          {checked && answer.length === 0 && (
+            <>
+              {" "}
+              (<span data-checked-date="">{dayMonthYear(checked)}</span>)
+            </>
+          )}
           {lede.tail}
         </p>
         {deals.length > 0 && (

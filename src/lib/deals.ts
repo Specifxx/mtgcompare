@@ -10,8 +10,10 @@
 // tests/deals.test.ts, and THIN loaders that are one scoped, capped $queryRaw each (src/lib/db.ts rules): one market, card columns
 // only, a LIMIT on every read (at most ~200 rows), tagged templates only. No unstable_cache: the pages are ISR (revalidate 86400).
 import { Prisma } from "@prisma/client";
+import type { DealFact } from "./answer-lines";
 import { prisma } from "./db";
 import { toCard, type ProductCardData } from "./data";
+import { rankCards } from "./home-demand";
 import { cardOpen } from "./compact";
 import { money, pctOf, plural } from "./format";
 import { packsForLabel, perPackCents } from "./packs";
@@ -66,6 +68,13 @@ export function pickDeals(rows: readonly ProductCardData[], market: string): Pro
 /** A deal's saving in whole percent ("18" for 18% under the median), as medianSaving() prints it. */
 export function dealPct(p: ProductCardData): number {
   return -(pctOf(p.lowestPriceCents ?? 0, p.medianOpenCents) ?? 0);
+}
+
+/** The two deals most shoppers want, of two types: what a deals or sale page's first line says (answer-lines.ts dealsAnswer). */
+export function topDeals(deals: readonly ProductCardData[]): DealFact[] {
+  const ranked = rankCards(deals).filter((p) => p.lowestPriceCents != null);
+  const second = ranked.find((p) => p.productType !== ranked[0].productType);
+  return [ranked[0], second].flatMap((p) => (p ? [{ name: p.name, cents: p.lowestPriceCents!, pct: dealPct(p) }] : []));
 }
 
 // ─── The deals page's sections ──────────────────────────────────────────────────
@@ -450,9 +459,9 @@ const tcg = (r: R) => r.market === "US";
 export const dealsCopy = {
   title: (r: R) => `MTG booster box & bundle deals in ${r.inName}`,
   h1: (r: R) => `Magic sealed cheaper than most ${r.adjective} stores today`,
-  /** The lede, around the live "checked <Ago>": `${lead} <Ago/>${tail}`. */
-  lede: (r: R) => ({
-    lead: `Sealed at least 10% under the ${r.adjective} store median, checked`,
+  /** The lede, around the live "checked <Ago>": `${lead} <Ago/>${tail}`. `answered`: today's two best stand before it (answer-lines.ts dealsAnswer). */
+  lede: (r: R, answered = false) => ({
+    lead: answered ? "All at least 10% under, checked" : `Sealed at least 10% under the ${r.adjective} store median, checked`,
     tail: ".",
   }),
   description: (r: R, deals: number, bestPct: number | null) =>

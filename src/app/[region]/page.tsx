@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import { SignInSlides } from "@/components/account/SignInSlides";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
 import { Ago } from "@/components/Ago";
+import { AnswerParts } from "@/components/AnswerLine";
 import { RecentlyViewed } from "@/components/Recent";
 import { NoPreFooter } from "@/components/Ebay";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -24,6 +25,8 @@ import { HomeChanged } from "@/components/home/HomeChanged";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { backInStockData, priceMovesData } from "@/lib/stock-data";
 import { homeGuides } from "@/content/guides/home";
+import { homeLine } from "@/lib/home-line";
+import { SITE_NAME } from "@/lib/site";
 import { dealsCopy, dealsInMarket, nearestRegion } from "@/lib/deals";
 import { cardOpen } from "@/lib/compact";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
@@ -94,6 +97,8 @@ export default async function RegionHome({ params }: { params: { region: string 
     priceMovesData(r.market).catch(() => null),
     backInStockData(r.market, 12).catch(() => null),
   ]);
+  // The hero's line: the most wanted Play Booster Box here at its cheapest store, from the shelf's own ranking.
+  const line = await homeLine(r, boxes).catch(() => []);
   // The soonest upcoming set with a pre-order page: the hero's pill and the pre-order tab's "see all" go there.
   const preorderGuide = openPreorderGuides(undefined, r.region)[0] ?? null;
   const storeCount = storesInMarket(r.market).length;
@@ -262,9 +267,19 @@ export default async function RegionHome({ params }: { params: { region: string 
         <h1 className="hero-h1 hero-h1-long rise-solid">
           Compare MTG booster box, bundle &amp; Commander deck prices in <span className="text-brand">{r.inName}</span>
         </h1>
-        <p className="hero-sub rise" style={riseAt(1)}>
-          Every price. One look. Today&rsquo;s prices and stock from {plural(storeCount, `${r.adjective} store`)}
-          {r.market === "US" && " and TCGplayer"}, cheapest first.
+        {/* Today's price straight after the slogan (lib/home-line.ts, 2026-12-22). With no box in stock at a store: how many we check. */}
+        <p className="hero-sub rise sm:max-w-3xl" style={riseAt(1)} data-answer="">
+          Every price. One look.{" "}
+          {line.length > 0 ? (
+            <>
+              <AnswerParts parts={line} /> {SITE_NAME} checks {plural(storeCount, `${r.adjective} store`)}
+              {r.market === "US" && " and TCGplayer"}.
+            </>
+          ) : (
+            <>
+              Today&rsquo;s prices and stock from {plural(storeCount, `${r.adjective} store`)}, cheapest first.
+            </>
+          )}
         </p>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox region={r.region} size="lg" />

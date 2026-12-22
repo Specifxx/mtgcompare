@@ -126,7 +126,14 @@ export default async function TypePage({ params }: { params: { region: string; t
       <p className="mt-3 text-sm text-muted">
         {from != null && open[0] && (
           <>
-            The lowest {isPreorderSet(open[0].setCode) ? "pre-order" : "in-stock"} price {SITE_NAME} found in {r.inName} is{" "}
+            The lowest {isPreorderSet(open[0].setCode) ? "pre-order" : "in-stock"} price {SITE_NAME} found in {r.inName}
+            {checked && (
+              <>
+                {" "}
+                on <span data-checked-date="">{dayMonthYear(checked)}</span>
+              </>
+            )}{" "}
+            is{" "}
             <Link href={`/${r.region}/p/${open[0].slug}`} prefetch={false} className="font-semibold text-ink underline underline-offset-2 hover:text-brand">
               {money(from, r.market)} {r.currency} for {open[0].name}
             </Link>.{" "}
@@ -137,7 +144,13 @@ export default async function TypePage({ params }: { params: { region: string; t
         {checked && (
           <>
             {" "}
-            · prices checked <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> (<span data-checked-date="">{dayMonthYear(checked)}</span>)
+            · prices checked <Ago iso={checked.toISOString()} initial={timeAgo(checked)} />
+            {from == null && (
+              <>
+                {" "}
+                (<span data-checked-date="">{dayMonthYear(checked)}</span>)
+              </>
+            )}
           </>
         )}
       </p>

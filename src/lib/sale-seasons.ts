@@ -105,23 +105,32 @@ export function saleHeading(slug: SaleSlug, year: number): string {
   return `${SALE_SEASONS[slug].linkLabel} ${year}`;
 }
 
-/**
- * The page's first sentence: facts about the day, naming every region it matters in. `regions` is
- * what the site covers, in words ("Australia, the UK and the US"), so no page reads as one country's.
- */
-export function saleIntro(slug: SaleSlug, year: number, regions: string): string {
+/** What the day is: under the products, once the page has said today's best (saleWhen opens it). Facts, naming every region it matters in. */
+export function saleAbout(slug: SaleSlug, year: number): string {
   const d = saleDates(slug, year);
   const day = d ? longDate(d.start) : "";
   switch (slug) {
     case "boxing-day":
-      return `Boxing Day is ${day}: the biggest sale day of the year in Australia, New Zealand, the UK and Canada, and stores in other countries run end-of-year sales the same week. Here are today's deals across ${regions}.`;
+      return `Boxing Day is ${day}: the biggest sale day of the year in Australia, New Zealand, the UK and Canada, and stores in other countries run end-of-year sales the same week.`;
     case "january-sales":
-      return `The January sales run from New Year's Day through the end of January ${year}, when stores clear what is left after Christmas. Here are today's deals across ${regions}.`;
+      return `The January sales run from New Year's Day through the end of January ${year}, when stores clear what is left after Christmas.`;
     case "lunar-new-year":
-      return `Lunar New Year is ${day}, the start of the Year of the ${zodiacAnimal(year)}. Stores in Singapore and across Asia, and many elsewhere, run sales around it. Here are today's deals across ${regions}.`;
+      return `Lunar New Year is ${day}, the start of the Year of the ${zodiacAnimal(year)}. Stores in Singapore and across Asia, and many elsewhere, run sales around it.`;
     case "valentines-day":
-      return `Valentine's Day is ${day}. Order a week or two ahead so a gift arrives in time. Here are today's deals across ${regions}.`;
+      return `Valentine's Day is ${day}. Order a week or two ahead so a gift arrives in time.`;
   }
+}
+
+/** When it is, in one short sentence: it stands after today's best price in the page's first line (2026-12-22). */
+export function saleWhen(slug: SaleSlug, year: number): string {
+  const d = saleDates(slug, year);
+  if (slug === "january-sales") return `The January sales run to 31 January ${year}.`;
+  return d ? `${SALE_SEASONS[slug].name} is ${longDate(d.start)}.` : "";
+}
+
+/** saleAbout, then what the page is: `regions` is what the site covers, in words ("Australia, the UK and the US"), so no page reads as one country's. */
+export function saleIntro(slug: SaleSlug, year: number, regions: string): string {
+  return `${saleAbout(slug, year)} Here are today's deals across ${regions}.`;
 }
 
 /** "Australia, the UK and the US" */
