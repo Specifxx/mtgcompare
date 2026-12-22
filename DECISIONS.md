@@ -4796,3 +4796,20 @@ believed them. DexCompare had the same shops on far fewer products (its DECISION
   believed, and "we do not ship to PO boxes", "not shipping until 2 January" or one item's "local pick-up only" change nothing.
 - Tried on the real pages of 878 shops before merging: it refused nine, cheapest on 197 products between them, and none that posts.
   `tests/page-stock-check.test.ts`. `SKIP_PAGE_CHECK=1` turns it off.
+
+## 2026-12-22: Past low prices nobody could have paid came out of the price history
+
+Larry's Game Store, Gamer's Gauntlet, Cosmic Games and six more of the shops above had set the recorded lowest price of 250 products
+on some day since 23 October (Larry's alone on 3,866 product-days). Taking them out only from today would have read as a price rise on
+every product they led, on `/price-moves`, the product charts and Market Insights.
+
+- One-off, run as a workflow in the imports' own queue: each day was read again from that day's last committed `offers.json`. Where the
+  recorded low was a refused shop's row, the day now holds the next cheapest row, or "nothing in stock" when there was none. The same
+  for a shop's row whose title today's rules read as another product AND whose price was under 70% of the day's middle shop price (a
+  three-pack titled "Bundle", a playmat titled as its Commander deck). Those shops also came off the days' store counts, or the charts
+  would have shown several shops leaving in one day. `price-history.json` and `store-history.json` both.
+- A day changes only if it still says exactly what the correction was worked out from, so running it twice changes nothing.
+- A low that is only odd stays: we record prices, we do not smooth them.
+- **The Market Insights call log is not edited** (it never is). `scoreCalls` leaves out a call made on a price the history no longer
+  holds (12 of 497 so far): scored, it would count the correction itself as a rise. `tests/insights.test.ts`.
+- When another shop is refused later, its old lows stay in the history until this is done again for it.

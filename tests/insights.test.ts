@@ -99,6 +99,14 @@ test("the call log is written once a day, capped, never re-calls within 14 days,
   assert.equal(sc.open, a.calls.length);
 });
 
+test("a call made on a price the history no longer holds is not scored: a correction is not a rise", () => {
+  const cents = [...flat(40, 10000), ...flat(20, 12000)];
+  const h = hist(60, { box: { c: cents, s: flat(60, 4) } });
+  const at = (c: number) => scoreCalls({ v: 1, calls: [{ d: h.since + 39, m: "US", s: "box", k: "dip", c }] }, h, "US").by.dip;
+  assert.deepEqual(at(10000), { n: 1, rose: 1, fell: 0 }, "the price the call was made on is still there: scored");
+  assert.deepEqual(at(8000), { n: 0, rose: 0, fell: 0 }, "the $80 came from a shop taken out since: left out");
+});
+
 test("Market Insights reads only the store-only history and keeps its promises", () => {
   const code = (src("lib/insights.ts") + src("lib/insights-data.ts")).replace(/\/\/.*$/gm, "");
   assert.doesNotMatch(code, /readPriceHistory|tcg-market|ebay|amazon/i);
