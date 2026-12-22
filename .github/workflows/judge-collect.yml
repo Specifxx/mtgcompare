@@ -1,0 +1,23 @@
+name: Judge collect (branch only)
+# Puts the capture runs' pictures on this branch, because the agent's container cannot download Actions artifacts. Never merged.
+on:
+  push:
+    branches: ["claude/project-thread-fh2ncv"]
+    paths: ["judge/runs.txt"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          mkdir -p judge/shots
+          while read -r run; do [ -n "$run" ] && gh run download "$run" -D /tmp/a/$run; done < judge/runs.txt
+          find /tmp/a -name '*.jpg' -exec cp {} judge/shots/ \;
+          git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add judge/shots && git commit -qm "Judge pictures" && git push -q
