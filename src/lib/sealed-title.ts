@@ -317,6 +317,10 @@ const soldSingly = (type: TypeKey) => type === "deck" || type.endsWith("-booster
 const STORE_BUNDLE =
   /\b(?:theme|planeswalker|challenger|starter)\s*(?:decks?|boosters?)\s*bundle\b|\b\d\s*x\s*(?:play|collector)\b.*\bbundle\b|\bbundle\s*\(\s*\d+\s*ct\s*\)|\bearly\s*bird\b|\bjingle\s*bells\b|\bborg\s*the\s*halls\b|\bchristmas\s*(?:captain|king)\b|\bcrazy\s*nights\b|\bscenic\s*holiday\b|\bkling-?\s*on-?\s*a\s*shelf\b|\bstocking\s*stuffers?\b/i;
 
+// The German print of a bundle: "The Hobbit Bundle- DE - MTG", "Star Trek Bundle DE Booster" (eBay, 2026-12-23). Only where "DE"
+// stands alone: "BUNDLE DE MARVEL" is Spanish for "of".
+const GERMAN_BUNDLE = /\b(?:Bundle|BUNDLE)\s*[-–:|(\[]*\s*DE\s*(?:[-–|)\]]|$|Boosters?\b)/;
+
 // Several Prerelease Packs under one price: axionnow's "Bumper Pack (12 x Prerelease Packs & 24 Play Boosters)" and "Party Pack", "x15 Prerelease
 // Pack" (C$999.99), "(All 5 Colleges)", "Box 15 Pezzi", "Set da 5", "Buy 4 Kits, Get 1 FREE", "(+2 Prize Boosters)" (2026-12-22).
 const PRERELEASE_LOT = /\bbumper\b|\bparty\s*(?:pack|bundle)\b|\ball\s*(?:5|five)\b|\bset\s*da\s*\d\b|\b\d{1,2}\s*pezzi\b|\bx\s*1\d\b|\bbuy\s*\d\b|\+\s*\d\s*prize\s*boosters?\b/i;
@@ -397,6 +401,10 @@ function boosterLine(t: string, set: MtgSet | null): Line | "vague" {
   const lines = set?.boosters;
   let named: Line | null = null;
   if (/\bcollector'?s?\s*(?:booster|box|display|pack)/.test(t)) named = "collector";
+  // "Booster Collector" is the French and Italian order of the words: "Booster Collector - Marvel Super Heroes" at 38.99 euros was on the
+  // Play Booster Pack's page, "Display 12 boosters Collector" of Nauctis at 329.98 on the Play Booster Box's (2026-12-23). Never beside
+  // another line: "Play Booster Display (1 Booster Collector)" is the Play box.
+  else if (/\bboosters?\s*collector\b|\bcollector\s*\d+\s*-?\s*box\s*booster\b/.test(t) && !/\bplay\b|\bdraft\b|\bset[\s-]*booster|\bjump\s*start\b/.test(t)) named = "collector";
   else if (/\bjump\s*start\b/.test(t) && !(lines && lines.length === 1 && lines[0] === "jumpstart")) named = "jumpstart";
   else if (/\bplay\s*(?:booster|box|display|pack)/.test(t)) named = "play";
   else if (/\bdraft\s*(?:booster|box|display|pack)/.test(t)) named = "draft";
@@ -486,10 +494,10 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
     // A bare "Carton" is not read as the four decks: one store's "Star Trek Commander Deck Carton" is priced as a single deck
     // ($69.99, 2026-10-26), so it may be one deck picked from a carton. Only "1 of each" / "set of" says it is the set.
     if (/\bcarton\b/.test(t) && !together) return null;
-    if (together || /\bset\s*of\s*(?:[2-9]|two|three|four|five)\b|\ball\s*(?:[2-9]|four|five)\b|\bcomplete\s*set\b|\bdecks\s*bundle\b/.test(t)) {
+    if (together || /\bset\s*of\s*(?:[2-9]|two|three|four|five)\b|\ball\s*(?:[2-9]|four|five)\b|\bset\s*\(\s*alle\s*(?:[2-9]|vier)\s*decks\s*\)|\bcomplete\s*set\b|\bdecks\s*bundle\b/.test(t)) {
       // The four Collector's or Premium Edition decks together are not the set's Commander Deck Set: one key per set holds only the
       // regular decks (2026-11-21: retrogamerbros's "Premium Commander Deck - Set of 4", GBP318.95, sat on the GBP159 set's page).
-      return /\bcollector'?s?\s*edition\b|\bpremium\b/.test(t) ? null : "commander-deck-set";
+      return /\bcollector'?s?\s*ed(?:ition|t)\b|\bpremium\b/.test(t) ? null : "commander-deck-set";
     }
     // "Foundations Starter Commander Deck" is how some stores write the Foundations Commander Deck (same five decks, same US$30;
     // Miniature Market, Alpha Omega, elemental; 2026-11-29 audit). Every other set's Starter Commander Deck stays a Deck.
@@ -1034,6 +1042,7 @@ export function identify(
   // Reality Fracture Play Booster" (a "BUNDLE:" prefix, or a list naming two or more boosters, packs or decks).
   if ((type === "bundle" || type === "special-bundle") && (/^\s*bundle\s*[:\-–]/i.test(t) || (t.match(/\b(?:boosters?|packs?|decks?)\b/gi)?.length ?? 0) >= 2 && /,/.test(t))) return "multiple";
   if ((type === "bundle" || type === "gift-bundle") && STORE_BUNDLE.test(t)) return "multiple";
+  if ((type === "bundle" || type === "gift-bundle") && GERMAN_BUNDLE.test(title) && !SAYS_ENGLISH.test(title) && !opts.options?.some(isEnglishOption)) return "foreign";
   // A bundle with a name of its own is not the set's Bundle: "Secrets of Strixhaven - Codex Bundle", "Duskmourn Nightmare Bundle",
   // "Star Trek - Beam Me Up Bundle". Whatever words are left once the set and the noise are gone name it.
   if (type === "bundle" && set) {

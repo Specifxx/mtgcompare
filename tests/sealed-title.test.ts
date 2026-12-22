@@ -965,3 +965,23 @@ test("'Edt.' is Edition: a Collector's or regular Commander deck with no deck na
   assert.equal(key('MTG- Modern Horizons 3 "Collectors Edt. "Commander decks'), "REJECT:vague");
   assert.equal(key("MTG- Warhammer 40K Commander Deck- Regular Edt."), "REJECT:vague");
 });
+
+test("'Booster Collector' is a Collector Booster (2026-12-23)", () => {
+  assert.equal(key("Marvel Super Heroes - Booster Collector  - Magic: The Gathering"), "msh|collector-booster");
+  assert.equal(key("Booster Collector - March of the Machine - The Aftermath - EN"), "mat|collector-booster");
+  assert.equal(key("Pr\u00e9commande \u2013 Magic: The Gathering \u2013 Nauctis : le royaume des profondeurs \u2013 Display 12 boosters Collector (EN)"), "nau|collector-booster-box");
+  assert.equal(key("Magic - Display Booster Collector - The Hobbit ENG"), "hob|collector-booster-box");
+  assert.equal(key("Magic the Gathering: The Hobbit - Collector 6-Box Booster Display Case"), "hob|collector-booster-box-case");
+  // Beside another line's name it is what comes with it (our own examples, from the code review).
+  for (const t of ["Star Trek Play Booster Display (1 Booster Collector)", "Star Trek Play-Booster Display (1 Booster Collector)", "Star Trek Display Play (30 boosters, 1 Booster Collector)"]) assert.equal(key(t), "trk|play-booster-box", t);
+});
+
+test("the German print of a bundle is not the English one; 'alle 4 Decks' is the set of them (2026-12-23)", () => {
+  for (const t of ["Marvel Super Heroes Bundle- DE - MTG", "The Hobbit Bundle- DE - MTG", "Magic: The Gathering Star Trek Bundle DE Booster 13+ Wizards of the Coast"]) assert.equal(key(t), "REJECT:foreign", t);
+  assert.equal(key("Bundle de Star Trek"), "trk|bundle");
+  assert.equal(key("Bundle de Magic: The Gathering X Star Trek \u2013 ENG"), "trk|bundle");
+  assert.equal(key("Nauctis: The Sunken Realm Commander Deck - Englisch - Set (alle 4 Decks)"), "nau|commander-deck-set");
+  // Our own examples, from the code review.
+  for (const t of ["BUNDLE DE FINAL FANTASY MAGIC THE GATHERING", "MTG Final Fantasy Bundle DE (English)"]) assert.equal(key(t), "fin|bundle", t);
+  for (const t of ["alle 4 Varianten", "alle 4 Decks verf\u00fcgbar", "Collector Edt. Set (alle 4 Decks)"]) assert.notEqual(key(`Star Trek Commander Deck (${t})`), "trk|commander-deck-set", t);
+});

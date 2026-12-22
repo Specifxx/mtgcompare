@@ -5157,3 +5157,15 @@ rule. `tests/product-lines.test.ts`, `tests/sealed-title.test.ts`, `tests/listin
 and [Double Masters](https://wpn.wizards.com/en/products/double-masters); Star City Games on
 [Cats and Dogs](https://articles.starcitygames.com/magic-the-gathering/mtg-chaos-vault-releases-secret-lair-cats-vs-dogs/); the
 [2023 Starter Kit](https://mtg.wiki/page/Backup_Beatdown).
+
+## 2026-12-23: "Booster Collector" is a Collector Booster
+
+What "One product, one page" left, found by reading every stored store and eBay title (55,345) with the old and the new code; every title that changes was read.
+- **French and Italian shops write "Booster Collector"**, which was filed as a Play Booster (or a Set Booster): 13 listings, among them Nauctis Collector boxes at 330 and
+  360 euros on the Play box's page and Collector packs at 25 to 59 euros on the Play packs' pages; and one "Collector 6-Box Booster Display
+  Case" at US$4,035.95 on the Hobbit Play case's. Never when the title also names another line.
+- **"Bundle- DE"** is the German print (three eBay listings), refused; "Bundle de Star Trek" is Spanish for "of" and stays.
+- **"Set (alle 4 Decks)"** is the set of the Commander decks.
+- **A shop that sells the plain Bundle and the named one as options** of a "Gift Bundle" listing keeps the plain one off the named one's page. The
+  rule was there for Gift Bundles only, and stopped applying when a "Gift Bundle" became the Beam Me Up Bundle.
+- `tests/sealed-title.test.ts`, `tests/listing-options.test.ts`.
