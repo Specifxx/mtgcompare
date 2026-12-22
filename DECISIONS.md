@@ -4813,3 +4813,10 @@ every product they led, on `/price-moves`, the product charts and Market Insight
 - **The Market Insights call log is not edited** (it never is). `scoreCalls` leaves out a call made on a price the history no longer
   holds (12 of 497 so far): scored, it would count the correction itself as a rise. `tests/insights.test.ts`.
 - When another shop is refused later, its old lows stay in the history until this is done again for it.
+
+## 2026-12-22: The shops that post nothing are shared with TCG Prices
+
+`data/public/closed-shops.json` (`nextClosedShops`, `src/lib/page-stock-check.ts`, written by `scripts/import.ts`): the shops the entry
+above refuses, each with the time its own pages last said so. TCG Prices reads it with our prices and writes those shops as sold out for
+every game: Larry's Game Store was still its cheapest shop for 57 Weiss Schwarz, Vanguard and Yu-Gi-Oh! products after our Magic rows
+were right. A shop stays listed for three days after it last said so, because one run may fail to open it.

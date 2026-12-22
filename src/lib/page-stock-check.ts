@@ -77,3 +77,15 @@ export function policyPostsNothing(html: string): boolean {
   const text = visiblePageText(html);
   return SHOP_PICKUP_ONLY.test(text) || POLICY_POSTS_NOTHING.test(text);
 }
+
+// How long a shop stays on the shared list after its own pages last said so: a run may fail to open it, or find nothing in stock to open.
+const CLOSED_SHOP_MS = 72 * 3600_000;
+
+/**
+ * data/public/closed-shops.json: shop key -> when its own pages last said a visitor cannot order from it. TCG Prices reads it (its
+ * lib/import/sisters.ts closedShopHosts): a shop that posts none of its Magic posts none of its other games either.
+ */
+export function nextClosedShops(prev: Record<string, string>, closed: readonly string[], now = new Date()): Record<string, string> {
+  const kept = Object.entries(prev).filter(([, at]) => now.getTime() - Date.parse(at) <= CLOSED_SHOP_MS);
+  return Object.fromEntries([...kept, ...closed.map((key) => [key, now.toISOString()] as const)].sort(([a], [b]) => a.localeCompare(b)));
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { policyPostsNothing, shopRefusal } from "../src/lib/page-stock-check";
+import { nextClosedShops, policyPostsNothing, shopRefusal } from "../src/lib/page-stock-check";
 import { demoteShopsThatPostNothing, type ImportRow, type StoreRead } from "../src/lib/importer";
 
 const page = (text: string) => `<script>var t='We are not shipping any orders.';</script><header>${text}</header><main><h1>Star Trek Play Booster Box</h1><button>Add to cart</button></main>`;
@@ -107,4 +107,15 @@ test("one page a shop, the policy only when its cart quoted nothing, and every r
     "silentcart/products/box",
     "woo/products/box",
   ]);
+});
+
+test("the list TCG Prices reads keeps a shop for three days after its own pages last said it takes no orders", () => {
+  const now = new Date("2026-12-22T09:00:00Z");
+  const before = { larrys: "2026-12-22T03:00:00.000Z", unread: "2026-12-20T09:00:00.000Z", reopened: "2026-12-19T08:59:00.000Z", broken: "?" };
+  assert.deepEqual(nextClosedShops(before, ["larrys", "cosmic"], now), {
+    cosmic: "2026-12-22T09:00:00.000Z",
+    larrys: "2026-12-22T09:00:00.000Z",
+    unread: "2026-12-20T09:00:00.000Z",
+  });
+  assert.deepEqual(nextClosedShops({}, [], now), {});
 });
