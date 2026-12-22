@@ -60,6 +60,22 @@ jobs:
             bad=1
           fi
 
+          # The card page's "Selling this card?" buylist (scripts/buylist.ts, daily in card-prices.yml): red when the last GOOD read is
+          # over 72 hours old, and red when it has never succeeded 30 hours after the script landed (TCG Singles DB's copy never ran
+          # once and its check called "no read yet" fine, 18 Nov to 8 Dec 2026).
+          if [ -f scripts/buylist.ts ]; then
+            buy_at=$(node -e 'try{console.log(require("./data/buylist/meta.json").readAt||"")}catch(e){console.log("")}')
+            if [ -n "$buy_at" ]; then
+              buy_h=$(hours_since "$buy_at")
+              echo "Card Kingdom buylist: last good read ${buy_h}h ago" | tee -a "$GITHUB_STEP_SUMMARY"
+              [ "$buy_h" -ge 72 ] && { echo "::error::MTG Compare's Card Kingdom buylist has had no good read for ${buy_h} hours (card-prices.yml, step 'Read Card Kingdom's buylist')."; bad=1; }
+            else
+              landed_h=$(hours_since "$(git log --diff-filter=A --format=%cI -1 -- scripts/buylist.ts)")
+              echo "Card Kingdom buylist: never read yet (script landed ${landed_h}h ago)" | tee -a "$GITHUB_STEP_SUMMARY"
+              [ "$landed_h" -ge 30 ] && { echo "::error::MTG Compare's Card Kingdom buylist has NEVER had a good read (script on main ${landed_h} hours)."; bad=1; }
+            fi
+          fi
+
           # What the live site serves (src/lib/public-data/live.ts): prices reach it without a release since 2026-12-03, so
           # the answer comes from the site itself, not from production's commit.
           status=$(curl -fsSL -m 60 "${SITE_URL}/api/live-data" || true)
