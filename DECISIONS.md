@@ -5343,3 +5343,9 @@ page only ends when its last row goes, and a store we could not read that day ke
 its address led to the list of every Commander deck or drop: 20 products tonight, among them "Fallout: Out of the Vault - Science! Commander Deck". `movedAway` sends
 such an address to the product its name reads as today, when that one is listed, with the product's id so that its price alerts follow. A page that is listed is
 never sent anywhere. All 20 read, all right. The same on DexCompare (37 there). `tests/focus.test.ts`.
+
+## 2026-12-22: Third release of the day, on the owner's yes
+
+The owner was asked "Release DexCompare now, and MTG Compare once its fix is merged?" and chose "Release both today" (23:06 UTC), so what merged since 11:36 UTC does
+not wait for the evening import: above all the quick view, whose first screen on a phone had shown no shop since the day before (#612). GitHub was starting the
+scheduled jobs hours late that night. DexCompare went out at the same time through its own release workflow. No code changes with this entry.
