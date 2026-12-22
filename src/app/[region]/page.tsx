@@ -264,9 +264,13 @@ export default async function RegionHome({ params }: { params: { region: string 
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox region={r.region} size="lg" />
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Final Fantasy", "Collector Booster", "Commander Deck"]} />
-        <RegionChips region={r.region} className="hero-markets rise mt-6 justify-center" style={riseAt(3)} />
+        {/* Penny suggests a first search (owner, 2026-11-27); the region row, with flags (owner, 2026-11-02). */}
+        {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
+            any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
+        <div className="max-md:hidden">
+          <MascotGuide examples={["Final Fantasy", "Collector Booster", "Commander Deck"]} />
+          <RegionChips region={r.region} className="hero-markets rise mt-6 justify-center" style={riseAt(3)} />
+        </div>
         <WaysIn links={ways} label={`Popular pages in ${r.inName}`} />
         {/* One quiet line of facts (it was three chips). A live <time>: the page is cached for a day, so a fixed "3 hours ago" would freeze. */}
         <p className="hero-meta rise" style={riseAt(5)}>
@@ -285,7 +289,7 @@ export default async function RegionHome({ params }: { params: { region: string 
         </p>
       </Hero>
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
-      <FlagshipSisters className="mt-3" />
+      <FlagshipSisters className="mt-3 max-md:hidden" />
       {/* The page places its own ad block (below): none above the footer. */}
       <NoPreFooter />
       {/* One column (home-flow), so a phone can show the products before the giveaway and the card-prices line (globals.css, "The

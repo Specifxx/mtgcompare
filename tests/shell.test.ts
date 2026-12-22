@@ -299,7 +299,7 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
   for (const f of ["components/home/HeroCards.tsx", "components/home/SoftHeroCards.tsx"]) assert.ok(!existsSync(new URL(`../src/${f}`, import.meta.url)), `${f} is gone`);
   // No "Continue to <region>" step (owner, 2026-10-28): the search, then the shortcuts in the visitor's region.
   assert.match(page, /<form\s+id="landing-search"\s+action=\{`\/\$\{X_DEFAULT_REGION\}\/sealed`\}\s+method="get"/);
-  assert.match(page, /<\/form>[\s\S]*<RegionChips [^>]*\/>\s*<SoftWaysIn formId="landing-search" links=\{HERO_LINKS\} \/>/);
+  assert.match(page, /<\/form>[\s\S]*<RegionChips [^>]*\/>\s*(?:<\/div>\s*)?<SoftWaysIn formId="landing-search" links=\{HERO_LINKS\} \/>/);
   // Six ways in: four product types, deals and pre-orders. The "Coming soon" block that sat on this page left on 2026-11-13 (the owner
   // had asked for it short, not unreachable): pre-orders are the sixth tile, one tap from the hero.
   const ways = page.slice(page.indexOf("const HERO_LINKS"), page.indexOf("];", page.indexOf("const HERO_LINKS")));
