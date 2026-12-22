@@ -1,16 +1,17 @@
 name: IndexNow submit (Bing/Yandex) — MTG Compare
 
-# Daily, after the evening import (sealed-import.yml, 20:47 UTC):
-# submit every URL in MTG Compare's live sitemap to IndexNow so Bing, Yandex,
-# Seznam and Naver recrawl now. Google does not take IndexNow; it reads the
-# sitemap through Search Console. Safe to run by hand at any time.
+# Daily, after the evening import (sealed-import.yml, 20:47 UTC): tell IndexNow
+# which MTG Compare pages are new or say something new, so Bing, Yandex, Seznam
+# and Naver recrawl now: the live sitemap's, and the product pages it leaves out
+# for Google's sake. Google does not take IndexNow; it reads the sitemap through
+# Search Console. Safe to run by hand at any time.
 #
 # scripts/indexnow-submit.ts reads the key the live
 # /indexnow.txt serves (no secret needed), names the host of the sitemap's own
 # URLs (mtgcompare.app: this workflow used to name the apex, which IndexNow
 # refuses with a 422 for www URLs) and FAILS the run, with IndexNow's answer in
 # the log, when anything is refused. It runs with no npm install: the script
-# uses only Node built-ins and src/lib/indexnow.ts.
+# uses only Node built-ins, src/lib and the checkout's own data.
 on:
   schedule:
     - cron: "37 22 * * *"
@@ -32,4 +33,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # Which URLs were sent when, and at which price (src/lib/indexnow.ts pickPages): new, reworded or repriced pages first, then the
+      # hubs again about weekly, 100 a request. Kept in the Actions cache, never committed.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state.json
+          key: mtgcompare-indexnow-state-${{ github.run_id }}
+          restore-keys: mtgcompare-indexnow-state-
       - run: npx --yes tsx scripts/indexnow-submit.ts
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .indexnow-state.json
+          key: mtgcompare-indexnow-state-${{ github.run_id }}
