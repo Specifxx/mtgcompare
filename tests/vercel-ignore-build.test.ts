@@ -114,7 +114,9 @@ test("the sealed import's data commit carries the marker; the eBay import's does
   // Every sealed import's prices go live without a release since 2026-12-03 (src/lib/public-data/live.ts); the 20:47 UTC run, a
   // manual run and the schema sync still release once a day (code, the bundled snapshot, Amazon prices).
   const sealed = wf("sealed-import.yml");
-  assert.match(sealed, /RELEASE: \$\{\{ \(github\.event_name != 'schedule' \|\| github\.event\.schedule == '47 20 \* \* \*'\) && 'release' \|\| '' \}\}/);
+  assert.match(sealed, /RELEASE: \$\{\{ \(github\.event_name != 'schedule' \|\| github\.event\.schedule == '47 20 \* \* \*'\) && !inputs\.prices_only && 'release' \|\| '' \}\}/);
+  // A run started by hand with "prices only" is not a release, and only a ticked box makes it one of those.
+  assert.match(sealed, /prices_only:\n(?: +.*\n)*? +type: boolean\n +required: false\n +default: false\n/);
   for (const h of [2, 8, 14, 20]) assert.match(sealed, new RegExp(`cron: "47 ${h} \\* \\* \\*"`));
   assert.match(sealed, /publish-public-data\.sh "[^"]*" \$RELEASE/);
   assert.doesNotMatch(wf("ebay-import.yml"), /publish-public-data\.sh "[^"]*" release/);

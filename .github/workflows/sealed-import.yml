@@ -41,6 +41,13 @@ on:
         description: "Only these stores or markets, comma-separated (e.g. AU or pokebox,cherry). Blank = all."
         required: false
         default: ""
+      # The run a schedule would have made, started now: GitHub starts scheduled runs hours late, and a fix in how prices are read
+      # shows at the next one. Its prices go live ("Publish it live" below); the data commit carries no [deploy], so nothing builds.
+      prices_only:
+        description: "Prices only: put the new prices live without a release."
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   # ONE group for both data jobs (sealed-import.yml and ebay-import.yml, 2026-12-15): each loads the database snapshot and saves it
@@ -219,7 +226,7 @@ jobs:
           # Prices go live without a release since 2026-12-03 (owner; the next step). ONE build a day stays: the 20:47 UTC run,
           # a manual run and the schema sync, so the code, the bundled fallback snapshot and the build's Amazon prices
           # (24 hours at most) stay current. The other three runs commit without the marker.
-          RELEASE: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 20 * * *') && 'release' || '' }}
+          RELEASE: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 20 * * *') && !inputs.prices_only && 'release' || '' }}
         run: bash scripts/publish-public-data.sh "sealed-import.yml run ${{ github.run_id }}" $RELEASE
 
       # Live without a release (owner, 2026-12-03; src/lib/public-data/live.ts): the same files go to the live-data branch and the
