@@ -3,7 +3,7 @@ import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import Link from "@/components/Link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -60,9 +60,9 @@ export async function generateMetadata({ params }: { params: { region: string; s
   const s = SET_BY_SLUG.get(params.set);
   if (!s) return {};
   const products = await getProducts(r.market, s.code);
-  // Nothing listed here: a real 404 (it was an empty 200 with noindex, which Search Console reports as a soft 404). Otherwise
-  // advertise only the regions that list the set (their copies are the indexable ones).
-  if (!products.length) notFound();
+  // Nothing listed here: this region's list of sets (a 307, because a store may list the set again; it was a 404 until 2026-12-22, and
+  // an empty 200 before that). Otherwise advertise only the regions that list the set (their copies are the indexable ones).
+  if (!products.length) redirect(`/${r.region}/sets`);
   const regions = (await marketsWithSet(s.code)).map(regionOfMarket).filter((x): x is RegionInfo => !!x);
   // The title follows the release state (pre-order wording and the date until the set is out; never "booster box" for a set sold
   // without one), and the description is built from the products loaded above. No image: the site's share card (pageMeta's default).
@@ -83,7 +83,7 @@ export default async function SetPage({ params }: { params: { region: string; se
   const s = SET_BY_SLUG.get(params.set);
   if (!s) notFound();
   const [products, checked, listedSets, tcgTiles] = await Promise.all([getProducts(r.market, s.code), lastCheckedAt(r.market), setCountsGrouped(r.market), setTcgplayerTiles(s.code).catch(() => [])]);
-  if (!products.length) notFound();
+  if (!products.length) redirect(`/${r.region}/sets`);
   const pre = isPreorderSet(s.code);
   const open = products.filter(cardOpen);
   const perPack = cheapestPerPackByType(products);

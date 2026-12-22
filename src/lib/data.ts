@@ -104,8 +104,8 @@ export async function marketProducts(market: Market): Promise<ProductCardData[]>
 
 /**
  * How many products marketProducts() would return: one COUNT. The browse pages
- * past page 1 check their number against it first, so /us/sealed/page/9999 is a
- * 404 that costs a count, not a read of the whole market.
+ * past page 1 check their number against it first, so /us/sealed/page/9999
+ * costs a count, not a read of the whole market.
  */
 export async function marketProductCount(market: Market): Promise<number> {
   return prisma.productStat.count({ where: { market, ...COMPARABLE } });

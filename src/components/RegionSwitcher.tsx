@@ -18,15 +18,22 @@ export function pathAfterRegion(pathname: string): string {
 /**
  * The same page in another region. On a region page (`current` set) that is the same path with the first segment swapped;
  * on a page with no region of its own (About, the legal pages, a 404 even under /au/…) it is the region's home.
+ * A store sells in one region and has no copy to go to: that region's store list instead (2026-12-22). Page 7 of a list is page 1 of
+ * the other region's.
  */
 export function regionSwitchHref(pathname: string, to: Region, current: Region | null): string {
   const first = pathname.split("/").filter(Boolean)[0];
-  return current && isRegion(first) ? `/${to}${pathAfterRegion(pathname)}` : `/${to}`;
+  if (!current || !isRegion(first)) return `/${to}`;
+  if (to === first) return pathname;
+  const rest = pathAfterRegion(pathname).replace(/\/page\/\d+$/, "");
+  const [section, deeper] = rest.split("/").filter(Boolean);
+  return section === "stores" && deeper ? `/${to}/stores` : `/${to}${rest}`;
 }
 
 /**
  * Follow the switch link only to a page every region has (its home, a section like /deals). A deeper page (a product, a set, a type,
- * a store) exists only where something is listed: elsewhere it is a 404, and the switcher would hand crawlers six of those per page.
+ * a store) exists only where something is listed: elsewhere its URL leads to another page, and the switcher would hand crawlers six of
+ * those per page.
  * Those links are nofollow; the page's own hreflang set (lib/seo.ts regionAlternates) names the regional copies that do exist.
  */
 export function regionSwitchFollow(pathname: string, current: Region | null): boolean {

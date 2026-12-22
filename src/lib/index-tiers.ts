@@ -100,7 +100,7 @@ export const productInSitemap = (s: TierStat, productType: string): boolean => p
 
 /**
  * Set and type pages: in the sitemap from MIN_HUB_PRODUCTS comparable products in the market (a set with one or two products here is a
- * thin page that mostly repeats those products' own). Fewer, but some: indexable, out of the sitemap. None at all: a 404 (the page has
- * nothing to show; it used to be an empty 200 that Search Console called a soft 404).
+ * thin page that mostly repeats those products' own). Fewer, but some: indexable, out of the sitemap. None at all: no page (its URL
+ * goes to the region's list of sets or sealed products, 2026-12-22; a 404 before that, and first an empty 200).
  */
 export const MIN_HUB_PRODUCTS = 3;
