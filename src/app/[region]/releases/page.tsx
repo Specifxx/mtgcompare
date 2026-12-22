@@ -7,6 +7,7 @@ import { STAR_WARS_PATH, starWarsSets } from "@/lib/star-wars";
 import { REGION_LIST, regionOrNotFound, type RegionInfo } from "@/lib/regions";
 import { releasesIndexed } from "@/lib/index-tiers";
 import { AddToCalendar } from "@/components/AddToCalendar";
+import { AnswerLead } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -14,7 +15,8 @@ import { Icon } from "@/components/Icon";
 import { Empty } from "@/components/Section";
 import { WebPushButton } from "@/components/WebPushButton";
 import { FamilyCluster } from "@/components/FamilyCluster";
-import { calendarProducts, CALENDAR_TYPES } from "@/lib/data";
+import { nextSetAnswer } from "@/lib/answer-lines";
+import { calendarProducts, CALENDAR_TYPES, lastCheckedAt } from "@/lib/data";
 import { money, plural, relativeDay } from "@/lib/format";
 import { isoDay, nextSet, releaseYears, setsOfYear, shortDate, titleText } from "@/lib/hub-copy";
 import { setCountsGrouped, type SetCount } from "@/lib/hub-data";
@@ -69,12 +71,14 @@ export default async function ReleasesPage({ params }: { params: { region: strin
   const today = isoDay(now);
   const year = now.getUTCFullYear();
   const sets = calendarSets(today);
-  const [counts, cheapest] = await Promise.all([setCountsGrouped(r.market), calendarProducts(r.market, sets.map((s) => s.code))]);
+  const [counts, cheapest, checked] = await Promise.all([setCountsGrouped(r.market), calendarProducts(r.market, sets.map((s) => s.code)), lastCheckedAt(r.market)]);
   // The same rule as every other page (release.ts): a set is upcoming until its release day.
   const upcoming = sets.filter((s) => isPreorderSet(s.code, now));
   const recent = sets.filter((s) => !isPreorderSet(s.code, now));
   const next = nextSet(now);
   const nextCount = next ? counts.get(next.code) : undefined;
+  // The next set, its day and its cheapest pre-orders: what the page is asked, in its first line.
+  const line = nextSetAnswer(r, next, (next && cheapest.get(next.code)) || [], checked);
   const thisYear = setsOfYear(year);
   const lastYear = setsOfYear(year - 1);
 
@@ -160,9 +164,9 @@ export default async function ReleasesPage({ params }: { params: { region: strin
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Releases" }]} />
       <h1 className="page-title">Magic: The Gathering release dates {releaseYears(year, next)}</h1>
-      <p className="page-lead mt-3">
-        {/* One text node, so nothing in it moves when the web font arrives. */}
-        {`The release calendar for ${r.inName}: upcoming sets and the ones out in the last ${RECENT_DAYS} days, with what ${r.adjective} stores have in stock or open for pre-order today, then every set of ${year} and ${year - 1}. Dates are the English-language release dates; stores may ship pre-orders a few days either side.`}
+      <p className="page-lead mt-3" data-answer="">
+        <AnswerLead parts={line} />
+        {`Below: every set still to come or out in the last ${RECENT_DAYS} days, with what ${r.adjective} stores have today, then all of ${year} and ${year - 1}. These are the English release dates; stores may ship pre-orders a few days either side.`}
       </p>
 
       <NextSetBox r={r} next={next} c={nextCount} today={today} />

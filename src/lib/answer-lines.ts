@@ -168,3 +168,36 @@ export function movesAnswer(r: R, down: { name: string; before: number; after: n
   const rise = up ? move("Biggest rise", up) : [];
   return [...week, ...(first === "up" ? rise : fall), ...(down && up ? [" "] : []), ...(first === "up" ? fall : rise)];
 }
+
+/** Where a card is open, in words: "3 stores and TCGplayer", since the lowest price may be the marketplace's. */
+const openAt = (p: AnswerCard): string => (p.inStockStores > 0 && p.marketplaceOpen ? `${who(p.inStockStores)} and TCGplayer` : who(p.inStockStores));
+
+/** /<region>/cheapest-packs: the lowest price of one pack in stock today, and what buying it that way costs. */
+export function packsAnswer(r: R, best: { card: AnswerCard; packs: number; perPack: number } | null, checked: Day): Part[] {
+  if (!best || !isOpen(best.card)) return [];
+  const whole = best.packs > 1 ? `${money(best.card.lowestPriceCents, r.market)} for ${plural(best.packs, "pack")}, ` : "";
+  return [`Cheapest per pack in stock in ${r.inName}`, ...onDay(checked), `: ${best.card.name}, `, { price: money(best.perPack, r.market) }, ` a pack (${whole}${openAt(best.card)}).`];
+}
+
+/** /<region>/releases: the next set, its day, and the cheapest open pre-orders of what people ask for first. */
+export function nextSetAnswer(r: R, next: { name: string; releaseDate: string } | null, products: readonly AnswerCard[], checked: Day): Part[] {
+  if (!next) return [];
+  const lead = `Next Magic set: ${next.name}, out ${dayMonthYear(next.releaseDate)}.`;
+  const top = askedFirst(products.filter(isOpen).map((p) => ({ productType: p.productType, cents: p.lowestPriceCents as number, stores: p.inStockStores })));
+  if (!top.length) return [lead];
+  return [`${lead} Cheapest pre-orders in ${r.inName}`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }, ` (${who(x.stores)})`])), "."];
+}
+
+/** /<region>/out-of-print: the older products most stores still have (`items` comes in that order). */
+export function olderAnswer(r: R, items: readonly AnswerCard[], checked: Day): Part[] {
+  const top = items.filter(isOpen).slice(0, 2);
+  if (!top.length) return [];
+  return [`Older sets most ${r.adjective} stores still have`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.name} `, { price: money(x.lowestPriceCents, r.market) }, ` (${openAt(x)})`])), "."];
+}
+
+/** /<region>/box-value: the box whose cards are worth most against its price, in US dollars in every region (TCGplayer's prices, the cheapest US box). */
+export function boxValueAnswer(best: { name: string; ev: number; price: number } | null, day: Day): Part[] {
+  if (!best) return [];
+  const usd = (cents: number) => `US$${Math.round(cents / 100).toLocaleString("en-US")}`;
+  return ["Best", ...onDay(day), `: ${best.name}, with `, { price: usd(best.ev) }, " of cards in an average box and the cheapest US box at ", { price: usd(best.price) }, ` (${Math.round((best.ev / best.price) * 100)}% back).`];
+}

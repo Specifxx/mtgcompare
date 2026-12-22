@@ -5,8 +5,23 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AnswerLine } from "../src/components/AnswerLine";
-import { askedFirst, dealsAnswer, movesAnswer, partsText, preorderAnswer, productAnswer, restockAnswer, setAnswer, wantedAnswer, type AnswerCard } from "../src/lib/answer-lines";
+import { AnswerLead, AnswerLine } from "../src/components/AnswerLine";
+import {
+  askedFirst,
+  boxValueAnswer,
+  dealsAnswer,
+  movesAnswer,
+  nextSetAnswer,
+  olderAnswer,
+  packsAnswer,
+  partsText,
+  preorderAnswer,
+  productAnswer,
+  restockAnswer,
+  setAnswer,
+  wantedAnswer,
+  type AnswerCard,
+} from "../src/lib/answer-lines";
 import { REGIONS } from "../src/lib/regions";
 
 (globalThis as Record<string, unknown>).React = React; // the components' JSX, under tsx's classic runtime
@@ -123,6 +138,50 @@ test("the price, the day and our name stand in the 200 characters an assistant k
   const pre = partsText(preorderAnswer("Marvel: Darkhold Destiny", REGIONS.us, [{ productType: "Play Booster Box", cents: 12799, store: "Kollect Korner" }, { productType: "Collector Booster Box", cents: 45500, store: "Mystery MTG" }], DAY));
   const home = `Every price. One look. ${partsText(wantedAnswer(REGIONS.us, { name: "Teenage Mutant Ninja Turtles Play Booster Box", cents: 10495, store: "Galactic Toys & Collectibles", seen: DAY }))}`;
   for (const line of [set, pre, home]) assert.ok(`${line} MTG Compare checked`.length <= 200, `${line.length}: ${line}`);
+});
+
+test("the cheapest packs page opens with the price of one pack, and what buying it that way costs", () => {
+  const box = card("Play Booster Box", 12599, 3, true, "Star Trek Play Booster Box");
+  assert.equal(
+    partsText(packsAnswer(REGIONS.us, { card: box, packs: 30, perPack: 420 }, DAY)),
+    "Cheapest per pack in stock in the US on 22 Dec 2026: Star Trek Play Booster Box, $4.20 a pack ($125.99 for 30 packs, 3 stores and TCGplayer).",
+  );
+  assert.match(partsText(packsAnswer(REGIONS.uk, { card: card("Play Booster Pack", 399, 5, false, "Star Trek Play Booster Pack"), packs: 1, perPack: 399 }, DAY)), /: Star Trek Play Booster Pack, £3\.99 a pack \(5 stores\)\.$/);
+  assert.deepEqual(packsAnswer(REGIONS.sg, null, DAY), []);
+  assert.deepEqual(packsAnswer(REGIONS.sg, { card: card("Bundle", 4999, 0), packs: 9, perPack: 555 }, DAY), [], "sold out is not an answer");
+});
+
+test("the release calendar opens with the next set, its day and its cheapest pre-orders", () => {
+  const next = { name: "Nauctis", releaseDate: "2027-02-05" };
+  assert.equal(
+    partsText(nextSetAnswer(REGIONS.us, next, [card("Collector Booster Box", 27999, 9), card("Play Booster Box", 13997, 12), card("Bundle", 4999, 0)], DAY)),
+    "Next Magic set: Nauctis, out 5 Feb 2027. Cheapest pre-orders in the US on 22 Dec 2026: Play Booster Box $139.97 (12 stores), Collector Booster Box $279.99 (9 stores).",
+  );
+  assert.equal(partsText(nextSetAnswer(REGIONS.sg, next, [], DAY)), "Next Magic set: Nauctis, out 5 Feb 2027.");
+  assert.deepEqual(nextSetAnswer(REGIONS.us, null, [], DAY), []);
+});
+
+test("older sets open with two that most stores still have; the box value page with the best box, in US dollars everywhere", () => {
+  const items = [card("Bundle", 4999, 5, true, "Bloomburrow Bundle"), card("Play Booster Box", 16500, 4, false, "Duskmourn Play Booster Box"), card("Set Booster Box", 40000, 2)];
+  assert.equal(
+    partsText(olderAnswer(REGIONS.us, items, DAY)),
+    "Older sets most US stores still have on 22 Dec 2026: Bloomburrow Bundle $49.99 (5 stores and TCGplayer), Duskmourn Play Booster Box $165 (4 stores).",
+  );
+  assert.deepEqual(olderAnswer(REGIONS.sg, [], DAY), []);
+  assert.equal(
+    partsText(boxValueAnswer({ name: "Star Trek Play Booster Box", ev: 14320, price: 12599 }, DAY)),
+    "Best on 22 Dec 2026: Star Trek Play Booster Box, with US$143 of cards in an average box and the cheapest US box at US$126 (114% back).",
+  );
+  assert.deepEqual(boxValueAnswer(null, DAY), []);
+});
+
+test("the list pages an assistant's index reads daily open with their answer: compare, per pack, box value, releases, older sets (2026-12-22)", () => {
+  for (const p of ["compare-magic-sealed-prices", "cheapest-packs", "box-value", "releases", "out-of-print"]) {
+    const src = readFileSync(new URL(`../src/app/[region]/${p}/page.tsx`, import.meta.url), "utf8");
+    assert.match(src.slice(src.indexOf("</h1>") + 5), /^\s*<p className="page-lead mt-3" data-answer="">\s*<AnswerLead parts=\{line\} \/>/, `${p}: something is said before the answer`);
+  }
+  assert.equal(renderToStaticMarkup(React.createElement(AnswerLead, { parts: ["From ", { price: "$1.00" }, "."] })), 'From <strong class="font-semibold tabular-nums text-ink">$1.00</strong>. ');
+  assert.equal(renderToStaticMarkup(React.createElement(AnswerLead, { parts: [] })), "");
 });
 
 test("on every page the line is the first text after the heading", () => {
