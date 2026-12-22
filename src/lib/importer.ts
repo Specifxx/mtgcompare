@@ -225,7 +225,7 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[]): Impo
     for (const p of r.products) {
       if (seen.has(p.id)) continue;
       seen.add(p.id);
-      const id = identify(p.title, { strict });
+      const id = identify(p.title, { strict, market: store.market });
       if (id === "no-set") noteUnknownPreorder(store, p.title);
       if (!isIdentity(id)) continue;
       // The URL handle names another language where the title does not (sealed-title.ts foreignByHandle).

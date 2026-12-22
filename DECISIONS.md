@@ -4858,3 +4858,25 @@ people landed on them too. An assistant that opens a dead page answers from anot
 - The switcher sends a shop's page to the other country's list of shops, and page 7 of a list to page 1.
 - Unchanged: a pre-order page with no price here is still a 404, and nothing here is a new link or a new page, so the sitemap, titles and
   hreflang are as they were. `tests/nearest-page.test.ts`.
+
+## 2026-12-22: Listings filed as the wrong product, and a newest set that about twenty shops were missing from
+
+Read after the shops that post nothing were out: every cheapest price far under the next shops', by eye. What was left was listings we had
+read wrongly. Every rule below refuses more, except the first two, which name a set we were getting wrong. Of the 37,985 titles we had
+stored, 87 change; each was read.
+
+- **"[FRA]" is Reality Fracture's own code.** We read it as French, so the shops that write TCGplayer's code behind every title (Black
+  Vault Gaming, PunkOuter and about fifteen more) were missing from every page of the newest Standard set. Square brackets are now the
+  code when the title names the set. Round ones too, except in Europe and Canada, where a shop may mean the French print (`identify`
+  takes the shop's market for this). "- FRA" at the end is French everywhere.
+- **"Jumpstart" alone is the 2020 set, and it was catching every later set's Jumpstart boosters** whose own name the shop had spelt in
+  another way: "Avatar The Last Air Bender", "March of the Machines", "Brother's War", "Marvel Super Hero", "Magic Foundation". Those
+  spellings are the sets' own now (`src/lib/sets.ts`), and a Jumpstart title with any other word or year we cannot place is refused
+  (`otherJumpstart`). Avatar's US$104.95 box had been the cheapest 2020 box beside US$240 and more.
+- **Languages we did not read:** a code in front or in the middle ("MTG - DE - ..."), DEU, FRE, ESP, SP and FRA at the end, France's VF
+  (its VO is the English print), Italy's ITA with no English beside it, "(ENG/ITA)", "Jpns", "Japaneses". "Final Fantasy Jpns
+  Collector's Booster Display" at US$799 was the cheapest Collector box; the English one starts at US$1,792. A code at the very end is
+  read on the whole title, since `stripFiller` drops the last " | " segment. "Display de boosters de jeu ... Anglais" stays English.
+- **"(LIMIT 1 OF EACH)"** is a purchase limit, not the set of four decks.
+
+Left alone: "Challenger Deck 2020" with no deck named, which every shop sells the same way.
