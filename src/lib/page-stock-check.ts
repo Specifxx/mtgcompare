@@ -1,7 +1,12 @@
-// A shop whose own pages say it takes no orders online, or posts none. Its feed cannot say so: the listings stay "available" and the cart
-// button works. DexCompare's rules (its src/lib/page-stock-check.ts), the shop-wide ones only, ported by hand on 2026-12-22, when Larry's
-// Game Store, Cosmic Games and Gamer's Gauntlet were the cheapest US store on 187 products here and posted nothing. Rules here may only
-// refuse more, never loosen, and a page that cannot be read is believed (demoteShopsThatPostNothing, src/lib/importer.ts).
+// What a shop's own pages say about buying from it. A feed cannot say it: the listings stay "available" and the cart button works.
+// DexCompare's rules (its src/lib/page-stock-check.ts), ported by hand on 2026-12-22, when Larry's Game Store, Cosmic Games and Gamer's
+// Gauntlet were the cheapest US store on 187 products here and posted nothing. A page that cannot be read is believed.
+//
+// THE WHOLE SHOP takes no orders online, or posts none (shopRefusal, policyPostsNothing; demoteShopsThatPostNothing in src/lib/importer.ts).
+// ONE ITEM is for the shop counter, behind an account, or sold out on its own page (pageStockVerdict; verifyCheapestPages). Those rules read
+// only the item's own part of the page (lib/shop-page.ts): on DexCompare they once read all of it, and Gameology, which posts nationwide, had
+// 224 listings written as sold out for an "in store only" block it hides on every page.
+import { readShopPage } from "./shop-page";
 
 // Page text outside scripts, styles, svg and comments. The wording of a theme's script must not count; only what the server
 // rendered into the page does.
@@ -63,6 +68,69 @@ const POLICY_POSTS_NOTHING = new RegExp(
   ].join("|"),
   "i",
 );
+
+// This listing is collected, never posted (Top Deck Gaming, Strathfield: "This item cannot be shipped."). "Cannot be shipped to PO boxes" is a
+// shipping policy.
+const ITEM_NOT_POSTED = new RegExp(String.raw`\bthis\s+(?:item|product)\s+(?:can\s*not|can['’]t|will\s+not|won['’]t)\s+be\s+(?:shipped|posted|mailed)\b${NO_BUT}(?!\s+(?:separately|together|prior)\b)`, "i");
+
+// This item is for the shop counter only. "In-store only items cannot be shipped" and 'Products labeled "In-Store Only"' (Gootzy Gaming, on every
+// page) are the shop's terms, not this item.
+const ITEM_NOT_ONLINE =
+  /(?<!\b(?:labell?ed|marked|tagged)\s+["'“‘]?)\bin[- ]?store\s+only\b(?!["'”’]?\s+(?:items|products)\b)|\bnot\s+(?:sold|available(?:\s+to\s+buy)?)\s+online\b|\bavailable\s+(?:to\s+buy\s+)?in[- ]?(?:store|person)\s+only\b|\bin[- ]?(?:store|person)\s+purchase\s+only\b|\bnot\s+available\s+for\s+(?:online\s+)?(?:purchase|shipping|delivery)\b/i;
+
+// The one stock the shop posts from has none left (Geekery: "Warehouse - Shipping Only Out of stock Flagstaff - In Store Pickup Only In stock").
+const NONE_TO_POST = /\bshipping\s+only\s+out\s+of\s+stock\b/i;
+
+// Markup a theme renders for a held-for-the-shop product (Wulf Gaming: `<form class="wsc-form ... is-instore">`). A whole class name: a wish
+// list's `default-wishbutton-<address>-in-store-only` (From the Deep Games) is only the address the product had.
+const ITEM_HELD_CLASS = /^(?:is-instore|in-?store-only(?:[-_].*)?)$/i;
+
+// Its own page says it is sold out, in a sentence (Versus Gamecenter: "Este produto encontra-se Temporariamente Esgotado").
+const ITEM_SOLD_OUT = /\beste\s+produto\s+(?:em\s+pr[eé]-encomenda\s+)?encontra-se\s+(?:temporariamente\s+)?esgotado\b|\bthis\s+(?:item|product)\s+is\s+(?:currently\s+|temporarily\s+)?(?:sold\s+out|out\s+of\s+stock|unavailable|no\s+longer\s+available)\b/i;
+
+// The page gates the sale behind an account, a raffle or an invitation: a price a visitor cannot simply pay (2026-11-12, Reddit on the
+// Delta Reign ETB: "most of the cheapest prices are invite only", raffles, lotteries, "play at the shop's card events a few times" to
+// qualify). GameOn.games' Gatekeeper says "Please sign in to view this release", "Account at least 7 days old", "At least 1 prior
+// order", "Raffle Entry" and carries `gate_keeper` in its markup. Wording only a gate uses; a bare "raffle" in a footer does not count.
+const SALE_GATED = new RegExp(
+  [
+    String.raw`\braffle\s+entr(?:y|ies)\b|\benter\s+(?:the\s+|our\s+)?(?:raffle|lottery|draw)\b|\blottery\s+(?:entry|sale)\b`,
+    String.raw`\ballocated\s+via\s+the\s+lottery\b|\blottery\s+system\b|\brestricted\s+product\b|\bqualify\s+you\s+as\s+a\s+local\s+player\b`,
+    String.raw`\bsign\s*in\s+to\s+view\s+(?:this|the)\s+(?:release|product|item)\b`,
+    String.raw`\baccount\s+(?:must\s+be\s+|needs\s+to\s+be\s+)?at\s+least\s+\d+\s+(?:days?|weeks?|months?)\s+old\b`,
+    String.raw`\bat\s+least\s+\d+\s+prior\s+orders?\b|\bspent\s+at\s+least\s+[£$€]\s?\d`,
+    String.raw`\binvit(?:e|ation)[- ]?only\b|\bby\s+invitation\b|\binvitation\s+(?:required|only)\b|\brequest\s+(?:an?\s+)?invit(?:e|ation)\b`,
+    // Not "everything you need to play in a Prerelease sealed event", which only says what is in the box.
+    String.raw`(?<!\b(?:everything|all|what)\s+(?:that\s+)?you\s+)\b(?:must|need\s+to|required\s+to)\s+(?:have\s+)?(?:attend(?:ed)?|play(?:ed)?)\b[^.]{0,80}\bevents?\b`,
+    String.raw`\bto\s+(?:qualify|be\s+eligible)\s+(?:to\s+(?:buy|purchase)|for\s+(?:purchase|this\s+release))\b`,
+    String.raw`\brequires\s+\d+\s+promotional\s+points\b`, // Trove of Collectibles
+    String.raw`\bthis\s+content\s+is\s+protected\b`, // Kollect Korner: the whole page asks for a customer account
+  ].join("|"),
+  "i",
+);
+// Markup of the Gatekeeper app (present without JavaScript).
+const GATE_MARKUP = /\bgate_keeper\b|\bgatekeeper\.[a-z0-9.-]+|data-verify-checkout-releases-only/i;
+
+export type PageVerdict = { ok: true } | { ok: false; reason: string; shopWide: boolean };
+
+const refuse = (reason: string, shopWide = false): PageVerdict => ({ ok: false, reason, shopWide });
+
+/**
+ * What a product page says about buying it online. Pure. `url` is the listing's own address (its product and its option), `country` the one the
+ * page was asked for: a Shopify shop tells a visitor from a country it does not sell to "Sold out" and one from home "Add to cart".
+ */
+export function pageStockVerdict(html: string, url = "", country = ""): PageVerdict {
+  const page = readShopPage(html, url);
+  if (SHOP_CLOSED_ONLINE.test(page.shop)) return refuse("online ordering unavailable", true);
+  if (SHOP_PICKUP_ONLY.test(page.shop)) return refuse("in-store pickup only, nothing is posted", true);
+  if (ITEM_NOT_ONLINE.test(page.item)) return refuse("in store only");
+  if (ITEM_NOT_POSTED.test(page.item) || NONE_TO_POST.test(page.item)) return refuse("collected from the shop, never posted");
+  if (page.itemClasses.some((c) => ITEM_HELD_CLASS.test(c))) return refuse("held for the shop");
+  if (SALE_GATED.test(page.item) || GATE_MARKUP.test(html)) return refuse("sale gated (raffle, invite or account rules)");
+  if (page.button === "open" || (country && page.country && page.country !== country)) return { ok: true };
+  if (page.button === "sold out" || page.allOutOfStock || ITEM_SOLD_OUT.test(page.item)) return refuse("sold out on its own page");
+  return { ok: true };
+}
 
 /** Why a visitor cannot order from this shop online, in its own words on any page of it (the same banner is on all of them); else null. */
 export function shopRefusal(html: string): string | null {

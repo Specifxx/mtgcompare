@@ -5218,3 +5218,23 @@ some 200 sold-out ones stood on the packs' pages at US$100 to US$1,000.
 - `data/public/closed-shops.json`, which the sister sites read, stays what our own reads found: a listed shop is still asked here.
 - "Local Pick-Up and Purchase Only" in a title is pickup only (`lib/pickup-only.ts`).
 - `tests/page-stock-check.test.ts`, `tests/pickup-only.test.ts`. Undo: the `demoteListedShops` line in `runImport`.
+
+## 2026-12-22: The cheapest shops' own pages are opened, and believed only about their own product
+
+A feed says "available" for boxes the shop will not post, or has sold since. The US Avatar Collector Booster Box led at $399.99 at a shop that sells it
+over its counter only (the next asks $487.99); so did the Final Fantasy Play Booster Box, and 27 more products led with a price nobody could pay
+online. Until now this site read only what a shop says about all its orders.
+
+- **`verifyCheapestPages` (`lib/importer.ts`, DexCompare's)** opens the pages of the cheapest in-stock shops of every product and market until four
+  pass, the cheapest of every product first, and writes a row as sold out when its own page says it is for the shop counter, collected and never posted,
+  behind an account or a raffle, or sold out. A page that cannot be read is believed. 20 products at a time, one request at a time per shop, about
+  12 minutes a run; a shop that answers 429, or refuses three pages running, is left alone. `SKIP_PAGE_CHECK=1` turns it off.
+- **`lib/shop-page.ts` reads a page with places**, so only the item's own part speaks for the item. Read as one text, 330 of the 9,729 pages opened today
+  would have been refused for words in a block the shop hides (Gameology), a menu (Goblin Games), a banner (Gamelandia), a closed dialog (Total Cards) or
+  on another product's card (Nova Games, The Adventurers Guild).
+- **Shopify pages are asked for the shop's own country** (`?country=`, `feedCountry`, as the feeds are). A shop that doesn't post to the United States
+  answers our runner "Sold out" for everything; a sold-out sign counts only when the page answers for the country asked.
+- **Measured** over the same pages with the rules as they are here: 67 rows are written as sold out, 29 of them the lowest price of their product, 9 of
+  those the only one.
+- Gator's Card Den's "Pokemon sealed products are only available in-store" is a rule on DexCompare and not here.
+- `tests/page-stock-check.test.ts`. Undo: the `verifyCheapestPages` line in `runImport`.
