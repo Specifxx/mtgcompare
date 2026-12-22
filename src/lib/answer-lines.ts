@@ -87,8 +87,8 @@ export function restockAnswer(r: R, items: readonly { card: AnswerCard; day: str
   ];
 }
 
-/** /<region>/price-moves: the week's biggest fall and biggest rise, each from and to. */
-export function movesAnswer(r: R, down: { name: string; before: number; after: number; pct: number } | null, up: { name: string; before: number; after: number; pct: number } | null, day: Day): Part[] {
+/** /<region>/price-moves and /<region>/hot-100 (`first` "up", a chart of rises): the week's biggest fall and biggest rise, each from and to. */
+export function movesAnswer(r: R, down: { name: string; before: number; after: number; pct: number } | null, up: { name: string; before: number; after: number; pct: number } | null, day: Day, first: "down" | "up" = "down"): Part[] {
   const move = (label: string, m: { name: string; before: number; after: number; pct: number }): Part[] => [
     `${label}: ${m.name}, ${money(m.before, r.market)} to `,
     { price: money(m.after, r.market) },
@@ -96,5 +96,7 @@ export function movesAnswer(r: R, down: { name: string; before: number; after: n
   ];
   if (!down && !up) return [];
   const week: Part[] = day ? [`In ${r.inName}, week to `, { date: dayMonthYear(day) }, ". "] : [`In ${r.inName} this week. `];
-  return [...week, ...(down ? move("Biggest fall", down) : []), ...(down && up ? [" "] : []), ...(up ? move("Biggest rise", up) : [])];
+  const fall = down ? move("Biggest fall", down) : [];
+  const rise = up ? move("Biggest rise", up) : [];
+  return [...week, ...(first === "up" ? rise : fall), ...(down && up ? [" "] : []), ...(first === "up" ? fall : rise)];
 }

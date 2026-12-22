@@ -4820,3 +4820,23 @@ every product they led, on `/price-moves`, the product charts and Market Insight
 above refuses, each with the time its own pages last said so. TCG Prices reads it with our prices and writes those shops as sold out for
 every game: Larry's Game Store was still its cheapest shop for 57 Weiss Schwarz, Vanguard and Yu-Gi-Oh! products after our Magic rows
 were right. A shop stays listed for three days after it last said so, because one run may fail to open it.
+
+## 2026-12-22: The Hot 100 opens on its chart on a phone
+
+The owner asked why the sites peaked in November and what would take them higher. The best week for real visitors (16-22 November) was
+carried by three ranked lists posted on Reddit. Nine in ten of those visitors were on phones, and MTG Compare's Hot 100 took 4,717 of
+them. On a phone the page opened on three product cards about 110 px wide, whose prices ran out of their boxes, then an email form, then
+the method; the first line of the chart they had come for was some 1,200 px down, its names cut after two lines.
+
+- On a phone (below `sm`) the heading and one sentence (`movesAnswer`, the week's biggest rise and fall, how many stores were checked)
+  are followed by the chart. The first line sits about 400 px down.
+- "Shop the top risers" is for wider screens only, where three cards fit. The method moved to the foot, word for word.
+- The email and Discord box (2026-11-20) comes after the tenth line (`HOT_FIRST`): asked after ten lines read, not before one. This
+  replaces its place under the three cards.
+- One row for rises and drops (`ChartRow`): on a phone the place stands over the photo, so the name keeps the full width and may take
+  four lines; the move comes before the stock line; Buy is under the price.
+- Nothing Google reads changed: same address, title, headings, links and structured data.
+
+Read at the next Hot 100 post (from 4 January): pages per phone visit from Reddit, visits with a buy click (2 of 2,596 on 19-20 Nov) and
+`weekly_signup` with placement `hot-100`. If sign-ups per visitor fall by a fifth, the box goes back up to the third line, not above the
+chart. `tests/hot100.test.ts`.
