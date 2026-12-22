@@ -2073,21 +2073,7 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
 @media (prefers-reduced-motion: reduce) { html[data-nav] .nav-line { animation: none; transform: none; } }
 
 /* Shopping surfaces. Keep layout stable while focus, selections and prices change. */
-.hero {
-  background:
-    radial-gradient(ellipse at 90% 12%,rgb(var(--brand) / .115),transparent 53%),
-    radial-gradient(ellipse at 4% 105%,rgb(var(--brand) / .055),transparent 50%),
-    rgb(var(--bg)) !important;
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(rgb(var(--ink) / .16) .8px,transparent 1px) 0 0/16px 16px;
-  mask-image: linear-gradient(105deg,transparent 48%,#000 100%);
-}
+.hero { background: rgb(var(--bg)) !important; }
 .hero .hero-h1 { line-height: 1.04 !important; letter-spacing: -.045em !important; text-wrap: balance; }
 .hero-search form.border, .hero-search > input {
   border-radius: 17px !important;
@@ -2150,7 +2136,7 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
   .hero .hero-h1:not(.hero-h1-long) { font-size: clamp(2rem,9.5vw,2.65rem) !important; }
 }
 @media (hover:hover) and (pointer:fine) {
-  :is(.pc-link,.hg-link):hover { border-color: rgb(var(--brand) / .48); box-shadow: 0 10px 28px -14px rgb(var(--brand) / .32); }
+  :is(.pc-link,.hg-link):hover { border-color: rgb(var(--brand) / .48); }
   :is(.or-row,[data-store-prices] tbody tr):hover { box-shadow: inset 3px 0 rgb(var(--brand) / .72); }
   .ce-planner [aria-pressed=false]:hover, .ce-limit:hover { border-color: rgb(var(--brand)); }
 }
@@ -2162,11 +2148,6 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
   :is(.pc-link,.hg-link,.ce-planner,.or-row,[data-store-prices],.hero-search) :is(.btn-primary,button[type=submit]):active { scale: .975; }
   .ce-price-control:not([hidden]),.ce-planner section[aria-live] { animation: ce-reveal .19s ease-out; }
   @keyframes ce-reveal { from { opacity: .65; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
-  @media (hover:hover) and (pointer:fine) {
-    :is(.pc-link,.hg-link):hover { translate: 0 -3px; }
-    :is(.pc-link,.hg-link) :is(.pc-img,.hg-plate img) { transition: scale .32s cubic-bezier(.2,.8,.2,1); }
-    :is(.pc-link,.hg-link):hover :is(.pc-img,.hg-plate img) { scale: 1.045; }
-  }
 }
 
 .ce-price-control input[type=range]:focus-visible { outline-offset: 0; border-radius: 6px; }
@@ -2176,21 +2157,6 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
 }
 /* Give search and region selection immediate priority even on slower phones. */
 .hero .hero-in > .rise, .hero .hero-in > .rise-solid { animation: none !important; opacity: 1; transform: none; }
-@media (min-width: 960px) {
-  .hero::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    z-index: -1;
-    width: 62%;
-    height: 140%;
-    right: -19%;
-    top: -26%;
-    transform: rotate(-24deg);
-    background: repeating-radial-gradient(ellipse at 55% 48%,transparent 0 19px,rgb(var(--brand) / .18) 20px,transparent 21px 27px);
-    mask-image: radial-gradient(ellipse at 54% 42%,#000 8%,transparent 66%);
-  }
-}
 @media (max-width: 767px) {
   .hg-slot:has(.hg-link) { height: auto; padding-block: 4px; border-width: 0; }
   .hg-slot .hg-link { min-height: 88px; }
@@ -2366,3 +2332,157 @@ html[data-bxl="1"] .bx-last-slot { display: block; height: 4.5rem; margin-bottom
 .bx-last-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .bx-last-go { flex: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 @media (max-width: 480px) { .bx-last-go { display: none; } }
+
+/* clean-look:start ─ Bill, 2026-12-22: "very clean websites … less like AI slop … clean and easy to understand", the bar being Apple and
+   Google; phones first. The same block on DexCompare and MTG Compare. Colour, spacing and placement only: no word, URL, heading, price,
+   ranking or ad changes. DECISIONS.md, 2026-12-22. */
+
+/* 1. Labels are words, not a terminal: no small monospaced capitals over headings, tables and the hero. Figures keep the mono. */
+.k, .kicker, .eyebrow, .hero-pill, .pc-game, th, .hero-meta {
+  font-family: var(--v2-sans);
+}
+.eyebrow, .kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+table thead th {
+  font-size: 12px !important;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hero .hero-h1 .text-brand, :root[data-theme="light"] .hero .hero-h1 .text-brand { color: inherit !important; }
+.hero-pill {
+  font-size: 0.875rem !important;
+  font-weight: 500;
+  letter-spacing: 0 !important;
+  text-transform: none;
+  min-height: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+.hero-pill > span:not([class]):not([aria-hidden]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-pill-dot { display: none; }
+.hero-meta { max-width: none; border-top: 0; padding-top: 0; font-size: 0.875rem; color: rgb(var(--muted)); }
+.hero-meta b { font-size: inherit; }
+/* Space between the facts, not dots: a dot was left hanging wherever the line broke. */
+.hero-meta { column-gap: 1.25rem; }
+.hero-meta > span[aria-hidden] { display: none; }
+/* "DexCompare › United States" over the headline says what the header already does. It stays in the HTML with its BreadcrumbList. */
+.hero-crumbs { display: none; }
+
+/* 2. The rows under the hero start where the page starts, on one line each. */
+@media (min-width: 640px) {
+  .home-popnow, nav[data-sister-sites] {
+    max-width: 75rem;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: 1.5rem;
+  }
+  .home-popnow > *, nav[data-sister-sites] > * { flex: none; white-space: nowrap; }
+}
+
+/* 3. The saving on a photo: dark green on white, readable on every photo and quiet beside it. */
+.pc-badge {
+  font-family: var(--v2-sans);
+  background: #fff !important;
+  color: #0b6b36 !important;
+  box-shadow: 0 0 0 1px rgb(15 16 19 / 0.08) !important;
+}
+
+/* 4. The header's controls. Below lg they are plain icons with a 44px target, not a row of boxes; the search is one of them and takes
+   the whole row when it is tapped (.hdr-search rules above). The bar is solid: words showed through it on a scroll. From lg the row runs wider than the page, so the search shows its words. */
+.hdr { background-color: rgb(var(--bg)) !important; }
+@media (max-width: 1023.98px) {
+  .hdr .page { gap: 0.25rem; }
+  .hdr :is(.ce-cart-link, details > summary, button[aria-controls="site-menu"]) {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+@media (max-width: 639.98px) {
+  .hdr-search:not(:focus-within) {
+    position: relative;
+    flex: none;
+    width: 2.75rem;
+    margin-left: auto;
+  }
+  .hdr-search:not(:focus-within) form[role="search"] {
+    padding-inline: 0;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .hdr-search:not(:focus-within) form[role="search"] > svg { width: 20px; height: 20px; color: rgb(var(--ink)); }
+  .hdr-search:not(:focus-within) input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+@media (min-width: 1280px) {
+  .hdr .page { max-width: 90rem; }
+  .hdr .hdr-search { min-width: 15rem; }
+}
+
+/* 5. The phone menu: five plain rows that open, then the regions. One group is open at a time. */
+.menu-group { border-bottom: 1px solid rgb(var(--line)); }
+.menu-group > summary {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.menu-group > summary::-webkit-details-marker { display: none; }
+.menu-group > summary > svg { color: rgb(var(--muted)); transition: rotate 0.18s ease; }
+.menu-group[open] > summary > svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .menu-group > summary > svg { transition: none; } }
+
+/* 6. A price row on a phone: the store, its price and stock on the left, its button on the right, so twice as many stores fit on a
+   screen. The row's own web address showed three letters there; it stays where it says something (a paid row's note, a shopper code). */
+@media (max-width: 639.98px) {
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+    padding-block: 0.875rem;
+  }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-top { grid-area: 1 / 1 / 2 / 3; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-pc { grid-area: 2 / 1 / 3 / 2; margin-top: 0; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-stock { grid-area: 3 / 1 / 4 / 2; margin-top: 0.125rem; min-width: 0; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-host { grid-area: 4 / 1 / 5 / 3; margin-top: 0.125rem; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row):not([data-row]):not(:has(.or-host [data-store-code])) > .or-host { display: none; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-act { grid-area: 2 / 2 / 4 / 3; align-self: center; justify-self: end; margin-top: 0; gap: 0.375rem; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-act > * { flex: none; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-act > .ce-cart-add { order: 0 !important; padding-inline: 0.625rem !important; border-color: transparent; background: transparent; }
+  .or-row:not(.or-lean):not([role="dialog"] .or-row) > .or-act .ce-cart-more { display: none !important; }
+}
+
+/* 7. A product's top on a phone: photo and name side by side, then everything else across the full width (the sentence with the price ran
+   down a 220px column). The kind, the set and the date are one line of words, the set still a link. */
+@media (max-width: 639.98px) {
+  .ph-top { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0; }
+  .ph-top > .plate { grid-row: 1 / span 2; }
+  .ph-body { display: contents; }
+  .ph-body > * { grid-column: 1 / -1; }
+  .ph-top > .plate ~ .ph-body > :is(.ph-facts, .ph-name) { grid-column: 2; }
+  .ph-body > .ph-name { align-self: start; margin-top: 0.25rem; }
+  .ph-body > [data-answer] { margin-top: 0.75rem; }
+  .ph-facts { column-gap: 0.625rem; row-gap: 0; align-self: end; }
+  .ph-facts > * { padding: 0; border: 0; border-radius: 0; background: transparent; font-weight: 500; }
+}
+/* The old header rule above names every <header>, so each page's title block drew the site bar's line and solid colour. */
+main header:not([class*="border-b"]) { background: none !important; border-bottom: 0 !important; }
+/* No wash of colour behind the top of a page: a flat page, as the home page. */
+#main:not(:has(.hero)) { background-image: none !important; }
+/* clean-look:end */

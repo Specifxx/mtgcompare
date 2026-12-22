@@ -181,6 +181,7 @@ export function MenuSheet({
   const current = REGIONS[region];
   // On a soft page the region tiles are judged as on a page with no region: each goes to its home.
   const from = soft ? null : region;
+  const here = groups.find((g) => g.links.some((l) => isActivePath(pathname, l.href)));
   return (
     <div className="page pb-5">
       <div className="flex h-[var(--hdr)] items-center gap-3 border-b border-line">
@@ -206,10 +207,14 @@ export function MenuSheet({
       <MenuAccount onNavigate={close} />
 
       <nav aria-label="Sections" className="mt-1">
+        {/* Five plain rows that open (Bill, 2026-12-22): 40 links at once was a wall. The group with this page in it starts open. */}
         {groups.map((g) => (
-          <section key={g.title} className="border-b border-line py-3">
-            <h2 className="eyebrow mb-1.5 px-2">{g.title}</h2>
-            <ul className="grid grid-cols-2 gap-x-2 sm:grid-cols-3">
+          <details key={g.title} name="site-menu-group" className="menu-group" open={g === here}>
+            <summary>
+              {g.title}
+              <Icon name="chevron-down" size={20} />
+            </summary>
+            <ul className="grid grid-cols-2 gap-x-2 pb-3 sm:grid-cols-3">
               {g.links.map((l) => {
                 const active = isActivePath(pathname, l.href);
                 return (
@@ -227,12 +232,12 @@ export function MenuSheet({
                 );
               })}
             </ul>
-          </section>
+          </details>
         ))}
       </nav>
 
       <div className="mt-4">
-        <h2 className="eyebrow mb-2.5 px-2">Region</h2>
+        <p className="eyebrow mb-2.5 px-2">Prices for</p>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-7">
           {REGION_LIST.map((r) => {
             const on = r.region === region;
@@ -265,9 +270,6 @@ export function MenuSheet({
       <InstallApp name="MTG Compare" />
 
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 px-2 text-sm">
-        <a href="/account" onClick={close} className="inline-flex min-h-10 items-center font-semibold text-ink hover:underline">
-          Sign in / My watches
-        </a>
         <Link href="/about" prefetch={false} onClick={close} className="inline-flex min-h-10 items-center text-muted hover:text-ink">
           About &amp; how it works
         </Link>

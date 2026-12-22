@@ -47,7 +47,7 @@ export default async function SetsPage({ params }: { params: { region: string } 
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Sets" }]} />
       <h1 className="page-title">Magic: The Gathering sets in order</h1>
       <p className="page-lead mt-3">
-        Every English-language set from XY ({firstSetYear()}) on, newest first, with its English release date and how much of its sealed
+        Every English-language set from {firstSetYear()} on, newest first, with its English release date and how much of its sealed
         product {r.adjective} stores have in stock today. A set links to its price comparison once a store we track lists it.
       </p>
       {next && (
@@ -113,8 +113,8 @@ export default async function SetsPage({ params }: { params: { region: string } 
       </div>
 
       <p className="mt-10 max-w-2xl text-sm text-muted">
-        English-language sets from XY ({firstSetYear()}) on, each with its English release date. Sub-sets with no sealed product of their
-        own (trainer galleries, shiny vaults, promos, McDonald&rsquo;s collections) are left out. Upcoming sets and pre-orders are on the{" "}
+        English-language sets from {firstSetYear()} on, each with its English release date. Sub-sets with no sealed product of their own
+        (promos, special guests, bonus sheets) are left out. Upcoming sets and pre-orders are on the{" "}
         <Link href={`/${r.region}/releases`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
           release calendar
         </Link>

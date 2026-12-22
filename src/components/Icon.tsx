@@ -48,6 +48,7 @@ const PATHS = {
       <path d="m8.2 13.3 7.6 4.4M15.8 6.3l-7.6 4.4" />
     </>
   ),
+  "chevron-down": () => <path d="m6 9 6 6 6-6" />,
   "arrow-right": () => <path d="M5 12h14M13 6l6 6-6 6" />,
   check: () => <path d="m5 12.5 4.5 4.5L19 7.5" />,
   info: () => (

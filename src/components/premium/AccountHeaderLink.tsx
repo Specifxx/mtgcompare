@@ -51,7 +51,7 @@ export function PremiumHeaderLink({ className = "", word = "" }: { className?: s
       title="See Premium"
       data-premium-link
       onClick={() => trackPremium("header_premium_click", {})}
-      className={`inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#fcd34d] to-[#f59e0b] px-2.5 text-sm font-bold text-[#3b2400] shadow-sm transition-opacity hover:opacity-90 sm:px-3.5 ${className}`}
+      className={`inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#fbbf24] px-2.5 text-sm font-bold text-[#3b2400] transition-opacity hover:opacity-90 sm:px-3.5 ${className}`}
     >
       <span aria-hidden>★</span>
       <span className={word}>Premium</span>

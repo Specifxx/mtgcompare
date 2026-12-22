@@ -241,7 +241,7 @@ test("the phone menu: every group of lib/nav.ts under the region, then the regio
   const groups = navGroups("ca", "2026-10-28");
   const sheet = render(React.createElement(MenuSheet, { region: "ca", groups, pathname: "/ca/stores", onClose() {} }));
   assert.match(sheet, /aria-current="page"[^>]*href="\/ca\/stores"|href="\/ca\/stores"[^>]*aria-current="page"/, "the current section is marked");
-  for (const t of ["Shop by product", "Sets", "Sets by series", "Deals &amp; stock", "More"]) assert.match(sheet, new RegExp(`>${t}</h2>`), t);
+  for (const t of ["Shop by product", "Sets", "Sets by series", "Deals &amp; stock", "More"]) assert.match(sheet, new RegExp(`<summary[^>]*>(<span[^>]*>)?${t}<`), t);
   for (const l of groups.flatMap((g) => g.links)) assert.ok(hrefs(sheet).includes(l.href), l.href);
   for (const p of ["/deals", "/this-week", "/back-in-stock", "/price-moves", "/out-of-print", "/sealed", "/type/play-booster-boxes", "/type/collector-booster-boxes", "/type/bundles", "/type/commander-decks", "/cheapest-packs", "/sets", "/releases", "/guides", "/tools", "/stores"])
     assert.ok(hrefs(sheet).includes(`/ca${p}`), p);
