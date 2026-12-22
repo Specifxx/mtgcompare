@@ -5,7 +5,7 @@ import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
-import { Ago } from "@/components/Ago";
+import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PreorderMarketplaces } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
@@ -18,6 +18,7 @@ import { revealsFor } from "@/lib/reveals";
 import { Empty, Section } from "@/components/Section";
 import { lastCheckedAt, setMarketplaceOffers, setOfferGroups, setStoreReach, type SetOfferGroup, type UsMarketplaceOffer } from "@/lib/data";
 import { cardOpen } from "@/lib/compact";
+import { preorderAnswer } from "@/lib/answer-lines";
 import { money, plural, relativeDay, timeAgo } from "@/lib/format";
 import { packsForLabel, perPackCents } from "@/lib/packs";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
@@ -194,17 +195,22 @@ export default async function PreorderPage({ params }: Params) {
         MTG {set.name} pre-order prices in {r.name}
       </h1>
       {pre ? (
-        <p className="mt-2 max-w-2xl text-muted">
-          {guide.fullName} is out {relativeDay(set.releaseDate, today)}, so every store is picking its own opening price — and they pick very different
-          ones. Below is every {set.name} product {r.adjective} stores we track are taking pre-orders on, each with its stores cheapest first, in{" "}
-          {r.currency}.
-          {checked && (
-            <>
-              {" "}
-              Prices checked <Ago iso={checked.toISOString()} initial={timeAgo(checked)} />.
-            </>
+        <AnswerLine
+          parts={preorderAnswer(
+            set.name,
+            r,
+            listed.flatMap((g) => {
+              const best = cheapestStoreOffer(g.offers, now);
+              return best ? [{ productType: g.product.productType, cents: best.priceCents, store: best.storeName }] : [];
+            }),
+            checked,
           )}
-        </p>
+          stores={summary.storesChecked}
+          adjective={r.adjective}
+          checked={checked}
+          tail={`Out ${formatRelease(set.releaseDate)}.`}
+          className="mt-2 max-w-2xl text-muted"
+        />
       ) : (
         <p className="mt-2 max-w-2xl text-muted">
           {set.name} has released, so its products are priced alongside every other set:{" "}

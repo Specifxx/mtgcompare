@@ -5,9 +5,11 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { movesThin } from "@/lib/section-thin";
 import Link from "@/components/Link";
+import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Empty, Section } from "@/components/Section";
 import { StockRow } from "@/components/StockRow";
+import { movesAnswer } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
 import { money } from "@/lib/format";
 import { isoOfDay } from "@/lib/price-history";
@@ -18,6 +20,7 @@ import { seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { SET_BY_CODE } from "@/lib/sets";
 import { MIN_DAYS_MOVES, MOVE_DAYS, MOVE_MIN_CENTS, MOVE_MIN_PCT, type PriceMove } from "@/lib/stock";
 import { priceMovesData } from "@/lib/stock-data";
+import { storesInMarket } from "@/lib/stores";
 
 // /<region>/price-moves: the week's biggest changes in the cheapest in-stock price, from the daily price history, for popular sets'
 // headline products only (lib/stock.ts popularSetCodes, MOVE_TYPES): creators talk about select products of popular sets, not every
@@ -63,10 +66,14 @@ export default async function PriceMovesPage({ params }: { params: { region: str
       <header className="max-w-3xl">
         <div className="eyebrow">Prices · {r.name}</div>
         <h1 className="mt-2 page-title">Biggest price moves this week in {r.inName}</h1>
-        <p className="page-lead mt-3">
-          The cheapest in-stock price at {r.adjective} stores{r.market === "US" ? " and TCGplayer" : ""} today against the same product&rsquo;s {MOVE_DAYS} days ago, for the booster boxes, bundles
-          and Commander decks of popular sets only. A move counts at {MOVE_MIN_PCT}% or more and at least {money(MOVE_MIN_CENTS, r.market)}. Prices move when the cheapest store sells out
-          or another lists it; this is what the shelves did, not where they are going.
+        <AnswerLine
+          parts={movesAnswer(r, data.down[0] ? { name: data.down[0].card.name, ...data.down[0].move } : null, data.up[0] ? { name: data.up[0].card.name, ...data.up[0].move } : null, data.through != null ? isoOfDay(data.through) : null)}
+          stores={storesInMarket(r.market).length}
+          adjective={r.adjective}
+        />
+        <p className="mt-2 text-sm text-muted">
+          The cheapest in-stock price at {r.adjective} stores{r.market === "US" ? " and TCGplayer" : ""} today against {MOVE_DAYS} days ago, for popular sets&rsquo; booster boxes, bundles and Commander decks.
+          A move counts from {MOVE_MIN_PCT}% and {money(MOVE_MIN_CENTS, r.market)}. It is what the shelves did, not where they are going.
         </p>
         <p className="mt-2 text-sm text-muted">
           {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}
