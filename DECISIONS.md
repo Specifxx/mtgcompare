@@ -4980,3 +4980,8 @@ DexCompare's two changes of the same day, ported (its DECISIONS.md has the evide
   150 a run. Bing asked DexCompare for this on 8 November, and told this site on 14 December that its crawl capacity here is limited.
   What was sent, when and at which price is kept in the Actions cache. The first round takes five or six days, the sitemap's pages first.
 - To undo either, revert the pull request. `tests/indexnow.test.ts`, `tests/index-tiers.test.ts`.
+
+## 2026-12-22: Released the same day, on the owner's yes
+
+The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
+these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
