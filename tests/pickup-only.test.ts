@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPickupOnly, pickupText } from "../src/lib/pickup-only";
+import { isCounterTagged, isPickupOnly, pickupText } from "../src/lib/pickup-only";
 import { priceOf, rowsFromReads } from "../src/lib/importer";
 import type { OptionProduct } from "../src/lib/listing-options";
-import type { FeedProduct } from "../src/lib/feeds";
+import { wooProduct, type FeedProduct, type WooProductRaw } from "../src/lib/feeds";
 import type { StoreConfig } from "../src/lib/stores";
 
 // Real store wordings (2026-11-05, after a visitor reported a pre-order shown with a shipping price that its store page says is
@@ -23,6 +23,7 @@ const PICKUP_ONLY = [
   "No shipping on this item: pickup in store only.",
   "Sealed case - This item does not ship.",
   "Pokémon TCG | Mega Moonlit Tin **In-Store Pick-Up and Purchase Only**", // Accidentally Cool Games, 22 December 2026
+  "Retrait boutique uniquement", // La règle du jeu (France), a tag on 91 products, 22 December 2026
 ];
 
 const POSTED = [
@@ -87,4 +88,34 @@ test("the importer leaves a pickup-only product out of the store's rows", () => 
     rows.map((r) => r.url),
     ["https://s1.example/products/b"],
   );
+});
+
+// Until 2026-12-22 the reader of WooCommerce shops never looked at a product's tags, so a shop that says it there was believed.
+test("a WooCommerce shop's own tag says it: in store only, collected only, over the counter", () => {
+  const woo = (over: Partial<WooProductRaw>): WooProductRaw => ({
+    id: 136281,
+    name: "Magic Lorwyn Eclipsed Collector Booster Pack",
+    type: "simple",
+    permalink: "https://www.northeastgamesandhobbies.com/shop/trading-card-games/magic-lorwyn-eclipsed-collector-booster-pack/",
+    is_in_stock: true,
+    is_purchasable: true,
+    description: "",
+    short_description: "",
+    prices: { price: "3799", currency_code: "USD", currency_minor_unit: 2 },
+    ...over,
+  });
+  // Northeast Games & Hobbies tags its counter's price list "In Store"; what carries another tag or none it posts.
+  assert.equal(wooProduct(woo({ tags: [{ name: "Booster Pack" }, { name: "In Store" }] }))?.pickupOnly, true);
+  assert.equal(wooProduct(woo({ tags: [{ name: "Booster Pack" }] }))?.pickupOnly, false);
+  assert.equal(wooProduct(woo({}))?.pickupOnly, false);
+  // Anywhere else "In Store" can mean "in stock": only that shop's tag counts.
+  const elsewhere = "https://games.example/product/magic-lorwyn-eclipsed-collector-booster-pack/";
+  assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "In Store" }] }))?.pickupOnly, false);
+  assert.equal(isCounterTagged(elsewhere, ["In Store"]), false);
+  // A tag that says it in full counts at every shop, as it always has on Shopify.
+  assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "Retrait boutique uniquement" }] }))?.pickupOnly, true);
+  assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "In-Store Only" }] }))?.pickupOnly, true);
+  assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "Raffle" }] }))?.inviteOnly, true);
+  // A tag that only sorts the shelf is no refusal.
+  assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "Online Only" }, { name: "Cartes à collectionner" }, { name: "Games Workshop" }] }))?.pickupOnly, false);
 });
