@@ -1,3 +1,4 @@
+import { titleIn } from "@/lib/regional-copy";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export function generateMetadata({ params }: { params: { region: string } }): Metadata {
   const r = regionOrNotFound(params.region);
   return pageMeta({
-    title: "MTG tools: good price checker, value checker, eBay fees",
+    title: titleIn("MTG tools: good price checker, value checker, eBay fees", r),
     description: `Free Magic: The Gathering tools for ${r.inName}: check if a store link is a good price, a sealed value checker and an eBay selling-fee calculator.`,
     path: `/${r.region}/tools`,
     alternates: regionAlternates(r.region, "/tools"),
