@@ -247,7 +247,11 @@ export function recordCalls(prev: CallLog | null, h: PriceHistory | null, market
   return { v: 1, calls: kept.sort((a, b) => a.d - b.d || (a.m < b.m ? -1 : a.m > b.m ? 1 : a.s < b.s ? -1 : 1)) };
 }
 
-/** The log scored: calls whose horizon has passed, against the 7-day median cheapest store price `horizon` days after the call. */
+/**
+ * The log scored: calls whose horizon has passed, against the 7-day median cheapest store price `horizon` days after the call. The log
+ * is never edited, but the history under it can be corrected (2026-12-22: shops that post no orders were taken out of it). A call made
+ * on a price the history no longer holds is left out: scored, it would count the correction itself as a rise.
+ */
 export function scoreCalls(log: CallLog | null, h: PriceHistory | null, market: string, horizon = HORIZON): { open: number; by: Record<SignalKind, Tally> } {
   const by: Record<SignalKind, Tally> = { dip: tally(), thin: tally(), spike: tally() };
   let open = 0;
@@ -260,7 +264,9 @@ export function scoreCalls(log: CallLog | null, h: PriceHistory | null, market: 
     }
     const pts = h.series[market]?.[c.s];
     if (!pts) continue;
-    const later = med7(expand(pts, h.since, h.through).cents, c.d + horizon - h.since);
+    const { cents } = expand(pts, h.since, h.through);
+    if (med7(cents, c.d - h.since) !== c.c) continue;
+    const later = med7(cents, c.d + horizon - h.since);
     if (later == null) continue;
     const y = Math.log(later / c.c);
     const s = by[c.k];
