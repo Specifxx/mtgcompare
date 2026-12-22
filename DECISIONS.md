@@ -5108,3 +5108,17 @@ Buttons in full view when the quick view opens (the Star Trek Play Booster Box a
 - **The cheapest-price box is two columns**, the two buttons at the foot share a row, the share button sits under Close, and a phone keeps the
   heading "Every store's price" for screen readers only. The Compare button (half of visitors, test m1) follows the rows below 1024px.
 - `tests/quickview-first-screen.test.ts`.
+
+## 2026-12-23: One page for a set's premium bundle, and "Booster Collector" is a Collector Booster
+Read from every stored store and eBay title (55,345): 152 change, each one read.
+- **Star Trek's Beam Me Up Bundle, Reality Fracture's and Nauctis's Secret Lair Bundle and Darkhold Destiny's Arcanum Bundle had two to five
+  pages each**, because stores also call them "Gift Bundle". Star Trek's: 172 listings on one, 38 on the other. Wizards' lists for
+  [Star Trek](https://magic.wizards.com/en/news/feature/collecting-star-trek),
+  [Reality Fracture](https://magic.wizards.com/news/feature/collecting-reality-fracture) and Nauctis name no Gift Bundle, so it is one product
+  (`PREMIUM_BUNDLE`). Darkhold Destiny's rests on the stores' own titles. The smaller pages 301 to the bigger at the next import (`planMoves`).
+- **"Booster Collector" (French and Italian word order) was filed as a Play Booster**: Nauctis Collector boxes at 330 and 360 euros on the Play
+  box's page, Collector packs at 30 to 59 euros on the Play packs' pages, a US$4,035.95 Hobbit Collector case on the Play case's.
+- **A case of the premium bundle is refused**, not priced as a case of plain Bundles (US$534.45 beside US$222.92).
+- **One shop's own lots are refused** (`SHOP_BUNDLE`): nine Star Trek Christmas bundles, four Nauctis "early bird" ones, each a page of its own.
+- Nauctis (5 Feb 2027): German and French names marked English, "sunken realms", two misspelt decks and "Collector Commander Deck" join the
+  set's own pages; Italian decks are refused as foreign.

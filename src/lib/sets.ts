@@ -163,7 +163,8 @@ const ALIASES: Record<string, string[]> = {
   spm: ["(?<!\\bsuper\\s*heroes\\b.*)\\bspider\\s*-?\\s*man\\b(?!.*\\bsuper\\s*heroes\\b)"],
   // unpluggedgames (AU) drops "Realm": "Nauctis™: The Sunken PREMIUM Commander Deck". Tried before the short name "Nauctis", which would
   // leave "The Sunken" behind in the product name and file the deck on a page of its own.
-  nau: ["\\bnauctis\\s*:?\\s*(?:the\\s*)?sunken\\b(?!\\s*realm)"],
+  // "NAUCTIS sunken realms" (jeuxaz, 2026-12-23).
+  nau: ["\\bnauctis\\s*:?\\s*(?:the\\s*)?sunken(?:\\s*realms)?\\b(?!\\s*realm)"],
   tdm: ["\\bdragonstorm\\b"],
   fin: ["\\bfinal\\s*fantasy\\b"],
   dsk: ["\\bduskmourn\\b"],

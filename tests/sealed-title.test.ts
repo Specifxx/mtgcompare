@@ -962,3 +962,54 @@ test("'Edt.' is Edition: a Collector's or regular Commander deck with no deck na
   assert.equal(key('MTG- Modern Horizons 3 "Collectors Edt. "Commander decks'), "REJECT:vague");
   assert.equal(key("MTG- Warhammer 40K Commander Deck- Regular Edt."), "REJECT:vague");
 });
+
+test("a set's premium bundle is one product, whatever stores call it (2026-12-23)", () => {
+  const cases: [string, string][] = [
+    ["MTG \u2014 Star Trek Beam Me Up Bundle (Gift Bundle)", "special-bundle|trk|beam-me"],
+    ["MTG Star Trek Gift Bundle", "special-bundle|trk|beam-me"],
+    ["MTG Star Trek \u2013 Bundle Gift Edition Ingl\u00e9s", "special-bundle|trk|beam-me"],
+    ["Magic The Gathering Star Trek Gift and Special Bundle Beam Me Up Bundle", "special-bundle|trk|beam-me"],
+    ["MAGIC - STAR TREK - BUNDLE COLLECTOR - BEAM ME UP (VO)", "special-bundle|trk|beam-me"],
+    ["Star Trek - Beem Me Up Bundle", "special-bundle|trk|beam-me"],
+    ["Magic: The Gathering\u00ae |  Reality Fracture Gift Bundle alias Secret Lair Bundle - EN", "special-bundle|fra|lair-secret"],
+    ["Magic: The Gathering - Reality Fracture Secret Lair Drop Bundle", "special-bundle|fra|lair-secret"],
+    ["MTG Nauctis: The Sunken Realm - Secret Lair (Gift) Bundle", "special-bundle|nau|lair-secret"],
+    ["Magic: The Gathering: Marvel Darkhold Destiny Arcanum Bundle (Gift Bundle)", "special-bundle|mdd|arcanum"],
+    ["Magic: The Gathering | Marvel: Darkhold Destiny \u2013 Arkanum-Bundle (EN)", "special-bundle|mdd|arcanum"],
+    // The plain Bundle stays apart, and so do the Gift Bundles Wizards did make.
+    ["Bundle de Star Trek", "trk|bundle"],
+    ["Magic the Gathering \u2013 Darkhold Destiny - Standard Bundle - PRE ORDER", "mdd|bundle"],
+    ["Pre-Orders - Magic: The Gathering - Nauctis: The Sunken Realm - Bundle", "nau|bundle"],
+    ["Magic: The Gathering Final Fantasy Gift Bundle", "fin|gift-bundle"],
+    // A case of the premium one is not a case of plain Bundles.
+    ["Reality Fracture - Secret Lair Bundle Case [Reality Fracture]", "REJECT:unclassified"],
+    // A shop's own lots.
+    ["Magic: The Gathering - Star Trek Jingle Bells Bundle", "REJECT:multiple"],
+    ["Magic: The Gathering - Star Trek 8 Crazy Nights Bundle", "REJECT:multiple"],
+    ["Magic: Nauctis the Sunken Realm Pre-order Play Bundle [EARLY BIRD]", "REJECT:multiple"],
+  ];
+  for (const [t, want] of cases) assert.equal(key(t), want, t);
+  assert.notEqual(key("Star Trek Bundle MTG - great gift"), "special-bundle|trk|beam-me", "a seller's \"gift\" does not make the plain Bundle the premium one");
+});
+
+test("'Booster Collector' is a Collector Booster (2026-12-23)", () => {
+  assert.equal(key("Marvel Super Heroes - Booster Collector  - Magic: The Gathering"), "msh|collector-booster");
+  assert.equal(key("Pr\u00e9commande \u2013 Magic: The Gathering \u2013 Nauctis : le royaume des profondeurs \u2013 Display 12 boosters Collector (EN)"), "nau|collector-booster-box");
+  assert.equal(key("Magic the Gathering: The Hobbit - Collector 6-Box Booster Display Case"), "hob|collector-booster-box-case");
+  assert.equal(key("Nauctis: The Sunken Realm - Play Booster Box"), "nau|play-booster-box");
+});
+
+test("Nauctis: names abroad, misspellings and the premium decks land on the set's own pages (2026-12-23)", () => {
+  assert.equal(key("Magic: The Gathering \u2013 Nauctis: Das versunkene Reich \u2013 Bundle (EN)"), "nau|bundle");
+  assert.equal(key("Magic: The Gathering \u2013 Nauctis: Das versunkene Reich \u2013 Bundle"), "REJECT:foreign");
+  assert.equal(key("Magic - Nauctis: Commander Deck - Sangue nell'acqua"), "REJECT:foreign");
+  assert.equal(key("MTG NAUCTIS sunken realms PRERELEASE KIT (January 29th 2027)"), key("Nauctis: The Sunken Realm Prerelease Pack"));
+  assert.equal(key("[Pre-Order] Magic: The Gathering - Nauctis Premium Commander Deck - Merfolf Regiment"), key("Nauctis: The Sunken Realm - Merfolk Regiment Premium Edition Commander Deck"));
+  assert.equal(key("MTG - Nauctis the Sunken Realm - Seal the Deal Collector Commander Deck"), key("Nauctis: The Sunken Realm - Seal the Deal Premium Edition Commander Deck"));
+  assert.equal(key("Nauctis: The Sunken Realm Commander Deck - Englisch - Set (alle 4 Decks)"), "nau|commander-deck-set");
+});
+
+test("a deck or box the shop picks names no product (2026-12-23)", () => {
+  for (const t of ["MTG Star Trek Commander Deck (4 Kinds)", "MtG: Star Trek Commander deck (4 varianten)", "MTG: Marvel Darkhold Destiny Scene Box - ONE AT RANDOM (Pre-order)"]) assert.equal(key(t), "REJECT:vague", t);
+  assert.equal(key("MTG STAR TREK SCENE BOX - Entreprise Q"), key("Star Trek Scene Box - Enterprise Q"));
+});
