@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-22T20:57:15.680Z",
+ "generatedAt": "2026-12-22T22:10:39.257Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -204,7 +204,7 @@
    "currency": "USD",
    "store": "Vegas Singles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675579_in_1000x1000.jpg",
-   "refCents": 1999,
+   "refCents": 2000,
    "refLabel": "median store price",
    "savingPct": 50
   },
