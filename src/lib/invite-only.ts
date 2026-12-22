@@ -11,6 +11,8 @@ const INVITE_ONLY = new RegExp(
     String.raw`\binvit(?:e|ation)s?\s+(?:required|needed|only)\b`,
     String.raw`\b(?:available|sold|offered|open)\s+(?:to|for)\s+invited\s+(?:customers|members|buyers|accounts)\b`,
     String.raw`\b(?:request|apply\s+for)\s+(?:an?\s+)?invit(?:e|ation)\b`,
+    // the shop's own regulars: "Pre orders are limited to Pokemon league attendees only"
+    String.raw`\b(?:pre-?\s?orders?|orders?|purchases?|sales?)\s+(?:is|are)\s+(?:limited|restricted|reserved)\s+(?:to|for)\s+(?:[^\s.,;!?]+\s+){0,4}(?:attendees|members|regulars|players)\s+only\b`,
     // raffles, lotteries, ballots and draws: the buyer wins the right to buy
     String.raw`\braffle\b`,
     String.raw`\blotter(?:y|ies)\b`,

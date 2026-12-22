@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isCounterTagged, isPickupOnly, pickupText } from "../src/lib/pickup-only";
+import { isCounterTagged, isPickupOnly, isTitledNotPosted, pickupText } from "../src/lib/pickup-only";
 import { priceOf, rowsFromReads } from "../src/lib/importer";
 import type { OptionProduct } from "../src/lib/listing-options";
 import { wooProduct, type FeedProduct, type WooProductRaw } from "../src/lib/feeds";
@@ -24,6 +24,8 @@ const PICKUP_ONLY = [
   "Sealed case - This item does not ship.",
   "Pokémon TCG | Mega Moonlit Tin **In-Store Pick-Up and Purchase Only**", // Accidentally Cool Games, 22 December 2026
   "Retrait boutique uniquement", // La règle du jeu (France), a tag on 91 products, 22 December 2026
+  "LOCAL PICK UP/DELIVERY ONLY.", // LVLUP Games (Canada), on its Limit Break Game Edition deck, 22 December 2026
+  "POKEMON - UNOVA HEAVY HITTERS PREMIUM COLLECTION (IN STORE, NO SHIP))", // Cellys Sports (Canada), 22 December 2026
 ];
 
 const POSTED = [
@@ -38,6 +40,8 @@ const POSTED = [
   "In store and online. Free local pickup or flat-rate postage.",
   "Commander Collection: Green premium edition",
   "Edge of Eternities Bundle - releases Nov 6th; ships on release",
+  "Free local pick up or delivery only $5",
+  "There is no ship date yet for this pre-order.",
 ];
 
 test("pickup-only wordings are refused", () => {
@@ -46,6 +50,30 @@ test("pickup-only wordings are refused", () => {
 
 test("posted listings, and pickup merely offered, are kept", () => {
   for (const t of POSTED) assert.equal(isPickupOnly(t), false, t);
+});
+
+// Real titles, read on 22 December 2026.
+test("a title labelled for locals, or for the shop's stream, is not a box anyone can have posted", () => {
+  for (const t of [
+    "Nauctis: The Sunken Realm - Collector Booster Display | PREORDER 29 JAN - LOCAL ONLY - 1 PER CUSTOMER", // Ronin Games (Australia)
+    "Pokemon 30th Celebration Greninja EX Box - LIVESTREAM ONLY", // Roboskillz (US): "Product purchases are to be opened during livestream."
+    "Pokémon TCG: XY Evolutions [Mega Charizard Y] ETB (LIVE RIP ONLY)", // Sunny's Card Shop (US)
+    "Magic: The Gathering - Final Fantasy Collector Booster Box (Cassius Marsh Stream Only)", // Cash Cards Unlimited (US)
+    "MTG The Hobbit - Collector Booster Pack [Local Pick-Up]", // Accidentally Cool Games (US)
+    "Mega Charizard X ex Ultra-Premium Collection Pokemon TCG IN STORE PICKUP", // Draw For Turn (Canada)
+    "LIVE STREAM - Aetherdrift - Collector Booster Box", // TKO Toy Co (Canada)
+    "Pokémon: Mega Evolution: Perfect Order - Booster Box (LOCAL ONLY - LIMIT 1)", // BGE Tabletop (US)
+  ])
+    assert.equal(isTitledNotPosted(t), true, t);
+  for (const t of [
+    "POKEMON - MEGA FORCES TIN (IN STOCK IN STORE)", // Cellys Sports: "Add to cart" like its other boxes
+    "Black Bolt - Booster Bundle - £5 cheaper in store",
+    "Pokemon - Booster Box - 30 Packs - S7R Blue Sky Stream",
+    "Blue Sky Stream Only",
+    "Final Fantasy Commander Deck (Limit Break) | Magic: The Gathering",
+    "Free local pickup: Bloomburrow Play Booster Box",
+  ])
+    assert.equal(isTitledNotPosted(t), false, t);
 });
 
 test("pickupText joins the title, tags and HTML description", () => {
@@ -116,6 +144,7 @@ test("a WooCommerce shop's own tag says it: in store only, collected only, over 
   assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "Retrait boutique uniquement" }] }))?.pickupOnly, true);
   assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "In-Store Only" }] }))?.pickupOnly, true);
   assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "Raffle" }] }))?.inviteOnly, true);
+  assert.equal(wooProduct(woo({ permalink: elsewhere, name: "Lorwyn Eclipsed Collector Booster Pack (LOCAL ONLY)" }))?.pickupOnly, true);
   // A tag that only sorts the shelf is no refusal.
   assert.equal(wooProduct(woo({ permalink: elsewhere, tags: [{ name: "Online Only" }, { name: "Cartes à collectionner" }, { name: "Games Workshop" }] }))?.pickupOnly, false);
 });

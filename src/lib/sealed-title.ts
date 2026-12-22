@@ -227,9 +227,10 @@ function withoutFraCode(t: string, market: string | undefined): string {
 }
 
 // Singles, slabs and anything that isn't a factory-sealed product. Also a product that was sealed and isn't quite any more ("no
-// shrink", "box wear", "minor damage"), an event ticket, a box topper, a sample or omega pack, a store's break or repack.
+// shrink", "box wear", "minor damage"), an event ticket, a box topper, a sample or omega pack, a store's break or repack ("*BREAK* Magic the
+// Gathering: Final Fantasy Play Booster Pack", opened on the shop's stream; "Limit Break" is a deck).
 const NOT_SEALED =
-  /\b(?:psa|cgc|bgs|beckett|sgc|graded|slab|slabbed)\b|\bgem\s*mint\b|\bsingles\b|\bsingle\s*cards?\b|\bnear\s*mint\b|\blightly\s*played\b|\b(?:nm|lp|mp|hp)\b(?!\s*-?\s*\d)|\b\d{1,4}\s*\/\s*\d{2,4}\b|#\s*\d{1,4}\b|\bproxy\b|\bproxies\b|\b(?:pre\s*-?\s*release|buy\s*-?\s*a\s*-?\s*box|bundle|launch|store\s*championship|stamped)\s*promos?\b|\bgathering\s*single\b|\b(?:moderately|heavily|slightly)\s*played\b|\bsp\+|\bpromo\s*packs?\b|\bbox\s*toppers?\b|\bsample\s*packs?\b|\bomega\b|\btickets?\b|\b(?:event|tournament)\s*entry\b|\bentry\s*fee\b|\bregistration\b|\bunshrink(?:ed)?\b|\bno\s*shrink\b|\bloose\s*wrap\b|\bbox\s*(?:wear|damage)\b|\bout\s*of\s*box\b|\buncut\s*sheet\b|\bimperfections?\b|\bminor\s*damage\b|\bopened\b|\bempty\b|\bbox\s*only\b|\bcase\s*only\b|\bwrappers?\b|\bdamaged\b|\bdented\b|\bcrushed\b|\b(?:torn|creased|ripped|pre\s*-?\s*owned)\b|\bsmall\s*tear\b|\bdent\b|\bresealed\b|\brepack(?:ed|s)?\b|\bmystery\s*(?:box|bag|pack|bundle)\b|\blucky\s*(?:dip|bag|box)\b|\bgrab\s*bag\b|\bcustom\b|\bconsignment\b|\blive\s*break\b|\b(?:box|case|group|pack)\s*breaks?\b|\brip\s*(?:&|and)\s*ship\b|\bvalue\s*(?:lot|box|pack|bundle)\b|\binstant\s*collection\b|\bcodes?\b|\bonline\s*code\b|\bdigital\s*(?:code|copy)\b|\barena\s*code\b|\bmtgo\b/i;
+  /\b(?:psa|cgc|bgs|beckett|sgc|graded|slab|slabbed)\b|\bgem\s*mint\b|\bsingles\b|\bsingle\s*cards?\b|\bnear\s*mint\b|\blightly\s*played\b|\b(?:nm|lp|mp|hp)\b(?!\s*-?\s*\d)|\b\d{1,4}\s*\/\s*\d{2,4}\b|#\s*\d{1,4}\b|\bproxy\b|\bproxies\b|\b(?:pre\s*-?\s*release|buy\s*-?\s*a\s*-?\s*box|bundle|launch|store\s*championship|stamped)\s*promos?\b|\bgathering\s*single\b|\b(?:moderately|heavily|slightly)\s*played\b|\bsp\+|\bpromo\s*packs?\b|\bbox\s*toppers?\b|\bsample\s*packs?\b|\bomega\b|\btickets?\b|\b(?:event|tournament)\s*entry\b|\bentry\s*fee\b|\bregistration\b|\bunshrink(?:ed)?\b|\bno\s*shrink\b|\bloose\s*wrap\b|\bbox\s*(?:wear|damage)\b|\bout\s*of\s*box\b|\buncut\s*sheet\b|\bimperfections?\b|\bminor\s*damage\b|\bopened\b|\bempty\b|\bbox\s*only\b|\bcase\s*only\b|\bwrappers?\b|\bdamaged\b|\bdented\b|\bcrushed\b|\b(?:torn|creased|ripped|pre\s*-?\s*owned)\b|\bsmall\s*tear\b|\bdent\b|\bresealed\b|\brepack(?:ed|s)?\b|\bmystery\s*(?:box|bag|pack|bundle)\b|\blucky\s*(?:dip|bag|box)\b|\bgrab\s*bag\b|\bcustom\b|\bconsignment\b|\blive\s*break\b|\b(?:box|case|group|pack)\s*breaks?\b|\brip\s*(?:&|and)\s*ship\b|\bvalue\s*(?:lot|box|pack|bundle)\b|\binstant\s*collection\b|\bcodes?\b|\bonline\s*code\b|\bdigital\s*(?:code|copy)\b|\barena\s*code\b|\bmtgo\b|^\W*break\b/i;
 
 // A single card, by the way card shops write its number: "Mind Flayer, the Shadow (SLD-340) [Secret Lair Drop]", "Opt - ... Beginner Box
 // (Common) [BFDN-512]", "Damnation (121) - Secret Lair Drop (SLD)" (2026-12-22: US$20 to US$71 cards priced as sealed drops). A shelf code
@@ -1003,6 +1004,7 @@ const MISSPELT: [RegExp, string][] = [
   [/\bprelease\b/gi, "Prerelease"], // "The Hobbit: Prelease Pack" (hobbyhub)
   [/\bcollecctor\b/gi, "Collector"], // "Collecctor Booster TMNT" (metamorfo)
   [/\bdislay\b/gi, "Display"], // "Collector Booster Dislay" (racoonrises)
+  [/\baftrmath\b/gi, "Aftermath"], // "March of the Machine The Aftrmath- Collectors Booster Box" (eventhorizonhobbies), read as the big set's
   [/\bBox(?=Magic\b)/g, "Box "], // "Play Booster BoxMagic The Gathering:" (gameskingstore)
 ];
 

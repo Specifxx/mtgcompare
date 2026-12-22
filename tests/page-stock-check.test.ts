@@ -163,6 +163,7 @@ test("words that are not about the item, or that the shop hides, do not refuse i
     ["Total Cards, a closed dialog", itemPage('<div class="modal fade" id="invite"><p>This release is by invitation only.</p></div>')],
     ["From the Deep Games, a wish list named after the box's first address", itemPage('<div class="default-wishbutton-bloomburrow-play-booster-box-in-store-only"></div>')],
     ["Spell Roo, what is in the kit", itemPage("<p>The Prerelease Kit is everything you need to play in a Prerelease sealed event and get an early look at the set.</p>")],
+    ["a promo and a returns rule", itemPage("<p>Comes with a promo only available in-store.</p><p>Retours en magasin seulement</p>")],
     ["Gator's Card Den, another game", itemPage("", '<div class="announcement-bar">Due to high demand, most English Pokemon sealed products are currently only available for purchase in-store.</div>')],
   ])
     assert.deepEqual(pageStockVerdict(html, ITEM, "US"), { ok: true }, who);
@@ -172,6 +173,8 @@ test("the same words about the item itself refuse it", () => {
   for (const [who, html] of [
     ["Eclipse Cards and Hobby", itemPage("<p>Purchase in-store only</p>", "", "")],
     ["Time Travelers", itemPage("<p>Available In Store Only</p>")],
+    ["Mega Games Penrith", itemPage("<p>Please contact us for more information on this product. Only available in-store.</p>")],
+    ["Remi Card Trader", itemPage("<span>En magasin seulement</span> <span>$47.95</span>")],
     ["Spell Roo", itemPage('<div class="pickup-modal"><p>In store only · Eastwood</p><p>Pickup only. This item is at our Eastwood store.</p></div>')],
     ["Wulf Gaming", '<main><h1>Bloomburrow Play Booster Box</h1><form class="wsc-form wsc-rise is-instore"><button>Available in store only</button></form></main>'],
     ["Guelph Dragon", itemPage("", "", '<button type="button" disabled>In-store only</button>')],
