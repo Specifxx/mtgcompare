@@ -1,4 +1,6 @@
 import { AmazonAccessories } from "@/components/AmazonAccessories";
+import { AnswerParts } from "@/components/AnswerLine";
+import { productAnswer } from "@/lib/answer-lines";
 import { accessoryTopLive } from "@/lib/amazon-accessories";
 import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
 import { Flag } from "@/components/Flag";
@@ -466,6 +468,15 @@ export default async function ProductPage({ params }: { params: { region: string
     : null;
 
   const heading = withMtg(p.name);
+  const tcgSeller = open.find((o) => o.marketplace);
+  const answer = productAnswer(r, {
+    heading,
+    pre,
+    store: splitStore && { name: splitStore.storeName, cents: splitStore.priceCents, seen: splitStore.lastSeen },
+    tcgplayer: tcgSeller ? { cents: tcgSeller.priceCents, seen: tcgSeller.lastSeen } : null,
+    open: openStores,
+    listed: stores.length,
+  });
   // The daily price history (lib/price-history.ts): a chart once the product has MIN_DAYS of snapshots here, nothing before.
   const history = readPriceHistory();
   const historyDays = history && daysOfHistory(history, r.market, p.slug) >= MIN_DAYS ? dailySeries(history, r.market, p.slug, 90) : [];
@@ -692,13 +703,11 @@ export default async function ProductPage({ params }: { params: { region: string
                 <ShareButton title={heading} path={`/${r.region}/p/${p.slug}`} kind="product" deal={`/${r.region}/deals`} text={shareText(heading, priceGap(open.filter((o) => !o.marketplace).map((o) => ({ priceCents: o.priceCents, storeName: o.storeName }))), (c) => money(c, r.market))} className="float-right -mt-1 ml-2" />
                 <h1 className="text-balance font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">{heading}</h1>
               </div>
-              {/* One quotable sentence for answer engines (AEO review, 2026-12-18): the cheapest in-stock STORE (never a
-                  marketplace row), the day it was checked and how many stores have it. */}
-              {splitStore && (
+              {/* One plain sentence an answer engine can quote, straight after the name (lib/answer-lines.ts productAnswer): the cheapest
+                  store, the day it was read, TCGplayer's price when that is lower, and how many stores have it. */}
+              {answer.length > 0 && (
                 <p className="mt-1 text-sm text-muted" data-answer="">
-                  {pre ? "Cheapest pre-order price" : "Cheapest in-stock price"} for {heading} in {r.inName} (checked by {SITE_NAME} {dayMonthYear(splitStore.lastSeen ?? new Date(now).toISOString())}):{" "}
-                  <strong className="text-ink">{money(splitStore.priceCents, r.market)}</strong> at {splitStore.storeName}
-                  {stores.length ? `, ${openStores} of ${plural(stores.length, `${r.adjective} store`)} ${pre ? "taking pre-orders" : "in stock"}` : ""}.
+                  <AnswerParts parts={answer} />
                 </p>
               )}
             </div>
