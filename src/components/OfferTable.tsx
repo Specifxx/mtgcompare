@@ -127,8 +127,8 @@ export function OfferTable({
           {r.taxNote} {DUTIES_NOTE}
         </p>
         <p>
-          Prices are each store&rsquo;s own, in {r.currency}, read from their public product listings about twice a day; each row says when.
-          &ldquo;Not checked recently&rdquo; means we couldn&rsquo;t read that store for over three days, so its stock is unknown. No store pays
+          Prices are each store&rsquo;s own, in {r.currency}, read from their public product listings about every six hours; each row says when.
+          &ldquo;Not checked recently&rdquo; means we couldn&rsquo;t read that store for over a day (four reads in a row), so its stock is unknown and it is left out of the lowest price, the shop count and the median. No store pays
           to be listed or to rank higher: <Link href="/about" prefetch={false} className="underline underline-offset-2 hover:text-ink">how MTG Compare works</Link>.
           {tcg && " TCGplayer is a US marketplace of many sellers, pinned at the top of the table, under eBay; its link is an affiliate link, and outside the US its price is in US$ and never compared with the stores'."}
           {amazon && !amazon.live && ` ${amazon.name} is pinned at the top of the table: with no price from Amazon it is a search, never ranked or the best price, and its link is an affiliate link. ${AMAZON_DISCLOSURE}`}
@@ -136,6 +136,13 @@ export function OfferTable({
           {storeOffers.some((o) => o.marketplace) && " TCGplayer is a marketplace of many sellers; it ranks by price and stock like any store, and its link is an affiliate link."}
         </p>
         {ebay && <p>{ebayRowNote(region).trim()}</p>}
+        <p data-seller-note="">
+          {SELLER_NOTE}{" "}
+          <Link href="/how-we-pick-stores" prefetch={false} className="underline underline-offset-2 hover:text-ink">
+            How we pick stores
+          </Link>
+          .
+        </p>
       </HowPricesWork>
     </>
   );
@@ -249,11 +256,21 @@ export function offerRowsData({
       ship: ship && { ...ship, title: "" },
       // Every row is a store row for the cart (owner, 2026-11-16: eBay and TCGplayer included), on its tagged link.
       cart: { productUrl: o.url, currency: r.currency },
+      ...(o.marketplace ? { note: marketplaceNote(o.quantity) } : {}),
     };
   });
   const tcg = pin ? tcgRow(tcgOffer, pin, region, placement, now) : null;
   const amazon = pin && !pin.noAmazon ? amazonRow(pin.productName, region, now, pin.amazon ?? null) : null;
   return { rows, tcg, amazon, storeOffers };
+}
+
+/**
+ * What a marketplace row's host line says (Reddit feedback, 2026-12-21: who is the seller, and why did $94 become $108): the price is
+ * one of many sellers' listings, which we do not vet, and when the source says the seller has only a unit or two at that price, so.
+ */
+export function marketplaceNote(quantity: number | null | undefined): string {
+  const left = quantity != null && quantity >= 1 && quantity <= 3 ? `; ${quantity} left at this price` : "";
+  return `many sellers, cheapest listing${left}`;
 }
 
 /**
@@ -301,7 +318,7 @@ function tcgRow(offer: OfferView | null, pin: { productName: string; tcgplayer: 
     cart: { productUrl: m.url, currency: us ? r.currency : "USD" },
     lastSeen: m.lastSeen,
     ago: timeAgo(m.lastSeen, now),
-    ...(us ? {} : { comparable: false, note: "US$, ships from the US" }),
+    ...(us ? { note: marketplaceNote(offer?.quantity) } : { comparable: false, note: "US$, ships from the US" }),
   };
 }
 
@@ -349,6 +366,13 @@ function amazonRow(productName: string, region: Region, now: number, live: Amazo
     ...(region === "nz" || region === "sg" ? { note: "check delivery" } : {}),
   };
 }
+
+/**
+ * Who sells (Reddit feedback, 2026-12-21: readers asked about shops' reviews and sealed reliability). Shops are vetted before they are
+ * listed; a marketplace's or eBay's price is one individual seller's, whom we do not vet, so nothing here is an endorsement of them.
+ */
+export const SELLER_NOTE =
+  "Who sells: every shop in the table is an independent store we checked before listing it. TCGplayer and eBay are marketplaces: their price is one individual seller's listing, and we do not vet those sellers, so check the seller's rating and return terms there before you buy. Listing a shop or a seller is not an endorsement.";
 
 /** The long explanations, collapsed under the table: one tap away, all in the HTML. */
 function HowPricesWork({ children }: { children: ReactNode }) {

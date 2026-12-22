@@ -18,6 +18,9 @@ export interface FeedVariant {
   title?: string; // Shopify variant title: "Default Title", "Single Tin", "Display (10)", …
   // Shopify's requires_shipping. False is a variant the store never posts (pickup only, a service): never a listing (importer priceOf).
   requiresShipping?: boolean;
+  // How many the seller has at this price, where the source says (TCGplayer's listing quantity; Shopify's feed does not): a single
+  // unit is a price the next buyer takes (Reddit feedback, 2026-12-21: "$94 became $108 at TCGplayer").
+  quantity?: number;
 }
 
 export interface FeedProduct {

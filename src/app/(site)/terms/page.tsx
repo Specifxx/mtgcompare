@@ -32,7 +32,7 @@ export default function Terms() {
             currency, <b>excluding shipping</b>, taxes charged at checkout and any discount codes.
           </li>
           <li>
-            We read each store about twice a day. A price or stock status is what the store said <b>when we last read it</b>, and may have changed
+            We read each store about every six hours. A price or stock status is what the store said <b>when we last read it</b>, and may have changed
             since. Each listing shows how long ago that was. The store&rsquo;s own page is the only price that counts; if the two disagree, the
             store is right.
           </li>

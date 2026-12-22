@@ -283,12 +283,12 @@ test("store pages: noindex (and out of the sitemap) when the store lists nothing
   assert.match(src, /noindex: !storeIndexable\(st\)/);
 });
 
-test("topStores: the most in stock, read within 72 hours, at most ten", () => {
+test("topStores: the most in stock, read within OFFER_STALE_H hours, at most ten", () => {
   const now = Date.parse("2026-10-14T09:00:00Z");
   const h = (n: number) => new Date(now - n * 3600_000);
   const rows = [
     { key: "a", name: "Alpha", inStock: 50, listed: 80, lastOkAt: h(2) },
-    { key: "b", name: "Bravo", inStock: 400, listed: 900, lastOkAt: h(80) }, // not read for 80 h: its count is not today's
+    { key: "b", name: "Bravo", inStock: 400, listed: 900, lastOkAt: h(30) }, // not read for 30 h (over the 24 h OFFER_STALE_H): its count is not today's
     { key: "c", name: "Charlie", inStock: 120, listed: 300, lastOkAt: h(10) },
     { key: "d", name: "Delta", inStock: 0, listed: 20, lastOkAt: h(1) },
     { key: "e", name: "Echo", inStock: 120, listed: 150, lastOkAt: h(5) },
