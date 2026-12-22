@@ -1030,6 +1030,8 @@ test("titles read as one Play Booster that are another product (2026-12-22)", ()
   // A set's decks together, and never the Collector's Edition four on the normal set's page (A$800 to A$1,000 beside A$300).
   assert.equal(key("MTG - Commander - Pack of 4 - FINAL FANTASY - EN"), "fin|commander-deck-set");
   assert.equal(key("PACK COMMANDER (5) \u2013 SECRETS OF STRIXHAVEN \u2013 INGL\u00c9S"), "sos|commander-deck-set");
+  assert.notEqual(key("Secretos de Strixhaven: Commander Pack (Inglés)"), "sos|play-booster");
+  assert.equal(key("Secretos de Strixhaven: Booster Box (Inglés)"), "sos|play-booster-box");
   for (const t of [
     "MTG Marvel Super Heroes Collector Commander Deck (Set of 4)",
     "Magic: The Gathering \u2014 Marvel Super Heroes - Collectors Commander Deck - Set of 4",
