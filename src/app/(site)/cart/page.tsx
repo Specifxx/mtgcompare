@@ -20,7 +20,7 @@ export default function CartPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
       <h1 className="page-title">Your shortlist</h1>
       <p className="mt-2 text-sm text-muted">
-        Save store prices from any product page, then open each store to buy. MTG Compare sells nothing. Your shortlist stays in this browser.
+        The store prices you saved, with one checkout for each store. MTG Compare sells nothing. Your shortlist stays in this browser.
       </p>
       <CartListView />
     </div>

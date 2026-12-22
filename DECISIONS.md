@@ -5366,3 +5366,30 @@ descriptions are unchanged (Google's title freeze runs to 25 December). `tests/a
 Reading those first lines found one wrong number: "March of the Machine: The Aftermath Set Booster Box" led the cheapest packs of Australia, Canada and Europe, its
 price divided by 30. It is the Epilogue Booster display, which holds 24 boosters of five cards (Wizards' "Collecting March of the Machine: The Aftermath"). 24 now
 (`lib/packs.ts`), so it leads nowhere. Every other box count of the 143 boxes and bundles we list was read again and holds.
+
+## 2026-12-23: The search box finds a product by what people call it, and says what is close when nothing is
+
+DexCompare's search of the same day, with Magic's own words. The old search wanted every word typed to be in a product's name, type or set, so "fat pack", "ff7
+commander deck", "cheap collector booster box" and "boosterbox" found nothing, and "d&d" found 1,187 products. About 280 searches were read before and after: the
+first results are the same or better.
+
+- **The dictionary is one file**, `lib/search-words.ts`: other names for a set ("lotr", "dr who", "d&d"), for a kind of product ("fat pack", "precon"), for a product
+  ("ftv", "ff7"), and words that name no product ("cheap", "factory sealed"), left out only when nothing has them. A new name goes there with a test in
+  `tests/search-words.test.ts`. A year is such a word too ("bundle 2026"), but a product that names another year is never shown as found ("core set 2022").
+- **Typos**: a missing space ("boosterbox"), the start of a word still being typed, and of the three-letter words only "box". A figure is never a typo, and a word the
+  catalogue knows is never changed.
+- **Nothing has every word**: a single card's name comes first ("sol ring": the cards, and "See every card for …" as the last row, where the full list of sealed
+  products was empty). Else "No exact match for “…”. The closest:" and up to 24 products (five in the box), a rare word counting for more than a common one, the set
+  and kind the visitor named first. They are never counted as found: the event still goes out as `search_zero`.
+- **Outside the US**, after a miss the page looks in the US list as well and links to it when a product matches there. It never guesses at shipping.
+- The privacy page said that nothing typed is ever sent. The words of a search that found nothing are counted, and from the third letter the words go to our own card
+  search. It says both now.
+
+## 2026-12-23: The empty shortlist says what works, and one store count a page
+
+- The phone bar's "Shortlist" tab and the header's cart open a drawer that is empty for nearly everyone, and it told them to "Tap + Shortlist beside any store's
+  price". The rows have had no such button since 12 December (`CART_ADD_ON` in `components/cart/CartAddButton.tsx`, the owner's cut). The drawer and /cart now say what
+  helps with an order of several products, Best Basket, with a button to it in the visitor's own region (`regionPage`), then the deals. Prices saved before
+  12 December still show and still check out. If the save button comes back, `tests/shortlist-empty.test.ts` says so and the old words can too.
+- A region's home page gave two store counts: 313 US stores in its title and opening, 294 in the market report further down, which counted the stores with a listing
+  that day. The report uses the stores we check too (`storesInMarket`, `lib/home-report.ts`).

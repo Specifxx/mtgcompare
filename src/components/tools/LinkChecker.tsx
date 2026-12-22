@@ -129,7 +129,8 @@ export function LinkChecker({ region, example }: { region: Region; example?: str
   }, [check]);
 
   const fb = lookup.kind === "fallback" ? lookup : null;
-  const results = useMemo(() => (fb && index && fb.words ? rankSearch(index.cards, fb.words, 6).products : []), [fb, index]);
+  const found = useMemo(() => (fb && index && fb.words ? rankSearch(index.cards, fb.words, 6) : null), [fb, index]);
+  const results = found ? (found.total ? found.products : found.closest) : [];
   const card = lookup.kind === "found" ? lookup.card : pick;
   const r = lookup.kind === "found" || lookup.kind === "fallback" ? lookup.region : region;
   const market = REGIONS[r].market;
@@ -189,6 +190,7 @@ export function LinkChecker({ region, example }: { region: Region; example?: str
           <div className="mt-5">
             <p className="text-sm leading-6 text-ink">{fb.why}</p>
             <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
+              {found && !found.total && results.length > 0 && <li className="px-4 py-3 text-sm text-muted">Nothing has all the link’s words. The closest:</li>}
               {results.length ? (
                 results.map((p) => (
                   <li key={p.slug}>

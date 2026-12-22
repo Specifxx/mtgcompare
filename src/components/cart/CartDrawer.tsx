@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import { track as vaTrack } from "@vercel/analytics";
 import { cartRef, formatMoney, groupByStore, onCartChange, readCart, setQty, writeCart, type CartLine } from "@/lib/cart-list";
 import { browserKind, buildCheckout, checkLines, isGone, openAll, popupSteps, readPopupMemory, writePopupMemory, type CheckoutItem, type Checks } from "@/lib/cart-checkout";
+import { navRegion } from "../BottomNav";
 import { CART_SITE } from "./cart-config";
 import { CartThumb } from "./CartThumb";
 import { CartIcon } from "./CartIcon";
@@ -28,6 +29,9 @@ function track(name: string, params: Record<string, unknown>) {
     /* analytics is best-effort */
   }
 }
+
+/** What an empty shortlist says, here and on /cart (CartListView.tsx). */
+export const EMPTY_SHORTLIST = "Buying more than one product? Best Basket works out whether one store or a split order costs less, postage included. Its totals are free.";
 
 let drawerOwner: symbol | null = null;
 
@@ -170,18 +174,22 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           </button>
         </header>
         {/* What this is, said every time it opens (owner, 2026-11-23 UX review, P1 12: a cart on a comparison site suggests we sell). */}
-        <p className="px-4 pb-2 text-xs text-muted">Prices you saved. MTG Compare sells nothing: you buy at each store on its own site.</p>
+        <p className="px-4 pb-2 text-xs text-muted">{lines.length ? "Prices you saved. " : ""}MTG Compare sells nothing: you buy at each store on its own site.</p>
 
         {!lines.length ? (
           <div className="cd-empty">
             <CartIcon size={34} />
             <p className="cd-strong">Your shortlist is empty</p>
-            <p>Tap + Shortlist beside any store&apos;s price to keep it here, from as many stores as you like, then open them all in one go.</p>
-            {/* A way on, not a dead end (owner's UX review, P2 18): today's deals for the region the visitor is in. */}
-            <a className="cd-btn" href={dealsHref()}>
+            {/* A way on, not a dead end (owner's UX review, P2 18). The rows' save button went on 12 December (CART_ADD_ON), so an empty
+                shortlist stays empty: what helps with an order from several stores now is Best Basket, then today's deals. */}
+            <p>{EMPTY_SHORTLIST}</p>
+            <a className="cd-btn" href={regionPage("best-basket")}>
+              Open Best Basket
+            </a>
+            <a className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-2" href={regionPage("deals")}>
               See today&apos;s deals
             </a>
-            <button type="button" className="mt-2 text-sm font-semibold text-muted hover:text-ink" onClick={onClose}>
+            <button type="button" className="min-h-11 text-sm font-semibold text-muted hover:text-ink" onClick={onClose}>
               Keep browsing
             </button>
           </div>
@@ -317,8 +325,13 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   );
 }
 
-/** Today's deals in the region the page is under (the US for a page with none). */
-function dealsHref(): string {
-  const first = typeof window === "undefined" ? "" : window.location.pathname.split("/").filter(Boolean)[0] ?? "";
-  return /^(au|us|uk|ca|nz|eu|sg)$/.test(first) ? `/${first}/deals` : "/us/deals";
+/** A page of the visitor's region: the one they are in, else the one they picked (About and the shortlist itself have none). */
+export function regionPage(page: "best-basket" | "deals"): string {
+  let picked: string | null = null;
+  try {
+    picked = localStorage.getItem("mtg-region");
+  } catch {
+    /* storage blocked */
+  }
+  return `/${navRegion(window.location.pathname, picked).region}/${page}`;
 }
