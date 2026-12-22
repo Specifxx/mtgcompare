@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { readCulled } from "../src/lib/culled";
-import { demandSlugs, focusCatalog, mergedPages, type ProductPage } from "../src/lib/focus";
+import { demandSlugs, focusCatalog, mergedPages, movedAway, type ProductPage } from "../src/lib/focus";
 import { SETS } from "../src/lib/sets";
 
 const now = new Date();
@@ -46,7 +46,7 @@ test("the exporter applies it and the product page 301s a culled slug", () => {
   assert.match(ex, /CULLED_FILE = "culled\.json"/);
   // The pages of the last snapshot and its culled.json are read before either is written over, and what people search an old address
   // for counts for the page it leads to before the cull is decided.
-  const order = ["products: readListed(dir), culled: readCulled(dir)", "if (demand.has(slug)) demand.add(to)", "focusCatalog(tables.Product", "files.set(CULLED_FILE"];
+  const order = ["products: readListed(dir), culled: readCulled(dir)", "if (demand.has(slug)) demand.add(to)", "focusCatalog(tables.Product", "movedAway(pages, keep", "files.set(CULLED_FILE"];
   assert.deepEqual(order.map((x) => ex.indexOf(x)), order.map((x) => ex.indexOf(x)).sort((a, b) => a - b));
   assert.ok(order.every((x) => ex.includes(x)));
   const page = fs.readFileSync("src/app/[region]/p/[slug]/page.tsx", "utf8");
@@ -100,6 +100,19 @@ test("a page that ended goes to the page its product has now", () => {
     "vii-limit-break": { to: "limit-break", id: "e" },
     "ff7-deck": { to: "limit-break", id: "f" },
   });
+});
+
+// 2026-12-22: the old address of 20 pages like these led to the list of every Commander deck or drop until their last old row was gone.
+test("a page left out while its listings are on another product's page leads there, and its alerts with it", () => {
+  const products: ProductPage[] = [
+    { id: "a", slug: "fallout-science-commander-deck", groupKey: "commander-deck|pip|science", name: "Fallout - Science! Commander Deck" },
+    { id: "b", slug: "fallout-out-of-the-vault-science-commander-deck", groupKey: "commander-deck|pip|out-science-vault", name: "Fallout: Out of the Vault - Science! Commander Deck" },
+    { id: "c", slug: "commander-collection-green", groupKey: "collection|-|collection-green", name: "Commander Collection: Green" },
+  ];
+  // c is left out for want of stores: its own product still, so it keeps the list of its type.
+  assert.deepEqual(Object.fromEntries(movedAway(products, new Set(["a"]))), { "fallout-out-of-the-vault-science-commander-deck": { to: "fallout-science-commander-deck", id: "b" } });
+  assert.equal(movedAway(products, new Set(["a", "b", "c"])).size, 0, "a page that is listed is never sent anywhere");
+  assert.equal(movedAway(products, new Set(["c"])).size, 0, "nor to a page that is not listed itself");
 });
 
 test("an address that ended stays with its product for good, also when that one joins another", () => {

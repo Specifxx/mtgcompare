@@ -5329,3 +5329,11 @@ box or a shop's display on one pack's page, an opened kit. The eBay row stands f
 "DUSKMOURN - SAMPLE COLLECTOR'S BOOSTER PACK" (Sky Fox Games, C$19.99) led Duskmourn's Collector Booster Pack in Canada, where the next shop asks C$99.99. The
 sample is two cards and comes with a Commander deck. "Sample pack" was already refused; a booster title with "sample" anywhere now is too (`classifyIn` in
 `lib/sealed-title.ts`, where "sampler" already was), and a Commander deck that says it holds one is still the deck.
+
+## 2026-12-22: A page left out while its listings are on another product's page leads there
+
+When two names turn out to be one product, one page gets every listing and the other ends, its address kept with the product (`mergedPages` in `lib/focus.ts`). A
+page only ends when its last row goes, and a store we could not read that day keeps its old row for a day. In between, the page had too few stores to be listed, so
+its address led to the list of every Commander deck or drop: 20 products tonight, among them "Fallout: Out of the Vault - Science! Commander Deck". `movedAway` sends
+such an address to the product its name reads as today, when that one is listed, with the product's id so that its price alerts follow. A page that is listed is
+never sent anywhere. All 20 read, all right. The same on DexCompare (37 there). `tests/focus.test.ts`.
