@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Ago } from "@/components/Ago";
+import { AnswerParts } from "@/components/AnswerLine";
 import { BrowseGrid } from "@/components/BrowseGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -9,6 +10,7 @@ import { marketPage } from "@/lib/browse-data";
 import { compactCard } from "@/lib/compact";
 import { lastCheckedAt, marketProductCount, PAGE_SIZE } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
+import { homeLine } from "@/lib/home-line";
 import type { RegionInfo } from "@/lib/regions";
 import { pageMeta, regionAlternates } from "@/lib/seo";
 import { storesInMarket } from "@/lib/stores";
@@ -54,14 +56,20 @@ export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
   const counting = marketProductCount(r.market);
   const base = `/${r.region}/sealed`;
   if (page > 1 && page > Math.ceil((await counting) / PAGE_SIZE)) redirect(base);
-  const [total, cards, checked] = await Promise.all([counting, marketPage(r.market, page), lastCheckedAt(r.market)]);
+  const [total, cards, checked, line] = await Promise.all([counting, marketPage(r.market, page), lastCheckedAt(r.market), page === 1 ? homeLine(r).catch(() => []) : []]);
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, page > 1 ? { href: base, label: "All sealed" } : { label: "All sealed" }, ...(page > 1 ? [{ label: `Page ${page}` }] : [])]} />
       <h1 className="page-title browse-h1">All Magic sealed in {r.inName}</h1>
-      <p className="page-lead browse-intro mt-2">
+      {/* Page 1 opens with today's price of the box most shoppers here want (lib/home-line.ts, 2026-12-22). */}
+      <p className="page-lead browse-intro mt-2" data-answer={line.length > 0 ? "" : undefined}>
+        {line.length > 0 && (
+          <>
+            <AnswerParts parts={line} />{" "}
+          </>
+        )}
         {total.toLocaleString("en")} products across {storesInMarket(r.market).length} {r.adjective} stores
-        {r.market === "US" && " and TCGplayer"}. Prices are in {r.currency} and exclude shipping.
+        {r.market === "US" && " and TCGplayer"}, in {r.currency} before shipping.
       </p>
       {/* A line of its own that never wraps: <Ago> corrects the cached "3 hours ago" in the browser, and a longer or shorter phrase
           inside the paragraph above could change its line count and move the whole page. */}

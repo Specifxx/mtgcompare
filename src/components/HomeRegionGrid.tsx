@@ -13,22 +13,10 @@ import { money, plural } from "@/lib/format";
 import { thumb } from "@/lib/images";
 import { REGIONS, X_DEFAULT_REGION, type Region } from "@/lib/regions";
 import type { Pick } from "@/lib/picks";
+import { picksFor } from "@/lib/picks-client";
 import { useSuggestedRegion, type RegionSource } from "./RegionSuggest";
 
 const SLOTS = 10;
-
-const cache = new Map<Region, Promise<Pick[]>>();
-function picksFor(region: Region): Promise<Pick[]> {
-  let p = cache.get(region);
-  if (!p) {
-    p = fetch(`/api/picks/${region}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ picks: Pick[] }>) : { picks: [] }))
-      .then((j) => (Array.isArray(j.picks) ? j.picks.slice(0, SLOTS) : []))
-      .catch(() => []);
-    cache.set(region, p);
-  }
-  return p;
-}
 
 export function HomeRegionGrid({ initial }: { initial: Pick[] }) {
   // The default region until the suggestion is known (the server HTML's), so the first paint is a full grid, never skeletons. A pick
@@ -41,9 +29,9 @@ export function HomeRegionGrid({ initial }: { initial: Pick[] }) {
   useEffect(() => {
     if (picks.region === region) return;
     let live = true;
-    picksFor(region).then((list) => {
+    picksFor(region).then(({ picks: all }) => {
       if (!live) return;
-      setPicks({ region, list });
+      setPicks({ region, list: all.slice(0, SLOTS) });
     });
     return () => {
       live = false;

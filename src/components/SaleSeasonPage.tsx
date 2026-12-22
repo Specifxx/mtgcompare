@@ -3,6 +3,7 @@ import { readPriceHistory, underOwnTypical } from "@/lib/price-history";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
+import { AnswerParts } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -10,10 +11,11 @@ import { Icon } from "@/components/Icon";
 import { PreorderBanner } from "@/components/PreorderBanner";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
-import { saleCopy, saleDates, saleIntro, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
+import { saleAbout, saleCopy, saleDates, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
+import { dealsAnswer } from "@/lib/answer-lines";
 import { cardsBySlugs, lastCheckedAt, type ProductCardData } from "@/lib/data";
-import { belowMsrpUS, dealPct, dealsInMarket, fitTitle } from "@/lib/deals";
-import { money, plural, relativeDay, timeAgo } from "@/lib/format";
+import { belowMsrpUS, dealPct, dealsCopy, dealsInMarket, fitTitle, topDeals } from "@/lib/deals";
+import { money, relativeDay, timeAgo } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
 import { regionOrNotFound, type Market } from "@/lib/regions";
 import { RRP_NOTE } from "@/lib/rrp";
@@ -57,7 +59,8 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
   const history = readPriceHistory();
   const under = history ? underOwnTypical(history, r.market, { days: 30, minPct: 10, take: 12 }) : [];
   const underCards = await cardsBySlugs(r.market, under.map((u) => u.slug));
-  const when = saleIntro(slug, year, r.inName) + (dates && today > dates.end ? ` ${name} ${year} is over; the page keeps updating until next year's.` : "");
+  const over = !!dates && today > dates.end;
+  const answer = dealsAnswer(r, topDeals(deals), checked);
   const strip = <EbayStrip region={r.region} context="sealed" placement="listings-deals" search={{ kind: "sealed", query: "" }} />;
   const ld = deals.length ? itemListJsonLd({ name: saleCopy.h1(slug, r), path: `/${r.region}/${slug}`, items: deals.map((p) => ({ path: `/${r.region}/p/${p.slug}`, name: p.name, image: p.imageUrl })) }) : null;
 
@@ -70,15 +73,21 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
           <Icon name="tag" size={14} /> {name} {year} · {r.name}
         </div>
         <h1 className="mt-2 page-title">{saleCopy.h1(slug, r)}</h1>
-        <p className="page-lead mt-3">
-          {when} Stores set their own prices, so this page doesn’t guess at sales: it ranks the Magic sealed products whose cheapest in-stock price sits furthest under the median of the{" "}
-          {r.adjective} stores that have them, from the prices we checked{" "}
-          {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}. Every listing is read about every six hours through the season.
+        {/* Today's two best, each with its price and the day, then when the sale is (2026-12-22): what the page is stands under the grid. */}
+        <p className="page-lead mt-3" data-answer={answer.length > 0 ? "" : undefined}>
+          {answer.length > 0 && (
+            <>
+              <AnswerParts parts={answer} />{" "}
+            </>
+          )}
+          {saleWhen(slug, year)}
+          {over && ` ${name} ${year} is over; the page keeps updating until next year’s.`} Prices checked{" "}
+          {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}.
         </p>
         {deals.length > 0 && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-open-soft px-3 py-1 text-sm font-semibold text-open">
             <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-            {plural(deals.length, "product")} under the median today{best != null ? `, up to ${best}% under` : ""}
+            {dealsCopy.summary(deals.length, best)}
           </p>
         )}
       </header>
@@ -100,6 +109,10 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
           </>
         )}
         <p className="mt-4 text-sm leading-6 text-muted">
+          {saleAbout(slug, year)} Stores set their own prices, so this page doesn’t guess at sales: it ranks the Magic sealed products whose cheapest
+          in-stock price sits furthest under the median of the {r.adjective} stores that have them. Every listing is read about every six hours.
+        </p>
+        <p className="mt-3 text-sm leading-6 text-muted">
           “Under the median” compares a product’s cheapest in-stock price with the middle price of the {r.adjective} stores that have it in stock today (three or more
           stores, at least 10% under, never under half: that is a misfiled listing). Prices exclude shipping; check the store’s delivery cost and returns policy
           before you buy.

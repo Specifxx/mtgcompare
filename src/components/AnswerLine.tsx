@@ -3,6 +3,27 @@ import { timeAgo } from "@/lib/format";
 import type { Part } from "@/lib/answer-lines";
 import { SITE_NAME } from "@/lib/site";
 
+/** A line's pieces, drawn: the price in ink, the day marked. Server or browser (components/home/HomeLine.tsx). */
+export function AnswerParts({ parts }: { parts: readonly Part[] }) {
+  return (
+    <>
+      {parts.map((p, i) =>
+        typeof p === "string" ? (
+          p
+        ) : "price" in p ? (
+          <strong key={i} className="font-semibold tabular-nums text-ink">
+            {p.price}
+          </strong>
+        ) : (
+          <span key={i} data-checked-date="">
+            {p.date}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 /**
  * The first line under a page's heading (lib/answer-lines.ts): today's answer, then that we checked, how many stores and when. It comes
  * straight after the h1 in the HTML, because an assistant's index keeps about 200 characters from there.
@@ -27,19 +48,7 @@ export function AnswerLine({
   if (!parts.length) return null;
   return (
     <p className={className} data-answer="">
-      {parts.map((p, i) =>
-        typeof p === "string" ? (
-          p
-        ) : "price" in p ? (
-          <strong key={i} className="font-semibold tabular-nums text-ink">
-            {p.price}
-          </strong>
-        ) : (
-          <span key={i} data-checked-date="">
-            {p.date}
-          </span>
-        ),
-      )}{" "}
+      <AnswerParts parts={parts} />{" "}
       {SITE_NAME} {checked ? "checked" : "checks"} {stores.toLocaleString("en")} {adjective} stores
       {checked && (
         <>
