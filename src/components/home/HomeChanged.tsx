@@ -37,7 +37,7 @@ export function HomeChanged({ r, drops, backs, className = "reveal mt-16 sm:mt-2
   if (items.length < 3) return null;
   return (
     <Section title="What changed this week" kicker="Now cheaper, or back in stock" href={`/${r.region}/price-moves`} linkLabel="All price moves" className={className}>
-      <ul role="list" data-home-changed="" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+      <ul role="list" data-home-changed="" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
         {items.map((x) => (
           <li key={x.card.slug} className="w-[86%] min-w-0 shrink-0 snap-start sm:w-auto">
             <StockRow

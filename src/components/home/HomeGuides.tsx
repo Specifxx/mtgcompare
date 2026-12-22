@@ -15,7 +15,7 @@ export function HomeGuides({ r, guides, className = "reveal mt-16 sm:mt-24" }: {
       <ul
         role="list"
         data-home-guides=""
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
       >
         {guides.map((g) => {
           const photo = guidePhotoUrls(g.slug)[0] ?? null;
