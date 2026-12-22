@@ -106,6 +106,10 @@ export function pickSingles(sets: readonly string[], cardsOf: (set: string) => r
   return out;
 }
 
+/** A single card's tile key ("card-<TCGplayer id>"): never a product slug, which never starts with "card-<digits>". */
+export const singleSlug = (id: number) => `card-${Number(id)}`;
+export const isSingleSlug = (slug: string | null | undefined): boolean => /^card-\d+$/.test(slug ?? "");
+
 /** The card's TCGplayer pages: its product page and its photo on TCGplayer's CDN (lib/images.ts thumb resizes it). */
 export const singleUrl = (id: number) => `https://www.tcgplayer.com/product/${Number(id)}`;
 export const singleImage = (id: number) => `https://tcgplayer-cdn.tcgplayer.com/product/${Number(id)}_in_1000x1000.jpg`;
