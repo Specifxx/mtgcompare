@@ -4604,3 +4604,12 @@ products. The header keeps the market switcher and the search.
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the sign-in/giveaway slide in the corner (`SIGNIN_CORNER_ON`), the return nudge card (`RETURN_CARD_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## The eBay strips and in-feed eBay tiles are off (2026-12-22)
+
+Bill, 22 Dec: "focus on maximising new users and retention - so people might find ads annoying so we want to eliminate [them]". The
+page-level eBay strip (`EbayStrip`: browse, set, type, product, deals, packs, releases, stores, guides, 404) and the eBay tile dropped
+between products in long grids (`EbayFeedTile`) are off by one switch, `EBAY_STRIPS_ON` in `lib/ebay-ads.ts`. The 20 Dec placement read
+found no tagged order from eBay strips and in-content blocks in 14 days. Paid rows in price tables, the quick view and the sold-out
+box are the comparison and stay. The boxes around a strip are `empty:hidden`, so no gap is left. Watch: pages per phone visit and buy
+clickers per phone visitor, two weeks before against two weeks after.

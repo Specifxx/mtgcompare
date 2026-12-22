@@ -96,7 +96,7 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
             >
               No product is at least 10% under the median of three or more {r.adjective} stores right now. The page fills in as soon as one is.
             </Empty>
-            <div className="mt-6">{strip}</div>
+            <div className="mt-6 empty:hidden">{strip}</div>
           </>
         )}
         <p className="mt-4 text-sm leading-6 text-muted">

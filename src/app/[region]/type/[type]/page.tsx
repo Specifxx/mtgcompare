@@ -198,7 +198,7 @@ export default async function TypePage({ params }: { params: { region: string; t
         ) : (
           <>
             <Empty actions={[{ href: `/${r.region}/sealed?stock=in`, label: "Everything in stock" }]}>Nothing of this type is in stock in {r.inName} right now.</Empty>
-            <div className="mt-4">{strip}</div>
+            <div className="mt-4 empty:hidden">{strip}</div>
           </>
         )}
       </Section>

@@ -9,7 +9,7 @@ import { HOT_SETS, isHotSet } from "../src/lib/popular";
 import { REGION_LIST } from "../src/lib/regions";
 import { SET_BY_CODE } from "../src/lib/sets";
 import { firstHotSet, hotProductHighlight, hotSetHighlight, hotSetQuery, isHotReleased, setSealedHighlight } from "../src/components/Ebay";
-import { EbayCta, EbayStrip, hotPlacement } from "../src/components/EbayStrip";
+import { EbayCta, EbayStrip, EbayStripUnit, hotPlacement } from "../src/components/EbayStrip";
 import { MarketplacePanel } from "../src/components/Marketplaces";
 
 // The components are compiled with the classic JSX runtime here (tsconfig "jsx": "preserve"; Next uses its own).
@@ -90,7 +90,7 @@ test("only a hot set that is out gets a highlight; the home page's is the most w
 
 test("the strip's server markup (loading): the highlight is the CTA's one visible button, and the invisible reserved box holds it too (same height when the strip replaces it)", () => {
   const highlight = hotSetHighlight(hob, TODAY)!;
-  const html = render(React.createElement(EbayStrip, { region: "us", context: "sealed", placement: "listings-home-sealed", search: { kind: "sealed", query: "" }, highlight }));
+  const html = render(React.createElement(EbayStripUnit, { region: "us", context: "sealed", placement: "listings-home-sealed", search: { kind: "sealed", query: "" }, highlight }));
   const links = hotLinks(html);
   assert.equal(links.length, 2, "one in the visible CTA, one in the reserved box");
   for (const l of links) {
@@ -107,7 +107,7 @@ test("the strip's server markup (loading): the highlight is the CTA's one visibl
   assert.match(html, /data-state="cta"[\s\S]*>Ad</, "still labelled Ad");
   assert.doesNotMatch(html, /Search Magic sealed on eBay/, "the CTA's button is the highlight, not a second search");
   // Without a highlight nothing changes.
-  const plain = render(React.createElement(EbayStrip, { region: "us", context: "sealed", placement: "listings-home-sealed", search: { kind: "sealed", query: "" } }));
+  const plain = render(React.createElement(EbayStripUnit, { region: "us", context: "sealed", placement: "listings-home-sealed", search: { kind: "sealed", query: "" } }));
   assert.equal(hotLinks(plain).length, 0);
   assert.match(plain, /Search Magic sealed on eBay/);
 });
@@ -138,7 +138,7 @@ test("a set page's button: a hot set keeps hot-set, any other released set gets 
   assert.equal(setSealedHighlight(null, TODAY), undefined);
   // In the strip (the set page's own props): the reserved box and the CTA each hold it, under set-sealed, a sealed search, labelled Ad.
   const html = render(
-    React.createElement(EbayStrip, {
+    React.createElement(EbayStripUnit, {
       region: "us",
       context: `set:${sv1.slug}`,
       placement: "listings-set",
@@ -191,4 +191,10 @@ test("the pages pass the highlight where the owner asked, and add no unit for it
   assert.equal((product.match(/<EbayStrip/g) ?? []).length, 1, "still one strip on a product page");
   assert.equal((home.match(/<EbayStrip/g) ?? []).length, 0, "no strip on the home page");
   assert.equal((home.match(/<InlineAds/g) ?? []).length, 1, "the home page's one ad block");
+});
+
+test("the page-level strip is off (owner, 22 Dec 2026): it draws nothing, and its boxes close up", () => {
+  const html = render(React.createElement(EbayStrip, { region: "us", context: "sealed", placement: "listings-home-sealed", search: { kind: "sealed", query: "" } }));
+  assert.equal(html, "");
+  assert.match(readFileSync(new URL("../src/components/ProductGrid.tsx", import.meta.url), "utf8"), /col-span-full empty:hidden/);
 });

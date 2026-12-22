@@ -177,7 +177,7 @@ export default async function DealsPage({ params }: { params: { region: string }
               </Empty>
             </div>
           )}
-          <div className="mt-10">{strip}</div>
+          <div className="mt-10 empty:hidden">{strip}</div>
           {winners.length > 0 && (
             <Section id="by-type" title="The cheapest of each type today" kicker="Per booster pack" href={`/${r.region}/cheapest-packs`} linkLabel="Every type">
               <ProductGrid products={winners} region={r.region} />
