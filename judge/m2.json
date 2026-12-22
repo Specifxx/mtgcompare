@@ -1,0 +1,27 @@
+[
+ {
+  "id": "cta",
+  "date": "2026-12-02T14:00:00Z",
+  "storage": {},
+  "views": [
+   {
+    "path": "/us/deals",
+    "open": "main a[href*=\"/us/p/\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "viewdeal",
+    "storage": {
+     "ab1": "aaa"
+    }
+   },
+   {
+    "name": "buynow",
+    "storage": {
+     "ab1": "aab"
+    }
+   }
+  ]
+ }
+]

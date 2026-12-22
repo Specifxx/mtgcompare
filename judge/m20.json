@@ -1,0 +1,387 @@
+[
+ {
+  "id": "tg1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": "li[data-row=\"tcgplayer\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-tg1": "off"
+    }
+   },
+   {
+    "name": "glow",
+    "storage": {
+     "xp-tg1": "glow"
+    }
+   }
+  ]
+ },
+ {
+  "id": "f1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": ".f1-more"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-f1": "off"
+    }
+   },
+   {
+    "name": "fold",
+    "storage": {
+     "xp-f1": "fold"
+    }
+   }
+  ]
+ },
+ {
+  "id": "x1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": "[data-xps=\"x1-on\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-x1": "off"
+    }
+   },
+   {
+    "name": "on",
+    "storage": {
+     "xp-x1": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "s1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": "[data-xps=\"s1-on\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "on",
+    "storage": {
+     "xp-s1": "on"
+    }
+   },
+   {
+    "name": "off",
+    "storage": {
+     "xp-s1": "off"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wt1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us"
+   },
+   {
+    "path": "/us/p/star-trek-play-booster-box"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-wt1": "off"
+    }
+   },
+   {
+    "name": "on",
+    "storage": {
+     "xp-wt1": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "th1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us"
+   },
+   {
+    "path": "/us/p/star-trek-play-booster-box"
+   }
+  ],
+  "arms": [
+   {
+    "name": "dark",
+    "storage": {
+     "xp-th1": "dark"
+    }
+   },
+   {
+    "name": "light",
+    "storage": {
+     "xp-th1": "light"
+    }
+   }
+  ]
+ },
+ {
+  "id": "m1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/deals",
+    "open": "main a[href*=\"/us/p/\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-m1": "off"
+    }
+   },
+   {
+    "name": "on",
+    "storage": {
+     "xp-m1": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "q1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box"
+   },
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": "span[data-xps=\"q1-on\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-q1": "off"
+    }
+   },
+   {
+    "name": "on",
+    "storage": {
+     "xp-q1": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tt1",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/deals",
+    "anchor": "[data-xps=\"tt1-on\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "off",
+    "storage": {
+     "xp-tt1": "off"
+    }
+   },
+   {
+    "name": "on",
+    "storage": {
+     "xp-tt1": "on"
+    }
+   }
+  ]
+ }
+]

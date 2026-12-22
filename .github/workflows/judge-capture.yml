@@ -1,0 +1,47 @@
+name: Judge capture (branch only, read-only)
+# Photographs both arms of finished A/B tests at the commit they ran on, for the model-judge calibration. Never merged, no secrets.
+on:
+  push:
+    branches: ["claude/project-thread-fh2ncv"]
+    paths: [".github/workflows/judge-capture.yml", "judge/**"]
+permissions:
+  contents: read
+jobs:
+  shoot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { set: m20, sha: e81506931223280ba0659f6ee2824c7fed26ff3d, day: '2026-12-19 23:40:00' }
+          - { set: m9, sha: bcfbe38574d994ffd538c0d3a3616a27f324d67a, day: '2026-12-09 14:00:00' }
+          - { set: m2, sha: 3c29447e4108c6abe60ca9c84cb7fe887bd2b5a4, day: '2026-12-02 14:00:00' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tool, sparse-checkout: judge }
+      - uses: actions/checkout@v4
+        with: { path: site, ref: "${{ matrix.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get install -y -q faketime >/dev/null
+      - name: Playwright
+        run: mkdir pw && cd pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.56.1 && npx playwright install --with-deps chromium >/dev/null
+      - name: Build and shoot
+        env:
+          FAKETIME_DONT_FAKE_MONOTONIC: "1"
+          PUBLIC_DATA_MODE: files
+        run: |
+          cd site/.
+          npm ci --no-audit --no-fund >/dev/null
+          npx prisma generate >/dev/null
+          faketime '${{ matrix.day }}' npx next build > build.log 2>&1 || { tail -60 build.log; exit 1; }
+          (faketime '${{ matrix.day }}' npx next start -p 3003 > server.log 2>&1 &)
+          sleep 8
+          cd $GITHUB_WORKSPACE
+          curl -s localhost:3003/us/deals | grep -o 'href="/us/p/[^"]*"' | head -5 || true
+          PW_FROM=$PWD/pw/x.js node tool/judge/capture.mjs tool/judge/${{ matrix.set }}.json http://localhost:3003 shots
+          tail -5 site/./server.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.set }}", path: shots, retention-days: 7 }
