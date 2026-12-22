@@ -1,9 +1,12 @@
 // TCGplayer's market price line on the price history chart (lib/tcg-market.ts, owner 2026-11-19).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { convertUsd, tcgIdOfUrl, tcgRows, MAX_AGE_DAYS, type TcgMarketFile } from "../src/lib/tcg-market";
+import { convertUsd, tcgIdOfUrl, tcgMarketCents, tcgRows, MAX_AGE_DAYS, type TcgMarketFile } from "../src/lib/tcg-market";
 import { updatePriceHistory, dailySeries } from "../src/lib/price-history";
 import { PriceHistoryTwoLine } from "../src/components/PriceHistoryTwoLine";
 import { findBannedCopy } from "../src/lib/copy-rules";
@@ -35,6 +38,17 @@ test("conversion: US cents at the file's rate, null without a rate", () => {
   assert.equal(convertUsd(5000, "USD", undefined), 5000);
   assert.equal(convertUsd(5000, "AUD", file.fx), 7500);
   assert.equal(convertUsd(5000, "NZD", file.fx), null);
+});
+
+test("the eBay row's yardstick: the newest market price in the page's currency, null with no price or no rate", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tcg-"));
+  assert.equal(tcgMarketCents("x", "USD", dir), null, "no files");
+  fs.writeFileSync(path.join(dir, "tcg-market.json"), JSON.stringify(file));
+  fs.writeFileSync(path.join(dir, "tcg-history.json"), JSON.stringify({ v: 1, since: 98, through: 100, series: { US: { x: [[98, 5200, 1], [99, 5000, 1], [100, null, 0]] } } }));
+  assert.equal(tcgMarketCents("x", "USD", dir), 5000);
+  assert.equal(tcgMarketCents("x", "AUD", dir), 7500);
+  assert.equal(tcgMarketCents("x", "NZD", dir), null);
+  assert.equal(tcgMarketCents("y", "USD", dir), null);
 });
 
 test("the chart draws the TCGplayer line alone, labelled converted outside the US", () => {

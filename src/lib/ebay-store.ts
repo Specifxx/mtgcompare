@@ -51,6 +51,14 @@ export interface FeedSummary {
   oldest: Date | null;
 }
 
+/** A stored product row, as the rules read it. */
+export interface StoredItem {
+  feed: string;
+  itemId: string;
+  title: string;
+  condition: string | null;
+}
+
 export interface ImportDb {
   /** Create the two tables if they are missing (identical to what `prisma db push` makes). */
   ensureTables(): Promise<void>;
@@ -78,6 +86,10 @@ export interface ImportDb {
   markEmpty?(feeds: readonly string[], at: Date): Promise<void>;
   /** Forget these feeds' empty records (they have listings again). */
   clearEmpty?(feeds: readonly string[]): Promise<void>;
+  /** Every stored product row (the item feeds), for the rules to read again (ebay-sweep.ts refusedToday). Optional, as above. */
+  itemRows?(): Promise<StoredItem[]>;
+  /** Delete these rows; returns how many went. */
+  dropRows?(rows: readonly StoredItem[]): Promise<number>;
 }
 
 // ─── DDL: what prisma db push makes, for the importer to self-heal with ────────
@@ -226,6 +238,19 @@ export function prismaImportDb(prisma: Db): ImportDb {
       const list = [...new Set(feeds)];
       if (!list.length) return;
       await prisma.$executeRaw`DELETE FROM "EbayEmptyFeed" WHERE "feed" = ANY(${list}::text[])`;
+    },
+
+    async itemRows() {
+      return prisma.$queryRaw<StoredItem[]>`SELECT "feed", "itemId", "title", "condition" FROM "EbayListing" WHERE "feed" LIKE '%|item:%'`;
+    },
+
+    async dropRows(rows) {
+      if (!rows.length) return 0;
+      const n = await prisma.$executeRaw`
+        DELETE FROM "EbayListing" l
+        USING unnest(${rows.map((r) => r.feed)}::text[], ${rows.map((r) => r.itemId)}::text[]) AS d("feed", "itemId")
+        WHERE l."feed" = d."feed" AND l."itemId" = d."itemId"`;
+      return Number(n);
     },
 
     async feedAges() {

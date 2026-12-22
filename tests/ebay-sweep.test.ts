@@ -12,6 +12,7 @@ import {
   isFiller,
   marketplaceShares,
   matchListing,
+  refusedToday,
   setWordsIn,
   SWEEP_PAGE,
   SWEEP_QUERIES,
@@ -61,6 +62,31 @@ test("sweep matching: set products by their group key, whatever the seller adds"
   assert.equal(hit("MTG Aetherdrift Gift Bundle"), "no-product", "a Gift Bundle is not the Bundle");
   assert.equal(hit("MTG Aetherdrift Collector Booster Pack Sealed"), "no-product", "a collector booster is not the play booster product");
   assert.equal(hit("MTG Tarkir Dragonstorm Bundle Sealed"), "no-product", "a product this marketplace does not list");
+});
+
+test("stored rows today's rules refuse: neither matcher takes the title, or eBay's condition is not new; a row either one takes stays", () => {
+  const rows = [
+    planRow("bundle", "US", 5000, { name: "Aetherdrift Bundle", productId: "bun" }),
+    planRow("commander-deck", "US", 5000, { name: "Star Trek Commander Deck - Landing Party", productId: "deck" }),
+    planRow("secret-lair", "US", 6000, { name: "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition", productId: "vault" }),
+    planRow("prerelease-pack", "US", 2850, { name: "The Hobbit - Prerelease Pack", productId: "pre" }),
+  ];
+  const stored = (product: string, title: string, condition: string | null = "New/Factory Sealed") => ({ feed: `EBAY_US|item:${product}`, itemId: title, title, condition });
+  const right = [
+    stored("bun", "MTG Aetherdrift Bundle - Factory Sealed - Fast Ship"),
+    stored("deck", "Magic The Gathering TCG: Star Trek - Commander Deck (Landing Party)", "Ungraded"),
+    stored("vault", "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition", null),
+    stored("pre", "Magic the Gathering: The Hobbit Prerelease Kit"),
+    stored("gone", "A product that has left the catalogue: the purge's"),
+    { feed: "EBAY_US|chase", itemId: "c", title: "MTG Star Trek Collector Booster Box", condition: "Used" },
+  ];
+  const wrong = [
+    stored("bun", "MTG Tarkir Dragonstorm Bundle Sealed"),
+    stored("deck", "MTG Star Trek Landing Party Commander Deck only (outerbox not included)"),
+    stored("vault", "MTG Secret Lair x Fallout: Beyond Vault 33 *FOIL* FAST SHIP"),
+    stored("pre", "Wizards of the Coast Magic: The Gathering The Hobbit Prerelease Kit 74 Cards", "Open Box/Used"),
+  ];
+  assert.deepEqual(refusedToday([...right, ...wrong], rows).map((r) => r.title), wrong.map((r) => r.title));
 });
 
 test("sweep matching: a Commander deck or a scene box needs all its words, and nothing that names another product", () => {

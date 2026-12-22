@@ -444,6 +444,20 @@ test("normaliseItemFeed: relevance, the type's floor, currency, shipping and the
   assert.equal(normaliseItemFeed(summary("81", "MTG Aetherdrift Bundle Sealed", 80, "EBAY_US", { image: { imageUrl: "https://evil.example/x.jpg" }, thumbnailImages: [] }), "EBAY_US", NOW, BUNDLE), null, "an image that is not eBay's");
 });
 
+test("a listing eBay files as graded, used or opened is refused by every search, the set and high-end feeds included", () => {
+  const at = (condition: string) => normaliseItemFeed(summary("77", "MTG Aetherdrift Bundle Sealed NEW", 49, "EBAY_US", { condition }), "EBAY_US", NOW, BUNDLE);
+  const box = (condition: string) => summary("78", "Magic The Gathering Aetherdrift Collector Booster Box Sealed", 260, "EBAY_US", { condition });
+  assert.ok(at("New/Factory Sealed") && at("Ungraded") && at("Unspecified"));
+  assert.ok(normaliseChase(box("Ungraded"), "EBAY_US", NOW) && normaliseSetChase(box("Ungraded"), "EBAY_US", NOW, "dft") && normaliseSealed(box("Ungraded"), "EBAY_US", NOW) && normaliseType(box("Ungraded"), "EBAY_US", NOW, "collector-booster-box"));
+  for (const c of ["Graded", "Open Box/Used", "Used"]) {
+    assert.equal(at(c), null, c);
+    assert.equal(normaliseChase(box(c), "EBAY_US", NOW), null, c);
+    assert.equal(normaliseSetChase(box(c), "EBAY_US", NOW, "dft"), null, c);
+    assert.equal(normaliseSealed(box(c), "EBAY_US", NOW), null, c);
+    assert.equal(normaliseType(box(c), "EBAY_US", NOW, "collector-booster-box"), null, c);
+  }
+});
+
 test("a booster pack's own search refuses multi-pack lots and other non-units, as the sweep does", () => {
   const ok = (t: string) => normaliseItemFeed(summary("1", t, 20), "EBAY_US", NOW, PACK);
   for (const t of [

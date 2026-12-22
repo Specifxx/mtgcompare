@@ -636,8 +636,13 @@ const PICKED_TYPES = new Set<TypeKey>(["commander-deck", "scene-box"]);
 const DESCRIPTORS = new Set("foil nonfoil regular collector collectors starter beginner collection gift special premium".split(" "));
 
 // SKU brackets stores append: "[MKM]", "(BLB-PB)", "[DSC - N/A]", "[Q01 - 2022]", "[SLD - 33]". Upper-case codes only, read before the title is
-// lowercased.
-const SKU_BRACKET = /\[\s*[A-Z][A-Z0-9-]{1,7}\s*\]|\(\s*[A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4})?\s*\)|\[\s*[A-Z0-9]{2,5}\s+-\s+(?:N\/A|[A-Z0-9]+)\s*\]/g;
+// lowercased. "(FOIL)" is no code: it says which of a Secret Lair drop's two products this is.
+const SKU_BRACKET = /\[\s*(?!FOIL\b)[A-Z][A-Z0-9-]{1,7}\s*\]|\(\s*(?!FOIL\b)[A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4})?\s*\)|\[\s*[A-Z0-9]{2,5}\s+-\s+(?:N\/A|[A-Z0-9]+)\s*\]/g;
+/**
+ * A store's note between asterisks ("*NEW*", "*LIMIT 1*") says nothing about which product it is, but the finish does: "Secret Lair Drop:
+ * Garfield *FOIL*", "… *RAINBOW FOIL Edition*" (2026-12-22: 13 foil drops stood on their non-foil pages).
+ */
+const dropStarredNotes = (t: string) => t.replace(/\*+([^*]*)\*+/g, (_, note: string) => (/(?<!\bnon[\s-]*)\bfoil\b/i.test(note) ? ` ${note} ` : " "));
 // Unbracketed store notes, removed before tokenising.
 const STORE_NOTE =
   /\b(?:limit(?:ed)?\s*(?:to\s*)?)?(?:max(?:imum)?\s*)?(?:\d+|one)?\s*(?:x\s*)?(?:per\s*(?:customer|client|household|person|order|account|event)|por\s*cliente|par\s*client|pro\s*kunde)\b|\blimit(?:ed)?\s*(?:of\s*)?\d+\b|\b(?:local|in[\s-]*store)\s*pick[\s-]*ups?(?:\s*only)?\b|\bpick[\s-]*up\s*only\b|\blive\s*-?\s*stream(?:\s*only)?\b|\b\d{1,2}%\s*vat\b|\b(?:read|see)\s*(?:item\s*)?description\b|\bdate\s*tbd\b|\bmsrp\s*deal\b|\b(?:release|releases|releasing|ships?|shipping|limit(?!\s*break\b)|max|eta|due|arriving)\b[^)\]]*[)\]]/g;
@@ -666,7 +671,7 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
   const listed = lineSignature(whole, type, set?.code);
   if (listed === "several") return [];
   if (listed) return [...new Set([...listed, ...(type === "commander-deck" ? deckEdition(whole, set) : [])])].sort();
-  let t = normalizeTitle(title).replace(SKU_BRACKET, " ").replace(/\*+[^*]*\*+/g, " ").toLowerCase().replace(DELAY_NOTE, " ").replace(STORE_NOTE, " ").replace(DATE_NOTE, " ");
+  let t = dropStarredNotes(normalizeTitle(title).replace(SKU_BRACKET, " ")).toLowerCase().replace(DELAY_NOTE, " ").replace(STORE_NOTE, " ").replace(DATE_NOTE, " ");
   // Avatar's Commander's Bundle is one product whatever else a shop writes: some call it the set's Gift Bundle (Wizards made none), one
   // uses the set's Spanish name ("Avatar La Leyenda de Aang: Commander Bundle").
   if ((type === "bundle" || type === "special-bundle") && set?.code === "tla" && (COMMANDER_BUNDLE.test(t) || /\bgift\b/.test(t))) return ["commander"];
@@ -745,6 +750,8 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     // Foil and non-foil editions of a drop are different products. A title naming only the drop is its non-foil edition: TCGplayer
     // and the stores list every drop's plain edition as "Non-Foil Edition", and a foil one always says "Foil" (2026-12-11: "The
     // Balance of Power" and "Balance of Power (Non-Foil)" were two pages of one product, split by this rule).
+    // eBay cuts a title at 80 characters: "… Tome of the Astral Sorceress - Rainbow Foi", "… Furbys The Gathering - Rainbow F".
+    t = t.replace(/\brainbow\s+fo?i?\b/g, "rainbow foil");
     markers.push(isFoilDrop(t) ? "foil" : "nonfoil");
     t = t.replace(/\bnon?\s*-?\s*foi(?:l(?:s|ed)?)?\b|\bfoil(?:s|ed)?\b|\b(?:regular|rainbow|traditional|galaxy|etched|textured|halo|surge)\b/g, " ");
     t = dropText(t).replace(/\bsecret\s*lair\b|\bdrop\s*series\b|\bsuperdrop\b|\bdrops?\b/g, " ");
@@ -934,8 +941,8 @@ export function cleanName(title: string): string {
   t = t
     .replace(SKU_BRACKET, " ")
     .replace(NAME_BRACKET_NOISE, " ")
-    .replace(/\s*[([][^)\]]*(?:\bpre[-\s]?orders?|\breleas|\bships?\b|\beta\b|\blimit|\barriv|\bper\s*(?:customer|household|order|person)\b|\bpick[\s-]*up|\bmsrp|\bmax\s*\d)[^)\]]*[)\]]\s*/gi, " ")
-    .replace(/\*+[^*]*\*+/g, " ")
+    .replace(/\s*[([][^)\]]*(?:\bpre[-\s]?orders?|\breleas|\bships?\b|\beta\b|\blimit|\barriv|\bper\s*(?:customer|household|order|person)\b|\bpick[\s-]*up|\bmsrp|\bmax\s*\d)[^)\]]*[)\]]\s*/gi, " ");
+  t = dropStarredNotes(t)
     .replace(NAME_NOTE, " ")
     .replace(/\(\s*\)|\[\s*\]/g, " ")
     .replace(/\s+/g, " ")

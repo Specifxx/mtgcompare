@@ -18,6 +18,8 @@ export interface PriceFloor {
   /** In major units ("12.40"), the eBay listing's own currency. */
   value: number;
   currency: string;
+  /** In major units: the most an eBay listing may ask and still be shown (EBAY_MOST_OF_REFERENCE). Absent: no limit. */
+  max?: number;
   /**
    * In cents: the lowest eBay price that may be called the BEST price (75% of the in-stock stores' median). A listing further under the
    * median is still shown in its row, at its price, but is never "Best price", the best-price card or a "% below the median" claim: a
@@ -40,11 +42,35 @@ export const EBAY_FLOOR_OF_LOWEST = 0.4;
 export const EBAY_FLOOR_OF_LOWEST_FIRM = 0.6;
 export const EBAY_FLOOR_STORES = 3;
 
-/** The eBay row's floor (a share of the cheapest store price, above), and the best-price bar under the median. */
-export function ebayFloorFor(cheapestCents: number | null, currency: string, medianCents: number | null | undefined, inStockStores: number): PriceFloor | null {
+/**
+ * A dear product (its cheapest store asks 100 or more of the page's currency) with EBAY_FLOOR_STORES stores in stock: the bar is 70% of the
+ * cheapest store or of TCGplayer's market price, whichever is lower, so a box that sells for less on TCGplayer than in the page's own shops
+ * keeps its real eBay listings. From DexCompare (2026-12-22).
+ */
+export const EBAY_FLOOR_DEAR = 0.7;
+export const EBAY_DEAR_CENTS = 10_000;
+
+/**
+ * The most an eBay listing may ask: three times the cheapest store price or TCGplayer's market price, whichever is higher. With no store in
+ * stock and no TCGplayer price the reference is only a store's last price, so the bar is ten times. 2026-12-22: past that the first row was the
+ * box on one pack's page (US$275 for "MARCH OF THE MACHINE SET Booster" where eight stores sell the pack from US$9.86), a shop's display of
+ * fifteen prerelease packs, or the product at several times its price.
+ */
+export const EBAY_MOST_OF_REFERENCE = 3;
+export const EBAY_MOST_OF_LAST_PRICE = 10;
+
+/**
+ * The eBay row's price band: the floor (a share of the cheapest store price, above), the most it may ask, and the best-price bar under the
+ * median. `tcgCents`: TCGplayer's market price in the page's currency (lib/tcg-market.ts tcgMarketCents), when known: a yardstick here,
+ * never shown.
+ */
+export function ebayFloorFor(cheapestCents: number | null, currency: string, medianCents: number | null | undefined, inStockStores: number, tcgCents: number | null = null): PriceFloor | null {
   if (cheapestCents == null) return null;
-  const share = inStockStores >= EBAY_FLOOR_STORES ? EBAY_FLOOR_OF_LOWEST_FIRM : EBAY_FLOOR_OF_LOWEST;
-  const floor: PriceFloor = { value: (cheapestCents * share) / 100, currency };
+  const firm = inStockStores >= EBAY_FLOOR_STORES;
+  let least = cheapestCents * (firm ? EBAY_FLOOR_OF_LOWEST_FIRM : EBAY_FLOOR_OF_LOWEST);
+  if (firm && tcgCents && cheapestCents >= EBAY_DEAR_CENTS) least = Math.max(least, Math.min(cheapestCents, tcgCents) * EBAY_FLOOR_DEAR);
+  const most = inStockStores > 0 || tcgCents ? Math.max(cheapestCents, tcgCents ?? 0) * EBAY_MOST_OF_REFERENCE : cheapestCents * EBAY_MOST_OF_LAST_PRICE;
+  const floor: PriceFloor = { value: least / 100, currency, max: most / 100 };
   if (medianCents && medianCents > 0 && inStockStores >= 2) floor.bestMinCents = Math.round(medianCents * EBAY_BEST_MIN_OF_MEDIAN);
   return floor;
 }
@@ -143,7 +169,7 @@ export function pickListing<T extends { title?: string; price: { value: string; 
   for (const it of items) {
     const n = Number(it.price.value);
     if (!Number.isFinite(n) || n <= 0) continue;
-    if (floor && it.price.currency === floor.currency && n < floor.value) continue;
+    if (floor && it.price.currency === floor.currency && (n < floor.value || (floor.max != null && n > floor.max))) continue;
     if (wrongPackCount(it.title ?? "", packs)) continue;
     // The cheapest DELIVERED (item + postage, when eBay states it in the same currency): a cheap item with A$30 postage is not the
     // cheapest listing to buy (visitor feedback 2026-10-31).
