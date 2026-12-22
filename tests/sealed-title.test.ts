@@ -772,3 +772,86 @@ test("foreignByHandle: the language hidden in the store's URL handle (17 Dec)", 
   assert.equal(foreignByHandle(u("bloomburrow-bundle-de"), "Bloomburrow Bundle (English)"), false);
   assert.equal(foreignByHandle(u("bloomburrow-play-booster-box"), "Bloomburrow Play Booster Box"), false);
 });
+
+test("Reality Fracture's own code is FRA: shops that write it are not selling the French print (2026-12-22)", () => {
+  // Black Vault Gaming, PunkOuter and about fifteen more write TCGplayer's code behind every title.
+  assert.equal(key("Reality Fracture - Play Booster Display [FRA]"), "fra|play-booster-box");
+  assert.equal(key("Reality Fracture - Play Booster [FRA]"), "fra|play-booster");
+  assert.equal(key("Reality Fracture - Collector Booster [FRA]"), "fra|collector-booster");
+  assert.equal(key("Reality Fracture - Bundle [FRA]"), "fra|bundle");
+  assert.equal(key("Reality Fracture - Draft Night [FRA]"), "fra|draft-night");
+  assert.equal(key("Reality Fracture - Secret Lair Bundle [FRA]"), key("Reality Fracture Secret Lair Bundle"));
+  const at = (t: string, market?: string) => {
+    const id = identify(t, { market });
+    return isIdentity(id) ? id.groupKey : `REJECT:${id}`;
+  };
+  // Round brackets are the code in the US and the other English-speaking markets, the language where a shop may mean French.
+  assert.equal(at("Play Booster Pack - Reality Fracture (FRA)", "US"), "fra|play-booster");
+  assert.equal(at("Play Booster Pack - Reality Fracture (FRA)", "EU"), "REJECT:foreign");
+  assert.equal(at("Play Booster Pack - Reality Fracture (FRA)", "CA"), "REJECT:foreign");
+  assert.equal(at("Play Booster Pack - Reality Fracture (FRA)"), "REJECT:foreign");
+  assert.equal(at("Reality Fracture - Play Booster Display [FRA]", "CA"), "fra|play-booster-box");
+  // Any other set's "[FRA]", the code at the end, and the word itself still mean French.
+  for (const t of [
+    "Bloomburrow - Play Booster Display [FRA]",
+    "Reality Fracture Play Booster Display \u2013 FRA",
+    "Reality Fracture Play Booster Display - French",
+    "Reality Fracture - Play Booster Display [FRA] - Fran\u00e7ais",
+  ]) assert.equal(at(t, "US"), "REJECT:foreign", t);
+  // Its single cards carry the same code and stay out.
+  for (const t of ["Hall of Echoes (Borderless) [FRA - 379]", "Liliana the Faultless [FRA - 200]", "Emrakul, the Exigent Doom [FRA - 1 - Mythic] - Reality Fracture"]) {
+    assert.ok(at(t, "US").startsWith("REJECT"), t);
+  }
+});
+
+test("a language the rules did not read: codes in front, in the middle and at the end, 'VF', bilingual prints (2026-12-22)", () => {
+  // Each was filed as the English product; the first was the cheapest Final Fantasy Collector box in the US, US$799 beside US$1,792.
+  for (const t of [
+    "Final Fantasy Jpns Collector's Booster Display",
+    "Ikoria Lair of Behemoths - Booster Box (Japaneses)",
+    "MTG \u2013 FINAL FANTASY \u2013 FR \u2013 Display 30 boosters",
+    "MTG - DE - StarTrek Play Booster Display",
+    "MTG - DE - Marvel Super Heroes Bundle",
+    "ES \u2013 Magic: The Gathering \u2013 Aetherdrift \u2013 Booster",
+    "Magic - Duskmourn: House of Horror Play Booster Display (36 Boosters) - DE - TCG",
+    "Lorwyn Eclipsed Play Booster Display \u2013 FRA",
+    "Magic: The Gathering\u00ae | Avatar: The Last Airbender\u2122 Beginner Box \u2013 DEU",
+    "Magic The Gathering \u2013 Strixhaven School of Mages Draft Booster Box \u2013 SP",
+    "Foundations Commander Deck \u2013 Ingenieria Aplicada | Mazo Commander MTG \u2013 ES",
+    "MTG \u2013 Edition de Base M21- Display 24 booster (VF)",
+    "Booster Ikoria La Terre des B\u00e9h\u00e9moths VF \u2013 Magic the Gathering",
+    "Magic the Gathering - Pre-Release: Avatar: The Last Airbender ITA (bianco)",
+    "Magic Assassin\u2019s Creed Starter Kit Deck IT",
+    "Magic Nauctis \u2013 Commander Deck Seal the Deal (ENG/ITA)",
+    "DISPLAY MAGIC INNISTRAD REMASTERED BOOSTERS DE JEU",
+  ]) assert.equal(key(t), "REJECT:foreign", t);
+  // The English print, said in French or Spanish, stays.
+  assert.equal(key("Display 30 Boosters de Jeu Magic: The Gathering - Reality Fracture - Anglais"), "fra|play-booster-box");
+  assert.equal(key("Display de Boosters de jeu - Magic - Lorwyn Eclipsed - EN"), "ecl|play-booster-box");
+  assert.equal(key("Foundations Commander Deck \u2013 Keen Engineering | Mazo Commander MTG \u2013 EN"), key("Foundations Commander Deck - Keen Engineering"));
+  assert.ok(!key("Secret Lair: The Eyes Have It").startsWith("REJECT"));
+});
+
+test("'Jumpstart' is the 2020 set only when nothing else is named; a later set's Jumpstart boosters are its own (2026-12-22)", () => {
+  // Filed as the 2020 set, Avatar's US$104.95 box was the cheapest "Jumpstart" box beside US$240 and more.
+  for (const t of ["Avatar The Last Air Bender Jumpstart Booster Box", "Avatar: Last Airbender Jumpstart Booster Box", "Magic: The Gathering - Avatar The Last Airbender Jumpstart Booster Display"]) assert.equal(key(t), "tla|jumpstart-booster-box", t);
+  assert.equal(key("Magic: The Gathering - March of the Machines Jumpstart Booster Box"), "mom|jumpstart-booster-box");
+  assert.equal(key("Marvel Super Hero Jumpstart Booster Box"), "msh|jumpstart-booster-box");
+  assert.equal(detectSet("Magic Foundation Jumpstart Booster")?.code, "j25");
+  assert.equal(detectSet("March of the Machines: The Aftermath Collector Booster Box")?.code, "mat");
+  for (const t of [
+    "Tous Phyrexians - Booster Jumpstart  - Magic: The Gathering",
+    "Magic: The Gathering - Core Set 2022 - Jumpstart Booster Pack",
+    "Booster Pack ~ Jumpstart 2021 ~ Magic the Gathering MTG SEALED",
+    "Magic The Gathering \u2013 Jumpstart 20022 Booster Box \u2013 EN",
+    "Jumpstart - Booster Pack [JMP - 2022]",
+  ]) assert.equal(key(t), "REJECT:vague", t);
+  for (const t of ["Jumpstart - Booster Box", "2020 Wizards Magic MTG Jumpstart - Booster Box", "Jumpstart - Booster Box [JMP]"]) assert.equal(key(t), "jmp|jumpstart-booster-box", t);
+  for (const t of ["Jumpstart - 2020 - Booster Pack", "Magic the Gathering Jumpstart Open Packs"]) assert.ok(!key(t).startsWith("REJECT:vague"), t);
+});
+
+test("'LIMIT 1 OF EACH' is a purchase limit, not the set of decks (gatorscardden, 2026-12-22)", () => {
+  assert.equal(key("Magic The Gathering Fallout Commander Decks (LIMIT 1 OF EACH)"), "REJECT:vague");
+  assert.ok(key("Star Trek Commander Deck Set (1 of each)").startsWith("trk|commander-deck-set"));
+  assert.ok(key("MARVEL SUPER HEROES - Commander Decks (1 Carton of 4 Decks, 1 of Each)").startsWith("msh|commander-deck-set"));
+});

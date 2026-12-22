@@ -155,9 +155,11 @@ export const SETS: MtgSet[] = [...HAND_SETS, ...FOUND].sort((a, b) => b.releaseD
 const ALIASES: Record<string, string[]> = {
   trk: ["\\bstar\\s*trek\\b"],
   hob: ["\\bhobbit\\b"],
-  msh: ["\\bmarvel\\s*super\\s*heroes\\b"],
+  // "Marvel Super Hero", "Marvel Super Heros", "Super Heroes - Jumpstart Booster Box" (2026-12-22).
+  msh: ["\\bmarvel\\s*super\\s*hero(?:e?s)?\\b", "\\bsuper\\s*heroe?s\\b"],
   tmt: ["\\btmnt\\b", "\\bninja\\s*turtles\\b"],
-  tla: ["\\blast\\s*airbender\\b"],
+  // "Avatar MTG - Jumpstart Booster Box", "Avatar The Last Air Bender" (2026-12-22).
+  tla: ["\\blast\\s*air\\s*bender\\b", "\\bavatar\\b(?!\\s*of\\b)"],
   spm: ["(?<!\\bsuper\\s*heroes\\b.*)\\bspider\\s*-?\\s*man\\b(?!.*\\bsuper\\s*heroes\\b)"],
   // unpluggedgames (AU) drops "Realm": "Nauctis™: The Sunken PREMIUM Commander Deck". Tried before the short name "Nauctis", which would
   // leave "The Sunken" behind in the product name and file the deck on a page of its own.
@@ -173,9 +175,9 @@ const ALIASES: Record<string, string[]> = {
   who: ["\\bdoctor\\s*who\\b"],
   // "Lord of the Rings Tales of MiddleEarth", "LOTR". The Hobbit is its own set (hob), named first by length.
   ltr: ["(?<!\\bhobbit\\b.*)\\blord\\s*of\\s*the\\s*rings\\b(?!.*\\bhobbit\\b)", "\\btales\\s*of\\s*middle\\s*-?\\s*earth\\b", "\\blotr\\b"],
-  mat: ["\\bmachine\\s*:?\\s*(?:-\\s*)?the\\s*aftermath\\b"],
+  mat: ["\\bmachines?\\s*:?\\s*(?:-\\s*)?the\\s*aftermath\\b"],
   one: ["\\ball\\s*will\\s*be\\s*one\\b"],
-  bro: ["\\bbrothers'?\\s*war\\b"],
+  bro: ["\\bbrother'?s'?\\s*war\\b"],
   "40k": ["\\bwarhammer\\b"],
   "2x2": ["\\b2x2\\b"],
   clb: ["\\bbaldur'?s\\s*gate\\b"],
@@ -197,6 +199,9 @@ const ALIASES: Record<string, string[]> = {
   m19: ["\\bm19\\b", "\\bcore\\s*(?:set\\s*)?2019\\b"],
   a25: ["\\ba25\\b"],
   uma: ["\\buma\\b"],
+  // Foundations Jumpstart whichever word comes first ("MTG Jumpstart Booster Box - Foundations"), and its French and German names on
+  // an English print ("Booster Jumpstart - Magic : Fondation - EN", "Grundstein Jumpstart Booster (ENG)"; 2026-12-22).
+  j25: ["\\b(?:foundations?|fondations?|grundstein)\\b.*\\bjump\\s*start\\b", "\\bjump\\s*start\\b.*\\b(?:foundations?|fondations?|grundstein)\\b"],
 };
 // Names that are a prefix of another set's name match only on their own.
 const PATTERNS: Record<string, string> = {
@@ -214,7 +219,8 @@ const PATTERNS: Record<string, string> = {
   // "Commander Legends" alone: not Battle for Baldur's Gate.
   cmr: "\\bcommander\\s*legends\\b(?!\\s*:?\\s*-?\\s*battle\\b)",
   // "March of the Machine" alone: not The Aftermath.
-  mom: "\\bmarch\\s*of\\s*the\\s*machine\\b(?!\\s*:?\\s*-?\\s*(?:the\\s*)?aftermath\\b)",
+  // "March of the Machines", "March or the Machines" (2026-12-22).
+  mom: "\\bmarch\\s*o[fr]\\s*the\\s*machines?\\b(?!\\s*:?\\s*-?\\s*(?:the\\s*)?aftermath\\b)",
 };
 for (const s of SETS) {
   if (ALIASES[s.code]) s.aliases = ALIASES[s.code];
