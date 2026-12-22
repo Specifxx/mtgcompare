@@ -4644,3 +4644,14 @@ Star Trek play box, traced 21 Dec (import of 10:03 UTC): US low $104.95 at four 
 TCGplayer $107.98 (its cheapest English standard listing, item price). Every cheapest link carries its Shopify `?variant=`; prices are
 the stores' own USD; the TCGplayer market price (`tcg-market.json`) is a separate benchmark, never a row. Nothing in the stored data
 explains a wrong price; the reports fit stock and TCGplayer single units moving between reads, which the changes above address.
+
+## 2026-12-22: Pages that hold still, lighter pictures, more life
+
+Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more
+dynamic", with page visitors as the first goal. An audit of Rift, Dex, MTG, TCG Prices and OP (Playwright in Actions, phone at 4x
+CPU slowdown and desktop, axe) set the list. The page body and the pages drawn in the browser keep their height while they load, so
+the footer no longer jumps. The share button says "Share" from the first paint (its "get a deal" label test ended: the longer label
+pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
+dots and arrows meet contrast and tap sizes. New on the region home: "What changed this week" (`HomeChanged`, after the guides):
+price drops and restocks, the same rows and data as /price-moves and /back-in-stock, hidden in a week with fewer than three. No ad,
+no new claim.
