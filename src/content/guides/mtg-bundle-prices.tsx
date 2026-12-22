@@ -138,7 +138,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
             </Prose>
             <Checklist
               items={[
-                <>Check the set and the edition: some sets also sell a Gift Bundle or a special edition with different contents and a different price.</>,
+                <>Check the set and the edition: some sets also sell a <a href={guideHref(r, "magic-bundle-vs-gift-bundle")}>Gift Bundle</a> or a special edition with different contents and a different price.</>,
                 <>A store-made “bundle” of loose packs is not a Wizards Bundle; MTG Compare leaves those out.</>,
                 <>Compare the same Bundle across every store on its page, and add delivery: prices here are before shipping.</>,
                 <>See <a href={guideHref(r, "play-booster-vs-collector-booster-vs-bundle")}>Play Booster vs Collector Booster vs Bundle</a> for what each one holds.</>,

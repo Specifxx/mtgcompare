@@ -80,7 +80,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           </Prose>
           <Decisions
             rows={[
-              { when: "You want to draft or play Limited", then: <>Play Boosters. Wizards designs them to be opened and played with; a box gives a group enough packs for a draft night.</> },
+              { when: "You want to draft or play Limited", then: <>Play Boosters. Wizards designs them to be opened and played with; a box gives a group enough packs for a draft night, and four players can look at a <Link href={guideHref(r, "magic-draft-night-vs-play-booster-box")}>Draft Night box</Link>.</> },
               { when: "You want the special versions of cards", then: <>Collector Boosters: every card in one is a foil or a special treatment, and each pack costs several times a Play Booster.</> },
               { when: "You want a few packs and some extras", then: <>A Bundle: 9 Play Boosters with basic lands, a promo card, a life counter and a storage box.</> },
               { when: "Price per pack matters most", then: <>Compare the per-pack column above, and the <Link href={`/${r.region}/cheapest-packs`}>cheapest per pack</Link> page, set by set.</> },

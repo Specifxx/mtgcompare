@@ -102,6 +102,8 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "guilds-of-ravnica-mtg-sealed-prices": [],
   "mtg-draft-booster-box-prices": [],
   "mtg-jumpstart-box-prices": [],
+  "magic-bundle-vs-gift-bundle": [],
+  "magic-draft-night-vs-play-booster-box": [],
   "nauctis-mtg-which-product-to-buy": [],
   "marvel-darkhold-destiny-mtg-which-product-to-buy": [],
   "how-to-identify-rare-magic-cards": [],
@@ -205,6 +207,10 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return { byType: await types(["Draft Booster Box", "Play Booster Box"], 60), openByType: await counts(["Draft Booster Box"]) };
     case "mtg-jumpstart-box-prices":
       return { byType: await types(["Jumpstart Booster Box", "Jumpstart Booster Pack"], 40), openByType: await counts(["Jumpstart Booster Box"]) };
+    case "magic-bundle-vs-gift-bundle":
+      return { byType: await types(["Gift Bundle", "Bundle", "Collector Booster Pack"], 80) };
+    case "magic-draft-night-vs-play-booster-box":
+      return { byType: await types(["Draft Night", "Play Booster Box", "Play Booster Pack"], 80) };
     case "best-magic-sets-to-buy":
       return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200) };
     default:

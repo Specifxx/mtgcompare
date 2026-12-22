@@ -7,6 +7,8 @@ const CBB = [723266, 675606, 706142]; // newest Collector Booster Boxes
 const set = (...ids: number[]) => ids;
 
 export const GUIDE_PHOTOS: Record<string, number[]> = {
+  "magic-bundle-vs-gift-bundle": set(692971, 675617, 675615),
+  "magic-draft-night-vs-play-booster-box": set(706162, 706138, 692975),
   "mtg-draft-booster-box-prices": set(484924, 166550, 173362),
   "mtg-jumpstart-box-prices": set(648679, 562156, 287815),
   "final-fantasy-mtg-sealed-prices": set(618893, 618897),

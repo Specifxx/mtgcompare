@@ -62,7 +62,9 @@ export type GuideSlug =
   | "magic-the-gathering-set-timeline"
   | "best-magic-sets-to-buy"
   | "mtg-draft-booster-box-prices"
-  | "mtg-jumpstart-box-prices";
+  | "mtg-jumpstart-box-prices"
+  | "magic-bundle-vs-gift-bundle"
+  | "magic-draft-night-vs-play-booster-box";
 
 export interface Guide {
   slug: GuideSlug;
@@ -114,9 +116,33 @@ const D12 = "2026-12-02";
 const D13 = "2026-12-07";
 /** Blog batch (owner, 2026-12-17: more guides on every site). */
 const D14 = "2026-12-17";
+/** Guide batch (owner, 2026-12-22: two more on each flagship). */
+const D15 = "2026-12-22";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
+  {
+    slug: "magic-bundle-vs-gift-bundle",
+    title: "Magic Bundle vs Gift Bundle: which one to buy",
+    description: "A Gift Bundle is a Bundle plus one Collector Booster. What each holds, what the extra costs set by set today, and when the plain Bundle is enough.",
+    kicker: "Comparison",
+    published: D15,
+    updated: D15,
+    regions: "all",
+    topic: { types: ["gift-bundle", "bundle"] },
+    ebay: { heading: "Magic Gift Bundles on eBay", query: "MTG gift bundle sealed" },
+  },
+  {
+    slug: "magic-draft-night-vs-play-booster-box",
+    title: "Magic Draft Night or a booster box: which for a home draft?",
+    description: "Draft Night seats four with lands included; a Play Booster box holds 30 packs. What each holds and costs per player today, set by set.",
+    kicker: "Drafting at home",
+    published: D15,
+    updated: D15,
+    regions: "all",
+    topic: { types: ["draft-night", "play-booster-box"] },
+    ebay: { heading: "Magic Draft Night on eBay", query: "MTG draft night box" },
+  },
   {
     slug: "mtg-draft-booster-box-prices",
     title: "Old Magic Draft Booster boxes: which are still worth buying",
