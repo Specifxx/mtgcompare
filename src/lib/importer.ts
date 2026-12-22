@@ -43,7 +43,8 @@ import { CONTACT_EMAIL, SITE_URL } from "./site";
 
 // Who we are when we read a feed a shop sent us: an honest name, unlike the storefront reads' browser UA (scrape-http.ts).
 const FEED_USER_AGENT = `MTGCompareBot/1.0 (+${SITE_URL}; ${CONTACT_EMAIL})`;
-import { RateLimitedError, REQUEST_DELAY_MS, SCRAPE_HEADERS, sleep } from "./scrape-http";
+import { policyPostsNothing, shopRefusal } from "./page-stock-check";
+import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAPE_HEADERS, sleep } from "./scrape-http";
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
 import { canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
@@ -51,6 +52,7 @@ import { headlineOffer, offerStock } from "./sealed-offers";
 import { hostOf, loadDenylist } from "./denylist";
 import { SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
 import { isTcgImage, readTcgplayerCatalogue, tcgFeedProducts, tcgImageExists } from "./tcgplayer";
+import { SHIPPING } from "./shipping";
 import { writeTcgMarket } from "./tcg-market";
 import { PREORDER_WORDS, type PreorderTitle } from "./set-discovery";
 
@@ -492,6 +494,51 @@ export function demotePlaceholderPrices(reads: StoreRead[]): number {
     }
   }
   return demoted;
+}
+
+// The delivery check is weekly, so a quote older than this means the shop's cart gave none the last time it was asked.
+const QUOTE_FRESH_MS = 10 * 86_400_000;
+
+/** Whether the shop's own cart quoted delivery in the last weekly check (src/data/shipping-rates.json). */
+function quotedDelivery(storeKey: string): boolean {
+  const s = SHIPPING.stores[storeKey];
+  return !!s && Date.now() - Date.parse(s.measuredAt) < QUOTE_FRESH_MS;
+}
+
+/**
+ * Write every row of a shop a visitor cannot order from as sold out: one that takes no orders online, or hands every order over at the
+ * counter. Its feed says "available" either way, so one page of each shop is opened (its cheapest in-stock product: these notices are
+ * banners, on every page) and, for a Shopify shop whose cart quoted no delivery in the last weekly check, its shipping policy too. Only
+ * the shop's own words count (src/lib/page-stock-check.ts): a cart that quotes nothing is no proof (PVP Shoppe's did not, and it ships).
+ * robots.txt is obeyed and a page that cannot be read is believed. Runs before the price checks, so their medians leave these shops out.
+ */
+export async function demoteShopsThatPostNothing(
+  reads: StoreRead[],
+  fetchPage: (url: string) => Promise<string | null> = async (u) => {
+    const t = await getPage(u, "text").catch(() => null);
+    return typeof t === "string" ? t : null;
+  },
+  quoted: (storeKey: string) => boolean = quotedDelivery,
+): Promise<{ store: string; why: string }[]> {
+  const out: { store: string; why: string }[] = [];
+  const ask = reads.filter((r) => r.ok && !isMarketplace(r.store) && r.rows.some((x) => x.inStock && /^https?:/.test(x.url)));
+  await mapLimit(ask, 12, async (r) => {
+    const allows = await robotsAllows(r.store.base);
+    const open = async (url: string) => (allows(new URL(url).pathname) ? fetchPage(url).catch(() => null) : null);
+    const row = r.rows.filter((x) => x.inStock && /^https?:/.test(x.url)).reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
+    const page = await open(row.url);
+    let why = page == null ? null : shopRefusal(page);
+    if (!why && r.store.platform === "shopify" && !quoted(r.store.key)) {
+      await sleep(REQUEST_DELAY_MS);
+      const policy = await open(`${r.store.base}/policies/shipping-policy`);
+      if (policy != null && policyPostsNothing(policy)) why = "its shipping policy says nothing is posted";
+    }
+    if (!why) return;
+    for (const x of r.rows) x.inStock = false;
+    out.push({ store: r.store.key, why });
+    console.warn(`  cannot be ordered from: ${r.store.key} (${why}); its rows are written as sold out`);
+  });
+  return out.sort((a, b) => a.store.localeCompare(b.store));
 }
 
 /**
@@ -1082,6 +1129,7 @@ export interface ImportSummary {
   offers: number;
   outliers: number; // store rows dropped as far below the market (dropLowOutliers)
   highOutliers: number; // …and far above it (dropHighOutliers)
+  closedShops: { store: string; why: string }[]; // shops a visitor cannot order from (demoteShopsThatPostNothing)
   suspectStores: { store: string; low: number }[]; // stores whose rows were written as sold out (demoteSuspectStores)
   placeholderPrices: number; // in-stock rows at an all-nines placeholder price written as sold out (demotePlaceholderPrices)
   placeholders: number; // marketplace placeholder asks dropped
@@ -1135,6 +1183,7 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
     return r;
   });
 
+  const closedShops = process.env.SKIP_PAGE_CHECK === "1" ? [] : await demoteShopsThatPostNothing(reads);
   const suspectStores = demoteSuspectStores(reads);
   const placeholderPrices = demotePlaceholderPrices(reads);
   const outliers = dropLowOutliers(reads);
@@ -1184,6 +1233,7 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
     offers,
     outliers,
     highOutliers,
+    closedShops,
     suspectStores,
     placeholderPrices,
     placeholders,

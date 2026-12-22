@@ -151,6 +151,7 @@ async function main() {
     `Low-price outliers dropped: ${summary.outliers}`,
     `High-price outliers dropped: ${summary.highOutliers}`,
     `Marketplace placeholder asks dropped: ${summary.placeholders}`,
+    `Shops written as sold out (no online orders, or nothing posted): ${summary.closedShops.map((s) => `${s.store} (${s.why})`).join(", ") || "none"}`,
     `Stores written as sold out (in-stock prices under half the market on 5+ products): ${summary.suspectStores.map((s) => `${s.store} (${s.low})`).join(", ") || "none"}`,
     `Dormant stores (20+ listings, none in stock): ${summary.dormant.length ? summary.dormant.join(", ") : "none"}`,
     ...(summary.renamed ? [`Products renamed: ${summary.renamed}`] : []),

@@ -1,0 +1,110 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { policyPostsNothing, shopRefusal } from "../src/lib/page-stock-check";
+import { demoteShopsThatPostNothing, type ImportRow, type StoreRead } from "../src/lib/importer";
+
+const page = (text: string) => `<script>var t='We are not shipping any orders.';</script><header>${text}</header><main><h1>Star Trek Play Booster Box</h1><button>Add to cart</button></main>`;
+
+// Read on the shops' own pages on 2026-12-22. A visitor who cannot walk in cannot buy from any of them.
+test("a shop that takes no orders, or posts none, is refused in its own words", () => {
+  for (const [h, why] of [
+    ["Our online store is not currently accepting orders until we can ensure the shop is adequately stocked!", "takes no orders online"], // Columbus Card Shop
+    ["We are currently doing in-store pickup only. We are not shipping any orders.", "in-store pickup only"], // Larry's Game Store
+    ["WE ARE CURRENTLY NOT SHIPPING ORDERS. LOCAL PICKUP ONLY.", "in-store pickup only"],
+    ["All online orders are for in-store pickup at Cedar Falls or Cedar Rapids.", "in-store pickup only"], // Dark Vassal Gaming
+    ["Shipping Methods: We do not ship Hold Time: Orders not picked up after 14 days will be cancelled", "in-store pickup only"], // Common Ground Games
+    ["How To Get: All items are in-store pick up only.", "in-store pickup only"], // Game Realm
+    ["Due to limited stock, we only offer store pick up", "in-store pickup only"], // Twin Moons
+    ["All orders are in-store pickup only.", "in-store pickup only"], // Total Escape Games
+    ["This product is available for purchase in store only. Online ordering is unavailable.", "takes no orders online"], // Red Raccoon Games: on every product
+  ])
+    assert.equal(shopRefusal(page(h)), why, h);
+});
+
+test("a shop that posts is believed, whatever else it says about pickup and shipping", () => {
+  for (const h of [
+    "Free in-store pickup", // the theme script above says "not shipping any orders": only what the page shows counts
+    "(Local Pick-Up Only) Modern Horizons 3 Play Booster Box",
+    "Warehouse - Shipping Only In stock Flagstaff - In Store Pickup Only Out of stock",
+    "We do not ship internationally.",
+    "We don't ship on weekends or holidays.",
+    "We do not ship to P.O. Boxes.",
+    "Order online, pick up at Cedar Falls or Cedar Rapids",
+    "Shipping is currently on pause until December 30th. Orders placed now go out then.",
+    "We are not shipping orders until January 2nd.",
+    "All online orders are for store pickup or delivery.",
+    "We are offering local pickup only on booster cases.",
+    "Our website is not accepting orders from outside Canada.",
+  ])
+    assert.equal(shopRefusal(page(h)), null, h);
+});
+
+const policy = (text: string) => `<nav>Home Magic Contact</nav><h1>Shipping policy</h1><div class="rte"><p>${text}</p></div>`;
+test("a shipping policy that says nothing is posted is read as that, and no other is", () => {
+  for (const t of [
+    "Shipping is not available at this time.", // Cosmic Games
+    "We are currently only offering in-store pickup", // Gamer's Gauntlet
+    "We currently do not ship orders. All orders placed online are for pick-up only.", // Balance Gaming
+    "Currently Common Ground Games does not ship and our website orders are for in-store pickup only.",
+  ])
+    assert.equal(policyPostsNothing(policy(t)), true, t);
+  for (const t of [
+    "We only ship to within Australia.", // Raptor Games: its cart quoted nothing on 21 December, and it ships
+    "FREE Shipping Over $200. FREE In-Store Pick Up.", // PVP Shoppe, the same
+    "International shipping is not available at this time.",
+    "Case orders are for pickup only.",
+  ])
+    assert.equal(policyPostsNothing(policy(t)), false, t);
+});
+
+function read(key: string, rows: [string, number, boolean?][], platform = "shopify"): StoreRead {
+  const mk = ([path, priceCents, inStock = true]: [string, number, boolean?]): ImportRow =>
+    ({ identity: { groupKey: path } as never, title: path, url: `https://${key}.example/products/${path}`, priceCents, inStock, imageUrl: null });
+  return { store: { key, name: key, base: `https://${key}.example`, market: "US", platform } as never, ok: true, error: null, rows: rows.map(mk), products: rows.length, rediscovered: false, ms: 0 };
+}
+
+test("one page a shop, the policy only when its cart quoted nothing, and every row goes", async () => {
+  const reads = [
+    read("larrys", [["box", 9000], ["pack", 500], ["old", 100, false]]),
+    read("gauntlet", [["box", 9100]]),
+    read("silentcart", [["box", 9200]]),
+    read("quoted", [["box", 9300]]),
+    read("woo", [["box", 9400]], "woocommerce"),
+    read("down", [["box", 9500]]),
+    read("soldout", [["box", 9600, false]]),
+  ];
+  const pages: Record<string, string> = {
+    "https://larrys.example/products/pack": page("We are not shipping any orders."),
+    "https://gauntlet.example/products/box": page("Welcome"),
+    "https://gauntlet.example/policies/shipping-policy": policy("We are currently only offering in-store pickup"),
+    "https://silentcart.example/products/box": page("Welcome"),
+    "https://silentcart.example/policies/shipping-policy": policy("Orders ship in 2 days."),
+    "https://quoted.example/products/box": page("Welcome"),
+    "https://woo.example/products/box": page("Welcome"),
+  };
+  const asked: string[] = [];
+  const out = await demoteShopsThatPostNothing(
+    reads,
+    async (u) => {
+      asked.push(u.replace("https://", "").replace(".example", ""));
+      return pages[u] ?? null;
+    },
+    (key) => key === "quoted",
+  );
+  assert.deepEqual(out, [
+    { store: "gauntlet", why: "its shipping policy says nothing is posted" },
+    { store: "larrys", why: "in-store pickup only" },
+  ]);
+  assert.deepEqual(reads.map((r) => r.rows.map((x) => x.inStock)), [[false, false, false], [false], [true], [true], [true], [true], [false]]);
+  assert.deepEqual(asked.sort(), [
+    "down/policies/shipping-policy",
+    "down/products/box",
+    "gauntlet/policies/shipping-policy",
+    "gauntlet/products/box",
+    "larrys/products/pack",
+    "quoted/products/box",
+    "silentcart/policies/shipping-policy",
+    "silentcart/products/box",
+    "woo/products/box",
+  ]);
+});
