@@ -5183,3 +5183,15 @@ says EUR for all three, so the currency guard let them through. The same fix as 
 - **`refuseOtherCurrency` (`lib/importer.ts`)**: a read whose in-stock prices are three times the other shops' median or more, on five products and
   on half of those compared, is refused; the shop's last rows stay. The dearest real shop here is at 1.6 times. It runs before the other price
   checks, whose medians such prices lift.
+
+## 2026-12-22: Closed shops, from one daily list of every shop
+
+- Our own check opens one product page a shop and knows a few wordings. Two it did not know led 40 products here: Game Grid Lehi ("We are only able to ship
+  TCG singles at this time. All other items we are unable to ship") 23, and Dragon Egg Games ("We do not offer shipping") 17.
+- **RiftCompare now asks every card and wargame shop once a day,** on its home page and shipping policy (1,658 today, 34 closed), and publishes one
+  list on the `closed-shops` branch of TCGEmpire. `lib/closed-shops.ts` reads it after our own check. Same terms: only the shop's own words, 72
+  hours, and a list that cannot be read closes nobody. A shop that posts only single cards is closed here, because we sell sealed product.
+- **What it changes:** 274 in-stock rows, the lowest price on 43 products and the only one on 3. The Lost Caverns of Ixalan Gift Bundle is $410, not $250.
+- `data/public/closed-shops.json`, which the sister sites read, stays what our own reads found: a listed shop is still asked here.
+- "Local Pick-Up and Purchase Only" in a title is pickup only (`lib/pickup-only.ts`).
+- `tests/page-stock-check.test.ts`, `tests/pickup-only.test.ts`. Undo: the `demoteListedShops` line in `runImport`.
