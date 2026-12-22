@@ -58,6 +58,14 @@ test("market report: every number from the data, every product linked, no banned
   assert.ok(t.split(" ").length > 700, `report words: ${t.split(" ").length}`);
 });
 
+test("market report: one store count a page, the stores we check, as in the page's title and opening", async () => {
+  const lib = readFileSync(new URL("../src/lib/home-report.ts", import.meta.url), "utf8");
+  assert.match(lib, /stores: storesInMarket\(market\)\.length/, "never the stores with a listing today: the page said 313 and 294 of the same shops");
+  const t = text(renderToStaticMarkup(React.createElement(MarketReport, { report: fixture() })));
+  assert.match(t, /700 products open across the 10 US stores we check and TCGplayer\./);
+  assert.match(t, /open across the \d+ Australian stores we check\./);
+});
+
 test("market report: empty data renders nothing rather than invented numbers", () => {
   assert.equal(renderToStaticMarkup(React.createElement(MarketReport, { report: emptyHomeReport() })), "");
 });

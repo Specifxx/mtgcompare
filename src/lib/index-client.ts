@@ -96,6 +96,11 @@ export function searchHref(region: Region, q: string): string {
   return term ? `/${region}/sealed?q=${encodeURIComponent(term)}` : `/${region}/sealed`;
 }
 
+/** Every single card that matches `q`: the card search's own page. */
+export function cardSearchHref(q: string): string {
+  return `/card-prices/search?q=${encodeURIComponent(q.trim())}`;
+}
+
 /** A single card from the card search (/api/cards/search, lib/cards.ts): DECISIONS.md "Card prices: every card". */
 export interface CardHit {
   set: string;
@@ -110,19 +115,31 @@ export interface CardHit {
 export type SearchOption =
   | { kind: "product"; key: string; href: string; card: ProductCardData }
   | { kind: "card"; key: string; href: string; hit: CardHit }
+  | { kind: "abroad"; key: string; href: string; total: number }
+  | { kind: "cards"; key: string; href: string; label: string }
   | { kind: "all"; key: string; href: string; label: string; total: number };
 
 /**
  * The typeahead's options: the ranked products (lib/search-index.ts rankSearch; none yet while it loads), the single cards the card
- * search found (up to four, fetched after a pause), then always "See all
- * results for “q”" (the browse page, filtered). Empty for an empty query.
+ * search found (up to four, fetched after a pause), then, when nothing here matches and `abroad` says another region has some
+ * (lib/use-abroad.ts), that region's list, then always "See all results for “q”" (the browse page, filtered; `more`: it has more of
+ * the closest products than the list), or every card when only single cards match. Empty for an empty query.
  */
-export function searchOptions(region: Region, q: string, ranked: { products: ProductCardData[]; total: number }, cards: readonly CardHit[] = []): SearchOption[] {
+export function searchOptions(
+  region: Region,
+  q: string,
+  ranked: { products: ProductCardData[]; total: number; more?: boolean },
+  cards: readonly CardHit[] = [],
+  abroad?: { region: Region; total: number | null },
+): SearchOption[] {
   const term = q.trim();
   if (!term) return [];
   return [
     ...ranked.products.map((card): SearchOption => ({ kind: "product", key: card.slug, href: `/${region}/p/${card.slug}`, card })),
     ...cards.map((hit): SearchOption => ({ kind: "card", key: `card:${hit.set}/${hit.s}`, href: `/card-prices/${hit.set}/${hit.s}`, hit })),
-    { kind: "all", key: "all", href: searchHref(region, term), label: `See all results for “${term}”`, total: ranked.total },
+    ...(abroad?.total ? [{ kind: "abroad" as const, key: "abroad", href: searchHref(abroad.region, term), total: abroad.total }] : []),
+    !ranked.total && cards.length
+      ? { kind: "cards", key: "cards", href: cardSearchHref(term), label: `See every card for “${term}”` }
+      : { kind: "all", key: "all", href: searchHref(region, term), label: ranked.more ? "See more of the closest" : `See all results for “${term}”`, total: ranked.total },
   ];
 }

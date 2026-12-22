@@ -17,11 +17,11 @@ export function BasketSearch({ market, lines, add }: { market: string; lines: It
     async function find() {
       const [{ loadIndex }, { rankSearch }] = await Promise.all([import("@/lib/index-client"), import("@/lib/search-index")]);
       const index = await loadIndex(market.toLowerCase() as Region);
-      const { products } = rankSearch(index.cards, term, 6);
+      const { products, total, closest } = rankSearch(index.cards, term, 6);
       if (controller.signal.aborted) return;
-      const found = products.filter((p: Hit) => validList([{ slug: p.slug, qty: 1 }], 1) && typeof p.name === "string");
+      const found = (total ? products : closest).filter((p: Hit) => validList([{ slug: p.slug, qty: 1 }], 1) && typeof p.name === "string");
       setHits(found);
-      setMessage(found.length ? "" : "No sealed products found. Try a set name.");
+      setMessage(!found.length ? "No sealed products found. Try a set name." : total ? "" : "No exact match. The closest:");
     }
     const timer = setTimeout(() => void find().catch(() => {
       if (!controller.signal.aborted) setMessage("Search is unavailable. Try again in a moment.");

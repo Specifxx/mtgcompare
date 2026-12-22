@@ -9,6 +9,7 @@ import type { ProductCardData } from "./data";
 import { INDEX_VERSION, type BrowseIndex } from "./index-client";
 import { isRegion, type Region } from "./regions";
 import { PRODUCT_TYPES } from "./sealed-title";
+import { FILLER, otherWords, QUERY_PHRASES, seriesName, SHORT, SPELLINGS, STOP, TYPE_ALIASES } from "./search-words";
 import { SETS } from "./sets";
 
 // ─── Relevance: the browse order ───────────────────────────────────────────────
@@ -86,43 +87,32 @@ export async function browseIndexResponse(regionParam: string, load: (region: Re
 export const INDEX_CACHE_CONTROL = "s-maxage=86400, stale-while-revalidate";
 
 // ─── Search ────────────────────────────────────────────────────────────────────
-// Every word typed must match the product: its name, its type, its set's name and code, and the words collectors use for them
-// ("pbb", "cbb", "precon", "sld", "pre-release"). A word matches the start of a word ("dragon" → Tarkir: Dragonstorm), and from
-// three letters on, anywhere ("storm" → Dragonstorm). Accents never matter.
+// Every word typed must match the product: its name, its type, its set's name and code, the words collectors use for them ("pbb",
+// "cbb", "precon", "sld") and other names for it ("fat pack" for a Bundle, "lotr", "universes beyond" for a set of another world; the
+// words are in lib/search-words.ts). A word matches the start of a word ("dragon" → Tarkir: Dragonstorm), and from three letters on,
+// anywhere ("storm" → Dragonstorm). Accents and apostrophes never matter ("assassins creed" finds Assassin's Creed).
+//
+// When no product has every word (findProducts), in this order: without the words that name no product ("cheap", "factory sealed");
+// with a typo put right or a missing space put back, which the page says; and last the products that have most of the words, which the
+// page calls the closest and never counts as found.
 
 /** Lower case, accents stripped (NFKD without the combining marks). */
 export function foldText(s: string): string {
-  return s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  return s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
+
+const APOSTROPHES = /['’‘`´]/g;
 
 function words(s: string): string[] {
-  return foldText(s).split(/[^a-z0-9]+/).filter(Boolean);
+  let t = foldText(s.replace(APOSTROPHES, ""));
+  for (const [re, to] of SPELLINGS) t = t.replace(re, to);
+  return t.split(/[^a-z0-9]+/).filter(Boolean);
 }
 
-/** What collectors type for a product type, beyond the words of its label. */
-const TYPE_ALIASES: Record<string, string[]> = {
-  "Play Booster Box": ["pbb", "bb", "display"],
-  "Play Booster Box Case": ["pbb", "bb"],
-  "Collector Booster Box": ["cbb"],
-  "Collector Booster Box Case": ["cbb"],
-  "Draft Booster Box": ["dbb", "bb", "display"],
-  "Set Booster Box": ["sbb", "bb", "display"],
-  "Commander Deck": ["precon", "edh", "cmdr"],
-  "Commander Deck Set": ["precon", "edh", "cmdr"],
-  "Secret Lair Drop": ["sl", "sld"],
-};
-
-// Spellings folded to one word before the query is split ("pre-release" → prerelease, "secret-lair" stays two words).
-const QUERY_PHRASES: [RegExp, string][] = [[/\bpre\s*-?\s*release/g, " prerelease "]];
-
-// Words that say nothing about which product: every product here is Magic, sealed, and "&" is not a word of any name.
-// Dropped from a query as whole words only ("ma" still finds "Marvel"), and only when other words remain.
-const STOP = new Set(["mtg", "magic", "gathering", "tcg", "sealed", "english", "and", "the"]);
-
 function allQueryWords(q: string): string[] {
-  let s = foldText(q);
+  let s = foldText(q.replace(APOSTROPHES, ""));
   for (const [re, to] of QUERY_PHRASES) s = s.replace(re, to);
-  return s.split(/[^a-z0-9]+/).filter(Boolean);
+  return words(s);
 }
 
 /** A query as the words every product must match. */
@@ -134,68 +124,172 @@ export function queryWords(q: string): string[] {
 
 /** "boxes" → "box", "precons" → "precon", "decks" → "deck": a plural typed for a singular label. */
 function singular(w: string): string | null {
-  if (w.length < 4) return null;
-  if (/(?:x|s|z|ch|sh)es$/.test(w)) return w.slice(0, -2);
-  if (w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
-  return null;
+  let one = SINGULARS.get(w);
+  if (one === undefined) {
+    one = w.length < 4 ? null : /(?:x|s|z|ch|sh)es$/.test(w) ? w.slice(0, -2) : w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : null;
+    SINGULARS.set(w, one);
+  }
+  return one;
 }
+const SINGULARS = new Map<string, string | null>(); // asked for every word of every product at every letter typed
+
+/** Words in a row, plurals as singulars: "Commander Decks" and "commander deck" are the same line. */
+const plain = (ws: readonly string[]) => ` ${ws.map((w) => singular(w) ?? w).join(" ")}`;
 
 interface Entry {
+  /** Its name as plain words in the singular, for a query typed the way it is written. */
+  line: string;
+  /** Its own words: name, type, set name and set code. */
   tokens: string[];
   hay: string;
   setTokens: string[];
+  typeTokens: string[];
+  /** Other names for it, and its series (lib/search-words.ts). */
+  other: string[];
+  series: string[];
+  /** The kind of product, each way people name it: "commander deck", "precon". */
+  kinds: string[][];
 }
 
 // Built once per card object (the index's cards live for the page session).
 const ENTRIES = new WeakMap<ProductCardData, Entry>();
 const SET_NAME = new Map(SETS.map((s) => [s.code, s.name]));
+const SET_NAMES = SETS.map((s) => ({ code: s.code, name: words(s.name) }));
+/** Words of set names, where a plural is another product: "secrets" is Secrets of Strixhaven, not a Secret Lair Drop. */
+const SET_NAME_WORDS = new Set(SET_NAMES.flatMap((s) => s.name));
 
 function entry(p: ProductCardData): Entry {
   let e = ENTRIES.get(p);
   if (!e) {
-    const setName = p.setCode ? SET_NAME.get(p.setCode) ?? "" : "";
-    const setTokens = words(setName);
-    const tokens = [...new Set([...words(p.name), ...words(p.productType), ...setTokens, ...(p.setCode ? [p.setCode.toLowerCase()] : []), ...(TYPE_ALIASES[p.productType] ?? [])])];
-    e = { tokens, hay: ` ${tokens.join(" ")}`, setTokens };
+    const nameTokens = words(p.name);
+    const line = nameTokens.join(" ");
+    const setTokens = words(p.setCode ? SET_NAME.get(p.setCode) ?? "" : "");
+    const typeTokens = [...words(p.productType), ...(TYPE_ALIASES[p.productType] ?? [])];
+    const tokens = [...new Set([...nameTokens, ...typeTokens, ...setTokens, ...words(p.setCode ?? "")])];
+    e = {
+      line: plain(nameTokens),
+      tokens,
+      hay: ` ${tokens.join(" ")}`,
+      setTokens,
+      typeTokens,
+      other: otherWords(p, line),
+      series: words(seriesName(p)),
+      kinds: [words(p.productType).filter((w) => !STOP.has(w)), ...(TYPE_ALIASES[p.productType] ?? []).map((w) => [w])],
+    };
     ENTRIES.set(p, e);
   }
   return e;
 }
 
-function wordMatches(w: string, tokens: string[], hay: string): boolean {
-  const one = singular(w);
-  for (const t of tokens) if (t.startsWith(w) || (one && t.startsWith(one))) return true;
-  return w.length >= 3 && hay.includes(w);
-}
+/** How a product has a word of the query, best first: SERIES only as the name of its series, NONE not at all. */
+const WHOLE = 6; // a word of its own
+const FORM = 5; // …in the plural or the singular, where that is another set's name
+const OTHER = 4; // another name for it
+const START = 3; // the start of a word
+const OTHER_START = 2; // …of another name
+const INSIDE = 1; // part of a word, from three letters on
+const SERIES = 0;
+const NONE = -1;
 
-function prefixMatches(w: string, tokens: string[]): boolean {
+function startsOneOf(w: string, tokens: readonly string[]): boolean {
   const one = singular(w);
   return tokens.some((t) => t.startsWith(w) || (!!one && t.startsWith(one)));
+}
+
+/** Is `w` one of these words, or its plural or singular? */
+function oneOf(w: string, tokens: readonly string[]): boolean {
+  const one = singular(w);
+  return tokens.some((t) => t === w || t === one || singular(t) === w);
+}
+
+function grade(w: string, e: Entry): number {
+  if (e.tokens.includes(w)) return WHOLE;
+  if (oneOf(w, e.tokens)) return SET_NAME_WORDS.has(w) ? FORM : WHOLE;
+  if (oneOf(w, e.other)) return OTHER;
+  if (startsOneOf(w, e.tokens)) return START;
+  // Of the names a page does not say, three letters or more: "pr" is not yet "prerelease".
+  if (w.length >= 3 && startsOneOf(w, e.other)) return OTHER_START;
+  if (w.length >= 3 && e.hay.includes(w)) return INSIDE;
+  return oneOf(w, e.series) || (w.length >= 3 && startsOneOf(w, e.series)) ? SERIES : NONE;
+}
+
+/** How well a product has the words of a query, all of them together. */
+function fitOf(grades: readonly number[], ws: readonly string[], e: Entry): number {
+  // Found by its series: a word of the series that happens to be in its name too earns it nothing.
+  const series = grades.includes(SERIES);
+  return grades.reduce((sum, g, i) => sum + (g > SERIES && !(series && oneOf(ws[i], e.series)) ? g : 0), 0);
+}
+
+/** Does the word name the product's kind? "commander" does, "secrets" is a word of Secrets of Strixhaven, not of Secret Lair Drop. */
+function ofKind(w: string, e: Entry): boolean {
+  return e.typeTokens.includes(w) || (!SET_NAME_WORDS.has(w) && oneOf(w, e.typeTokens));
 }
 
 /** Does the product match every word of the query? */
 export function matchesQuery(p: ProductCardData, ws: readonly string[]): boolean {
   if (!ws.length) return false;
   const e = entry(p);
-  return ws.every((w) => wordMatches(w, e.tokens, e.hay));
+  return ws.every((w) => grade(w, e) !== NONE);
 }
 
 /**
- * Every product matching the query, best first: buyable now first; then the products whose SET the query names (the more of its
- * words, the better: "marvel super" → Marvel Super Heroes' products before a Marvel's Spider-Man one); then the newest set; within a set the chase
- * products first (a set's booster boxes before its packs, so "bloomburrow" lists the box, not eight packs), and the
- * cheaper first; then name.
+ * Every product with all of `ws`, best first: the products that have them in their own words before those found by their series;
+ * buyable now first; for one word, the kind of product it names ("commander" → Commander Decks before a Commander Masters box), then
+ * the set it names ("dragon" → Tarkir: Dragonstorm); the closer the words fit, the better ("secrets" is a word of its own in Secrets
+ * of Strixhaven, a plural in "Secret Lair"); then a name that says them in that order; then the products whose SET the query names (the
+ * more of its words, the better: "marvel super" → Marvel Super Heroes' products before a Marvel's Spider-Man one); then the newest
+ * set; within a set the chase products first (a set's booster boxes before its packs, so "bloomburrow" lists the box, not eight
+ * packs), and the cheaper first; then name.
  */
-export function searchCards(cards: readonly ProductCardData[], q: string): ProductCardData[] {
-  const exact = searchWith(cards, queryWords(q));
-  if (exact.length) return exact;
-  // Typo tolerance (owner, 2026-11-23 UX review, P0 5: "charizrd" returned nothing): no exact match, so each misspelt word is
-  // replaced by the nearest word the catalogue knows (suggestQuery) and the search runs again.
-  const fixed = suggestQuery(cards, q);
-  return fixed ? searchWith(cards, queryWords(fixed)) : [];
+function searchWith(cards: readonly ProductCardData[], ws: readonly string[], q: string): ProductCardData[] {
+  if (!ws.length) return [];
+  const all = allQueryWords(q);
+  const line = all.length > 1 ? plain(all) : null;
+  const one = ws.length === 1;
+  const hits: { p: ProductCardData; own: boolean; fit: number; asTyped: boolean; setHits: number; kind: boolean }[] = [];
+  for (const p of cards) {
+    const e = entry(p);
+    const grades = ws.map((w) => grade(w, e));
+    if (grades.includes(NONE)) continue;
+    hits.push({
+      p,
+      own: !grades.includes(SERIES),
+      fit: fitOf(grades, ws, e),
+      asTyped: !!line && e.line.includes(line),
+      setHits: ws.filter((w) => startsOneOf(w, e.setTokens) && !ofKind(w, e)).length,
+      kind: one && ofKind(ws[0], e),
+    });
+  }
+  hits.sort(
+    (a, b) =>
+      Number(b.own) - Number(a.own) ||
+      Number(cardOpen(b.p)) - Number(cardOpen(a.p)) ||
+      Number(b.kind) - Number(a.kind) ||
+      (one ? b.setHits - a.setHits : 0) ||
+      b.fit - a.fit ||
+      Number(b.asTyped) - Number(a.asTyped) ||
+      b.setHits - a.setHits ||
+      withinSearch(a.p, b.p),
+  );
+  return hits.map((h) => h.p);
 }
 
-/** One edit apart for a 4-6 letter word, two for a longer one (insert, delete, change or swap two letters). Pure. */
+/** Every product, buyable now first, then the newest set: for a query that names none ("magic cards"). */
+const everything = (cards: readonly ProductCardData[]) => [...cards].sort((a, b) => Number(cardOpen(b)) - Number(cardOpen(a)) || withinSearch(a, b));
+
+const price = (p: ProductCardData) => (cardOpen(p) && p.lowestPriceCents != null ? p.lowestPriceCents : LAST);
+
+function withinSearch(a: ProductCardData, b: ProductCardData): number {
+  return (
+    setPosition(a.setCode) - setPosition(b.setCode) ||
+    typePosition(a.productType) - typePosition(b.productType) ||
+    price(a) - price(b) ||
+    codePointCompare(a.name, b.name) ||
+    codePointCompare(a.slug, b.slug)
+  );
+}
+
+/** Letters to insert, delete, change or swap to turn `a` into `b`; `max` + 1 once it is more than `max`. Pure. */
 export function editDistance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -213,71 +307,235 @@ export function editDistance(a: string, b: string, max: number): number {
   return d[a.length][b.length];
 }
 
-const allowed = (w: string) => (w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0);
+/** Every word a product may be found by, and how many products have it. Once per index. */
+const VOCABULARY = new WeakMap<readonly ProductCardData[], Map<string, number>>();
+function vocabulary(cards: readonly ProductCardData[]): Map<string, number> {
+  let v = VOCABULARY.get(cards);
+  if (!v) {
+    v = new Map();
+    for (const p of cards) {
+      const e = entry(p);
+      for (const t of new Set([...e.tokens, ...e.other, ...e.series])) v.set(t, (v.get(t) ?? 0) + 1);
+    }
+    VOCABULARY.set(cards, v);
+  }
+  return v;
+}
+
+const digits = (w: string) => w.replace(/\D/g, "");
+
+/** `w` as two or three words of the catalogue typed without a space ("secretlair", "boosterbox"). */
+function split(w: string, vocab: Map<string, number>, parts: number): string[] | null {
+  for (let i = w.length - 2; i >= 2; i--) {
+    const left = w.slice(0, i);
+    const right = w.slice(i);
+    if (!vocab.has(left)) continue;
+    if (vocab.has(right)) return [left, right];
+    const rest = parts > 2 ? split(right, vocab, parts - 1) : null;
+    if (rest) return [left, ...rest];
+  }
+  return null;
+}
 
 /**
- * "Did you mean": the query with each word that matches nothing swapped for the closest catalogue word (fewest edits, then the
- * word on the most products), or null when every word already matches or a word has no close match. Pure.
+ * What a word the catalogue does not have may have been meant as, and how far off it is: a word one letter away (two in a word of
+ * eight or more, and a figure is never a typo), the start of a longer one still being typed, or words typed without a space.
  */
-export function suggestQuery(cards: readonly ProductCardData[], q: string): string | null {
-  const ws = queryWords(q);
-  if (!ws.length) return null;
-  const freq = new Map<string, number>();
-  for (const p of cards) for (const t of entry(p).tokens) freq.set(t, (freq.get(t) ?? 0) + 1);
-  const vocab = [...freq.keys()];
-  let changed = false;
-  const out: string[] = [];
-  for (const w of ws) {
-    if (cards.some((p) => wordMatches(w, entry(p).tokens, entry(p).hay))) {
-      out.push(w);
-      continue;
-    }
-    const max = allowed(w);
-    if (!max) return null;
-    let pick: string | null = null;
-    let pickD = max + 1;
-    for (const t of vocab) {
-      // A whole word, or the start of a longer one the visitor had not finished typing.
-      const d = Math.min(editDistance(w, t, max), t.length > w.length ? editDistance(w, t.slice(0, w.length), max) : max + 1);
-      if (d < pickD || (d === pickD && pick && (freq.get(t) ?? 0) > (freq.get(pick) ?? 0))) {
-        pick = t;
-        pickD = d;
-      }
-    }
-    if (!pick || pickD > max) return null;
-    out.push(pick);
-    changed = true;
-  }
-  return changed ? out.join(" ") : null;
+function meant(w: string, vocab: Map<string, number>): Map<string, number> {
+  let kept = MEANT.get(vocab);
+  if (!kept) MEANT.set(vocab, (kept = new Map()));
+  let out = kept.get(w);
+  if (!out) kept.set(w, (out = readings(w, vocab)));
+  return out;
 }
 
-function searchWith(cards: readonly ProductCardData[], ws: string[]): ProductCardData[] {
-  if (!ws.length) return [];
-  const hits: { p: ProductCardData; setHits: number }[] = [];
+// Each letter typed asks again for every word before it.
+const MEANT = new WeakMap<Map<string, number>, Map<string, Map<string, number>>>();
+function readings(w: string, vocab: Map<string, number>): Map<string, number> {
+  const out = new Map<string, number>();
+  const known = [...vocab.keys()];
+  if (w.length < 3 || startsOneOf(w, known)) return out;
+  const max = w.length >= 8 ? 2 : 1;
+  for (const t of known) {
+    if (w.length === 3 && !SHORT.has(t)) continue;
+    const d = digits(t) === digits(w) ? editDistance(w, t, max) : max + 1;
+    if (d <= max) out.set(t, d);
+    else if (w.length >= 5 && t.length > w.length && digits(t.slice(0, w.length)) === digits(w) && editDistance(w, t.slice(0, w.length), 1) === 1) out.set(t, 1.5);
+  }
+  const apart = split(w, vocab, 3);
+  if (apart) out.set(apart.join(" "), apart.length - 1);
+  return out;
+}
+
+/** The query with its typos put right the way that needs the fewest letters changed and still names a product, or null. */
+function respell(cards: readonly ProductCardData[], ws: readonly string[]): string | null {
+  const vocab = vocabulary(cards);
+  const options = ws.map((w) => meant(w, vocab));
+  if (options.every((o) => !o.size)) return null;
+  let least = Infinity;
+  let found = new Map<string, number>();
   for (const p of cards) {
-    if (!matchesQuery(p, ws)) continue;
-    const { setTokens } = entry(p);
-    hits.push({ p, setHits: setTokens.length ? ws.filter((w) => prefixMatches(w, setTokens)).length : 0 });
+    const e = entry(p);
+    let cost = 0;
+    const out: string[] = [];
+    for (let i = 0; i < ws.length && cost <= least; i++) {
+      if (grade(ws[i], e) !== NONE) {
+        out.push(ws[i]);
+        continue;
+      }
+      let pick: string | null = null;
+      let off = Infinity;
+      for (const [t, d] of options[i]) {
+        if (d > off || (d === off && pick && (vocab.get(t) ?? 0) <= (vocab.get(pick) ?? 0))) continue;
+        if (!t.split(" ").every((x) => STOP.has(x) || oneOf(x, e.tokens) || oneOf(x, e.other) || oneOf(x, e.series))) continue;
+        pick = t;
+        off = d;
+      }
+      cost += off;
+      if (pick) out.push(pick);
+    }
+    if (cost > least || cost === Infinity) continue;
+    if (cost < least) {
+      least = cost;
+      found = new Map();
+    }
+    const line = out.join(" ");
+    found.set(line, (found.get(line) ?? 0) + 1);
   }
-  hits.sort(
-    (a, b) =>
-      Number(cardOpen(b.p)) - Number(cardOpen(a.p)) ||
-      b.setHits - a.setHits ||
-      setPosition(a.p.setCode) - setPosition(b.p.setCode) ||
-      typePosition(a.p.productType) - typePosition(b.p.productType) ||
-      price(a.p) - price(b.p) ||
-      codePointCompare(a.p.name, b.p.name) ||
-      codePointCompare(a.p.slug, b.p.slug),
-  );
-  return hits.map((h) => h.p);
+  const best = [...found].sort((a, b) => b[1] - a[1] || codePointCompare(a[0], b[0]))[0];
+  return best ? best[0] : null;
 }
 
-const price = (p: ProductCardData) => (cardOpen(p) && p.lowestPriceCents != null ? p.lowestPriceCents : LAST);
+/**
+ * The words with the typos put right that nothing in the catalogue starts with ("tarkr gift box" → tarkir gift box), when every word
+ * but the figures can be: a word we cannot place ("racoons") says that the others may be right too, and only a long one with one
+ * letter wrong is put right beside it ("bloomburow").
+ */
+function putRight(ws: readonly string[], vocab: Map<string, number>): string[] {
+  const known = [...vocab.keys()];
+  const read = ws.map((w): [string, number] | undefined =>
+    /^\d+$/.test(w) || startsOneOf(w, known)
+      ? [w, 0]
+      : [...meant(w, vocab)].sort((a, b) => a[1] - b[1] || (vocab.get(b[0]) ?? 0) - (vocab.get(a[0]) ?? 0) || codePointCompare(a[0], b[0]))[0],
+  );
+  const all = read.every(Boolean);
+  return read.flatMap((r, i) => (r && (all || r[1] === 0 || (r[1] === 1 && ws[i].length >= 8)) ? r[0].split(" ") : [ws[i]]));
+}
 
-/** The typeahead's list: the best `limit` matches, and how many there are in all. */
-export function rankSearch(cards: readonly ProductCardData[], q: string, limit = 8): { products: ProductCardData[]; total: number } {
-  const all = searchCards(cards, q);
-  return { products: all.slice(0, limit), total: all.length };
+/** The sets whose whole name is in the query; of two where one is part of the other, the longer ("Foundations Jumpstart", not "Foundations"). */
+function setsNamed(ws: readonly string[]): Set<string> {
+  const said = SET_NAMES.filter((s) => s.name.every((t) => oneOf(t, ws)));
+  const partOf = (a: readonly string[], b: readonly string[]) => a.length < b.length && a.every((t) => oneOf(t, b));
+  return new Set(said.filter((s) => !said.some((o) => partOf(s.name, o.name))).map((s) => s.code));
+}
+
+/** How many of the closest products a search keeps. */
+export const CLOSEST_MAX = 24;
+
+/**
+ * For a query no product has every word of: the products with most of them, a rare word counting for more than a common one ("chocobo
+ * collector booster box" → what has a Chocobo in it). First come the products whose set and kind the query names whole, whatever else
+ * it says ("bloomburrow commander deck raccoons" → Bloomburrow's Commander Decks). A product needs a quarter of the query by that
+ * measure, or to be the kind of product it names ("tibalt commander deck" → Commander Decks).
+ */
+function closestTo(cards: readonly ProductCardData[], query: readonly string[]): ProductCardData[] {
+  const vocab = vocabulary(cards);
+  const ws = [...new Set(putRight(query, vocab))].filter((w) => !STOP.has(w));
+  if (query.length < 2 || !ws.length) return [];
+  const sets = setsNamed(ws);
+  const all = cards.map((p) => {
+    const e = entry(p);
+    const grades = ws.map((w) => grade(w, e));
+    const has = grades.map((g, i) => g >= OTHER || g === SERIES || (ws[i].length >= 3 && g >= OTHER_START));
+    const ofSet = !!p.setCode && sets.has(p.setCode);
+    return {
+      p,
+      has,
+      ofSet,
+      named: ofSet && e.kinds.some((k) => k.every((t) => oneOf(t, ws))),
+      kind: ws.some((w) => oneOf(w, e.typeTokens)),
+      fit: fitOf(grades.map((g, i) => (has[i] ? g : NONE)), ws, e),
+    };
+  });
+  const weight = ws.map((_, i) => Math.log(1 + cards.length / Math.max(1, all.filter((x) => x.has[i]).length)));
+  const least = weight.reduce((sum, x) => sum + x, 0) / 4;
+  return all
+    .map((x) => ({ ...x, score: weight.reduce((sum, v, i) => sum + (x.has[i] ? v : 0), 0) }))
+    .filter((x) => x.named || x.kind || x.score >= least)
+    .sort(
+      (a, b) =>
+        Number(b.named) - Number(a.named) ||
+        (Math.abs(a.score - b.score) > 1e-9 ? b.score - a.score : 0) ||
+        Number(cardOpen(b.p)) - Number(cardOpen(a.p)) ||
+        b.fit - a.fit ||
+        Number(b.ofSet) - Number(a.ofSet) ||
+        withinSearch(a.p, b.p),
+    )
+    .slice(0, CLOSEST_MAX)
+    .map((x) => x.p);
+}
+
+export interface Found {
+  /** Every product matching the query, best first. */
+  products: ProductCardData[];
+  /** The words they match, when a typo was put right ("bloomburrow" for "bloomburow"); the page says so. */
+  fixed: string | null;
+  /** When nothing matches: the products with most of the words, best first. Never counted as found. */
+  closest: ProductCardData[];
+}
+
+function find(cards: readonly ProductCardData[], q: string): Found {
+  const typed = queryWords(q);
+  const found = (products: ProductCardData[], fixed: string | null = null, closest: ProductCardData[] = []): Found => ({ products, fixed, closest });
+  if (!typed.length) return found([]);
+  if (typed.every((w) => STOP.has(w))) return found(everything(cards));
+  // As typed; without the empty words no product has ("cheap new capenna box" keeps its "new"); without any of them.
+  const vocab = [...vocabulary(cards).keys()];
+  const years = typed.filter((w) => /^20[12]\d$/.test(w));
+  const empty = (w: string) => FILLER.has(w) || STOP.has(w) || years.includes(w);
+  const tries = [typed, typed.filter((w) => !empty(w) || startsOneOf(w, vocab)), typed.filter((w) => !empty(w))].filter(
+    (ws, i, all) => ws.length > 0 && (i === 0 || ws.length < all[i - 1].length),
+  );
+  // "bundle 2026" is every Bundle, but "commander deck 2020" is never a Commander 2021 one: a product that names a year names the right one.
+  const ofYear = (p: ProductCardData) => {
+    const own = years.length ? p.name.match(/\b20[12]\d\b/g) : null;
+    return !own || own.some((y) => years.includes(y));
+  };
+  for (const ws of tries) {
+    const products = searchWith(cards, ws, ws === typed ? q : ws.join(" ")).filter(ofYear);
+    if (products.length) return found(products);
+    // "in stock", "pre order": nothing but empty words names every product, not the ones with a word that starts like one of them.
+    if (typed.every((w) => FILLER.has(w) || STOP.has(w))) return found(everything(cards));
+  }
+  for (const ws of tries) {
+    const fixed = respell(cards, ws);
+    const products = fixed ? searchWith(cards, queryWords(fixed), fixed).filter(ofYear) : [];
+    if (products.length) return found(products, fixed);
+  }
+  return found([], null, closestTo(cards, tries[tries.length - 1]));
+}
+
+/** The search, its last answer kept: the box and the grid ask for the list, the correction and the closest of the same words. */
+let last: { cards: readonly ProductCardData[]; q: string; found: Found } | null = null;
+export function findProducts(cards: readonly ProductCardData[], q: string): Found {
+  if (!last || last.cards !== cards || last.q !== q) last = { cards, q, found: find(cards, q) };
+  return last.found;
+}
+
+/** Every product matching the query, best first (searchWith's order), a typo in it put right. */
+export function searchCards(cards: readonly ProductCardData[], q: string): ProductCardData[] {
+  return findProducts(cards, q).products;
+}
+
+/** "Did you mean": the query as it was read when a typo was put right, or null. */
+export function suggestQuery(cards: readonly ProductCardData[], q: string): string | null {
+  return findProducts(cards, q).fixed;
+}
+
+/** The typeahead's list: the best `limit` matches, how many there are in all, and with none the closest products. */
+export function rankSearch(cards: readonly ProductCardData[], q: string, limit = 8): { products: ProductCardData[]; total: number; closest: ProductCardData[] } {
+  const { products, closest } = findProducts(cards, q);
+  return { products: products.slice(0, limit), total: products.length, closest: closest.slice(0, limit) };
 }
 
 /**

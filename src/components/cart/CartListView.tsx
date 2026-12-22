@@ -21,6 +21,7 @@ import {
   type CartLine,
   type LiveCheck,
 } from "@/lib/cart-list";
+import { EMPTY_SHORTLIST, regionPage } from "./CartDrawer";
 import { CART_SITE } from "./cart-config";
 import { CartThumb } from "./CartThumb";
 import { CartIcon } from "./CartIcon";
@@ -101,8 +102,11 @@ export function CartListView() {
         <div className="ce-cart-empty">
           <CartIcon size={36} />
           <p className="ce-cart-strong">Your shortlist is empty</p>
-          <p>Tap + Shortlist beside any store&apos;s price to save it here. Save from as many stores as you like: each store gets its own button here.</p>
-          <a className="ce-cart-btn" href="/">
+          <p>{EMPTY_SHORTLIST}</p>
+          <a className="ce-cart-btn" href={regionPage("best-basket")}>
+            Open Best Basket
+          </a>
+          <a className="ce-cart-btn is-ghost" href="/">
             Find prices
           </a>
         </div>

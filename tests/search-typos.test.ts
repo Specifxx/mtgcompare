@@ -29,8 +29,10 @@ test("did you mean names the corrected words, and only when a word matched nothi
   assert.equal(suggestQuery(cards, "zzzzzzzz"), null);
 });
 
-test("short words are never fuzzed (a 3-letter word means what it says)", () => {
+test("a three-letter word means what it says, unless one letter makes it box", () => {
   assert.equal(searchCards(cards, "etx").length, 0);
+  assert.equal(suggestQuery(cards, "etx"), null);
+  assert.equal(suggestQuery(cards, "surging sparks bix"), "surging sparks box");
 });
 
 test("edit distance counts a swap as one edit", () => {

@@ -5,14 +5,17 @@ import { flushSync } from "react-dom";
 import type { ProductCardData } from "@/lib/data";
 import { cardOpen, expandCard, type CompactCard } from "@/lib/compact";
 import { pctOf } from "@/lib/format";
-import { loadIndex, peekIndex } from "@/lib/index-client";
+import { cardSearchHref, loadIndex, peekIndex } from "@/lib/index-client";
 import { packsForLabel, perPackCents } from "@/lib/packs";
-import type { Region } from "@/lib/regions";
-import { BROWSE_QUERY_EVENT, queryWords, relevanceCompare, searchCards, suggestQuery } from "@/lib/search-index";
+import { REGIONS, type Region } from "@/lib/regions";
+import { BROWSE_QUERY_EVENT, findProducts, queryWords, relevanceCompare, searchHref } from "@/lib/search-index";
 import { PRODUCT_TYPES, TYPE_BY_SLUG, typeRank } from "@/lib/sealed-title";
 import { SET_BY_SLUG, SETS } from "@/lib/sets";
+import { ABROAD, useAbroad } from "@/lib/use-abroad";
+import { useCardCount } from "@/lib/use-card-count";
 import { NoPreFooter } from "./Ebay";
 import { Icon } from "./Icon";
+import Link from "./Link";
 import { MarketplaceSearch } from "./Marketplaces";
 import { PageDirectory } from "./PageDirectory";
 import { pageHref, Pagination } from "./Pagination";
@@ -208,18 +211,22 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const typeLabel = TYPE_BY_SLUG.get(type)?.label;
   const setInfo = SET_BY_SLUG.get(set);
 
+  // What the words find, a typo put right (owner, 2026-11-23 UX review, P0 5: `fixed` says so), or with no match the closest products.
+  const search = useMemo(() => (qOn ? findProducts(pool, q) : null), [qOn, pool, q]);
+  const fixedQ = search?.fixed ?? null;
+  const missed = !!ready && !!search && !search.products.length; // over the whole list, not only this page's rows
+  const closest = missed && search.closest.length > 0;
+  const abroad = useAbroad(region, q.trim(), missed);
+  const singles = useCardCount(q.trim(), missed);
   const filtered = useMemo(() => {
     if (!any) return pageCards;
-    let list = qOn ? searchCards(pool, q) : [...pool];
+    let list = search ? (closest ? search.closest : search.products) : pool;
     list = list.filter((p) => (!typeLabel || p.productType === typeLabel) && (!setInfo || p.setCode === setInfo.code) && (!inStock || cardOpen(p)));
-    // "Recommended" with a search keeps the search's own order (lib/search-index.ts searchCards); without one, the browse order.
+    // "Recommended" with a search keeps the search's own order (lib/search-index.ts findProducts); without one, the browse order.
     if (sort !== "relevance") list.sort(sorter(sort));
-    else if (!qOn) list.sort(relevanceCompare);
+    else if (!search) list.sort(relevanceCompare);
     return list;
-  }, [any, pageCards, pool, q, qOn, typeLabel, setInfo, inStock, sort]);
-
-  // "Did you mean" (owner, 2026-11-23 UX review, P0 5): searchCards already ranked the corrected words when the typed ones matched nothing.
-  const fixedQ = useMemo(() => (qOn ? suggestQuery(pool, q) : null), [qOn, pool, q]);
+  }, [any, pageCards, pool, search, closest, typeLabel, setInfo, inStock, sort]);
 
   // The sets and types the region has, once the index says so; until then every set (no option list ever shrinks under a
   // visitor who has it open) and every type (a type the region lacks is shown disabled, not removed, so the chips never move).
@@ -440,6 +447,10 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             </>
           ) : waiting ? (
             <>Loading all {total.toLocaleString("en")} products…</>
+          ) : closest ? (
+            <>
+              No exact match for &ldquo;<b className="text-ink">{q.trim()}</b>&rdquo;. The closest:
+            </>
           ) : (
             <>
               <b className="text-ink">{count.toLocaleString("en")}</b> {count === 1 ? "product" : "products"}
@@ -470,6 +481,38 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
           </button>
         )}
       </div>
+
+      {/* Where else the words match. Its own line, there from the start of the look-up, so nothing below it moves when the answers arrive. */}
+      {missed && (
+        <p className="-mt-2 mb-3 flex min-h-11 flex-wrap items-center gap-x-5 text-sm text-muted" aria-live="polite">
+          {q.trim().length >= 3 && (
+            <span>
+              {singles === null ? (
+                <>Looking through single cards…</>
+              ) : singles ? (
+                <Link href={cardSearchHref(q)} prefetch={false} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline">
+                  {singles === 1 ? "1 single card matches" : `${singles.toLocaleString("en")} single cards match`} <Icon name="arrow-right" size={14} />
+                </Link>
+              ) : (
+                <>No single card matches.</>
+              )}
+            </span>
+          )}
+          {region !== ABROAD && (
+            <span>
+              {abroad === null ? (
+                <>Looking in {REGIONS[ABROAD].inName}…</>
+              ) : abroad ? (
+                <Link href={searchHref(ABROAD, q)} prefetch={false} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline">
+                  {abroad === 1 ? "1 product matches" : `${abroad.toLocaleString("en")} products match`} in {REGIONS[ABROAD].inName} <Icon name="arrow-right" size={14} />
+                </Link>
+              ) : (
+                <>No product matches in {REGIONS[ABROAD].inName} either.</>
+              )}
+            </span>
+          )}
+        </p>
+      )}
 
       <div className={any ? "min-h-[100svh]" : undefined}>
         {shown.length ? (

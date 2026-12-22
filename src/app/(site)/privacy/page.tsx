@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // Bump when what is collected changes, not for wording.
-const LAST_UPDATED = "2 November 2026";
+const LAST_UPDATED = "23 December 2026";
 
 export default function Privacy() {
   return (
@@ -45,7 +45,8 @@ export default function Privacy() {
           was (for example the best-price button or the price table), together with the page it happened on and the anonymous context
           Vercel Web Analytics attaches to every page view: the referring page, your approximate location (country, region, city) and
           your browser, operating system and device type. It uses no cookies, collects no personal data and doesn&rsquo;t identify you,
-          on this site or across others.
+          on this site or across others. When a search finds nothing, or only after we put a typo right, the words searched for (up to 40
+          letters, no address or account with them) are counted the same way, so we can see what the search is missing.
         </p>
         <h2>Links to stores, eBay and TCGplayer</h2>
         <p>
@@ -80,8 +81,10 @@ export default function Privacy() {
           The &ldquo;Recently viewed&rdquo; row remembers the last products you opened in each region. That list is kept only in this
           browser (in its local storage, as product addresses and nothing else), is never sent to MTG Compare, and is removed when you
           clear this site&rsquo;s data in your browser or press &ldquo;Clear&rdquo; on the row. Search suggestions work the same way: your
-          browser loads one list of products from MTG Compare, the same list for every visitor, and matches what you type against it on
-          your device, so the letters you type are not sent to us while you type.
+          browser loads one list of sealed products from MTG Compare, the same list for every visitor, and matches what you type against
+          it on your device. To list single cards too, there are far too many of them to load, so from the third letter on the words you
+          typed are sent to MTG Compare&rsquo;s own card search. Only the words are sent, no name, email or account, and we don&rsquo;t
+          keep who searched for what. The words of a search that found nothing are counted, as described under Analytics.
         </p>
         <h2>Server logs</h2>
         <p>

@@ -8,6 +8,7 @@
 import type { ProductCardData } from "./data";
 import { allRegionOverviews } from "./data";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION, type Region } from "./regions";
+import { storesInMarket } from "./stores";
 import { openOfType, priceSpread, wrapFor, cardsFor, type Wrap } from "../content/guides/more-data";
 
 /** The four product types the report prices, in the order it writes them. */
@@ -18,6 +19,7 @@ export interface RegionLine {
   region: Region;
   products: number;
   open: number;
+  /** The stores we check there: the number the page's title and opening say too, never the ones with a listing today. */
   stores: number;
   /** The cheapest open product of each type in the region, or null. */
   cheapest: Partial<Record<ReportType, ProductCardData | null>>;
@@ -68,8 +70,9 @@ export async function loadHomeReport(region: Region = X_DEFAULT_REGION): Promise
   return {
     region,
     regions: regions.map((x) => {
-      const o = overviews[REGIONS[x.region].market] ?? { products: 0, inStock: 0, stores: 0 };
-      return { region: x.region, products: o.products, open: o.inStock, stores: o.stores, cheapest: x.cheapest };
+      const { market } = REGIONS[x.region];
+      const o = overviews[market] ?? { products: 0, inStock: 0 };
+      return { region: x.region, products: o.products, open: o.inStock, stores: storesInMarket(market).length, cheapest: x.cheapest };
     }),
     ranges: ranges.filter((x): x is TypeRange => x != null),
     wrap,

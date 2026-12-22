@@ -206,7 +206,7 @@ export function MarketReport({ report }: { report: HomeReport }) {
                 const bu = l.cheapest.Bundle;
                 return (
                   <p key={l.region}>
-                    <strong className="text-ink">{x.name}:</strong> {plural(l.open, "product")} open at {plural(l.stores, `${x.adjective} store`)}
+                    <strong className="text-ink">{x.name}:</strong> {plural(l.open, "product")} open across the {plural(l.stores, `${x.adjective} store`)} we check
                     {x.market === "US" ? " and TCGplayer" : ""}. The cheapest booster box there today is <P r={x} p={pb} /> at {money(pb.lowestPriceCents, x.market)}
                     {bu ? <>, the cheapest Bundle {money(bu.lowestPriceCents, x.market)}</> : null}
                     {cd ? <> and the cheapest Commander deck {money(cd.lowestPriceCents, x.market)}</> : null}.{" "}

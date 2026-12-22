@@ -42,7 +42,8 @@ export function ValueChecker({ region, market, place, examples }: { region: Regi
     };
   }, [region]);
 
-  const results = useMemo(() => (index && q.trim() ? rankSearch(index.cards, q, 8).products : []), [index, q]);
+  const found = useMemo(() => (index && q.trim() ? rankSearch(index.cards, q, 8) : null), [index, q]);
+  const results = found ? (found.total ? found.products : found.closest) : [];
   const packs = pick ? packsForLabel(pick.productType, pick.setCode, pick.name) : null;
   const perPack = pick ? perPackCents(pick.lowestPriceCents, packs) : null;
   const msrp = pick ? usMsrpForCard(market, pick.productType, pick.setCode) : null;
@@ -82,6 +83,7 @@ export function ValueChecker({ region, market, place, examples }: { region: Regi
       )}
       {q && !pick && (
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
+          {found && !found.total && results.length > 0 && <li className="px-4 py-3 text-sm text-muted">No exact match. The closest:</li>}
           {results.length ? (
             results.map((p) => (
               <li key={p.slug}>
