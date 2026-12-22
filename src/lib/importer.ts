@@ -43,7 +43,7 @@ import { CONTACT_EMAIL, SITE_URL } from "./site";
 
 // Who we are when we read a feed a shop sent us: an honest name, unlike the storefront reads' browser UA (scrape-http.ts).
 const FEED_USER_AGENT = `MTGCompareBot/1.0 (+${SITE_URL}; ${CONTACT_EMAIL})`;
-import { policyPostsNothing, shopRefusal } from "./page-stock-check";
+import { pageStockVerdict, policyPostsNothing, shopRefusal } from "./page-stock-check";
 import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAPE_HEADERS, sleep } from "./scrape-http";
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
@@ -608,6 +608,98 @@ export function demotePlaceholderPrices(reads: StoreRead[]): number {
     }
   }
   return demoted;
+}
+
+// The product pages opened per product and market: the cheapest rows in stock must each pass before they are believed.
+const PAGE_CHECK_PER_GROUP = 4;
+const PAGE_CHECK_MAX_PER_GROUP_TRIES = 10;
+const PAGE_CHECK_WORKERS = 20;
+const PAGE_CHECK_MAX_MISSES = 3; // pages in a row a store does not give before it is left alone for the rest of the run
+const PAGE_CHECK_MAX_MS = 25 * 60_000;
+
+/**
+ * A store's feed says "available" for boxes its own page will not sell online (stock held for the shop counter, online ordering
+ * switched off, sold out since). For every product and market, open the page of each of the cheapest in-stock store rows
+ * (PAGE_CHECK_PER_GROUP that pass; a failing row is written as sold out and the next one is tried) and write the ones whose page says
+ * otherwise as sold out (src/lib/page-stock-check.ts). A shop-wide notice ("online ordering unavailable") writes every row of that shop
+ * as sold out. The cheapest row of every product comes first, so a run that meets its time limit has looked at every price that leads
+ * a page. A Shopify page is opened as a shopper of the store's own country, as its feed is: opened from anywhere else, a shop that
+ * does not post there says "Sold out" for everything.
+ * Fails open: a page that cannot be read, a robots.txt that disallows it or an exhausted time budget leaves the row as the feed said.
+ * A shop that answers 429, or gives no page three times running (a 403, a timeout), is not asked again in this run.
+ */
+export async function verifyCheapestPages(
+  reads: StoreRead[],
+  fetchPage: (url: string) => Promise<string | null> = async (u) => {
+    const t = await getPage(u, "text");
+    return typeof t === "string" ? t : null;
+  },
+  budgetMs = PAGE_CHECK_MAX_MS,
+): Promise<{ checked: number; demoted: { store: string; title: string; reason: string }[]; closedShops: string[] }> {
+  const started = Date.now();
+  const demoted: { store: string; title: string; reason: string }[] = [];
+  const closedShops = new Set<string>();
+  const groups = new Map<string, { list: { read: StoreRead; row: ImportRow }[]; next: number; passed: number; tries: number }>();
+  for (const r of reads) {
+    if (!r.ok || isMarketplace(r.store)) continue;
+    for (const row of r.rows) {
+      if (!row.inStock || !/^https?:/.test(row.url)) continue;
+      const k = `${row.identity.groupKey}|${r.store.market}`;
+      if (!groups.has(k)) groups.set(k, { list: [], next: 0, passed: 0, tries: 0 });
+      groups.get(k)!.list.push({ read: r, row });
+    }
+  }
+  for (const g of groups.values()) g.list.sort((a, b) => a.row.priceCents - b.row.priceCents);
+  const turns = new Map<string, Promise<unknown>>();
+  const misses = new Map<string, number>();
+  let checked = 0;
+  async function open(read: StoreRead, url: string): Promise<string | null> {
+    const allowed = await robotsAllows(read.store.base);
+    if (!allowed(new URL(url).pathname)) return null;
+    const host = new URL(read.store.base).host;
+    // One request at a time per store, REQUEST_DELAY_MS apart, however many groups run at once.
+    const turn = (turns.get(host) ?? Promise.resolve()).then(async () => {
+      if ((misses.get(host) ?? 0) >= PAGE_CHECK_MAX_MISSES || Date.now() - started > budgetMs) return null;
+      checked++;
+      let html: string | null = null; // no page: believe the feed
+      try {
+        html = await fetchPage(url);
+      } catch (e) {
+        if (e instanceof RateLimitedError) misses.set(host, PAGE_CHECK_MAX_MISSES);
+      }
+      misses.set(host, html == null ? (misses.get(host) ?? 0) + 1 : 0);
+      return html;
+    });
+    turns.set(host, turn.then(() => sleep(REQUEST_DELAY_MS)));
+    return turn;
+  }
+  // In the order of the products, not of the stores: neighbours in the queue then ask different shops and seldom wait for each other.
+  const queue = [...groups.keys()].sort().map((k) => groups.get(k)!);
+  for (const want of [1, PAGE_CHECK_PER_GROUP]) {
+    await mapLimit(queue, PAGE_CHECK_WORKERS, async (g) => {
+      while (g.passed < want && g.next < g.list.length && g.tries < PAGE_CHECK_MAX_PER_GROUP_TRIES && Date.now() - started <= budgetMs) {
+        const { read, row } = g.list[g.next++];
+        if (!row.inStock) continue; // a shop-wide notice already wrote it as sold out
+        g.tries++;
+        const country = read.store.platform === "shopify" ? feedCountry(read.store) : "";
+        const address = new URL(row.url);
+        if (country) address.searchParams.set("country", country);
+        const html = await open(read, address.href);
+        const v = html == null ? null : pageStockVerdict(html, row.url, country);
+        if (!v || v.ok) {
+          g.passed++;
+          continue;
+        }
+        if (v.shopWide) {
+          closedShops.add(read.store.key);
+          for (const x of read.rows) x.inStock = false;
+        } else row.inStock = false;
+        demoted.push({ store: read.store.key, title: row.title, reason: v.reason });
+        console.warn(`  page says not buyable online: ${read.store.key} "${row.title}" (${v.reason}); written as sold out`);
+      }
+    });
+  }
+  return { checked, demoted, closedShops: [...closedShops].sort() };
 }
 
 // The delivery check is weekly, so a quote older than this means the shop's cart gave none the last time it was asked.
@@ -1351,6 +1443,7 @@ export interface ImportSummary {
   closedShops: { store: string; why: string }[]; // shops a visitor cannot order from (demoteShopsThatPostNothing)
   suspectStores: { store: string; low: number }[]; // stores whose rows were written as sold out (demoteSuspectStores)
   placeholderPrices: number; // in-stock rows at an all-nines placeholder price written as sold out (demotePlaceholderPrices)
+  pageCheck: { checked: number; demoted: { store: string; title: string; reason: string }[]; closedShops: string[] } | null; // verifyCheapestPages
   placeholders: number; // marketplace placeholder asks dropped
   dormant: string[]; // store keys (dormantStores)
   renamed: number; // products renamed on a full run
@@ -1415,6 +1508,9 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
   demoteListedShops(reads, await closedHosts());
   const suspectStores = demoteSuspectStores(reads);
   const placeholderPrices = demotePlaceholderPrices(reads);
+  const pageCheck = process.env.SKIP_PAGE_CHECK === "1" ? null : await verifyCheapestPages(reads);
+  if (pageCheck) console.log(`page check: ${pageCheck.checked} product pages opened, ${pageCheck.demoted.length} written as sold out`);
+  for (const store of pageCheck?.closedShops ?? []) if (!closedShops.some((c) => c.store === store)) closedShops.push({ store, why: "takes no orders online, or posts none" });
   const outliers = dropLowOutliers(reads);
   const highOutliers = dropHighOutliers(reads, now);
   const placeholders = dropPlaceholderAsks(reads, now);
@@ -1465,6 +1561,7 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
     closedShops,
     suspectStores,
     placeholderPrices,
+    pageCheck,
     placeholders,
     dormant: [...dormant].sort(),
     renamed,
