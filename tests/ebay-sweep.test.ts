@@ -38,8 +38,8 @@ function catalogue(): PlanRow[] {
     planRow("commander-deck", "US", 4000, { name: "Bloomburrow Commander Deck - Animated Army", productId: "army" }),
     planRow("commander-deck", "US", 9000, { name: "Bloomburrow Commander Deck - Animated Army Collector's Edition", productId: "army-ce" }),
     planRow("commander-deck", "US", 4500, { name: "Bloomburrow Commander Deck - Squirreled Away", productId: "squirrel" }),
-    planRow("scene-box", "US", 3000, { name: "Final Fantasy Scene Box - Cloud", productId: "scene-cloud" }),
-    planRow("scene-box", "US", 3000, { name: "Final Fantasy Scene Box - Tifa", productId: "scene-tifa" }),
+    planRow("scene-box", "US", 3000, { name: "Final Fantasy Scene Box: Children of Fate", productId: "scene-children" }),
+    planRow("scene-box", "US", 3000, { name: "Final Fantasy Scene Box: Comrades at Camp", productId: "scene-camp" }),
     planRow("play-booster", "US", 500, { name: "Aetherdrift Play Booster Pack", productId: "pack" }),
     planRow("bundle", "AU", 9000, { name: "Aetherdrift Bundle", productId: "bun" }),
   ];
@@ -67,16 +67,17 @@ test("sweep matching: a Commander deck or a scene box needs all its words, and n
   assert.equal(hit("MTG Bloomburrow Commander Deck Animated Army Sealed NEW"), "army");
   assert.equal(hit("MTG Bloomburrow Animated Army Commander Deck Collector's Edition Sealed"), "army-ce", "the most specific product wins");
   assert.equal(hit("MTG Bloomburrow Squirreled Away Commander Deck Factory Sealed"), "squirrel");
-  assert.equal(hit("MTG Final Fantasy Scene Box Cloud Sealed"), "scene-cloud");
-  assert.equal(hit("MTG Final Fantasy Scene Box Cloud Promo Foil"), "scene-cloud", "promo-card words are filler");
-  assert.equal(hit("MTG Bloomburrow Commander Deck Animated Army Squirreled Away"), "no-product", "a word that names another product makes it not this one");
+  assert.equal(hit("MTG Final Fantasy Scene Box Children of Fate Sealed"), "scene-children");
+  assert.equal(hit("MTG Final Fantasy Scene Box Children of Fate Promo Foil"), "scene-children", "promo-card words are filler");
+  assert.equal(hit("MTG Bloomburrow Commander Deck Animated Army Squirreled Away"), "rejected", "two decks of the set's list are neither");
+  assert.equal(hit("MTG Aetherdrift Scene Box Animated Army"), "no-product", "a word that names another product makes it not this one");
   assert.equal(hit("MTG Bloomburrow Commander Deck"), "rejected", "no identifying word: which deck?");
 });
 
 test("sweep matching: lots, several units, random variants, Japanese naming and damage are never handed to a product", () => {
   for (const t of [
-    "MTG Final Fantasy Scene Boxes Lot Cloud Tifa",
-    "MTG Final Fantasy Scene Box Cloud Full Set",
+    "MTG Final Fantasy Scene Boxes Lot Children of Fate Comrades",
+    "MTG Final Fantasy Scene Box Children of Fate Full Set",
     "MTG Final Fantasy Scene Box - One Chosen At Random",
     "MTG Aetherdrift Play Booster Box x2 Sealed",
     "MTG Aetherdrift Japanese Play Booster Box",
@@ -110,7 +111,7 @@ test("sweep matching: the reviewers' wrong matches stay refused (partials, multi
   for (const t of [
     "MTG Bloomburrow Commander Deck Animated Army Missing Promo",
     "MTG Bloomburrow Commander Deck Animated Army Without Packs",
-    "MTG Final Fantasy Scene Boxes Lot Cloud Tifa",
+    "MTG Final Fantasy Scene Boxes Lot Children of Fate Comrades",
     "MTG Aetherdrift 5 Play Booster Packs Sealed",
     "MTG Aetherdrift Play Booster Pack - 10 Packs",
     "MTG Aetherdrift Play Booster Packs (5 Packs)",
@@ -118,7 +119,7 @@ test("sweep matching: the reviewers' wrong matches stay refused (partials, multi
     "MTG Aetherdrift Play Booster Box Case Fresh",
     "MTG Aetherdrift Play Booster Box - You Choose",
     "MTG Aetherdrift Collector Booster Pulled From Play Booster Box",
-    "MTG Final Fantasy Scene Box Cloud - Choose Your Scene",
+    "MTG Final Fantasy Scene Box Children of Fate - Choose Your Scene",
     "MTG Aetherdrift & Tarkir Dragonstorm Bundle",
   ])
     assert.equal(m(t), "rejected", t);
@@ -126,6 +127,49 @@ test("sweep matching: the reviewers' wrong matches stay refused (partials, multi
   assert.equal(m("MTG Aetherdrift Play Booster Box Case 6 Boxes Sealed"), "bbcase");
   assert.equal(m("MTG Aetherdrift Play Booster Box (30 ct) Factory Sealed"), "bb", "a box's own pack count is not a lot");
   assert.equal(m("MTG Aetherdrift Play Booster Pack Sealed"), "pack");
+});
+
+// 22 December 2026: 43 of the 3,061 titles on Secret Lair pages were one card of the drop, listed under the drop's name. "Chaos Warp Foil
+// 2692" at US$29.50 was the cheapest price eBay had for Cats of Chaos, which is US$67.99.
+test("sweep matching: one card out of a drop is not the drop", () => {
+  const rows = [
+    planRow("secret-lair", "US", 6799, { name: "Secret Lair Drop: Cats of Chaos - Traditional Foil Edition", productId: "cats-foil" }),
+    planRow("secret-lair", "US", 5000, { name: "Secret Lair Drop: The Eyes Have It - Rainbow Foil Edition", productId: "eyes-foil" }),
+    planRow("secret-lair", "US", 4000, { name: "Secret Lair Drop: The Eyes Have It - Non-Foil Edition", productId: "eyes" }),
+    planRow("secret-lair", "US", 5000, { name: "Secret Lair Drop: Secret Lair x Dune: Balance of Power - Traditional Foil Edition", productId: "dune-foil" }),
+    planRow("secret-lair", "US", 4000, { name: "Secret Lair Drop: Secret Lair x The Hobbit: Desolation - Non-Foil Edition", productId: "hobbit" }),
+    planRow("secret-lair", "US", 4000, { name: "Secret Lair Drop: Wild in Bloom - Traditional Foil Edition", productId: "bloom-foil" }),
+    planRow("secret-lair", "US", 4000, { name: "Secret Lair Drop: February Superdrop - Li'l Walkers - Traditional Foil Edition [SLD - N/A]", productId: "walkers-foil" }),
+    planRow("secret-lair", "US", 4000, { name: "Secret Lair x MSCHF: The Zeta Set Booster Pack", productId: "zeta" }),
+    planRow("collection", "US", 9000, { name: "Commander Collection: Green", productId: "green" }),
+  ];
+  const index = buildSweepIndex(rows, "EBAY_US", sweepVocabulary(rows));
+  const read = (title: string) => {
+    const m = matchListing(title, index);
+    return "product" in m ? m.product.productId : m.miss;
+  };
+  for (const t of [
+    "Chaos Warp Foil 2692 Secret Lair Cats of Chaos",
+    "Counterbalance FOIL The Eyes Have It Secret Lair MTG",
+    "Muad'Dib, Prophet Foretold Foil 2918 Secret Lair Dune: Balance of Power",
+    "MTG Secret Lair x The Hobbit: Desolation - Mirkwood Bats (Non-Foil)",
+    "Nissa, Resurgent Animist FOIL [Secret Lair Wild In Bloom] MTG",
+    "Sylvan Library Commander Collection: Green Foil",
+  ]) assert.equal(read(t), "no-product", t);
+  // The drop, by sellers who say neither sealed nor new.
+  assert.equal(read("Cats Of Chaos Secret Lair MTG - Foil Edition"), "cats-foil");
+  assert.equal(read("Secret Lair Eyes Have It Regular EARLY INHAND SHIPS NOW"), "eyes");
+  assert.equal(read("Mgt Secret Lair Li’l’ Walkers Rainbow Foil Edition"), "walkers-foil");
+  assert.equal(read("Magic the Gathering : Secret Lair x MSCHF Zeta Set IN HAND"), "zeta");
+});
+
+test("sweep matching: a listing that names no set but another year than the set's is another year's product", () => {
+  const rows = [planRow("starter", "US", 1200, { name: "Marvel's Spider-Man - Welcome Deck (Blue)", productId: "blue" })];
+  const index = buildSweepIndex(rows, "EBAY_US", sweepVocabulary(rows));
+  assert.deepEqual(matchListing("Mtg Magic: The Gathering Welcome Deck Blue NEW 2024", index), { miss: "no-product" });
+  assert.deepEqual(matchListing("MTG Magic The Gathering Marvel Welcome Deck Blue SDCC 2026 Iron Man Brand New", index), { miss: "no-product" });
+  const own = matchListing("New Magic Gathering Marvel Spider-Man 2099 Welcome Deck Starter Blue 2025", index);
+  assert.ok("product" in own && own.product.productId === "blue");
 });
 
 test("collector: a 'New other' or 'Like New' condition is not a sealed product", () => {
@@ -259,7 +303,7 @@ function hotCatalogue(): PlanRow[] {
     planRow("bundle", "US", 5000, { name: "Reality Fracture Bundle", productId: "fra-bun" }),
     planRow("special-bundle", "US", 9000, { name: "Reality Fracture Bundle - Ugin Edition", productId: "fra-sbun" }),
     planRow("play-booster", "US", 600, { name: "Reality Fracture Play Booster Pack", productId: "fra-pack" }),
-    planRow("commander-deck", "AU", 6000, { name: "Reality Fracture Commander Deck - Shattered Time", productId: "fra-cmd" }), // an AU-only type still makes a query
+    planRow("commander-deck", "AU", 6000, { name: "Reality Fracture Commander Deck - Multiverse Reforged", productId: "fra-cmd" }), // an AU-only type still makes a query
     planRow("bundle", "US", 5500, { name: "The Hobbit Bundle", productId: "hob-bun" }),
     planRow("collector-booster-box-case", "US", 90000, { name: "The Hobbit Collector Booster Box Case", productId: "hob-case" }),
     planRow("play-booster-box", "US", 15000, { name: "Avatar: The Last Airbender Play Booster Box", productId: "tla-pbb" }),
@@ -371,7 +415,7 @@ test("run: the sweep writes an item feed for every product with two or more list
     if (q === "MTG play booster box" && offset === 0)
       return json({ total: 3, itemSummaries: withReference([summary("s1", "MTG Aetherdrift Play Booster Box Sealed", 150), summary("s2", "Magic The Gathering Aetherdrift Play Booster Box", 145), summary("s3", "MTG Aetherdrift Play Booster Box 30 packs", 155)], ref) });
     if (q === "MTG scene box" && offset === 0)
-      return json({ total: 2, itemSummaries: withReference([summary("t1", "MTG Final Fantasy Scene Box Cloud", 35), summary("t2", "MTG Final Fantasy Scene Box Cloud Sealed", 32)], ref) });
+      return json({ total: 2, itemSummaries: withReference([summary("t1", "MTG Final Fantasy Scene Box Children of Fate", 35), summary("t2", "MTG Final Fantasy Scene Box Children of Fate Sealed", 32)], ref) });
     if (q.startsWith("MTG Aetherdrift Bundle"))
       return json({ total: 2, itemSummaries: withReference([summary("e1", "MTG Aetherdrift Bundle", 60), summary("e2", "MTG Aetherdrift Bundle Sealed", 58)], ref) });
     return json({ total: 0, itemSummaries: [] });
@@ -379,11 +423,11 @@ test("run: the sweep writes an item feed for every product with two or more list
   const logs: string[] = [];
   const s = await runImport({ db, api: h.deps, env: { EBAY_SWEEP_CALLS: "200" }, log: (l) => logs.push(l) }, { only: ["sweep", "items"] });
   assert.equal(s.stopped, null, logs.join("\n"));
-  // the sweep covered the booster box and the Cloud scene box in the US
+  // the sweep covered the booster box and the Children of Fate scene box in the US
   assert.ok(db.feeds.has("EBAY_US|item:bb"));
   assert.deepEqual(db.feeds.get("EBAY_US|item:bb")!.items.map((i) => i.price.value), ["145.00", "150.00", "155.00"]);
-  assert.ok(db.feeds.has("EBAY_US|item:scene-cloud"));
-  assert.ok(!db.feeds.has("EBAY_US|item:scene-tifa"), "nothing found: no feed");
+  assert.ok(db.feeds.has("EBAY_US|item:scene-children"));
+  assert.ok(!db.feeds.has("EBAY_US|item:scene-camp"), "nothing found: no feed");
   // the per-product search ran for the eligible Bundle the sweep did not cover, and never for the box it did
   const itemSearches = h.searches().map((c) => new URL(c.url).searchParams.get("q"));
   assert.ok(itemSearches.some((q) => q?.startsWith("MTG Aetherdrift Bundle")));

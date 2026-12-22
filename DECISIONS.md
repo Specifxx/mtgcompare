@@ -5083,7 +5083,7 @@ these changes"), rather than waiting for the next scheduled build. This entry is
 ## 2026-12-22: The quick view's first screen shows the shops
 
 DexCompare's change of the same day (its #730), ported: a quick view must show other stores, never only eBay and TCGplayer above a fold (owner,
-20 Dec). Without the "View deal at" button above the rows (gone since 21 Dec, his ask, and it stays gone) the rows began too low for a store's
+20 Dec). Without the "View deal at" button above the rows (gone since 22 Dec, #578, his ask, and it stays gone) the rows began too low for a store's
 button to be on the first screen. Most buy clicks start in this panel. eBay, TCGplayer and Amazon still lead the list.
 
 Buttons in full view when the quick view opens (the Star Trek Play Booster Box and Collector Booster Box, US):
@@ -5109,18 +5109,63 @@ Buttons in full view when the quick view opens (the Star Trek Play Booster Box a
   heading "Every store's price" for screen readers only. The Compare button (half of visitors, test m1) follows the rows below 1024px.
 - `tests/quickview-first-screen.test.ts`.
 
-## 2026-12-23: One page for a set's premium bundle, and "Booster Collector" is a Collector Booster
-Read from every stored store and eBay title (55,345): 151 change, each one read.
-- **Star Trek's Beam Me Up Bundle, Reality Fracture's and Nauctis's Secret Lair Bundle and Darkhold Destiny's Arcanum Bundle had two to five
-  pages each**, because stores also call them "Gift Bundle". Star Trek's: 172 listings on one, 38 on the other. Wizards' lists for
-  [Star Trek](https://magic.wizards.com/en/news/feature/collecting-star-trek),
-  [Reality Fracture](https://magic.wizards.com/news/feature/collecting-reality-fracture) and Nauctis name no Gift Bundle, so it is one product
-  (`PREMIUM_BUNDLE`). Darkhold Destiny's rests on the stores' own titles. The smaller pages 301 to the bigger at the next import (`planMoves`).
-- **"Booster Collector" (French and Italian word order) was filed as a Play Booster**: Nauctis Collector boxes at 330 and 360 euros on the Play
-  box's page, Collector packs at 30 to 59 euros on the Play packs' pages, a US$4,035.95 Hobbit Collector case on the Play case's.
-- **A case of the premium bundle is refused**, not priced as a case of plain Bundles (US$534.45 beside US$222.92).
-- **One shop's own lots are refused** (`SHOP_BUNDLE`): nine Star Trek Christmas bundles, four Nauctis "early bird" ones, each a page of its own.
-- The German print ("The Hobbit Bundle- DE - MTG", three eBay listings) is refused; a title that says more than the premium name ("Not Secret
-  Lair", "Bundle Lands") stays off its page; a shop selling both as options keeps the plain one off it (`listing-options.ts`).
-- Nauctis (5 Feb 2027): German and French names marked English, "sunken realms", two misspelt decks and "Collector Commander Deck" join the
-  set's own pages; Italian decks are refused as foreign.
+## 2026-12-22: One product, one page
+
+DexCompare's change of the same day (its #725), ported. A Commander deck, a Secret Lair drop, a Scene Box or a Prerelease Pack is keyed by the
+words left in its title, which only works while shops use the same words. "FINAL FANTASY VII Limit Break", "Limit Break", "FFVII: Limit
+Break" and "Universes Beyond- Final Fantasy FFVII Limit Break Commander Deck" were pages of one deck, with 77, 45, 3 and 1 listings, each
+missing the others' prices. 637 Commander decks were on file where there are 187, 1,668 Secret Lairs where there are 1,064.
+
+- **A line whose maker prints a list is read by that list** (`lib/product-lines.ts`): each set's Commander decks, Scene Boxes, named bundles,
+  Prerelease Packs and theme decks, the Challenger and Starter Commander Decks. A title that names one of its products is that product,
+  whatever else it says; two of them is several products, none is "vague". A Collector's Edition and Final Fantasy's Game Edition are products
+  of their own.
+- **A Secret Lair drop is read by the drop's own name** (`dropSignature`): without the superdrop it came in, the brand on both sides of the "x",
+  the finish and the shop's words. Game stores were sold one drop each of the Sonic and Stardew Valley superdrops, so a shop's title that names
+  no drop is that one.
+- **Two names of one product elsewhere are a list, never a rule** (`SAME_PRODUCT`, 18 pairs, each title of each read).
+- **Apart on purpose**: an English and a Japanese print, raised, confetti and double foil, Li'l, Li'l'er and Li'l'est Walkers, Arcane and Arcane:
+  Lands, both MSCHF drops, two Challenger decks that exist twice (Dimir Control and Gruul Stompy, Standard and Pioneer), "Cats Are Better
+  Than Dogs" and "Dogs Are Better Than Cats".
+- **Refused now:** a Spanish, French, German or Italian name of a set ("La Leyenda de Aang", "Haus des Schreckens") or a language's code behind the
+  title, unless the title or one of the listing's options says English. donmazo.com writes Spanish titles over English boxes ("Idioma: Inglés"), and
+  those stay. `identify` takes the options for that and for nothing else.
+- **The bigger page keeps the product, and an address that ended leads to it for good**: `planMoves`, `isBorrowedPhoto`, `mergedPages`,
+  `"p:<slug>:<old id>"` in `culled.json` (now read from the newest snapshot, not the build's) and `moved` in the alert feed are DexCompare's, where
+  the reasons are written down. One rule is new: a page left empty whose own name's page is there ends. "FINAL FANTASY VII Limit Break" had 41
+  listings of the deck and 4 of its Game Edition, and would have become the Game Edition's page.
+- **The eBay row**: every stored title was read against its page. Refused now: one card out of a drop under the drop's name ("Chaos Warp Foil
+  2692 Secret Lair Cats of Chaos" at US$29.50 led a page whose cheapest store asks US$67.99), a bundle's land pack or bonus card, a deck
+  with a pack in it as the pack, half a box, one deck of the four in a Commander Anthology, a dinged box, a fake that says so. A listing that names no
+  set but another year than the set's is another year's product (Welcome Decks).
+
+**Measured** by an import on a full copy of the database, as if every shop still sold what it sold that morning. Of 64,012 listings 504 are
+refused and 3,773 move to another product. 3,886 products become 2,317, and listed pages 1,754 become 1,615. 1,093 old addresses redirect to the
+page that has their listings, 148 of them listed until then; 42 more listed pages end with nothing of ours left and go to the nearest page. The
+cheapest store price stays on 3,487 region pages, falls on 98 and rises on 4 (each read), and 163 get their first. Two of 4,269 Google titles
+change. TCG Prices reads 1,065 more in-stock rows from us. Of 10,818 eBay rows 143 leave their page.
+
+**How it was checked:** every title was run through the old and the new code, the changes were read, and TCGplayer's own list of 1,438 products was
+the test of a wrong merge: no two of its products newly share a page. Then every changed cheapest price was looked at, over the whole
+database: that found what reading had missed (the Game Edition, six-bundle cases on the plain case's page). Do both again for the next
+rule. `tests/product-lines.test.ts`, `tests/sealed-title.test.ts`, `tests/listing-options.test.ts`, `tests/ebay-sweep.test.ts`,
+`tests/ebay-rules.test.ts`, `tests/focus.test.ts`, `tests/importer.test.ts`.
+
+**Sources** for which names are one product: Wizards on the [PlayStation superdrop](https://magic.wizards.com/en/news/announcements/secret-lair-the-playstation-superdrop),
+[Sonic: Friends & Foes](https://wpn.wizards.com/en/news/secret-lair-x-sonic-friends-and-foes-coming-to-wpn-stores),
+[Stardew Valley](https://wpn.wizards.com/products/secret-lair-stardew-valley), [Deadpool](https://magic.wizards.com/en/news/announcements/announcing-secret-lair-x-marvels-deadpool-april-pools-day)
+and [Double Masters](https://wpn.wizards.com/en/products/double-masters); Star City Games on
+[Cats and Dogs](https://articles.starcitygames.com/magic-the-gathering/mtg-chaos-vault-releases-secret-lair-cats-vs-dogs/); the
+[2023 Starter Kit](https://mtg.wiki/page/Backup_Beatdown).
+
+## 2026-12-23: "Booster Collector" is a Collector Booster
+
+What "One product, one page" left, found by reading every stored store and eBay title (55,345) with the old and the new code; every title that changes was read.
+- **French and Italian shops write "Booster Collector"**, which was filed as a Play Booster (or a Set Booster): 13 listings, among them Nauctis Collector boxes at 330 and
+  360 euros on the Play box's page and Collector packs at 25 to 59 euros on the Play packs' pages; and one "Collector 6-Box Booster Display
+  Case" at US$4,035.95 on the Hobbit Play case's. Never when the title also names another line.
+- **"Bundle- DE"** is the German print (three eBay listings), refused; "Bundle de Star Trek" is Spanish for "of" and stays.
+- **"Set (alle 4 Decks)"** is the set of the Commander decks.
+- **A shop that sells the plain Bundle and the named one as options** of a "Gift Bundle" listing keeps the plain one off the named one's page. The
+  rule was there for Gift Bundles only, and stopped applying when a "Gift Bundle" became the Beam Me Up Bundle.
+- `tests/sealed-title.test.ts`, `tests/listing-options.test.ts`.

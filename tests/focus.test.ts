@@ -2,7 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { demandSlugs, focusCatalog } from "../src/lib/focus";
+import os from "node:os";
+import path from "node:path";
+import { readCulled } from "../src/lib/culled";
+import { demandSlugs, focusCatalog, mergedPages, type ProductPage } from "../src/lib/focus";
 import { SETS } from "../src/lib/sets";
 
 const now = new Date();
@@ -41,7 +44,86 @@ test("the exporter applies it and the product page 301s a culled slug", () => {
   const ex = fs.readFileSync("scripts/export-public-data.ts", "utf8");
   assert.match(ex, /focusCatalog\(/);
   assert.match(ex, /CULLED_FILE = "culled\.json"/);
+  // The pages of the last snapshot and its culled.json are read before either is written over, and what people search an old address
+  // for counts for the page it leads to before the cull is decided.
+  const order = ["products: readListed(dir), culled: readCulled(dir)", "if (demand.has(slug)) demand.add(to)", "focusCatalog(tables.Product", "files.set(CULLED_FILE"];
+  assert.deepEqual(order.map((x) => ex.indexOf(x)), order.map((x) => ex.indexOf(x)).sort((a, b) => a - b));
+  assert.ok(order.every((x) => ex.includes(x)));
   const page = fs.readFileSync("src/app/[region]/p/[slug]/page.tsx", "utf8");
   assert.match(page, /culledTarget\(slug, r\.region\)/);
   assert.match(page, /permanentRedirect\(to\)/);
+});
+
+test("culled.json: a culled product's type page, a page that joined another product's, and an address never seen", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "culled-"));
+  const was = process.env.PUBLIC_DATA_DIR;
+  process.env.PUBLIC_DATA_DIR = dir;
+  try {
+    const entries = { "one-shop-drop": "secret-lair", "odd-thing": "", "vault-33-wpn": "p:beyond-vault-33:id1", "vault-33-older": "p:beyond-vault-33" };
+    fs.writeFileSync(path.join(dir, "culled.json"), JSON.stringify(entries));
+    const { culledTarget, mergedTarget } = await import("../src/lib/culled");
+    assert.deepEqual(readCulled(dir), entries);
+    assert.equal(culledTarget("one-shop-drop", "uk"), "/uk/type/secret-lair");
+    assert.equal(culledTarget("odd-thing", "uk"), "/uk");
+    assert.equal(culledTarget("vault-33-wpn", "uk"), null);
+    assert.equal(culledTarget("never-seen", "uk"), null);
+    assert.equal(culledTarget("constructor", "uk"), null);
+    assert.equal(mergedTarget("vault-33-wpn"), "beyond-vault-33");
+    assert.equal(mergedTarget("vault-33-older"), "beyond-vault-33");
+    assert.equal(mergedTarget("one-shop-drop"), null);
+    assert.equal(mergedTarget("never-seen"), null);
+  } finally {
+    if (was === undefined) delete process.env.PUBLIC_DATA_DIR;
+    else process.env.PUBLIC_DATA_DIR = was;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  assert.deepEqual(readCulled(path.join(dir, "gone")), {});
+});
+
+test("a page that ended goes to the page its product has now", () => {
+  const products: ProductPage[] = [
+    { id: "a", slug: "beyond-vault-33", groupKey: "secret-lair|-|33-nonfoil-vault", name: "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition" },
+    { id: "b", slug: "limit-break", groupKey: "commander-deck|fin|break-limit", name: "Final Fantasy Commander Deck - Limit Break" },
+    { id: "c", slug: "limit-break-game-edition", groupKey: "commander-deck|fin|break-game-limit", name: "FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break (Game Edition)" },
+  ];
+  const listed: ProductPage[] = [
+    ...products,
+    { id: "d", slug: "vault-33-wpn", groupKey: "secret-lair|-|33-exclusive-fallout-nonfoil-vault-wpn", name: "Secret Lair x Fallout®: Beyond Vault 33 (Non-Foil) [WPN Store Exclusive]" },
+    { id: "e", slug: "vii-limit-break", groupKey: "commander-deck|fin|break-limit-vii", name: "FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break" },
+    // The key it had is a product's still, under another address: the words of its name don't matter.
+    { id: "f", slug: "ff7-deck", groupKey: "commander-deck|fin|break-limit", name: "FF7 Deck" },
+    // No product of ours: a store may list it again tomorrow.
+    { id: "g", slug: "commander-collection-green", groupKey: "collection|-|collection-green", name: "Commander Collection: Green" },
+  ];
+  assert.deepEqual(Object.fromEntries(mergedPages(products, { products: listed, culled: {} })), {
+    "vault-33-wpn": { to: "beyond-vault-33", id: "d" },
+    "vii-limit-break": { to: "limit-break", id: "e" },
+    "ff7-deck": { to: "limit-break", id: "f" },
+  });
+});
+
+test("an address that ended stays with its product for good, also when that one joins another", () => {
+  const vault: ProductPage = { id: "v2", slug: "beyond-vault-33-2", groupKey: "secret-lair|-|33-nonfoil-vault", name: "Secret Lair x Fallout: Beyond Vault 33" };
+  const old: ProductPage = { id: "vo", slug: "beyond-vault-33-old", groupKey: "secret-lair|-|33-fallout-nonfoil-vault", name: "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition" };
+  const culled = {
+    // Left out for want of shops, and still in the database: a type page, as ever.
+    "beyond-vault-33-2": "secret-lair",
+    // Left out and then deleted, so only the words of its address say what it was.
+    "secret-lair-x-fallout-beyond-vault-33-non-foil-wpn-store-exclusive": "secret-lair",
+    "a-drop-nobody-knows": "secret-lair",
+    // Moved on earlier days: once to a page that is still there, once to one that has moved since.
+    "vault-first": "p:beyond-vault-33-2:v0",
+    "vault-second": "p:beyond-vault-33-old:v1",
+    "vault-by-words": "p:beyond-vault-33-old",
+    // To a product that is gone altogether: kept, for the day it comes back.
+    "green-first": "p:green-gone:g0",
+  };
+  assert.deepEqual(Object.fromEntries(mergedPages([vault], { products: [old], culled })), {
+    "beyond-vault-33-old": { to: "beyond-vault-33-2", id: "vo" },
+    "secret-lair-x-fallout-beyond-vault-33-non-foil-wpn-store-exclusive": { to: "beyond-vault-33-2" },
+    "vault-first": { to: "beyond-vault-33-2", id: "v0" },
+    "vault-second": { to: "beyond-vault-33-2", id: "v1" },
+    "vault-by-words": { to: "beyond-vault-33-2" },
+    "green-first": { to: "green-gone", id: "g0" },
+  });
 });

@@ -36,7 +36,7 @@ test("Universes Beyond sets are Magic: Final Fantasy, Spider-Man, Avatar, Star T
   assert.equal(key("Avatar: The Last Airbender - Play Booster Box"), "tla|play-booster-box");
   assert.equal(key("Star Trek - Play Booster Display"), "trk|play-booster-box");
   assert.equal(key("Magic: The Gathering - Lord of the Rings Collector Booster Box"), "ltr|collector-booster-box");
-  assert.equal(key("Universes Beyond: Doctor Who - Commander Deck - Timey Whimey"), "commander-deck|who|timey-whimey");
+  assert.equal(key("Universes Beyond: Doctor Who - Commander Deck - Timey Whimey"), "commander-deck|who|timey-wimey");
   assert.equal(key("Magic: The Gathering - Universes Beyond Fallout Collector Booster Box"), "pip|collector-booster-box");
   assert.equal(key("Universes Beyond: Warhammer 40,000 - Commander Deck - Forces of the Imperium"), "commander-deck|40k|forces-imperium");
   assert.equal(key("Magic: The Gathering - Universes Beyond: Assassins Creed Collector Booster Box"), "acr|collector-booster-box");
@@ -141,10 +141,10 @@ test("Bundles: the Bundle, the Gift Bundle and a set's named bundles are three k
 
 test("Commander decks: one product per deck, the Collector's Edition apart, the set's decks together a product of their own", () => {
   const a = key("FINAL FANTASY: Commander - Commander Deck - VII Limit Break");
-  assert.equal(a, "commander-deck|fin|break-limit-vii");
+  assert.equal(a, "commander-deck|fin|break-limit");
   assert.equal(key("FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break"), a, "TCGplayer's wording");
   const ce = key("FINAL FANTASY: Commander - Commander Deck: Collector's Edition - VII Limit Break");
-  assert.equal(ce, "commander-deck|fin|break-collector-limit-vii");
+  assert.equal(ce, "commander-deck|fin|break-collector-limit");
   assert.notEqual(ce, a);
   assert.equal(key("Modern Horizons 3: Commander - Commander Deck - Creative Energy - Collector's Edition"), "commander-deck|mh3|collector-creative-energy");
   assert.notEqual(key("FINAL FANTASY: Commander - Commander Deck - XIV Scions & Spellcraft"), a);
@@ -203,7 +203,7 @@ test("Scene Boxes, Starter Kits and Beginner Boxes", () => {
 test("Secret Lair drops: by name, foil and non-foil apart, volumes apart, never filed under a set they mention", () => {
   const foil = key("Secret Lair Drop Series - Secret Lair x Marvel's Black Panther - Foil Edition");
   const plain = key("Secret Lair Drop Series - Secret Lair x Marvel's Black Panther");
-  assert.equal(foil, "secret-lair|-|black-foil-marvel-panther");
+  assert.equal(foil, "secret-lair|-|black-foil-panther");
   assert.notEqual(foil, plain);
   assert.equal(key("Secret Lair Drop: Secret Lair x Stardew Valley: Welcome to Stardew Valley - Traditional Foil Edition"), "secret-lair|-|foil-stardew-valley-welcome");
   assert.equal(key("Secret Lair Drop: Secret Lair x Stardew Valley: Welcome to Stardew Valley - Non-Foil Edition"), "secret-lair|-|nonfoil-stardew-valley-welcome");
@@ -330,8 +330,11 @@ test("sets.ts: unique codes and slugs, newest first, every set with a booster li
   assert.equal(SET_BY_CODE.get("trk")?.releaseDate, "2026-11-13");
   assert.equal(SET_BY_CODE.get("tla")?.slug, "avatar-the-last-airbender");
   assert.equal(SET_BY_CODE.get("clb")?.slug, "commander-legends-battle-for-baldurs-gate");
-  // Every set's own name finds it.
-  for (const s of SETS) assert.equal(detectSet(`${s.name} Collector Booster Box`)?.code, s.code, s.name);
+  // Every set's own name finds it, with a booster the set was sold in: "Double Masters Collector Booster" is Double Masters 2022's.
+  for (const s of SETS) {
+    const line = !s.boosters?.length || s.boosters.includes("collector") ? "Collector" : s.boosters[0];
+    assert.equal(detectSet(`${s.name} ${line} Booster Box`)?.code, s.code, s.name);
+  }
 });
 
 test("a plain Bundle with seller words is the set's Bundle; a named bundle stays its own product", () => {
@@ -699,7 +702,7 @@ test("Foundations Starter Commander Deck is the Foundations Commander Deck (2026
     key("Magic The Gathering: Reality Fracture Foundations Starter Commander Deck - Keep Engineering"),
     key("Reality Fracture - Foundations Commander Deck - Keen Engineering"),
   );
-  assert.equal(key("Magic: The Gathering – Reality Fracture Foundations Starter Commander Deck – 5 Deck Set"), "fra|commander-deck-set");
+  assert.equal(key("Magic: The Gathering – Reality Fracture Foundations Starter Commander Deck – 5 Deck Set"), "fdn|commander-deck-set");
   // Other sets' Starter Commander decks stay Decks, apart from each other.
   assert.equal(key("Starter Commander Deck - First Flight"), "deck|-|first-flight-starter");
 });
@@ -865,7 +868,7 @@ test("Avatar's Commander's Bundle is its own product; any other set's 'Commander
     "MTG: Universes Beyond- Avatar the Last Airbender Commander Bundle TLA",
     "Commander's Bundle | Universes Beyond: Avatar The Last Airbender | Magic the Gathering TCG",
     "Magic x Avatar | Avatar: the Last Airbender Commander's Bundle",
-    "Avatar La Leyenda de Aang: Commander Bundle",
+    "Avatar La Leyenda de Aang: Commander Bundle (Inglés)",
     "MTG Avatar: The Last Airbender Commander's Bundle (Gift Bundle) Box",
     "Avatar The Last Airbender Commander's Gift Bundle",
     "Magic the Gathering - Avatar The Last Airbender - Gift Bundle",
@@ -963,65 +966,20 @@ test("'Edt.' is Edition: a Collector's or regular Commander deck with no deck na
   assert.equal(key("MTG- Warhammer 40K Commander Deck- Regular Edt."), "REJECT:vague");
 });
 
-test("a set's premium bundle is one product, whatever stores call it (2026-12-23)", () => {
-  const cases: [string, string][] = [
-    ["MTG \u2014 Star Trek Beam Me Up Bundle (Gift Bundle)", "special-bundle|trk|beam-me"],
-    ["MTG Star Trek Gift Bundle", "special-bundle|trk|beam-me"],
-    ["MTG Star Trek \u2013 Bundle Gift Edition Ingl\u00e9s", "special-bundle|trk|beam-me"],
-    ["Magic The Gathering Star Trek Gift and Special Bundle Beam Me Up Bundle", "special-bundle|trk|beam-me"],
-    ["MAGIC - STAR TREK - BUNDLE COLLECTOR - BEAM ME UP (VO)", "special-bundle|trk|beam-me"],
-    ["Star Trek - Beem Me Up Bundle", "special-bundle|trk|beam-me"],
-    ["Magic: The Gathering\u00ae |  Reality Fracture Gift Bundle alias Secret Lair Bundle - EN", "special-bundle|fra|lair-secret"],
-    ["Magic: The Gathering - Reality Fracture Secret Lair Drop Bundle", "special-bundle|fra|lair-secret"],
-    ["MTG Nauctis: The Sunken Realm - Secret Lair (Gift) Bundle", "special-bundle|nau|lair-secret"],
-    ["Magic: The Gathering: Marvel Darkhold Destiny Arcanum Bundle (Gift Bundle)", "special-bundle|mdd|arcanum"],
-    ["Magic: The Gathering | Marvel: Darkhold Destiny \u2013 Arkanum-Bundle (EN)", "special-bundle|mdd|arcanum"],
-    // The plain Bundle stays apart, and so do the Gift Bundles Wizards did make.
-    ["Bundle de Star Trek", "trk|bundle"],
-    ["Magic the Gathering \u2013 Darkhold Destiny - Standard Bundle - PRE ORDER", "mdd|bundle"],
-    ["Pre-Orders - Magic: The Gathering - Nauctis: The Sunken Realm - Bundle", "nau|bundle"],
-    ["Magic: The Gathering Final Fantasy Gift Bundle", "fin|gift-bundle"],
-    // A case of the premium one is not a case of plain Bundles.
-    ["Reality Fracture - Secret Lair Bundle Case [Reality Fracture]", "REJECT:unclassified"],
-    // A shop's own lots.
-    ["Magic: The Gathering - Star Trek Jingle Bells Bundle", "REJECT:multiple"],
-    ["Magic: The Gathering - Star Trek 8 Crazy Nights Bundle", "REJECT:multiple"],
-    ["Magic: Nauctis the Sunken Realm Pre-order Play Bundle [EARLY BIRD]", "REJECT:multiple"],
-  ];
-  for (const [t, want] of cases) assert.equal(key(t), want, t);
-  assert.notEqual(key("Star Trek Bundle MTG - great gift"), "special-bundle|trk|beam-me", "a seller's \"gift\" does not make the plain Bundle the premium one");
-});
-
 test("'Booster Collector' is a Collector Booster (2026-12-23)", () => {
   assert.equal(key("Marvel Super Heroes - Booster Collector  - Magic: The Gathering"), "msh|collector-booster");
+  assert.equal(key("Booster Collector - March of the Machine - The Aftermath - EN"), "mat|collector-booster");
   assert.equal(key("Pr\u00e9commande \u2013 Magic: The Gathering \u2013 Nauctis : le royaume des profondeurs \u2013 Display 12 boosters Collector (EN)"), "nau|collector-booster-box");
+  assert.equal(key("Magic - Display Booster Collector - The Hobbit ENG"), "hob|collector-booster-box");
   assert.equal(key("Magic the Gathering: The Hobbit - Collector 6-Box Booster Display Case"), "hob|collector-booster-box-case");
-  assert.equal(key("Nauctis: The Sunken Realm - Play Booster Box"), "nau|play-booster-box");
-});
-
-test("Nauctis: names abroad, misspellings and the premium decks land on the set's own pages (2026-12-23)", () => {
-  assert.equal(key("Magic: The Gathering \u2013 Nauctis: Das versunkene Reich \u2013 Bundle (EN)"), "nau|bundle");
-  assert.equal(key("Magic: The Gathering \u2013 Nauctis: Das versunkene Reich \u2013 Bundle"), "REJECT:foreign");
-  assert.equal(key("Magic - Nauctis: Commander Deck - Sangue nell'acqua"), "REJECT:foreign");
-  assert.equal(key("MTG NAUCTIS sunken realms PRERELEASE KIT (January 29th 2027)"), key("Nauctis: The Sunken Realm Prerelease Pack"));
-  assert.equal(key("[Pre-Order] Magic: The Gathering - Nauctis Premium Commander Deck - Merfolf Regiment"), key("Nauctis: The Sunken Realm - Merfolk Regiment Premium Edition Commander Deck"));
-  assert.equal(key("MTG - Nauctis the Sunken Realm - Seal the Deal Collector Commander Deck"), key("Nauctis: The Sunken Realm - Seal the Deal Premium Edition Commander Deck"));
-  assert.equal(key("Nauctis: The Sunken Realm Commander Deck - Englisch - Set (alle 4 Decks)"), "nau|commander-deck-set");
-});
-
-test("a deck or box the shop picks names no product (2026-12-23)", () => {
-  for (const t of ["MTG Star Trek Commander Deck (4 Kinds)", "MtG: Star Trek Commander deck (4 varianten)", "MTG: Marvel Darkhold Destiny Scene Box - ONE AT RANDOM (Pre-order)"]) assert.equal(key(t), "REJECT:vague", t);
-  assert.equal(key("MTG STAR TREK SCENE BOX - Entreprise Q"), key("Star Trek Scene Box - Enterprise Q"));
-});
-
-test("what the 23 Dec rules must not take (code review)", () => {
-  // The German print is not the English Bundle.
-  for (const t of ["Marvel Super Heroes Bundle- DE - MTG", "The Hobbit Bundle- DE - MTG", "Magic: The Gathering Star Trek Bundle DE Booster 13+ Wizards of the Coast"]) assert.equal(key(t), "REJECT:foreign", t);
-  assert.equal(key("Nauctis\u2122: Das versunkene Reich \u2013 Play Booster Display"), "REJECT:foreign");
-  assert.equal(key("Nauctis, le royaume des profondeurs - Play Booster Display"), "REJECT:foreign");
-  assert.equal(key("Nauctis\u2122: Das versunkene Reich \u2013 Bundle (EN)"), "nau|bundle");
+  // Beside another line's name it is what comes with it (our own example, from the code review).
   assert.equal(key("Star Trek Play Booster Display (1 Booster Collector)"), "trk|play-booster-box");
-  for (const t of ["Reality Fracture Bundle (Not Secret Lair)", "Reality Fracture Bundle (without Secret Lair)"]) assert.notEqual(key(t), "special-bundle|fra|lair-secret", t);
-  assert.notEqual(key("Star Trek Beam Me Up Bundle Lands"), "special-bundle|trk|beam-me");
+});
+
+test("the German print of a bundle is not the English one; 'alle 4 Decks' is the set of them (2026-12-23)", () => {
+  for (const t of ["Marvel Super Heroes Bundle- DE - MTG", "The Hobbit Bundle- DE - MTG", "Magic: The Gathering Star Trek Bundle DE Booster 13+ Wizards of the Coast"]) assert.equal(key(t), "REJECT:foreign", t);
+  assert.equal(key("Bundle de Star Trek"), "trk|bundle");
+  assert.equal(key("Bundle de Magic: The Gathering X Star Trek \u2013 ENG"), "trk|bundle");
+  assert.equal(key("Nauctis: The Sunken Realm Commander Deck - Englisch - Set (alle 4 Decks)"), "nau|commander-deck-set");
   assert.notEqual(key("Star Trek Commander Deck (alle 4 Varianten)"), "trk|commander-deck-set");
 });

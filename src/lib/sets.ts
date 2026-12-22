@@ -105,7 +105,7 @@ const ROWS: Row[] = [
   ["khm", "Kaldheim", "2021-02-05", "Standard", DSC],
   ["cmr", "Commander Legends", "2020-11-20", "Commander", ["draft", "collector"]],
   ["znr", "Zendikar Rising", "2020-09-25", "Standard", DSC],
-  ["2xm", "Double Masters", "2020-08-07", "Masters & Horizons", ["draft", "collector"]],
+  ["2xm", "Double Masters", "2020-08-07", "Masters & Horizons", ["draft"]],
   ["jmp", "Jumpstart", "2020-07-17", "Supplemental", ["jumpstart"]],
   ["m21", "Core Set 2021", "2020-07-03", "Standard", ["draft", "collector"]],
   ["iko", "Ikoria: Lair of Behemoths", "2020-04-24", "Standard", ["draft", "collector"]],
@@ -151,45 +151,79 @@ const FOUND: MtgSet[] = (discovered as DiscoveredSet[])
 /** Every set, newest first: the hand-written ones and the discovered ones. */
 export const SETS: MtgSet[] = [...HAND_SETS, ...FOUND].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
 
+const SECRETS_OF = "(?:(?:(?:les|los|i)\\s*)?(?:secre?ts?|secretos|segreti)\\s*(?:of|de|di)|(?:die\\s*)?geheimnisse\\s*von)";
+
 // Title spellings the plain set name doesn't cover (stores drop the subtitle, the "The", the "Universes Beyond:" or use the code).
 const ALIASES: Record<string, string[]> = {
   trk: ["\\bstar\\s*trek\\b"],
+  // "Secret of Strixhaven" (16 titles, 2026-12-22) and the set's Spanish, French and German names on an English print: all read as the
+  // 2021 set, Strixhaven: School of Mages.
+  sos: [`\\b(?:strixhaven\\s*[:-]?\\s*)?${SECRETS_OF}\\s*strixhe?aven\\b`],
+  // "Lorywn Eclipsed Theme Decks" (enterthebattlefield), "Lorwyn Eclipsado Inglés", "Lorwyn éclipsé … EN" (2026-12-22).
+  ecl: ["\\blor(?:wyn|ywn)\\s*:?\\s*(?:-\\s*)?eclips(?:ed|e|ado)\\b"],
   hob: ["\\bhobbit\\b"],
   // "Marvel Super Hero", "Marvel Super Heros", "Super Heroes - Jumpstart Booster Box" (2026-12-22).
   msh: ["\\bmarvel\\s*super\\s*hero(?:e?s)?\\b", "\\bsuper\\s*heroe?s\\b"],
   tmt: ["\\btmnt\\b", "\\bninja\\s*turtles\\b"],
   // "Avatar MTG - Jumpstart Booster Box", "Avatar The Last Air Bender" (2026-12-22).
-  tla: ["\\blast\\s*air\\s*bender\\b", "\\bavatar\\b(?!\\s*of\\b)"],
-  spm: ["(?<!\\bsuper\\s*heroes\\b.*)\\bspider\\s*-?\\s*man\\b(?!.*\\bsuper\\s*heroes\\b)"],
+  tla: [
+    "\\bavatar\\s*[:,-]?\\s*(?:(?:la\\s*)?leyenda\\s*de\\s*aang|(?:der\\s*)?herr\\s*der\\s*elemente|(?:le\\s*)?dernier\\s*maitre\\s*de\\s*l'?\\s*air)\\b",
+    "\\blast\\s*air\\s*bender\\b",
+    "\\bavatar\\b(?!\\s*of\\b)",
+  ],
+  spm: ["(?<!\\bsuper\\s*heroes\\b.*)(?:\\bmarv[ae]ll?\\s*'?\\s*s?\\s*:?\\s*(?:-\\s*)?)?\\bspider\\s*-?\\s*man\\b(?!.*\\bsuper\\s*heroes\\b)"],
   // unpluggedgames (AU) drops "Realm": "Nauctis™: The Sunken PREMIUM Commander Deck". Tried before the short name "Nauctis", which would
   // leave "The Sunken" behind in the product name and file the deck on a page of its own.
-  // "NAUCTIS sunken realms" (jeuxaz, 2026-12-23).
-  nau: ["\\bnauctis\\s*:?\\s*(?:the\\s*)?sunken(?:\\s*realms)?\\b(?!\\s*realm)"],
-  tdm: ["\\bdragonstorm\\b"],
+  nau: [
+    "\\bnauctis\\s*:?\\s*(?:-\\s*)?(?:(?:das\\s*)?versunkene\\s*reich|(?:le\\s*)?royaume\\s*des\\s*profondeurs|(?:the\\s*)?sunken\\s*realms)\\b",
+    "\\bnauctis\\s*:?\\s*(?:the\\s*)?sunken\\b(?!\\s*realm)",
+  ],
+  // A name the shop misspells or lengthens is matched whole, or what is left of it becomes the product's own words: "Tarknir Dragonstorm
+  // Commander Deck", "House of Horrors", "Dungeons & Dragons: Adventures in the Forgotten Realms" each had pages of their own (2026-12-22).
+  tdm: ["\\btark\\w*\\s*:?\\s*(?:-\\s*)?dragonstorm\\b", "\\bdragonstorm\\b", "\\b(?:la\\s*)?dracotempesta\\b"],
   fin: ["\\bfinal\\s*fantasy\\b"],
-  dsk: ["\\bduskmourn\\b"],
+  dsk: [
+    "\\bduskmourn?e?\\s*:?\\s*(?:-\\s*)?(?:(?:the\\s*)?house\\s*of\\s*horrors?|haus\\s*des\\s*schreckens|(?:la\\s*)?casa\\s*degli\\s*orrori)\\b",
+    "\\bhouse\\s*of\\s*horrors?\\s*[:-]?\\s*duskmourn\\b",
+    "\\bduskmourn\\b",
+    "\\b(?:la\\s*)?casa\\s*degli\\s*orrori\\b",
+  ],
   acr: ["\\bassassin'?s?\\s*creed\\b"],
-  otj: ["\\bthunder\\s*junction\\b"],
+  otj: ["\\boutlaws?\\s*(?:of|at|on|in|from|von)\\s*(?:the\\s*)?thunder\\s*junction\\b", "\\bthunder\\s*junction\\b"],
   pip: ["\\bfallout\\b"],
-  mkm: ["\\bkarlov\\s*manor\\b"],
+  mkm: ["\\b(?:murder(?:s|er|ers)?|mord)\\s*(?:at?|in|of|on)\\s*(?:the\\s*)?karlov\\s*manor\\b", "\\bkarlov\\s*manor\\b"],
   lci: ["\\blost\\s*caverns\\b"],
   who: ["\\bdoctor\\s*who\\b"],
   // "Lord of the Rings Tales of MiddleEarth", "LOTR". The Hobbit is its own set (hob), named first by length.
-  ltr: ["(?<!\\bhobbit\\b.*)\\blord\\s*of\\s*the\\s*rings\\b(?!.*\\bhobbit\\b)", "\\btales\\s*of\\s*middle\\s*-?\\s*earth\\b", "\\blotr\\b"],
-  mat: ["\\bmachines?\\s*:?\\s*(?:-\\s*)?the\\s*aftermath\\b"],
+  ltr: ["(?<!\\bhobbit\\b.*)\\blord\\s*of\\s*the\\s*rings\\b(?!.*\\bhobbit\\b)", "\\bta[lk]es\\s*of\\s*middle\\s*-?\\s*earth\\b", "\\bt?lotr\\b", "\\b(?:le\\s*)?seigneur\\s*des\\s*anneaux\\b(?:\\s*[:-]?\\s*chroniques\\s*de\\s*(?:la\\s*)?terre\\s*du\\s*milieu\\b)?"],
+  // The set's packs are called Epilogue Boosters, and seven shops put the word on its Bundle too.
+  mat: ["\\bmachines?\\s*:?\\s*(?:-\\s*)?the\\s*aftermath\\b", "\\b(?:l'?\\s*)?invasion\\s*des\\s*machines\\s*[:-]?\\s*(?:le\\s*)?jour\\s*d'?\\s*apres\\b", "\\bepilogue\\b"],
   one: ["\\ball\\s*will\\s*be\\s*one\\b"],
   bro: ["\\bbrother'?s'?\\s*war\\b"],
   "40k": ["\\bwarhammer\\b"],
-  "2x2": ["\\b2x2\\b"],
-  clb: ["\\bbaldur'?s\\s*gate\\b"],
+  // Double Masters itself (2020) had no Collector Boosters ("replaced" by its VIP Edition, WPN says), so one that names them is 2022's.
+  "2x2": ["\\b2x2\\b", "\\bdouble\\s*masters\\b(?=.*\\b(?:2022|collector)\\b)", "\\b2022\\s*(?:-\\s*)?double\\s*masters\\b"],
+  clb: [
+    "\\b(?:commander\\s*legends\\s*(?:2|ii)?\\s*:?\\s*(?:-\\s*)?)?(?:dungeons?\\s*(?:&|and|n)\\s*dragons?\\s*:?\\s*(?:-\\s*)?)?(?:the\\s*)?battle\\s*(?:for|of)\\s*(?:the\\s*)?baldur'?s\\s*gate\\b",
+    "\\bcommander\\s*legends\\s*(?:2|ii)?\\s*:?\\s*(?:-\\s*)?baldur'?s\\s*gate\\b",
+    "\\bbaldur'?s\\s*gate\\b",
+  ],
   snc: ["\\bnew\\s*capenna\\b"],
   neo: ["\\bneon\\s*dynasty\\b"],
   dbl: ["\\bdouble\\s*feature\\b"],
+  // "MTG - Dominaria Uni - Booster Draft" (goodiesstore, 3.80 euros on Dominaria's own pack; 2026-12-22).
+  dmu: ["\\bdominaria\\s*uni\\b"],
   vow: ["\\bcrimson\\s*vow\\b"],
   mid: ["\\bmidnight\\s*hunt\\b"],
-  afr: ["\\bforgotten\\s*realms\\b"],
+  afr: [
+    "\\b(?:dungeons?\\s*(?:&|and|n)\\s*dragons?|d\\s*&\\s*d)\\s*:?\\s*(?:-\\s*)?(?:adventures?\\s*(?:in|into)\\s*(?:the\\s*)?)?forgotten\\s*realms\\b",
+    "\\badventures?\\s*(?:in|into)\\s*(?:the\\s*)?forgotten\\s*realms\\b",
+    "\\bforgotten\\s*realms\\b",
+  ],
   // "Commander 2021 (Strixhaven)" decks are Strixhaven's; "Secrets of Strixhaven" is longer and is tried first.
-  stx: ["(?<!\\bsecrets\\s*of\\s*)\\bstrixhaven\\b", "\\bcommander\\s*2021\\b"],
+  // Never in a title that names Secrets of Strixhaven anywhere ("Strixhaven: Secrets of Strixhaven - Theme Deck (Eerie)", 2026-12-22).
+  // "Strixhaven Mages Bundle", "Strixhaven: School of Magic Bundle".
+  stx: [`(?<!\\b${SECRETS_OF}\\s*(?:strixhe?aven\\b.*)?)\\bstrixhaven\\b(?:\\s*:?\\s*(?:school\\s*of\\s*)?(?:mages|magic)\\b)?(?!.*\\b${SECRETS_OF}\\s*strixhe?aven\\b)`, "\\bcommander\\s*2021\\b", "\\bscuola\\s*dei\\s*maghi\\b"],
   tsr: ["\\btime\\s*spiral\\s*:?\\s*remastered\\b"],
   "2xm": ["\\b2xm\\b"],
   m21: ["\\bm21\\b", "\\bcore\\s*(?:set\\s*)?2021\\b"],
@@ -200,6 +234,10 @@ const ALIASES: Record<string, string[]> = {
   m19: ["\\bm19\\b", "\\bcore\\s*(?:set\\s*)?2019\\b"],
   a25: ["\\ba25\\b"],
   uma: ["\\buma\\b"],
+  // The five Foundations decks are sold again beside Reality Fracture, and 28 titles name both sets ("Reality Fracture - Foundations
+  // Commander Deck Reign of Dragons"). Those are Foundations' (the pattern below refuses them for Reality Fracture), and here the other
+  // name is taken out of what is left of the title.
+  fdn: ["\\breality\\s*fracture\\b"],
   // Foundations Jumpstart whichever word comes first ("MTG Jumpstart Booster Box - Foundations"), and its French and German names on
   // an English print ("Booster Jumpstart - Magic : Fondation - EN", "Grundstein Jumpstart Booster (ENG)"; 2026-12-22).
   j25: ["\\b(?:foundations?|fondations?|grundstein)\\b.*\\bjump\\s*start\\b", "\\bjump\\s*start\\b.*\\b(?:foundations?|fondations?|grundstein)\\b"],
@@ -212,11 +250,13 @@ const PATTERNS: Record<string, string> = {
   // "Modern Horizons" alone: not 2 or 3.
   mh1: "\\bmodern\\s*horizons\\b(?!\\s*(?:2|3|ii|iii)\\b)",
   // "Dominaria" alone: not United or Remastered.
-  dom: "\\bdominaria\\b(?!\\s*:?\\s*(?:united|remastered)\\b)",
+  dom: "\\bdominaria\\b(?!\\s*:?\\s*(?:united|uni|remastered)\\b)",
   // "Double Masters" alone: not 2022.
   "2xm": "\\bdouble\\s*masters\\b(?!\\s*2022\\b)",
   // "Foundations" alone: not Foundations Jumpstart.
   fdn: "\\bfoundations\\b(?!\\s*:?\\s*-?\\s*jump\\s*start\\b)",
+  // "Reality Fracture" alone: not the Foundations decks sold beside it.
+  fra: "(?<!\\bfoundations\\b.*)\\breality\\s*fracture\\b(?!.*\\bfoundations\\b)",
   // "Commander Legends" alone: not Battle for Baldur's Gate.
   cmr: "\\bcommander\\s*legends\\b(?!\\s*:?\\s*-?\\s*battle\\b)",
   // "March of the Machine" alone: not The Aftermath.

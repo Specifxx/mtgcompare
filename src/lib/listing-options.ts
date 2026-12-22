@@ -12,8 +12,9 @@
 // listing-options.ts is the same idea for Pokémon.
 //
 // Pure module (no DB, no fetch), like sealed-title.ts, whose words it shares.
+import { lineSignature } from "./product-lines";
 import type { BoosterLine } from "./sets";
-import { detectSet, identify, isIdentity, LANG_NAMES, namesPremiumBundle, normalizeTitle, SAYS_ENGLISH, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { detectSet, identify, isEnglishOption, isIdentity, LANG_NAMES, normalizeTitle, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
 
 /** What the listing's title was read as (identify). */
 export type OptionProduct = Pick<SealedIdentity, "type" | "groupKey" | "set">;
@@ -78,7 +79,6 @@ function isCard(options: string[], type: TypeKey): boolean {
 
 // ── language ─────────────────────────────────────────────────────────────────
 
-const ENGLISH_CODE = /(?:^|\/\s*)eng?(?:\s*\/|$)/;
 // A language's name anywhere, or its code where only a code stands: the whole value, in brackets, or after a dash at the end.
 const LANGUAGE = new RegExp(
   `${LANG_NAMES}|(?:^|[([/]\\s*|\\s-\\s*)(?:jp|kr|cn|de|deu|ger|fr|fra|es|esp|spa|it|ita|pt|nl|pl)\\s*(?:[)\\]/]|$)`,
@@ -90,7 +90,7 @@ const FRA_CODE = /[([]\s*fra\s*[)\]]/g;
 
 function wrongLanguage(t: string, product: OptionProduct): boolean {
   if (JAPANESE_PRINT.test(t)) return true;
-  if (SAYS_ENGLISH.test(t) || ENGLISH_CODE.test(t)) return false;
+  if (isEnglishOption(t)) return false;
   return LANGUAGE.test(product.set?.code === "fra" ? t.replace(FRA_CODE, " ") : t);
 }
 
@@ -262,10 +262,10 @@ function isOther(full: string, options: string[], raw: string, product: OptionPr
   if (type === "secret-lair" && otherEdition(full, product.groupKey)) return true;
   if (type === "collection" && PREMIUM.test(t) && options.some((o) => !PREMIUM.test(o))) return true;
   if (type === "bundle" && GIFT.test(t)) return true;
-  // The same two in the sets whose premium bundle has a name of its own (Beam Me Up, Secret Lair, Arcanum).
-  const premium = (o: string) => GIFT.test(o) || namesPremiumBundle(o, product.set);
-  if (type === "bundle" && premium(t)) return true;
-  if (type === "special-bundle" && !premium(t) && PLAIN_BUNDLE.test(t) && options.some(premium)) return true;
+  // The same two in a set whose special bundle has a name of its own: "Bundle" beside "Gift Bundle" is not the Beam Me Up Bundle.
+  const special = (o: string) => lineSignature(o, "bundle", product.set?.code) !== null;
+  if (type === "bundle" && special(t)) return true;
+  if (type === "special-bundle" && !special(t) && PLAIN_BUNDLE.test(t) && options.some(special)) return true;
   if (type === "gift-bundle" && !GIFT.test(t) && PLAIN_BUNDLE.test(t) && options.some((o) => GIFT.test(o))) return true;
 
   if (isPack) return howMany(t.replace(CARDS_INSIDE, " "), rule.count) > 1;

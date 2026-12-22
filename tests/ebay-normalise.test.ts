@@ -86,7 +86,7 @@ test("normaliseChase: high-end sealed only (no single card, no pack, no play box
     "MTG Aetherdrift Collector Booster Box Case 6 Boxes Sealed",
     "MTG Edge of Eternities Play Booster Box Case 6 Boxes",
     "MTG Bloomburrow Commander Deck Set of 4 Sealed",
-    "Secret Lair x Final Fantasy Sealed Foil Edition",
+    "Secret Lair x Final Fantasy: Game Over Sealed Foil Edition",
   ])
     assert.ok(ok(t), t);
   for (const t of [

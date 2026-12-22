@@ -14,7 +14,7 @@ import { dailySeries, daysOfHistory, KEEP_DAYS, MIN_DAYS, readPriceHistory } fro
 import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES } from "@/lib/tcg-market";
 import { preorderPath } from "@/lib/preorder-guides";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { culledTarget } from "@/lib/culled";
+import { culledTarget, mergedTarget } from "@/lib/culled";
 import { nearestPage, pageForUnknownProduct, pagesHere } from "@/lib/nearest-page";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -113,6 +113,11 @@ const getRelated = cache((market: Market, setCode: string, slug: string) => rela
 async function load(slug: string, r: RegionInfo) {
   const p = await getPage(slug, r.market);
   if (!p) {
+    // Its page joined another product's (lib/focus.ts mergedPages): that one, for good, or its set's while nothing here lists it.
+    const merged = mergedTarget(slug);
+    const q = merged ? await getPage(merged, r.market) : null;
+    if (q && (q.stats.some((s) => s.market === r.market) || q.offers.length)) permanentRedirect(`/${r.region}/p/${merged}`);
+    if (q) redirect(nearestPage(r.region, q, await pagesHere(r.market)));
     // Culled by the low-traction rule (lib/focus.ts): its type page lists what is left.
     const to = culledTarget(slug, r.region);
     if (to) permanentRedirect(to);

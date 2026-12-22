@@ -351,7 +351,7 @@ function hotRows() {
   return [
     planRow("play-booster", "US", 600, { name: "Reality Fracture Play Booster Pack", productId: "fra-pack" }),
     planRow("bundle", "US", 6000, { name: "Reality Fracture Bundle", productId: "fra-bun" }),
-    planRow("commander-deck", "US", 3000, { name: "Reality Fracture Commander Deck - Shattered Time", productId: "fra-cmd" }),
+    planRow("commander-deck", "US", 3000, { name: "Reality Fracture Commander Deck - Multiverse Reforged", productId: "fra-cmd" }),
     planRow("collector-booster-box", "US", 15000, { name: "Reality Fracture Collector Booster Box", productId: "fra-cbb" }),
     planRow("gift-bundle", "UK", usdCents(90, "UK"), { name: "Reality Fracture Gift Bundle", productId: "fra-gift" }),
     planRow("special-bundle", "EU", usdCents(30, "EU"), { name: "Reality Fracture Bundle - Ugin Edition", productId: "fra-sbun" }),

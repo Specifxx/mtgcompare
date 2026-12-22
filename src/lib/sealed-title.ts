@@ -19,6 +19,7 @@
 //
 // Pure module (no DB, no fetch) so it is unit-tested directly (tests/sealed-title.test.ts) and shared by the importer and the
 // store probe.
+import { dropSignature, dropText, giftIsNamedBundle, isFoilDrop, lineSignature, sameProduct, setByProduct } from "./product-lines";
 import { SETS, type BoosterLine, type MtgSet } from "./sets";
 
 // ── product types ────────────────────────────────────────────────────────────
@@ -154,9 +155,10 @@ const MAGIC_WORD = /\bmagic\b|\bmtg\b|\bwizards\s*of\s*the\s*coast\b/i;
 // Product words only Magic uses: a title carrying one is Magic whatever collection it sits in.
 const MAGIC_PRODUCT = /\b(?:play|collector'?s?|set|draft|jumpstart)\s*boosters?\b|\bcommander\s*decks?\b|\bsecret\s*lair\b|\bdraft\s*night\b|\bscene\s*box\b/i;
 
-// Other games, always: a title naming one is never Magic.
+// Other games, always: a title naming one is never Magic. (2026-12-22: Lorcana's Rise of the Floodborn starters at US$13, a UVS deck and
+// a Final Fantasy TCG pack, "Memories of Life", were on Magic pages.)
 const OTHER_GAME =
-  /\b(?:pokemon|pkmn|ptcg|one\s*piece|lorcana|yu-?gi-?oh|digimon|dragon\s*ball|flesh\s*(?:and|&)\s*blood|riftbound|league\s*of\s*legends|star\s*wars\s*(?:unlimited|destiny)|weiss\s*schwarz|union\s*arena|gundam|sorcery\s*(?:contested|tcg)|metazoo|grand\s*archive|battle\s*spirits|cardfight|vanguard|shadowverse|altered\s*tcg|keyforge|universus|duel\s*masters|marvel\s*(?:champions|snap)|fftcg|opus\s*[ivxl\d]+|topps|panini|upper\s*deck|nba|nfl|nhl|mlb|ufc|wwe)\b/i;
+  /\b(?:pokemon|pkmn|ptcg|one\s*piece|lorcana|yu-?gi-?oh|digimon|dragon\s*ball|flesh\s*(?:and|&)\s*blood|riftbound|league\s*of\s*legends|star\s*wars\s*(?:unlimited|destiny)|weiss\s*schwarz|union\s*arena|gundam|sorcery\s*(?:contested|tcg)|metazoo|grand\s*archive|battle\s*spirits|cardfight|vanguard|shadowverse|altered\s*tcg|keyforge|universus|duel\s*masters|marvel\s*(?:champions|snap)|fftcg|opus\s*[ivxl\d]+|topps|panini|upper\s*deck|nba|nfl|nhl|mlb|ufc|wwe|rise\s*of\s*the\s*floodborn|cyberpunk\s*tcg|uvs|memories\s*of\s*life)\b/i;
 // Universes Beyond names that are ALSO other games: the Final Fantasy TCG, The Lord of the Rings LCG. Refused only when the title
 // says it is that game and names nothing of Magic's.
 const OTHER_GAME_UB = /\bfinal\s*fantasy\s*(?:tcg|trading\s*card\s*game)\b|\blord\s*of\s*the\s*rings\s*(?:lcg|living\s*card\s*game|(?:the\s*)?card\s*game)\b/i;
@@ -202,11 +204,12 @@ const FOREIGN = new RegExp(
     // Beginner Box), each a print in that language sold beside the English one. Never "Karten": German stores list English packs
     // as "Play Booster (14 Karten) - Englisch".
     "\\b(?:altrove|kutija)\\b",
-    // 2026-12-23: the Italian Nauctis decks (luckydice) and the Spanish Multiverse Reforged deck, each on a one-store page of its own.
-    "\\b(?:chiudi\\s*l'affare|reggimento\\s*di\\s*tritoni|sangue\\s*nell'acqua|terrori\\s*degli\\s*abissi|multiverso\\s*reforjado)\\b",
     // 2026-12-22: the Prerelease Pack in French, Spanish and Italian ("Pack d'Avant-Premiere", "Pack Presentacion", "Present Pack"),
     // read as one Play Booster and shown on the pack's page at 26.95 to 40 euros. Never "Savant" (whole words only).
     "\\b(?:avant\\s*-?\\s*premiere|presentacion|present\\s*pack|anteprima)\\b",
+    // A flag is the language of the print: "Display de 30 boosters - MTG: MARVEL'S SPIDER-MAN 🇫🇷" (lemantcg, 169.90 euros on the English box's
+    // page; 2026-12-22).
+    "🇫🇷|🇩🇪|🇮🇹|🇪🇸|🇵🇹|🇯🇵|🇰🇷|🇨🇳|🇷🇺",
   ].join("|"),
   "i",
 );
@@ -225,23 +228,31 @@ function withoutFraCode(t: string, market: string | undefined): string {
 // Singles, slabs and anything that isn't a factory-sealed product. Also a product that was sealed and isn't quite any more ("no
 // shrink", "box wear", "minor damage"), an event ticket, a box topper, a sample or omega pack, a store's break or repack.
 const NOT_SEALED =
-  /\b(?:psa|cgc|bgs|beckett|sgc|graded|slab|slabbed)\b|\bgem\s*mint\b|\bsingles\b|\bsingle\s*cards?\b|\bnear\s*mint\b|\blightly\s*played\b|\b(?:nm|lp|mp|hp)\b(?!\s*-?\s*\d)|\b\d{1,4}\s*\/\s*\d{2,4}\b|#\s*\d{1,4}\b|\bproxy\b|\bproxies\b|\b(?:prerelease|buy\s*-?\s*a\s*-?\s*box|bundle|launch|store\s*championship|stamped)\s*promos?\b|\bpromo\s*packs?\b|\bbox\s*toppers?\b|\bsample\s*packs?\b|\bomega\b|\btickets?\b|\bevent\s*entry\b|\bentry\s*fee\b|\bregistration\b|\bunshrink(?:ed)?\b|\bno\s*shrink\b|\bloose\s*wrap\b|\bbox\s*wear\b|\bimperfections?\b|\bminor\s*damage\b|\bopened\b|\bempty\b|\bbox\s*only\b|\bcase\s*only\b|\bwrappers?\b|\bdamaged\b|\bdented\b|\bcrushed\b|\b(?:torn|creased|ripped)\b|\bdent\b|\bresealed\b|\brepack(?:ed|s)?\b|\bmystery\s*(?:box|bag|pack|bundle)\b|\blucky\s*(?:dip|bag|box)\b|\bgrab\s*bag\b|\bcustom\b|\bconsignment\b|\blive\s*break\b|\b(?:box|case|group|pack)\s*breaks?\b|\brip\s*(?:&|and)\s*ship\b|\bvalue\s*(?:lot|box|pack)\b|\binstant\s*collection\b|\bcodes?\b|\bonline\s*code\b|\bdigital\s*(?:code|copy)\b|\barena\s*code\b|\bmtgo\b/i;
+  /\b(?:psa|cgc|bgs|beckett|sgc|graded|slab|slabbed)\b|\bgem\s*mint\b|\bsingles\b|\bsingle\s*cards?\b|\bnear\s*mint\b|\blightly\s*played\b|\b(?:nm|lp|mp|hp)\b(?!\s*-?\s*\d)|\b\d{1,4}\s*\/\s*\d{2,4}\b|#\s*\d{1,4}\b|\bproxy\b|\bproxies\b|\b(?:pre\s*-?\s*release|buy\s*-?\s*a\s*-?\s*box|bundle|launch|store\s*championship|stamped)\s*promos?\b|\bgathering\s*single\b|\b(?:moderately|heavily|slightly)\s*played\b|\bsp\+|\bpromo\s*packs?\b|\bbox\s*toppers?\b|\bsample\s*packs?\b|\bomega\b|\btickets?\b|\b(?:event|tournament)\s*entry\b|\bentry\s*fee\b|\bregistration\b|\bunshrink(?:ed)?\b|\bno\s*shrink\b|\bloose\s*wrap\b|\bbox\s*(?:wear|damage)\b|\bout\s*of\s*box\b|\buncut\s*sheet\b|\bimperfections?\b|\bminor\s*damage\b|\bopened\b|\bempty\b|\bbox\s*only\b|\bcase\s*only\b|\bwrappers?\b|\bdamaged\b|\bdented\b|\bcrushed\b|\b(?:torn|creased|ripped|pre\s*-?\s*owned)\b|\bsmall\s*tear\b|\bdent\b|\bresealed\b|\brepack(?:ed|s)?\b|\bmystery\s*(?:box|bag|pack|bundle)\b|\blucky\s*(?:dip|bag|box)\b|\bgrab\s*bag\b|\bcustom\b|\bconsignment\b|\blive\s*break\b|\b(?:box|case|group|pack)\s*breaks?\b|\brip\s*(?:&|and)\s*ship\b|\bvalue\s*(?:lot|box|pack|bundle)\b|\binstant\s*collection\b|\bcodes?\b|\bonline\s*code\b|\bdigital\s*(?:code|copy)\b|\barena\s*code\b|\bmtgo\b/i;
 
 // A single card, by the way card shops write its number: "Mind Flayer, the Shadow (SLD-340) [Secret Lair Drop]", "Opt - ... Beginner Box
 // (Common) [BFDN-512]", "Damnation (121) - Secret Lair Drop (SLD)" (2026-12-22: US$20 to US$71 cards priced as sealed drops). A shelf code
 // has spaces round its dash and stays: "Purr Majesty [SLD - 33]", "[SLD - 2025]". So does a count at the end: "Pre-Release Pack (15)".
+// Also "Wolverine, Best There Is - Secret Lair Drop (Rainbow Foil) - 1737", "Deadpool, Trading Card (7129) … [Secret Lair Drop Series]" and
+// "Silver Overlord Foil - Secret Lair Drop Series M 10 Magic the Gathering Card" (overtimesportscards). And a card shop's "Card [Set]": "Swarmyard
+// (2588) [Secret Lair Drop Series]", "Seething Song [Secret Lair Drop Series]" (forgottenpathgames, hairyt). A drop's own title says Secret Lair
+// in front of that too (cardsnmo's "Secret Lair Drop: Sheldon's Spellbook - … [Secret Lair Drop Series]").
 const CARD_NUMBER =
-  /[([]\s*(?!\d+-)[A-Z0-9]{3,5}-(?!(?:19|20)\d\d\b)\d{1,4}[a-z]?\s*[)\]]|\(\s*\d{1,4}\s*\)\s*-\s*(?:Secret\s*Lair|Duel\s*Decks|From\s*the\s*Vault|Signature\s*Spellbook|Commander\s*Collection)\b/;
+  /[([]\s*(?!\d+-)[A-Z0-9]{3,5}-(?!(?:19|20)\d\d\b)\d{1,4}[a-z]?\s*[)\]]|\(\s*\d{1,4}\s*\)\s*-\s*(?:Secret\s*Lair|Duel\s*Decks|From\s*the\s*Vault|Signature\s*Spellbook|Commander\s*Collection)\b|\bSecret\s*Lair\b.*\s-\s*(?!(?:19|20)\d\d\s*$)\d{3,4}\s*$|\bTrading\s*Card\s*\(\s*\d{1,4}\s*\)|\s[CURM]\s\d{2,4}\b.*\bMagic\s*the\s*Gathering\s*Card\b|^(?!.*\bSecret\s*Lair\b.*\[).*\[\s*Secret\s*Lair\s*(?:Drop\s*Series|Showdown|x\s*MSCHF[^\]]*)\]\s*$/;
 
 // Accessories and merchandise: a title naming one of these is never the sealed product itself ("Bloomburrow Bundle Sleeves" is
 // sleeves; "Pre Release Playmat" is a playmat).
 const ACCESSORY =
-  /\bsleeves\b|\bdeck\s*shields?\b|\bdeck\s*(?:box|boxes|case|vault|protectors?)\b|\bultra\s*pro\b|\bdragon\s*shield\b|\bultimate\s*guard\b|\bgamegenic\b|\bgamermats?\b|\bbcw\b|\balcove\b|\bflip\s*box\b|\bcard\s*(?:case|holder|protectors?|saver)\b|\btop\s*-?\s*loaders?\b|\bplay\s*-?\s*mats?\b|\bportfolio\b|\bbinders?\b|\balbums?\b|\bstorage\b|\bacrylic\b|\bprotectors?\b|\bmagnetic\b|\buv\s*(?:case|protection|resistant)\b|\bdisplay\s*(?:stand|frame)\b|\bcarry(?:ing)?\s*case\b|\bdice\b|\bd20\b|\bspindown\b|\blife\s*counters?\b|\bwall\s*scroll\b|\bposters?\b|\bart\s*prints?\b|\btoken\s*sets?\b|\bbeadle\b|\bplush(?:ie)?s?\b|\bfunko\b|\blego\b|\bkeychains?\b|\blanyards?\b|\bbackpacks?\b|\bt-?\s*shirts?\b|\bhoodie\b|\bmug\b|\bpuzzle\b|\bfigur(?:e|es|ine|ines)\b|\bnovel\b|\bbook\b|\bstickers?\b|\bbooster\s*box\s*protector\b/i;
+  /\bsleeves\b|\bdeck\s*shields?\b|\bdeck\s*(?:box|boxes|case|vault|protectors?)\b|\bultra\s*pro\b|\bdragon\s*shield\b|\bultimate\s*guard\b|\bgamegenic\b|\bgamermats?\b|\bbcw\b|\balcove\b|\bflip\s*box\b|\bcard\s*(?:case|holder|protectors?|saver)\b|\bplaque\b|\btop\s*-?\s*loaders?\b|\bplay\s*-?\s*mats?\b|\bportfolio\b|\bbinders?\b|\balbums?\b|\bstorage\b|\bacrylic\b|\bprotectors?\b|\bmagnetic\b|\buv\s*(?:case|protection|resistant)\b|\bdisplay\s*(?:stand|frame)\b|\bcarry(?:ing)?\s*case\b|\bdice\b|\bd20\b|\bspindown\b|\blife\s*counters?\b|\bwall\s*scroll\b|\bposters?\b|\bart\s*prints?\b|\btoken\s*sets?\b|\bbeadle\b|\bplush(?:ie)?s?\b|\bfunko\b|\blego\b|\bkeychains?\b|\blanyards?\b|\bbackpacks?\b|\bt-?\s*shirts?\b|\bhoodie\b|\bmug\b|\bpuzzle\b|\bfigur(?:e|es|ine|ines)\b|\bnovel\b|\bbook\b|\bstickers?\b|\bbooster\s*box\s*protector\b/i;
 
-// Store-made multiples and lots: priced for several units, so never comparable with one. "Commander Deck - Set of 5" and
-// TCGplayer's "Commander Decks [Set of 5]" are the set's Commander Deck Set, read before this gate.
+// Store-made multiples and lots ("Theme Deck 60 Cartes Ensemble de 2", "PACK DE 4"): priced for several units, so never comparable with one. "Commander Deck - Set of 5" and
+// TCGplayer's "Commander Decks [Set of 5]" are the set's Commander Deck Set, read before this gate. A "Display Master Case" is several cases
+// (limitbreakcards' Final Fantasy one is US$45,000 beside a Case at US$11,995).
 const MULTIPLE =
-  /\b(?:[2-6]|two|three|four|five|six)\s*-?\s*(?:booster\s*)?packs?\s*bundles?\b|\(\s*pair\s*\)|\bpairs?\b|\bone\s*of\s*each\b|\bset\s*of\s*all\b|\bdisplay\s*of\s*\d|\b(?:set|bundle|lot)\s*of\s*(?:[2-9]|[1-9]\d|two|three|four|five|six)\b|\blots?\s*of\b|\bbundle\s*deal\b|\bcombo\b|\bmulti\s*-?\s*pack\b|\bmazos\s*sueltos\b|\bbulk\b|\bjob\s*lot\b|\b(?:complete|full)\s*(?:set|collection)\b|^\s*[2-9]\d?\s*x\b|\bx\s*[2-9]\d?\s*\)?\s*$|[([]\s*[2-9]\d?\s*x\s*[)\]]|[([]\s*x\s*[2-9]\d?\s*[)\]]|\b(?:[2-9]|[1-9]\d)\s*x\s*(?:play|collector|set|draft)?\s*(?:booster\s*)?(?:packs?|boxes|bundles?|decks?)\b|\b(?:[2-9]|1\d)\s*(?:booster\s*)?packs?\s*per\s*sleeve\b|\bdeluxe\b|\bbundle\s*(?:&|and|\+)\s*(?:collector|play)\b|\s\+\s|(?<!\bcases?\s{0,3})[([]\s*[2-9]\d?\s*(?:boxes|bundles)\s*[)\]]/i;
+  /\b(?:[2-6]|two|three|four|five|six)\s*-?\s*(?:booster\s*)?packs?\s*bundles?\b|\(\s*pair\s*\)|\bpairs?\b|\bone\s*of\s*each\b|\bset\s*of\s*all\b|\bdisplay\s*of\s*\d|\b(?:set|bundle|lot)\s*of\s*(?:[2-9]|[1-9]\d|two|three|four|five|six)\b|\b(?:set|lot|ensemble|pack)\s*de\s*(?:[2-9]|[1-9]\d)\b|\blots?\s*of\b|\bbundle\s*deal\b|\bcombo\b|\bmaster\s*case\b|\bmulti\s*-?\s*pack\b|\bmazos\s*sueltos\b|\bbulk\b|\bjob\s*lot\b|\b(?:complete|full)\s*(?:set|collection)\b|^\s*[2-9]\d?\s*x\b|\bx\s*[2-9]\d?\s*\)?\s*$|[([]\s*[2-9]\d?\s*x\s*[)\]]|[([]\s*x\s*[2-9]\d?\s*[)\]]|\b(?:[2-9]|[1-9]\d)\s*x\s*(?:play|collector|set|draft)?\s*(?:booster\s*)?(?:packs?|boxes|bundles?|decks?)\b|\b(?:[2-9]|1\d)\s*(?:booster\s*)?packs?\s*per\s*sleeve\b|\bdeluxe\b|\bbundle\s*(?:&|and|\+)\s*(?:collector|play)\b|\s\+\s|(?<!\bcases?\s{0,3})[([]\s*[2-9]\d?\s*(?:boxes|bundles)\s*[)\]]/i;
+
+// A set's two Theme or Planeswalker Decks together: "Theme Deck Set (2 Decks)", "Planeswalker Deck Set", "Four Pre-Constructed Theme Deck Lot".
+const DECK_LOT = /\bdecks?\s*(?:set|lot)\b|\(\s*[2-9]\s*decks?\s*\)/i;
 
 // A single card's treatment ("Sheoldred (Borderless)", "Extended Art Foil"): never on a sealed title, except a Secret Lair drop's or a
 // Collector's Edition deck's, which name the foil they are printed in.
@@ -251,6 +262,38 @@ const TREATMENT_OK = /\bsecret\s*lair\b|\bcommander\s*decks?\b|\bcollector'?s?\s
 // A code at the very end of the title, whatever " | " segment it sits in: "Foundations Commander Deck - Ingenieria Aplicada | Mazo
 // Commander MTG - ES" (2026-12-22; its English twin ends in "- EN"). stripFiller drops that segment, so this reads the whole title.
 const LAST_CODE = /\s-\s*(?:jp|jpn|jap|kr|cn|ru|de|ger|deu|fr|fra|fre|it|ita|es|esp|spa|sp|pt|nl|pl|vf)\s*$/i;
+
+// A code in capitals straight behind the product's word, with nothing or a mark after it: "Teenage Mutant Ninja Turtles Bundle DE (SEALED)"
+// (pushdichtcg, 79.99 euros on the English Bundle's page), "Play Booster DE +…", "Prerelease Pack IT", "Magic MTG FR – Kit AP" (2026-12-22).
+// Capitals only and never before another word: "ARTE DE PRISMARI" and "PACK DE 4" are Spanish for "of", and in "Bundle EN/DE" (engelfuss) the
+// language is an option of the listing.
+const PRODUCT_WORD_CODE = /\b(?:bundle|boosters?|pack|deck|box|display|kit|mtg)\s+(de|fr|it|es)\b(?!\s*[a-z\d\\/|&])/i;
+function codeBehind(title: string): boolean {
+  const code = PRODUCT_WORD_CODE.exec(title)?.[1];
+  return !!code && code === code.toUpperCase();
+}
+
+// A set or a deck by its name in another language is the print in that language, unless the title says English: "Magic - Commander Deck: I
+// Segreti di Strixhaven - Spirito di Archeorocca", "Duskmourn: Haus des Schreckens Commander Deck Blutzoll", "Challenger Deck 2022 Standard –
+// Piétinement de Gruul". None has a word FOREIGN reads, and each had a page of its own or stood on the English product's (2026-12-22).
+const LOCAL_NAME = new RegExp(
+  "\\b(?:" +
+    [
+      // Sets.
+      "haus\\s*des\\s*schreckens|casa\\s*degli\\s*orrori|versunkene\\s*reich|royaume\\s*des\\s*profondeurs|jenseits\\s*des\\s*multiversums|univers\\s*infinis",
+      "(?:secrets|segreti|secretos|geheimnisse)\\s*(?:de|di|von)\\s*strixhaven|scuola\\s*dei\\s*maghi|leyenda\\s*de\\s*aang|dernier\\s*maitre\\s*de\\s*l'?\\s*air|herr\\s*der\\s*elemente",
+      "dracotempesta|trone\\s*d'?\\s*eldraine|invasion\\s*des\\s*machines|terre\\s*du\\s*milieu|lorwyn\\s*eclips(?:e|ado)|outlaws\\s*von|mord\\s*in\\s*karlov|edition\\s*de\\s*base|realite\\s*fracturee",
+      // German decks.
+      "blutzoll|unendliche\\s*bestrafung|schreckmoment|wunderwirkerin|meistgesucht|schwerer\\s*diebstahl|bluhende\\s*wuste|zauberkanonade|uber\\s*alles|sammeln|obsiegt|fantastischen",
+      "kampfbereite|wissenschaft|mutantengefahr|kreative\\s*energie|magie\\s*der\\s*morgenrote|ave,?\\s*caesar",
+      // Italian, Spanish and French ones.
+      "ave,?\\s*cesare|uniti|trionfa|fantastici|per\\s*sempre|agguerriti|scienza|abissi|nell'\\s*acqua|reggimento|chiudi\\s*l'\\s*affare|archeorocca|germoglioscuro|pennargento|senza\\s*limiti|talento\\s*di",
+      "reinado|horda\\s*espantosa|ingenieria|llamada\\s*angelical|arrollasaur[iou]*s?|arte\\s*de\\s*prismari|sin\\s*limites?|sapientium|plumargentum|perjudicadora|reforjado",
+      "controle\\s*de|pietinement|vampires?\\s*de\\s*rakdos|mono\\s*-?\\s*blanc",
+    ].join("|") +
+    ")\\b",
+  "i",
+);
 
 // "Display de boosters de jeu" is French for a Play Booster box: the French print, unless the shop says it is the English one
 // ("Display 30 Boosters de Jeu ... Reality Fracture - Anglais", hikarudistribution; 2026-12-22).
@@ -267,6 +310,20 @@ function countedPacks(t: string): boolean {
 // PACK", "Theme Deck 2-Pack" (2026-12-22). For a pack or a deck only: a box, a bundle or a kit says how many packs are inside it.
 const PACK_LOT = /\bx\s*[2-9]\s*-?\s*packs?\b|\b[2-9]\s*-?\s*packs?\b/i;
 const soldSingly = (type: TypeKey) => type === "deck" || type.endsWith("-booster");
+
+// A shop's own combination under a set's name (2026-12-22, each on a page among the set's real bundles): its theme or Planeswalker decks
+// together, "2x Play 1x Collector Bundle", "Play Booster Bundle (6ct)", thehallofheroes' "[EARLY BIRD]" pre-order bundles (AU$317 to 1,499) and
+// cashcardsunlimited's Christmas ones. By name, so that the next bundle Wizards makes still gets a page.
+const STORE_BUNDLE =
+  /\b(?:theme|planeswalker|challenger|starter)\s*(?:decks?|boosters?)\s*bundle\b|\b\d\s*x\s*(?:play|collector)\b.*\bbundle\b|\bbundle\s*\(\s*\d+\s*ct\s*\)|\bearly\s*bird\b|\bjingle\s*bells\b|\bborg\s*the\s*halls\b|\bchristmas\s*(?:captain|king)\b|\bcrazy\s*nights\b|\bscenic\s*holiday\b|\bkling-?\s*on-?\s*a\s*shelf\b|\bstocking\s*stuffers?\b/i;
+
+// The German print of a bundle: "The Hobbit Bundle- DE - MTG", "Star Trek Bundle DE Booster" (eBay, 2026-12-23). Upper case only, and never
+// the Spanish "BUNDLE DE MAGIC" or "DE/EN".
+const GERMAN_BUNDLE = /\b(?:Bundle|BUNDLE)\s*[-–:|(\[]*\s*DE\b(?!\s*[/+&]|\s+(?:MAGIC|Magic|STAR|Star)\b)/;
+
+// Several Prerelease Packs under one price: axionnow's "Bumper Pack (12 x Prerelease Packs & 24 Play Boosters)" and "Party Pack", "x15 Prerelease
+// Pack" (C$999.99), "(All 5 Colleges)", "Box 15 Pezzi", "Set da 5", "Buy 4 Kits, Get 1 FREE", "(+2 Prize Boosters)" (2026-12-22).
+const PRERELEASE_LOT = /\bbumper\b|\bparty\s*(?:pack|bundle)\b|\ball\s*(?:5|five)\b|\bset\s*da\s*\d\b|\b\d{1,2}\s*pezzi\b|\bx\s*1\d\b|\bbuy\s*\d\b|\+\s*\d\s*prize\s*boosters?\b/i;
 
 const RETAIL_EDITION = /\bcostco\b|\bsam'?s\s*club\b|\bwalmart\b|\btarget\s*exclusive\b|\bgamestop\b|\bbest\s*buy\b|\bretail\s*exclusive\b|\bamazon\s*exclusive\b/i;
 
@@ -319,6 +376,13 @@ export function detectSet(title: string): MtgSet | null {
   return null;
 }
 
+/** The set a title's product is from: the one it names, unless the product's own name says another (lib/product-lines.ts). */
+function setOf(title: string): MtgSet | null {
+  const set = detectSet(title);
+  const code = setByProduct(normalizeTitle(title).toLowerCase(), set?.code);
+  return code === set?.code ? set : (SETS.find((s) => s.code === code) ?? set);
+}
+
 // ── classification ───────────────────────────────────────────────────────────
 
 type Line = BoosterLine;
@@ -336,11 +400,11 @@ const SPANISH_BOX = /\bcaja\b|\b(?:1[2-9]|[2-9]\d)\s*sobres\b/;
 function boosterLine(t: string, set: MtgSet | null): Line | "vague" {
   const lines = set?.boosters;
   let named: Line | null = null;
+  if (/\bcollector'?s?\s*(?:booster|box|display|pack)/.test(t)) named = "collector";
   // "Booster Collector" is the French and Italian order of the words: "Booster Collector - Marvel Super Heroes" at 38.99 euros was on the
-  // Play Booster Pack's page, "Display 12 boosters Collector" of Nauctis at 329.98 on the Play Booster Box's (2026-12-23).
-  if (/\bcollector'?s?\s*(?:\d+\s*-?\s*box\s*)?(?:booster|box|display|pack)/.test(t)) named = "collector";
-  // Never beside another line: "Play Booster Display (1 Booster Collector)" is the Play box.
-  else if (/\bboosters?\s*collector\b/.test(t) && !/\b(?:play|draft|set|jump\s*start)\s*(?:booster|box|display|pack)/.test(t)) named = "collector";
+  // Play Booster Pack's page, "Display 12 boosters Collector" of Nauctis at 329.98 on the Play Booster Box's (2026-12-23). Never beside
+  // another line: "Play Booster Display (1 Booster Collector)" is the Play box.
+  else if (/\bboosters?\s*collector\b|\bcollector\s*\d+\s*-?\s*box\s*booster\b/.test(t) && !/\b(?:play|draft|set|jump\s*start)\s*(?:booster|box|display|pack)/.test(t)) named = "collector";
   else if (/\bjump\s*start\b/.test(t) && !(lines && lines.length === 1 && lines[0] === "jumpstart")) named = "jumpstart";
   else if (/\bplay\s*(?:booster|box|display|pack)/.test(t)) named = "play";
   else if (/\bdraft\s*(?:booster|box|display|pack)/.test(t)) named = "draft";
@@ -410,33 +474,6 @@ export function wrongCaseQuantity(title: string, type: TypeKey): boolean {
 // which 37 listings from US$125 to C$274 put on the plain Bundle's page. Never "Bundle Commander Masters", a set's name.
 const COMMANDER_BUNDLE = /\bcommander'?s?\s*(?:gift\s*)?bundle\b|\bbundle\s*commander\b(?!\s*(?:masters|legends|anthology))/;
 
-// The one premium bundle of each of these sets, and the names stores give it (2026-12-23). For Star Trek, Reality Fracture and Nauctis,
-// Wizards' own "Collecting ..." product lists name a Bundle and this one, and no Gift Bundle; Darkhold Destiny's rests on the stores'
-// titles ("Arcanum Bundle (Gift Bundle)"). So a store's "Gift Bundle" is it: "Star Trek Beam Me Up Bundle (Gift Bundle)", "Reality
-// Fracture Gift Bundle alias Secret Lair Bundle". Star Trek's had two pages, 172 listings and 38. Add a set only after reading its list.
-const PREMIUM_BUNDLE: Record<string, { named: RegExp; key: string[] }> = {
-  trk: { named: /\bbe[ae]m\s*(?:me\s*)?up\b/, key: ["beam", "me"] },
-  fra: { named: /\bsecret\s*lair\b/, key: ["lair", "secret"] },
-  nau: { named: /\bsecret\s*lair\b/, key: ["lair", "secret"] },
-  mdd: { named: /\bar[ck]anum\b/, key: ["arcanum"] },
-};
-// "Gift Bundle", "Bundle Gift Edition", "Gift and Special Bundle". Never a seller's "Bundle, great gift".
-const GIFT_BUNDLE = /\bgift\s*(?:edition\s*|and\s*special\s*)?bundle\b|\bbundle\s*[-:–—(|]?\s*gift\s*(?:edition|special)\b/;
-/** Whether a listing's option (lower case) names the set's premium bundle. */
-export const namesPremiumBundle = (t: string, set: MtgSet | null): boolean => premiumBundle(t, set) !== null;
-/** The key words of the set's premium bundle when a bundle title (lower case) names it; null otherwise. The Chaos Vault drops are not it. */
-function premiumBundle(t: string, set: MtgSet | null): string[] | null {
-  const p = set ? PREMIUM_BUNDLE[set.code] : undefined;
-  if (!p || /\bchaos\s*vault\b/.test(t)) return null;
-  return p.named.test(t) || GIFT_BUNDLE.test(t) ? p.key : null;
-}
-// What stores add to its name without naming another product: "Secret Lair Drop Bundle", "Gift and Special Bundle", "Collector Beam Me Up
-// Bundle", "Destiny Destiny Arcanum Bundle", an eBay title cut off at "Engli".
-const PREMIUM_FILLER = new Set("edition special drop collector collectors destiny wpn presell engli alias por cliente".split(" "));
-// Bundles a shop puts together itself: "Star Trek Jingle Bells Bundle", "… 8 Crazy Nights Bundle" at US$840 (one shop's nine Christmas
-// lots), "Nauctis Mega Bundle [EARLY BIRD]" at A$1,289 (2026-12-23). Wizards sells no bundle by these names.
-const SHOP_BUNDLE = /\bearly\s*bird\b|\bmega\s*bundle\b|\bjingle\s*bells\b|\bstocking\s*stuffer\b|\bcrazy\s*nights\b|\bthe\s*halls\b|\bkling\s*-?\s*on\s*-?\s*a\s*-?\s*shelf\b|\bscenic\s*holiday\b|\bchristmas\b/i;
-
 /** The product type a title describes, "vague" when it is a booster product of an unreadable line, or null when it isn't one we compare. */
 function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null {
   const t = normalizeTitle(title).toLowerCase();
@@ -452,7 +489,7 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
     // The set's decks together, however a store says it: "Set of 4", "Display of 4", "(1 of each)", a distributor's "Carton",
     // "Commander Deck Set" (a bare "Carton" is refused below). Read before the display refusal: a "display of 4" Commander decks is the four decks.
     // "(LIMIT 1 OF EACH)" is a purchase limit, not the four decks (gatorscardden's US$109.99 Fallout deck, 2026-12-22).
-    const together = /\b(?:display|set)\s*of\s*(?:[2-9]|two|three|four|five)\b|(?<!\blimit(?:ed)?\s*(?:to\s*)?)\b(?:1|one)\s*of\s*each\b|\bset\s*of\s*all\b|\bcommander\s*decks?\s*set\b/.test(t) || (/\bfoundations\b/.test(t) && /\bstarter\s*commander\b/.test(t) && /\b(?:5|five)[\s-]*decks?\s*set\b/.test(t));
+    const together = /\b(?:display|set)\s*of\s*(?:[2-9]|two|three|four|five)\b|(?<!\blimit(?:ed)?\s*(?:to\s*)?)\b(?:1|one)\s*of\s*each\b|\bset\s*of\s*all\b|\bcommander\s*decks?\s*set\b|\b[2-9]er\s*-?\s*set\b/.test(t) || (/\bfoundations\b/.test(t) && /\bstarter\s*commander\b/.test(t) && /\b(?:5|five)[\s-]*decks?\s*set\b/.test(t));
     if (caseWord || (/\bdisplay\b/.test(t) && !together)) return null;
     // A bare "Carton" is not read as the four decks: one store's "Star Trek Commander Deck Carton" is priced as a single deck
     // ($69.99, 2026-10-26), so it may be one deck picked from a carton. Only "1 of each" / "set of" says it is the set.
@@ -464,27 +501,29 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
     }
     // "Foundations Starter Commander Deck" is how some stores write the Foundations Commander Deck (same five decks, same US$30;
     // Miniature Market, Alpha Omega, elemental; 2026-11-29 audit). Every other set's Starter Commander Deck stays a Deck.
-    return /\bstarter\s*commander\b/.test(t) && !/\bfoundations\b/.test(t) ? "deck" : "commander-deck";
+    return /\bstarter\s*commander\b/.test(t) && !/\bfoundations\b/.test(t) && set?.code !== "fdn" ? "deck" : "commander-deck";
   }
 
   // Bundles. The Fat Pack is the Bundle's old name. "Gift Bundle" is its own product; a bundle with a name of its own (Codex,
   // Nightmare, Beam Me Up, Chocobo, Secret Lair Bundle) is a special bundle, decided by identify() from the title's words.
   if (/\bbundles?\b|\bfat\s*packs?\b/.test(t)) {
     const commander = COMMANDER_BUNDLE.test(t);
-    if (caseWord) return commander || premiumBundle(t, set) || /\bgift\b/.test(t) || wrongCaseQuantity(title, "bundle-case") ? null : "bundle-case";
+    // A case of a set's named bundle is not the case of its plain one ("Secret Lair Bundle Case", US$534 beside US$223; 2026-12-22).
+    if (caseWord) return commander || /\bgift\b/.test(t) || lineSignature(t, "bundle", set?.code) || wrongCaseQuantity(title, "bundle-case") ? null : "bundle-case";
     if (/\bdisplay\b/.test(t)) return null;
     // Avatar's Commander's Bundle is a product of its own, and Avatar has no Gift Bundle: identify() names it from the title.
     if (set?.code === "tla") return "bundle";
-    // Nor have the sets whose premium bundle has a name of its own.
-    if (premiumBundle(t, set)) return "bundle";
     // Any other set's "Commander Bundle" is its Commander decks sold together; the Premium or Collector's ones are not that product.
     if (commander) return /\bcollector'?s?\b|\bpremium\b/.test(t) ? null : "commander-deck-set";
     // Warhammer 40,000 came as four decks and Collector Boosters: its "Bundles" are Games Workshop's paint sets (mysterymtg, US$12.75).
     if (set?.code === "40k") return null;
-    return /\bgift\s*bundle\b|\bbundle\s*[-:–]?\s*gift\s*edition\b/.test(t) ? "gift-bundle" : "bundle";
+    // "Geschenk-Bundle", "Bundle Gift Ed.", "Bundle Gift (Ang)", "Gift Edition Bundle" (2026-12-22). In a set whose one special bundle Wizards
+    // calls something else, a "Gift Bundle" is that one, and identify() names it.
+    const gift = /\b(?:gift|geschenk)\s*-?\s*bundle\b|\bbundle\s*[-:]?\s*\(?\s*gift\b|\bgift\s*ed(?:ition)?\b/.test(t);
+    return gift && !giftIsNamedBundle(set?.code) ? "gift-bundle" : "bundle";
   }
 
-  if (/\bbeginner\s*box\b|\bstarter\s*(?:kit|collection|set)\b|\bwelcome\s*(?:deck|booster)\b/.test(t)) return caseWord ? null : "starter";
+  if (/\bbeginner'?s?\s*box\b|\bstarter\s*(?:kit|collection|set)\b|\bwelcome\s*(?:deck|booster)\b/.test(t)) return caseWord ? null : "starter";
   if (/\bchallenger\s*decks?\b|\bduel\s*decks?\b|\bplaneswalker\s*decks?\b|\bstarter\s*decks?\b|\bgame\s*night\b|\bintro\s*packs?\b|\btheme\s*decks?\b|\bplanechase\b|\barchenemy\b|\bcommander\s*anthology\b/.test(t)) {
     return caseWord || /\bdisplay\b/.test(t) ? null : "deck";
   }
@@ -516,7 +555,7 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
 
 /** The product type a title describes, or null when it isn't one we compare (or its booster line can't be read). */
 export function classify(title: string): TypeKey | null {
-  const c = classifyIn(title, detectSet(title));
+  const c = classifyIn(title, setOf(title));
   return c === "vague" ? null : c;
 }
 
@@ -531,7 +570,7 @@ const BUNDLE_SELLER_WORDS = new Set([
 
 const NOISE = new Set(
   (
-    "magic the gathering mtg tcg trading card cards game games wizards coast of a an and with w for to on by from in english eng en orders " +
+    "magic the gathering mtg tcg trading card cards game games wizards coast of a an and with w for to on by from in english eng en " +
     "sealed new brand official product products pre order preorder preorders presale release released releases date dated stock " +
     "instock limited universes beyond ub au us uk nz ca eu sg version ver item items sale free shipping ship ships only each " +
     "includes including contains featuring feat ft store online available now coming soon " +
@@ -555,8 +594,13 @@ const NOISE = new Set(
     // 2026-11-22 audit: store misspellings of the game ("Magic The Gatheing", "Gatherigng"), "Universes Beyon",
     // side7's "Starterset", "Avater the Last Airbender", Italian and French "Lo Hobbit" / "Le Hobbit" (English product, ENG).
     "gatheing gatherigng gatherig beyon starterset avater lo le " +
-    // 2026-12-22: a Spanish shop's packs and box ("Bundle 9 Sobres"), "Regular Edt.".
-    "sobre sobres caja edt"
+    // 2026-12-22: a Spanish shop's packs and box ("Bundle 9 Sobres"), "Regular Edt."; and the words that had a page each for a product other
+    // shops sell: "Factory Sealed", "NEU & OVP", "BNIB", "(Clearance)", "Edizione Limitata", "Copy of MTG - …", "Pre-Orders", "Bundle de …",
+    // "(Ang)", eventhorizonhobbies' "Gathring", thecardhubaustralia's "(Inverell)", and the set codes of the Commander decks themselves.
+    "sobre sobres caja edt factory neu ovp bnip bnib nib clearance restock estimated estimate collectible edizione limitata copy orders " +
+    "prorder de les ang englische englischer karten commanderdeck kits gathring gatheringx inverell scd m3c dsc znc msc lcoi " +
+    // The same day, the near-twins read page by page: "Fat Pack mit 9 Play-Boostern", "Pre-order TBA", "Unopened", "Beginnerbox".
+    "mit boostern tba unopened beginnerbox edtion"
   ).split(" "),
 );
 // Words that describe a KIND of product rather than which one it is: a title left with only these names no particular product.
@@ -568,11 +612,12 @@ const PICKED_TYPES = new Set<TypeKey>(["commander-deck", "scene-box"]);
 // deck picked by the store at US$80, sat on one page with a C$450 "Premium Edition Commander Deck Bundle" of all four).
 const DESCRIPTORS = new Set("foil nonfoil regular collector collectors starter beginner collection gift special premium".split(" "));
 
-// SKU brackets stores append: "[MKM]", "(BLB-PB)". Upper-case codes only, read before the title is lowercased.
-const SKU_BRACKET = /\[\s*[A-Z][A-Z0-9-]{1,7}\s*\]|\(\s*[A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4})?\s*\)/g;
+// SKU brackets stores append: "[MKM]", "(BLB-PB)", "[DSC - N/A]", "[Q01 - 2022]", "[SLD - 33]". Upper-case codes only, read before the title is
+// lowercased.
+const SKU_BRACKET = /\[\s*[A-Z][A-Z0-9-]{1,7}\s*\]|\(\s*[A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4})?\s*\)|\[\s*[A-Z0-9]{2,5}\s+-\s+(?:N\/A|[A-Z0-9]+)\s*\]/g;
 // Unbracketed store notes, removed before tokenising.
 const STORE_NOTE =
-  /\b(?:limit(?:ed)?\s*(?:to\s*)?)?(?:max(?:imum)?\s*)?(?:\d+|one)?\s*(?:x\s*)?per\s*(?:customer|client|household|person|order|account|event)\b|\blimit(?:ed)?\s*(?:of\s*)?\d+\b|\b(?:local|in[\s-]*store)\s*pick[\s-]*ups?(?:\s*only)?\b|\bpick[\s-]*up\s*only\b|\blive\s*-?\s*stream(?:\s*only)?\b|\b\d{1,2}%\s*vat\b|\b(?:read|see)\s*(?:item\s*)?description\b|\bdate\s*tbd\b|\bmsrp\s*deal\b|\b(?:release|releases|releasing|ships?|shipping|limit|max|eta|due|arriving)\b[^)\]]*[)\]]/g;
+  /\b(?:limit(?:ed)?\s*(?:to\s*)?)?(?:max(?:imum)?\s*)?(?:\d+|one)?\s*(?:x\s*)?(?:per\s*(?:customer|client|household|person|order|account|event)|por\s*cliente|par\s*client|pro\s*kunde)\b|\blimit(?:ed)?\s*(?:of\s*)?\d+\b|\b(?:local|in[\s-]*store)\s*pick[\s-]*ups?(?:\s*only)?\b|\bpick[\s-]*up\s*only\b|\blive\s*-?\s*stream(?:\s*only)?\b|\b\d{1,2}%\s*vat\b|\b(?:read|see)\s*(?:item\s*)?description\b|\bdate\s*tbd\b|\bmsrp\s*deal\b|\b(?:release|releases|releasing|ships?|shipping|limit(?!\s*break\b)|max|eta|due|arriving)\b[^)\]]*[)\]]/g;
 
 // Release-date notes, never a product's words: German pre-sale "(VVK - 06.11.2026)", "Vorverkauf", "(Approx 20th Nov 2026)",
 // "(Available November 6th)", "(Delays Expected)", "Release Date: 13th of November 2026", a bare dd.mm.yyyy.
@@ -583,28 +628,32 @@ const DATE_NOTE =
 // [PREORDER] (DELAYED NO ETA)", "(Delayed Availability)" each made a one-store page of the Beam Me Up Bundle).
 const DELAY_NOTE = /[(\[]\s*delayed\b[^)\]]*[)\]]/g;
 
+/** The markers of a deck that is another product than the plain one: the same 100 cards in foil, sold at two or three times the price. */
+function deckEdition(t: string, set: MtgSet | null): string[] {
+  // Nauctis's foil decks are "Premium Edition" (Wizards and TCGplayer); a store calling one a "Collector Edition" names the same deck. Marvel
+  // Super Heroes' Collector's Editions come in a gold box, and cardchasersmtl writes no more than that: "(Gold)" at C$239.99, "(Black)" at 84.99.
+  const foil = /\bcollector'?s?\b(?!\s*booster)|\bce\s*commander\b/.test(t) || (set?.code === "msh" && /\(\s*gold\s*\)/.test(t));
+  if (set?.code === "nau") return foil || /\bpremium\b/.test(t) ? ["premium"] : [];
+  return foil ? ["collector"] : [];
+}
+
 function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): string[] {
+  const whole = normalizeTitle(title).toLowerCase();
+  // One of the set's listed Commander decks, Scene Boxes, named bundles or Prerelease Packs, whatever else the title says.
+  const listed = lineSignature(whole, type, set?.code);
+  if (listed === "several") return [];
+  if (listed) return [...new Set([...listed, ...(type === "commander-deck" ? deckEdition(whole, set) : [])])].sort();
   let t = normalizeTitle(title).replace(SKU_BRACKET, " ").replace(/\*+[^*]*\*+/g, " ").toLowerCase().replace(DELAY_NOTE, " ").replace(STORE_NOTE, " ").replace(DATE_NOTE, " ");
   // Avatar's Commander's Bundle is one product whatever else a shop writes: some call it the set's Gift Bundle (Wizards made none), one
   // uses the set's Spanish name ("Avatar La Leyenda de Aang: Commander Bundle").
   if ((type === "bundle" || type === "special-bundle") && set?.code === "tla" && (COMMANDER_BUNDLE.test(t) || /\bgift\b/.test(t))) return ["commander"];
-  if (type === "bundle" || type === "special-bundle") {
-    const premium = premiumBundle(t, set);
-    if (premium) {
-      // Read the rest without its names: a word that says more ("Not Secret Lair", "Beam Me Up Bundle Lands") keeps it off the page.
-      const bare = t.replace(new RegExp(PREMIUM_BUNDLE[set!.code].named.source, "g"), " ").replace(/\bgift\b/g, " ");
-      const more = signatureTokens(bare, set, "special-bundle").filter((w) => !BUNDLE_SELLER_WORDS.has(w) && !PREMIUM_FILLER.has(w));
-      return [...new Set([...premium, ...more])].sort();
-    }
-    // "Standard Bundle" (unpluggedgames) is the set's Bundle, beside the premium one; "Bundle de Star Trek" is Spanish for "of".
-    // Never a bare "de": "The Hobbit Bundle- DE - MTG" is the German print.
-    t = t.replace(/\bstandard\b|(?<=\bbundle\s)de\b(?=\s*(?:magic|star)\b)/g, " ");
-  }
   // A store's own SKU written into the title ("Starter Collection MTG-FND-STC", "Bundle MTG-StarTrek-BNDL"): a catalogue code, not
   // the product's name (2026-11-18). Removed before the set's name, which would otherwise eat "StarTrek" out of the middle of it.
   t = t.replace(/\bmtg-[a-z0-9]+(?:-[a-z0-9]+)+\b/g, " ");
-  // Store notes that say nothing about which product (2026-11-20 audit): "(New Arrival)" on any product, "1pc" (one of it).
-  t = t.replace(/\bnew\s*arrivals?\b|\b1\s*pcs?\b/g, " ");
+  // Store notes that say nothing about which product (2026-11-20 audit): "(New Arrival)" on any product, "1pc" (one of it). Nor does a
+  // barcode ("UPC195166134236"), or the languages a print is sold in ("ITA\\ENG"; 2026-12-22).
+  t = t.replace(/\bnew\s*arrivals?\b|\b1\s*pcs?\b|\bupc\s*:?\s*\d{6,}\b/g, " ");
+  t = t.replace(/\b(?:ita?|de|fr|es)\s*[\\/|&+]\s*eng?\b|\beng?\s*[\\/|&+]\s*(?:ita?|de|fr|es)\b/g, " ");
   // 2026-11-22 audit of one-store twins: a "[Special Deals]" shelf label; store spellings of one name ("Treasures of Smuag",
   // "Treasure of Smaug", "Smaug™", "Crack the Plate", "Multi Verse Reforged", "Multiverses Reforged", "Tales from Middle Earth").
   t = t
@@ -622,7 +671,7 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     // Commander Decks", "(Assorted see instore for availability)", "Standard Edition". The store picks the deck, so the title names
     // none; with these gone a title naming no deck is refused as vague, and one that does name its deck keys onto that deck.
     t = t.replace(
-      /\b(?:choose|pick)\s*(?:your\s*)?(?:style|scene|deck|variant|one)s?\b|\bvarious(?:\s*styles?)?\b|\bsee\s*variants?\b|\b\d+\s*(?:options?|kinds|varianten)\b|\bone\s*at\s*random\b|\bau\s*choix\b|\bindividual\b|\bsee\s*in\s*-?\s*store\s*for\s*availability\b|\bstandard\s*edition\b|\b\d*\s*varieties\b/g,
+      /\b(?:choose|pick)\s*(?:your\s*)?(?:style|scene|deck|variant|one)s?\b|\bvarious(?:\s*styles?)?\b|\bsee\s*variants?\b|\b\d+\s*options?\b|\bau\s*choix\b|\bindividual\b|\bsee\s*in\s*-?\s*store\s*for\s*availability\b|\bstandard\s*edition\b|\b\d*\s*varieties\b/g,
       " ",
     );
   }
@@ -632,8 +681,7 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     // United", 2 stores, on the set's only villains box beside Heroes United).
     t = t
       .replace(/[(\[]\s*incl(?:\.|uding|udes)?\s*\d+\s*(?:play\s*|collector\s*)?boosters?\s*[)\]]/g, " ")
-      .replace(/\bvillians\b/g, "villains")
-      .replace(/\bentreprise\b/g, "enterprise");
+      .replace(/\bvillians\b/g, "villains");
     if (set?.code === "msh") t = t.replace(/\bvillains\s*united\b/g, "villains unleashed");
   }
   if (type === "prerelease-pack") {
@@ -641,9 +689,12 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     // Home", "At-Home Prerelease Kit", "Prerelease at Home Pack Kit (No Additional Packs)" and cardknights' German "6 Play-Booster &
     // exklusive Foil-Promokarte" (the pack's own contents) each made a one-store page beside the set's Prerelease Pack. A kit with
     // EXTRA boosters added is a store's bundle and is refused in identify().
+    // 2026-12-22: "(Stay at Home)", "Prerelease @ Home", "from home Kit", "At-Home Tournament Kit", "(NO PRIZE PACKS)", "(Individual Kit)", "6 Packs,
+    // Promo Card", "- Web", a branch's town, and one picked by the shop where the set has only one.
     t = t
-      .replace(/\b(?:take|at)\s*-?\s*home\b|[(\[]\s*no\s*additional\s*(?:packs?|boosters?)\s*[)\]]/g, " ")
-      .replace(/\bexklusive?\s*foil\s*-?\s*promo\s*-?\s*karte\b/g, " ");
+      .replace(/\b(?:stay\s*)?(?:take|at|from)\s*-?\s*home\b|\bhome\b|\btournament\b|\bno\s*(?:additional|prize)\s*(?:packs?|boosters?)\b/g, " ")
+      .replace(/\bexklusive?\s*foil\s*-?\s*(?:promo\s*-?\s*)?karten?\b|\bpromo\s*cards?\b|\bindividual\b|\bturtle\b|\bweb\b|\bnorfolk\b/g, " ")
+      .replace(/\b(?:assorted|random(?:ized|ly)?|various|multiple|\d+)\s*(?:clans?|types?|options?|styles?|variants?(?:\s*available)?|select(?:ed)?)\b|\b(?:assorted|random(?:ized)?)\b/g, " ");
   }
   if (type === "commander-deck") {
     // 2026-11-19 audit of one-store twins: a Commander deck's colour identity ("(Federation Fleet Blue-Red-White)"), a store note
@@ -662,13 +713,7 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     if (/\bfoundations\b/.test(t) && /\bstarter\s*commander\b/.test(t)) t = t.replace(/\bstarter\s*commander\b/g, "commander").replace(/\bkeep\s*engineering\b/g, "keen engineering");
     // Nauctis's foil decks are "Premium Edition" (Wizards and TCGplayer); a store calling one a "Collector Edition" names the same
     // deck. Only for Nauctis: the sets before it call theirs Collector's Editions, keyed under the "collector" marker below.
-    if (set?.code === "nau") {
-      // The same deck as "Collector Commander Deck" (redraccoongames, US$109.99 beside its regular one at US$69.99); two misspellings.
-      t = t
-        .replace(/\bcollector'?s?\s*edition\b|\bcollectors?\s*edt?\b|\bcollector'?s?\b(?=\s*commander\s*deck)/g, " premium ")
-        .replace(/\bmerfolf\b/g, "merfolk")
-        .replace(/\bregimen\b/g, "regiment");
-    }
+    if (set?.code === "nau") t = t.replace(/\bcollector'?s?\s*edition\b|\bcollectors?\s*edt?\b/g, " premium ");
   }
   const markers: string[] = [];
   // A Collector's Edition Commander deck (the same 100 cards in foil) is a different product from the deck.
@@ -677,31 +722,51 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     // Foil and non-foil editions of a drop are different products. A title naming only the drop is its non-foil edition: TCGplayer
     // and the stores list every drop's plain edition as "Non-Foil Edition", and a foil one always says "Foil" (2026-12-11: "The
     // Balance of Power" and "Balance of Power (Non-Foil)" were two pages of one product, split by this rule).
-    if (/\b(?:rainbow|traditional|galaxy|etched|textured|step|halo|surge)?\s*foil\b/.test(t) && !/\bnon\s*-?\s*foil\b/.test(t)) markers.push("foil");
-    else markers.push("nonfoil");
-    t = t.replace(/\b(?:non\s*-?\s*foil|regular|rainbow|traditional|galaxy|etched|textured|halo|surge)\b|\bfoil\b/g, " ");
-    t = t.replace(/\bsecret\s*lair\b|\bdrop\s*series\b|\bsuperdrop\b|\bdrops?\b/g, " ");
+    markers.push(isFoilDrop(t) ? "foil" : "nonfoil");
+    t = t.replace(/\bnon?\s*-?\s*foi(?:l(?:s|ed)?)?\b|\bfoil(?:s|ed)?\b|\b(?:regular|rainbow|traditional|galaxy|etched|textured|halo|surge)\b/g, " ");
+    t = dropText(t).replace(/\bsecret\s*lair\b|\bdrop\s*series\b|\bsuperdrop\b|\bdrops?\b/g, " ");
+  }
+  if (type === "collection") {
+    // "FTV" is From the Vault, "Boxed Set", "Premium Ed." and a catalogue number ("WOCC25850000") say nothing.
+    t = t.replace(/\bftv\b|\bboxed\b|\bed\b|\bwocc\d+\b/g, " ");
+  }
+  if (type === "deck") {
+    // The cards inside (ateliertcg's "Duel Decks: Mind Vs. Might (60X2/6/6)") and the year of a Duel Decks pair, which its two names already
+    // tell. An Archenemy deck is a "Theme Deck" at TCGplayer alone (2026-12-22).
+    t = t.replace(/\b60\s*x\s*\d(?:\s*\/\s*\d+)*\b/g, " ");
+    if (/\bduel\s*decks?\b/.test(t) && /\bvs\b/.test(t)) t = t.replace(/\b20[012]\d\b/g, " ");
+    if (/\barchenemy\b/.test(t)) t = t.replace(/\btheme\b/g, " ");
   }
   if (type === "starter") {
     // A Beginner Box, a Starter Collection and a Starter Kit of one set are three products.
-    if (/\bbeginner\s*box\b/.test(t)) markers.push("beginner");
+    if (/\bbeginner'?s?\s*box\b/.test(t)) markers.push("beginner");
     else if (/\bstarter\s*collection\b/.test(t)) markers.push("collection");
     else if (/\bwelcome\b/.test(t)) markers.push("welcome");
     else markers.push("kit");
-    t = t.replace(/\bbeginner\b|\bstarter\b|\bcollection\b|\bwelcome\b/g, " ");
+    t = t.replace(/\bbeginner'?s?\b|\bstarter\b|\bcollection\b|\bwelcome\b/g, " ");
     // How a store describes the kit, never which one (2026-11-22): "Learn to Play", "2 Ready-to-Play Decks", "2 Player Starter Kit".
     // "Single Pack" is one box, not another product (sagaconcepts' "… Beginner Box Single Pack").
     t = t.replace(/\blearn\s*to\s*play\b|\bready\s*-?\s*to\s*-?\s*play\b|\b\d?\s*-?\s*players?\b|\bsingle\s*pack\b/g, " ");
+    // The yearly kit has one name on the box and another in the shops, for the MTG Arena codes inside: "Starter Kit 2023", "2023 Arena Starter
+    // Kit" (TCGplayer). There is one a year (2026-12-22).
+    if (!set) t = t.replace(/\barena\b/g, " ");
   }
   if (set) {
     const own = matchers().find((x) => x.set.code === set.code);
     if (own) t = t.replace(new RegExp(own.re.source, "gi"), " ");
     // The set's own code ("Star Trek TRK Commander Deck") names the set, not the product.
     t = t.replace(new RegExp(`\\b${escapeRe(set.code)}\\b`, "g"), " ");
+    // "Commander Legends 2: Battle for Baldur's Gate", "CL Baldur's Gate": the first half of the set's name (2026-12-22).
+    if (set.code === "clb") t = t.replace(/\bcommander\s*legends(?:\s*2)?\b|\bcl\b/g, " ");
+    // "Marvel Super Heroes - Heroes Beginner Box" (cardsandcoasters) is the set's Beginner Box.
+    if (set.code === "msh" && type === "starter") t = t.replace(/\bheroes\b/g, " ");
   }
-  if (type === "special-bundle") {
-    // "Beam Me Up Fat Pack Bundle", "'Beam Me Up' Special Bundle": the Fat Pack is the Bundle's old name, "special" is our type.
-    t = t.replace(/\bfat\s*packs?\b|\bspecial\b/g, " ");
+  if (type === "bundle" || type === "special-bundle") {
+    // "Beam Me Up Fat Pack Bundle", "'Beam Me Up' Special Bundle": the Fat Pack is the Bundle's old name, "special" is our type. "Standard Bundle"
+    // is the plain one, and so is one that goes on to say what is inside: "Bundle [8 Set Boosters+Accessories]", "Bundle (EN) | 9 Play-Booster,
+    // Foil-Länder & exklusive Bonusinhalte", "Bundle - 9 Boosters, Lands & Accessories" (2026-12-22).
+    // "Cowa-Bundle" is a joke on the Turtles' own Bundle.
+    t = t.replace(/\bfat\s*packs?\b|\bspecial\b|\bstandard\b|\bcowa\b/g, " ").replace(/\b\d+\s*(?:play|set|draft)?\s*-?\s*boosters?(?:\s*packs?)?\s*[,+&].*$/, " ");
   }
   // Store spellings of one name (2026-10-26): "Divergent Timelines" is the Divergent Timeline Scene Box, "We Are The Bog" the Borg deck.
   t = t.replace(/\bdivergent\s*timelines\b/g, "divergent timeline").replace(/\bwe\s*are\s*the\s*bog\b/g, "we are the borg");
@@ -730,6 +795,11 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     if (/^\d+$/.test(w) && type !== "secret-lair" && !(yearly && /^(?:19|20)\d\d$/.test(w))) continue;
     if (w.length < 2 && !/^[ivx]$/.test(w) && !(type === "secret-lair" && /^\d$/.test(w))) continue;
     words.add(w);
+  }
+  if (type === "secret-lair") {
+    // A drop shops name in several ways, by its list; a title with no drop left in it names none, whatever its finish.
+    const drop = dropSignature(whole, [...words]);
+    if (drop) return drop.length ? [...new Set([...drop, ...markers])].sort() : [];
   }
   return [...new Set([...words, ...markers])].sort();
 }
@@ -770,11 +840,12 @@ export function slugify(s: string): string {
 
 /**
  * A title without its filler: trailing " | …" segments that name no product ("| Magic: The Gathering", "| Good Games").
- * Leading segments stay, and so does any segment with a product word or a set name in it.
+ * Leading segments stay, and so does any segment with a product word or a set name in it. So do all of a Secret Lair title's: they are the
+ * drop's name or its finish as often as not ("Avatar: The Last Airbender | One With The Elements", "Final Fantasy: Game Over | FOIL"; 2026-12-22).
  */
 function stripFiller(t: string): string {
   let segs = t.split(/\s\|\s/);
-  if (segs.length > 1) {
+  if (segs.length > 1 && classifyIn(t, null) !== "secret-lair") {
     let last = segs.length - 1;
     while (last > 0 && classifyIn(segs[last], detectSet(segs[last])) === null && !detectSet(segs[last])) last--;
     segs = segs.slice(0, last + 1);
@@ -852,7 +923,7 @@ export function cleanName(title: string): string {
     .replace(/^\s*universes\s*beyond\s*:\s*/i, "")
     .replace(/\s+/g, " ");
   const segs = t.split(/\s\|\s/);
-  if (segs.length > 1) {
+  if (segs.length > 1 && classify(t) !== "secret-lair") {
     let last = segs.length - 1;
     while (last > 0 && classify(segs[last]) === null) last--;
     t = segs.slice(0, last + 1).join(" | ");
@@ -888,6 +959,9 @@ const SETLESS_OK = new Set<TypeKey>(["secret-lair", "deck", "collection", "start
  * `strict` is for titles read from a collection that isn't Magic-specific ("pre-orders", "booster-boxes"): those must say Magic
  * ("MTG", "Magic: The Gathering") or use a product word only Magic has ("Play Booster", "Commander Deck", "Secret Lair"), since a
  * set name alone ("Final Fantasy", "Star Trek", "The Hobbit") could be another game's or another product's.
+ *
+ * `options` are what the listing's own options are called: a title with the set's or the deck's name in the shop's language is still the
+ * English product when an option says so ("Avatar La Leyenda de Aang: Black Sun Scene Box", Idioma: Inglés).
  */
 // A store's category label in front of the name, never part of it: "CCG: Aetherdrift Bundle" (gongaii, bonafidecomicstore, bamcards,
 // magessanctum…). Left in, "ccg" became one of the product's signature words and 117 one-store twins of real products existed
@@ -910,13 +984,10 @@ const FDN_SPELLBOOK = /\bstarter\s*(?:collection\s*)?[-:–—|]?\s*spellbook(?:
 // or with an Italian one beside it ("ENG/ITA"), it is an Italian (or bilingual) print and refused as foreign, like "(DE/EN)".
 const FONDAMENTI_ENG = /\bfoundations\s*[:\\/|–—-]?\s*fondamenti\b/i;
 
-// Nauctis under its German and French names. Same rule as Fondamenti: the English print when the title says so ("Nauctis: Das versunkene
-// Reich – Prerelease-Pack (EN)", cardknights, sgames, lantredepo), refused otherwise (2026-12-23).
-const NAUCTIS_ABROAD = /\bdas\s*versunkene\s*reich\b|\ble\s*royaume\s*des\s*profondeurs\b/i;
-// The German print: "The Hobbit Bundle- DE - MTG", "Star Trek Bundle DE Booster". Never the Spanish "BUNDLE DE MAGIC" (2026-12-23).
-const GERMAN_BUNDLE = /\b(?:Bundle|BUNDLE)\s*[-–:|(\[]*\s*DE\b(?!\s*[/+&]|\s+(?:MAGIC|Magic|STAR|Star)\b)/;
-
-export function identify(title: string, opts: { strict?: boolean; market?: string } = {}): SealedIdentity | Rejection {
+export function identify(
+  title: string,
+  opts: { strict?: boolean; market?: string; options?: readonly (string | null | undefined)[] } = {},
+): SealedIdentity | Rejection {
   title = title.replace(STORE_PREFIX, "");
   // Foundations Jumpstart (j25) is another set: never its "Starter Collection".
   if (/\bfoundations\b(?!\s*jumpstart)/i.test(title) && FDN_SPELLBOOK.test(title)) title = title.replace(FDN_SPELLBOOK, "Starter Collection");
@@ -924,10 +995,6 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
     title = title.replace(FONDAMENTI_ENG, "Foundations");
   }
   if (/\bfondamenti\b/i.test(title)) return "foreign";
-  if (NAUCTIS_ABROAD.test(title) && /\bnauctis/i.test(title)) {
-    if (!SAYS_ENGLISH.test(title)) return "foreign";
-    title = title.replace(NAUCTIS_ABROAD, " ");
-  }
   if (PRERELEASE_TAG.test(title)) {
     const rest = title.replace(PRERELEASE_TAG, " ");
     if (/\bcommander\s*decks?\b|\bcollector'?s?\s*booster\b/i.test(rest) && !/\bpre\s*-?\s*release\b/i.test(rest)) title = rest;
@@ -935,7 +1002,8 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
   const t = stripFiller(normalizeTitle(title));
   if (!t) return "unclassified";
   if (FOREIGN.test(withoutFraCode(t, opts.market)) || new RegExp(LANG_NAMES, "i").test(normalizeTitle(title))) return "foreign";
-  if (LAST_CODE.test(normalizeTitle(title)) || (FRENCH_PLAY_BOOSTERS.test(t) && !SAYS_ENGLISH.test(t))) return "foreign";
+  if (LAST_CODE.test(normalizeTitle(title)) || ((codeBehind(t) || FRENCH_PLAY_BOOSTERS.test(t)) && !SAYS_ENGLISH.test(title))) return "foreign";
+  if (LOCAL_NAME.test(t) && !SAYS_ENGLISH.test(title) && !opts.options?.some(isEnglishOption)) return "foreign";
   if (OTHER_GAME.test(t)) return "not-magic";
   if (OTHER_GAME_UB.test(t) && !MAGIC_WORD.test(t) && !MAGIC_PRODUCT.test(t)) return "not-magic";
   if (NOT_SEALED.test(t) || CARD_NUMBER.test(t)) return "not-sealed";
@@ -952,7 +1020,7 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
   if (SINGLE_TREATMENT.test(t) && !TREATMENT_OK.test(t)) return "not-sealed";
   if (opts.strict && !MAGIC_WORD.test(t) && !MAGIC_PRODUCT.test(t)) return "not-magic";
 
-  let set = detectSet(t);
+  let set = setOf(t);
   const c = classifyIn(t, set);
   if (c === "vague") return "vague";
   if (!c) return "unclassified";
@@ -966,16 +1034,20 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
   if (soldSingly(c) && PACK_LOT.test(bare)) return "multiple";
   if (c === "commander-deck-set" && /\b(?:[2-9]|[1-9]\d)\s*x\b|\blots?\s*of\b|\bcombo\b/i.test(bare)) return "multiple";
 
+  if (c === "deck" && DECK_LOT.test(bare)) return "multiple";
+
   let type: TypeKey = c;
   if (type === "secret-lair") set = null;
   // A store's own combination sold as a "bundle" is not a product: "BUNDLE: Reality Fracture Collector Pack, Marvel Play Booster,
   // Reality Fracture Play Booster" (a "BUNDLE:" prefix, or a list naming two or more boosters, packs or decks).
   if ((type === "bundle" || type === "special-bundle") && (/^\s*bundle\s*[:\-–]/i.test(t) || (t.match(/\b(?:boosters?|packs?|decks?)\b/gi)?.length ?? 0) >= 2 && /,/.test(t))) return "multiple";
-  if ((type === "bundle" || type === "special-bundle") && SHOP_BUNDLE.test(t)) return "multiple";
-  if ((type === "bundle" || type === "special-bundle") && GERMAN_BUNDLE.test(title)) return "foreign";
+  if ((type === "bundle" || type === "gift-bundle") && STORE_BUNDLE.test(t)) return "multiple";
+  if ((type === "bundle" || type === "gift-bundle") && GERMAN_BUNDLE.test(title)) return "foreign";
   // A bundle with a name of its own is not the set's Bundle: "Secrets of Strixhaven - Codex Bundle", "Duskmourn Nightmare Bundle",
   // "Star Trek - Beam Me Up Bundle". Whatever words are left once the set and the noise are gone name it.
   if (type === "bundle" && set) {
+    // Two of the set's named bundles in one title ("Pizza Bundle / Turtle Team-Up Bundle") are neither, and not the plain one either.
+    if (lineSignature(t.toLowerCase(), type, set.code) === "several") return "vague";
     // Seller words never name a bundle ("Aetherdrift Bundle - Factory Sealed - Fast Ship", "IN HAND … Bundle").
     const rest = signatureTokens(t.replace(/\bfat\s*packs?\b/gi, " "), set, "bundle").filter((w) => w !== "fat" && !BUNDLE_SELLER_WORDS.has(w) && w !== set!.code);
     if (rest.length) type = "special-bundle";
@@ -984,7 +1056,7 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
   // "Star Trek - Take-Home Prerelease Kit (Includes TWO Additional Star Trek Play Boosters)").
   if (type === "prerelease-pack" && /\b(?:includes?|including|with|plus)\s*(?:\d+|two|three|four|five|six)\s*(?:additional|extra|bonus)\b/i.test(t)) return "multiple";
   // A Prerelease Pack holds six boosters: "Reality Fracture Prerelease Pack (15 Packs)" at 480 euros is a display of them (2026-12-22).
-  if (type === "prerelease-pack" && /\b[1-9]\d\s*(?:x\s*)?packs\b/i.test(bare)) return "multiple";
+  if (type === "prerelease-pack" && (/\b[1-9]\d\s*(?:x\s*)?packs\b/i.test(bare) || PRERELEASE_LOT.test(bare))) return "multiple";
   const info = TYPE_BY_KEY.get(type)!;
 
   if (info.kind === "set") {
@@ -1007,11 +1079,13 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
   // A Commander deck, Scene Box or special bundle must say which; a Prerelease Pack may be the set's only one.
   if (!named && type !== "prerelease-pack" && type !== "starter") return "vague";
   if (!set && !named) return "vague";
+  // "60-Card Theme Deck", "MTG 7TH Theme Deck": any theme deck of any set (one page held five of them, and eBay's of Urza's Saga; 2026-12-22).
+  if (!set && type === "deck" && tokens.join() === "theme") return "vague";
   // A Starter Kit with no set is a yearly one ("Starter Kit 2023", "2021 Arena Starter Kit"): without its year it is any of them.
   if (!set && type === "starter" && !tokens.some((w) => /^(?:19|20)\d\d$/.test(w))) return "vague";
   const name = cleanName(title);
   return {
-    groupKey: `${type}|${set?.code ?? "-"}|${tokens.join("-")}`,
+    groupKey: sameProduct(`${type}|${set?.code ?? "-"}|${tokens.join("-")}`),
     type,
     typeLabel: info.label,
     set,
@@ -1034,8 +1108,13 @@ export function isIdentity(x: SealedIdentity | Rejection): x is SealedIdentity {
   return typeof x === "object";
 }
 
-// A title that says English in a shop's own language ("Englisch", "Inglés", "Anglais", "(EN)").
-export const SAYS_ENGLISH = /\b(?:english|englisch|ingl[eé]s|anglais|inglese|engels|engelsk|eng)\b|[([]\s*en\s*[)\]]|\s-?\s*en\s*$/i;
+// A title that says English in a shop's own language ("Englisch", "Englische Version", "Inglés", "Anglais", "(Ang)", "(EN)", a flag).
+export const SAYS_ENGLISH = /\b(?:english|englisch(?:e[nrs]?)?|ingl[eé]s|anglais|inglese|engels|engelsk|eng|ang)\b|[([]\s*en\s*[)\]]|\s-?\s*en\s*$|🇬🇧/i;
+
+/** An option that is the English print: "Inglés", "englisch", "Kit / English", or the code alone ("EN", "ENG / Sealed"). */
+export function isEnglishOption(option: string | null | undefined): boolean {
+  return !!option && (SAYS_ENGLISH.test(option) || /(?:^|\/)\s*eng?\s*(?:\/|$)/i.test(option));
+}
 
 /**
  * The store's URL handle names another language where its title does not (2026-12-17, the One Piece wrong-cheapest audit run here
