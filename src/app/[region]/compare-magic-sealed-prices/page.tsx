@@ -57,8 +57,8 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
     {
       q: "How often are prices checked?",
       a: overview.lastChecked
-        ? `About twice a day; the last check was ${timeAgo(overview.lastChecked)}. A price is only as fresh as its store's last read, and each row says when that was.`
-        : "About twice a day. A price is only as fresh as its store's last read, and each row says when that was.",
+        ? `About every six hours; the last check was ${timeAgo(overview.lastChecked)}. A price is only as fresh as its store's last read, and each row says when that was.`
+        : "About every six hours. A price is only as fresh as its store's last read, and each row says when that was.",
     },
   ];
   return (

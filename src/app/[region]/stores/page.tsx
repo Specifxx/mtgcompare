@@ -51,7 +51,7 @@ export default async function StoresPage({ params }: { params: { region: string 
       <h1 className="page-title">Where to buy Magic sealed online in {r.inName}</h1>
       <p className="page-lead mt-3">
         {/* One text node: a sentence split around {values} moves its later pieces when the web font arrives (a layout shift). */}
-        {`${plural(stores.length, "independent game and card store")} that sell Magic: The Gathering sealed product online in ${r.currency}, compared in one place. We read their public product listings about twice a day; every product page ranks them by price and stock, and no store pays to be listed or to rank higher.`}
+        {`${plural(stores.length, "independent game and card store")} that sell Magic: The Gathering sealed product online in ${r.currency}, compared in one place. We read their public product listings about every six hours; every product page ranks them by price and stock, and no store pays to be listed or to rank higher.`}
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-10">

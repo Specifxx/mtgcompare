@@ -8,7 +8,10 @@
 // and say "Unknown" rather than "In stock".
 //
 // Pure and dependency-free: used by server pages and client components alike.
-export const OFFER_STALE_H = 72;
+// 24 hours since 2026-12-21 (Reddit feedback: "cheap stock had sold", "$94 became $108"): the import reads every store every six
+// hours (sealed-import.yml), so 24 hours is four missed reads in a row. At 72 (Rift's number, set when it read twice a day) a store
+// whose reads failed for two days still set the lowest price, the shop count and the median.
+export const OFFER_STALE_H = 24;
 export const OFFER_STALE_MS = OFFER_STALE_H * 3600_000;
 
 export type OfferStock = "open" | "soldout" | "unknown";

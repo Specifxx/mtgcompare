@@ -4615,3 +4615,43 @@ that takes up too much space and diverts away from ebay / tcgplayer price rows. 
 - k1 ended on his decision, not by a rule: on 21 Dec "go" led on buy clicks (53% vs 38% of visits, p about 0.008, not yet a call) and
   "duo" was flat on paid clicks (16% vs 19%). The reader (RiftCompare `lib/earnings/experiments.ts`) prints it as ended by the owner.
   Watch buy clicks per quick view in the weekly read. `tests/quickview-no-hero-button.test.ts`.
+
+## 2026-12-21: The median on the delivered basis under "Price + shipping"
+
+Reddit feedback (owner's reddit-feedback.md, item 3: "show the median alongside the low on the same cost basis"). Under "Price +
+shipping" (the default) the best-price card's headline is a delivered total, but its "X% below the median" badge and its "Median
+in-stock price" line were item prices. Now, in that ranking, both use the median DELIVERED total of the in-stock stores whose
+shipping is measured (`medianDelivered`, lib/shipping-rank.ts; 3 or more such stores, else no figure), worded "median delivered
+price … with measured shipping". Stores with unknown shipping are left out, never counted as free. Under "Price" nothing changes.
+MSRP stays compared with the item price. The deals page and JSON-LD keep the item-price median. `tests/median-delivered.test.ts`.
+
+## 2026-12-21: Price trust from the Reddit feedback (owner's reddit-feedback.md, items 2, 4 and 5)
+
+Readers on r/mtgfinance saw "$94 become $108 at TCGplayer", could not find an advertised Star Trek box and said cheap stock had sold.
+What changed, and why:
+
+- **Stock goes "not checked recently" after 24 hours, not 72** (`OFFER_STALE_H`). The import reads every store every six hours, so 24
+  hours is four failed reads in a row; at 72 (Rift's number from when it read twice a day) a store whose reads had failed for two days
+  still set the lowest price, the shop count and the median. A failed read still writes nothing (`offerRowsForRead`, now pure and
+  tested), so it never moves an offer's last successful check. The site's copy says "about every six hours" (it said twice a day);
+  meta descriptions are left alone for the core-update freeze.
+- **TCGplayer's units at that price** (`Offer.quantity`, nullable; TCGplayer's listing `quantity`, the only source that states it): its
+  row says "many sellers, cheapest listing; 1 left at this price" when the cheapest seller has one to three. That is the $94 → $108
+  case: one unit, taken by the next buyer.
+- **"Lowest among N tracked shops"** heads the best-price card (`lowLabel`): the low is the cheapest of the shops we read, with their
+  count (TCGplayer counts as one), never a claim about every shop in the country.
+- **Who sells** (item 5): a marketplace row says it is many sellers' cheapest listing; "How these prices work" says shops are checked
+  before listing, marketplace and eBay sellers are not vetted by us, and a listing is not an endorsement. No seller ratings or review
+  counts are shown: we have no sourced data for them. The best-price card no longer calls every affiliate-tagged store "marketplace".
+- **Reports and suggestions** (item 4, the shared kit `ReportForms.tsx` / `reports-github.ts`): the thanks line gives a reference
+  (also the report file's name), every report carries a dedupe key (kind | store or its host | product | region) that the daily triage
+  folds into one line, the product page's "Suggest a store" link prefills the product and region, and the price report says it covers
+  price, stock and broken links.
+- **Re-check before quoting** (`scripts/verify-cheapest.ts`, manual `verify-cheapest.yml`): before a price goes into a Reddit post,
+  re-read the cheapest few in-stock Shopify offers' own `/products/<handle>.js` (robots.txt obeyed, a request a second) and quote only a
+  price the store confirms. It changes no data; the next import does.
+
+Star Trek play box, traced 21 Dec (import of 10:03 UTC): US low $104.95 at four shops, 124 of 134 US shops in stock, median $139.99,
+TCGplayer $107.98 (its cheapest English standard listing, item price). Every cheapest link carries its Shopify `?variant=`; prices are
+the stores' own USD; the TCGplayer market price (`tcg-market.json`) is a separate benchmark, never a row. Nothing in the stored data
+explains a wrong price; the reports fit stock and TCGplayer single units moving between reads, which the changes above address.
