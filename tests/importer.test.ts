@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, offerRef, pickName, planMoves, priceOf, rankImages, rowsFromReads, sourcesFor, type StoreRead } from "../src/lib/importer";
+import { demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, offerRef, pickName, planMoves, priceOf, rankImages, rowsFromReads, sourcesFor, tcgPhotoKeys, type StoreRead } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
 import { STORES, STORE_BY_KEY, TCGPLAYER, type StoreConfig } from "../src/lib/stores";
-import { identify, isIdentity } from "../src/lib/sealed-title";
+import { identify, isIdentity, type SealedIdentity } from "../src/lib/sealed-title";
 
 const store: StoreConfig = { key: "s1", name: "Store One", base: "https://s1.example", market: "AU", platform: "shopify", country: "AU", collections: ["pokemon"] };
 
@@ -208,6 +208,26 @@ test("dormant: 20+ listings and none in stock; small or selling stores and TCGpl
   assert.deepEqual([...dormantStores(counts)].sort(), ["cardtribe", "gatheringgames"].filter((k) => STORES.some((s) => s.key === k)).sort());
 });
 
+test("a title in the shop's own language is the English product when its option says so", () => {
+  // donmazo.com's page says "Idioma: Inglés"; without that word nothing does, and a Spanish print is not on an English page.
+  const sold = (option: string) =>
+    rowsFromReads({ ...store, market: "EU" }, [
+      {
+        handle: "magic-the-gathering",
+        ok: true,
+        products: [
+          {
+            ...prod("avatar-la-leyenda-de-aang-black-sun-scene-box", "Avatar La Leyenda de Aang: Black Sun Scene Box", []),
+            variants: [{ priceCents: 3000, available: true, title: option }],
+          },
+        ],
+      },
+    ]).map((r) => [r.identity.groupKey, r.priceCents]);
+  assert.deepEqual(sold("Inglés"), [["scene-box|tla|black-invasion-sun", 3000]]);
+  assert.deepEqual(sold("Español"), []);
+  assert.deepEqual(sold("Default Title"), []);
+});
+
 test("images: TCGplayer's photo first, then a store photo named for the product, then the largest", () => {
   const words = ["surging", "sparks", "pikachu"];
   const generic = { url: "https://cdn.shopify.com/s/files/1/pokemon-banner.jpg", marketplace: false, area: 4_000_000, words };
@@ -217,6 +237,28 @@ test("images: TCGplayer's photo first, then a store photo named for the product,
   const tcg = { url: "https://tcgplayer-cdn.tcgplayer.com/product/1_in_1000x1000.jpg", marketplace: true, area: 0, words };
   assert.deepEqual(rankImages([unknown, small, generic, named, tcg]), [tcg.url, named.url, generic.url, small.url, unknown.url]);
   assert.deepEqual(rankImages([small, small, generic]), [generic.url, small.url]);
+});
+
+test("images: a page doesn't keep TCGplayer's photo of a product that stands on another page", () => {
+  const photo = (id: number) => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`;
+  const deck = read("FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break");
+  const game = read("FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break (Game Edition)");
+  assert.notEqual(deck.groupKey, game.groupKey);
+  const row = (identity: SealedIdentity, imageUrl: string) => ({ identity, title: identity.name, url: "https://x.example/p", priceCents: 8999, inStock: true, imageUrl });
+  const of = (s: StoreConfig, rows: StoreRead["rows"]): StoreRead => ({ store: s, ok: true, error: null, rows, products: rows.length, rediscovered: false, ms: 0 });
+  const keys = tcgPhotoKeys([
+    // A shop that hotlinks TCGplayer's photo doesn't say whose it is.
+    of(store, [row(deck, photo(656732)), row(deck, "https://cdn.shopify.com/s/files/1/ff_deck_limit_break.webp")]),
+    of(TCGPLAYER, [row(deck, photo(618904)), row(game, photo(656732))]),
+  ]);
+  assert.deepEqual([...keys], [[photo(618904), deck.groupKey], [photo(656732), game.groupKey]]);
+
+  assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: photo(656732) }, keys), true); // the Game Edition's, on the deck's page
+  assert.equal(isBorrowedPhoto({ groupKey: game.groupKey, imageUrl: photo(656732) }, keys), false);
+  // A photo this run knows nothing of (TCGplayer's row was not read), a shop's, or none: the page keeps what it has.
+  assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: photo(1) }, keys), false);
+  assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: "https://cdn.shopify.com/s/files/1/ff_deck_limit_break.webp" }, keys), false);
+  assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: null }, keys), false);
 });
 
 test("stock states: stale rows are unknown and never the headline", () => {
@@ -331,6 +373,61 @@ test("moves: a swap blocks itself; a chain resolves whatever the order", () => {
     { id: "B", groupKey: "k3" },
   ];
   assert.deepEqual(planMoves(after, stored({ A: ["a"], B: ["b"] }), sells([["a", "k2"], ["b", "k3"]]), READ), []);
+});
+
+test("moves: two pages that turn out to be one product are the bigger one's, whichever wording was right", () => {
+  const X = "secret-lair|-|33-nonfoil-vault"; // 2 listings on 22 December 2026
+  const Y = "secret-lair|-|33-fallout-nonfoil-vault"; // 160, and the page Google knew
+  const existing = [
+    { id: "small", groupKey: X },
+    { id: "big", groupKey: Y },
+  ];
+  const now = sells([["s1", X], ["s2", X], ["b1", X], ["b2", X], ["b3", X]]);
+  assert.deepEqual(planMoves(existing, stored({ small: ["s1", "s2"], big: ["b1", "b2", "b3"] }), now, READ), [{ id: "big", from: Y, to: X, over: "small" }]);
+  // The bigger page has the key already, or they are the same size: it stays, and the other's listings join it.
+  assert.deepEqual(planMoves(existing, stored({ small: ["s1", "s2"], big: ["b1"] }), now, READ), []);
+  assert.deepEqual(planMoves(existing, stored({ small: ["s1", "s2"], big: ["b1", "b2"] }), now, READ), []);
+  // Offers of a store that wasn't read this run may still be on the old key's side: only what is known to have left counts.
+  assert.deepEqual(planMoves(existing, stored({ small: ["s1", "s2"], big: ["b1", "unread1", "unread2"] }), now, READ), []);
+  // A bigger page with a listing left on its own key is still a product.
+  assert.deepEqual(planMoves(existing, stored({ small: ["s1"], big: ["b1", "b2", "b3"] }), sells([["s1", X], ["b1", X], ["b2", X], ["b3", Y]]), READ), []);
+});
+
+test("moves: a page takes a free key before another page's, and never one whose holder is leaving it", () => {
+  // SMALL leaves the key BIG is after for a free one, so nobody's page ends, whatever the order.
+  const existing = [
+    { id: "BIG", groupKey: "k1" },
+    { id: "SMALL", groupKey: "k2" },
+  ];
+  assert.deepEqual(planMoves(existing, stored({ BIG: ["a", "b", "c"], SMALL: ["d"] }), sells([["a", "k2"], ["b", "k2"], ["c", "k2"], ["d", "k3"]]), READ), [
+    { id: "SMALL", from: "k2", to: "k3" },
+    { id: "BIG", from: "k1", to: "k2" },
+  ]);
+  // Three wordings of one product: the biggest takes it, once.
+  const three = [
+    { id: "A", groupKey: "a" },
+    { id: "B", groupKey: "b" },
+    { id: "C", groupKey: "c" },
+  ];
+  const prev = stored({ A: ["a1"], B: ["b1", "b2"], C: ["c1", "c2", "c3"] });
+  assert.deepEqual(planMoves(three, prev, sells([["a1", "a"], ["b1", "a"], ["b2", "a"], ["c1", "a"], ["c2", "a"], ["c3", "a"]]), READ), [{ id: "C", from: "c", to: "a", over: "A" }]);
+  // A swap of two pages of different sizes is still a swap.
+  assert.deepEqual(planMoves(existing, stored({ BIG: ["a", "b"], SMALL: ["c"] }), sells([["a", "k2"], ["b", "k2"], ["c", "k1"]]), READ), []);
+});
+
+test("moves: an emptied page whose name's page is there ends; it never becomes the page of what a few of its listings were", () => {
+  // 22 December 2026: of the 45 listings on "FINAL FANTASY VII Limit Break", 41 are the deck of the bigger page and 4 its Game Edition.
+  const DECK = "commander-deck|fin|break-limit";
+  const GAME = "commander-deck|fin|break-game-limit";
+  const existing = [
+    { id: "deck", groupKey: DECK, nameKey: DECK },
+    { id: "vii", groupKey: "commander-deck|fin|break-limit-vii", nameKey: DECK },
+  ];
+  const now = sells([["d1", DECK], ["d2", DECK], ["d3", DECK], ["d4", DECK], ["v1", DECK], ["v2", DECK], ["v3", GAME]]);
+  // The Game Edition has no page of its own yet: it gets a new one, not the address people know as the deck's.
+  assert.deepEqual(planMoves(existing, stored({ deck: ["d1", "d2", "d3", "d4"], vii: ["v1", "v2", "v3"] }), now, READ), []);
+  // With the bigger page under the old wording, that one takes the name's key and the smaller ends.
+  assert.deepEqual(planMoves(existing, stored({ deck: ["d1"], vii: ["v1", "v2", "v3"] }), now, READ), [{ id: "vii", from: "commander-deck|fin|break-limit-vii", to: DECK, over: "deck" }]);
 });
 
 test("moves: a listing that sells the box and the pack holds both pages, and moves each to its own new key", () => {

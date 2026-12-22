@@ -9,9 +9,9 @@ type Case = [title: string, options: Record<string, OptionFault | null>];
 
 function check(cases: Case[]) {
   for (const [title, options] of cases) {
-    const id = identify(title, { strict: false });
-    assert.ok(isIdentity(id), `${title}: not read as a product`);
     const names = Object.keys(options);
+    const id = identify(title, { strict: false, options: names });
+    assert.ok(isIdentity(id), `${title}: not read as a product`);
     const faults = optionFaults(names, id);
     assert.deepEqual(Object.fromEntries(names.map((n, i) => [n, faults[i]])), options, title);
   }
@@ -99,8 +99,6 @@ test("a Secret Lair drop in foil is another product than its non-foil", () => {
     ["Magic the Gathering, Secret Lair: Secret Lair x Marvel's Deadpool", { "Non-Foil": null, "Rainbow Foil": "other" }],
     ["Magic the Gathering, Secret Lair: Through the Wormhole", { "Non-Foil": null, "Galaxy Foil": "other" }],
     ["Magic the Gathering, Secret Lair: Alien Auroras", { "Galaxy Foil": "other" }],
-    ["Magic: The Gathering: Secret Lair - Avatar: The Last Airbender Superdrop", { "A Lot to Learn / Non Foil": null, "A Lot to Learn / Foil": "other" }],
-    ["Magic: The Gathering: Secret Lair x Stardew Valley: Superdrop of the Moonlight Jellies", { "Life in Pelican Town / Non Foil": null, "Puca's Mischief as \"Lucky Purple Memento” Promo Card (Foil Only) / Non Foil": "other" }],
     ["Magic: The Gathering Secret Lair x FINAL FANTASY: Weapons", { "Non-Foil / English": null, "JP Non-Foil / English": "language", "JP Rainbow Foil / English": "language", "Rainbow Foil / English": "other" }],
     ["Magic the Gathering Commander Collection: Green", { Regular: null, Premium: "other" }],
     ["Commander Collection: Black", { Standard: null, Foil: "other" }],
@@ -120,6 +118,20 @@ test("another language is another product, an English word for the shop's own is
   ]);
 });
 
+test("a title in the shop's language is the English product only when an option says so", () => {
+  const key = (title: string, ...options: string[]) => {
+    const id = identify(title, { strict: false, market: "EU", options });
+    return isIdentity(id) ? id.groupKey : id;
+  };
+  assert.equal(key("Avatar La Leyenda de Aang: Black Sun Scene Box", "Inglés"), "scene-box|tla|black-invasion-sun");
+  assert.equal(key("Avatar La Leyenda de Aang: Bundle", "Inglés"), "tla|bundle");
+  assert.equal(key("Avatar La Leyenda de Aang: Black Sun Scene Box", "Default Title"), "foreign");
+  assert.equal(key("Magic: The Gathering - Duskmourn: Haus des Schreckens Play Booster", "Deutsch"), "foreign");
+  assert.equal(key("Magic the Gathering: Fallout Commander Deck Ave, Caesar", "deutsch", "englisch"), "commander-deck|pip|caesar-hail");
+  // A code in the title is the print's, whatever the options are called.
+  assert.equal(key("Magic the Gathering - Teenage Mutant Ninja Turtles Bundle DE (SEALED)", "Englisch"), "foreign");
+});
+
 test("opened or returned is not the sealed product, and collecting it at the shop is no price to send a visitor to", () => {
   check([
     ["Magic: The Gathering: Star Trek Play Booster Box", { Sealed: null, "Opened Live": "unsealed" }],
@@ -133,9 +145,15 @@ test("opened or returned is not the sealed product, and collecting it at the sho
 test("a single card titled after its product is no sealed product, whatever the option", () => {
   check([
     ["MTG: Okaun, Eye of Chaos - Secret Lair Drop Series (TCG)", { "Near Mint (NM)": "card" }],
-    ["Angrath, Captain of Chaos (Stained Glass) (527) [Secret Lair Drop Series]", { "Near Mint - Foil - EN": "card", "Lightly Played - Foil - EN": "card" }],
     ["MTG: Underground Mortuary Prerelease Foil - Murders at Karlov Manor (TCG)", { "Near Mint (NM)": "card" }],
   ]);
+});
+
+test("a title that names no one product is refused before its options are read: a card by its number, a whole superdrop", () => {
+  assert.equal(identify("Angrath, Captain of Chaos (Stained Glass) (527) [Secret Lair Drop Series]", { options: ["Near Mint - Foil - EN"] }), "not-sealed");
+  // Its options are its drops.
+  assert.equal(identify("Magic: The Gathering: Secret Lair - Avatar: The Last Airbender Superdrop", { options: ["A Lot to Learn / Non Foil", "A Lot to Learn / Foil"] }), "vague");
+  assert.equal(identify("Magic: The Gathering: Secret Lair x Stardew Valley: Superdrop of the Moonlight Jellies", { options: ["Life in Pelican Town / Non Foil"] }), "vague");
 });
 
 test("a sealed product graded like a card is still the product", () => {
@@ -160,9 +178,9 @@ test("one unnamed option is the product itself", () => {
 /** Each option, and the product (its key) it is priced as: null when it is the title's own, or no product of ours. */
 function placed(cases: [title: string, options: Record<string, string | null>][]) {
   for (const [title, options] of cases) {
-    const id = identify(title, { strict: false, market: "US" });
-    assert.ok(isIdentity(id), `${title}: not read as a product`);
     const names = Object.keys(options);
+    const id = identify(title, { strict: false, market: "US", options: names });
+    assert.ok(isIdentity(id), `${title}: not read as a product`);
     const others = otherProducts(names, title, id, "US");
     assert.deepEqual(Object.fromEntries(names.map((n, i) => [n, others.find((o) => o.options.includes(i))?.identity.groupKey ?? null])), options, title);
   }
@@ -208,8 +226,6 @@ test("a drop's other finish is priced on that edition's page, a finish we do not
     ["Magic The Gathering, Secret Lair: PixelSnowLands.jpg", { "Non-Foil": null, "Foil Etched": null, "Traditional Foil": "secret-lair|-|foil-jpg-pixelsnowlands" }],
     ["Magic the Gathering, Secret Lair: Alien Auroras", { "Galaxy Foil": "secret-lair|-|alien-auroras-foil" }],
     ["Magic the Gathering, Secret Lair: EVERYTHING IS ON FIRE", { "Raised Foil": null }],
-    // A superdrop's options are its drops.
-    ["Magic: The Gathering: Secret Lair - Avatar: The Last Airbender Superdrop", { "A Lot to Learn / Non Foil": null, "A Lot to Learn / Foil": null }],
     ["Magic: The Gathering Secret Lair x FINAL FANTASY: Weapons", { "Non-Foil / English": null, "JP Rainbow Foil / English": null }],
   ]);
 });

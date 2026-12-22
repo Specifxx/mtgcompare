@@ -235,7 +235,7 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
     for (const p of r.products) {
       if (seen.has(p.id)) continue;
       seen.add(p.id);
-      const id = identify(p.title, { strict, market: store.market });
+      const id = identify(p.title, { strict, market: store.market, options: p.variants.map((v) => v.title) });
       if (id === "no-set") noteUnknownPreorder(store, p.title);
       if (!isIdentity(id)) continue;
       // The URL handle names another language where the title does not (sealed-title.ts foreignByHandle).
@@ -723,6 +723,14 @@ function keyOfOffer(filedUnder: string, keys: readonly string[]): string {
   return keys.reduce((a, b) => (likeness(b) > likeness(a) ? b : a));
 }
 
+/** A product's move to another key; `over`, the smaller product that held it, whose page ends. */
+export interface KeyMove {
+  id: string;
+  from: string;
+  to: string;
+  over?: string;
+}
+
 /**
  * Which existing products follow their listings to a new key. Pure, so it is
  * tested without a database (tests/importer.test.ts).
@@ -743,17 +751,27 @@ function keyOfOffer(filedUnder: string, keys: readonly string[]): string {
  * like a merged product splitting three ways ("First Partner Illustration
  * Collection" into Series 1, 2 and 3) — would be deleted, so it follows its
  * listings anyway: to the key its own name identifies to (`nameKey`) if any
- * went there, else to the key most went to — the first of those that is free
- * ("Espathra 2-Pack Blister", holding three single-pack and two 2-pack
- * listings, keeps its page as the 2-pack when another product already holds
- * the single-pack key).
+ * went there ("Espathra 2-Pack Blister", holding three single-pack and two
+ * 2-pack listings, keeps its page as the 2-pack), else to the key most went
+ * to, or the next one that is free. When a bigger page has its name's key, it
+ * ends and its address leads there: "FINAL FANTASY VII Limit Break", with 41
+ * listings of that deck's page and 4 of its Game Edition, is not the Game
+ * Edition's page.
  *
  * A listing can sell several products (rowsFromReads), all under one ref: each
  * stored offer of it votes for the one it is an offer of (keyOfOffer).
  *
- * Products are visited in order, repeatedly, so one can take a key another
- * move freed (a chain); two products swapping keys block each other and stay
- * put. Returns the moves in the order they can be written without breaking
+ * When two pages turn out to be one product, the bigger one keeps it: a
+ * product with no listing left on its own key takes the key of a holder with
+ * fewer stored offers, and the holder's page goes (`over`: upsertProducts hands
+ * its rows on and deletes it, and its address then redirects, lib/focus.ts).
+ * Until 22 December 2026 the holder always stayed: Beyond Vault 33, with 160
+ * listings, was kept off the right key by a page with two.
+ *
+ * Products are visited biggest first, repeatedly, so one can take a key another
+ * move freed (a chain), and a free key is taken before a held one, whose holder
+ * may be about to leave it; two products swapping keys block each other and
+ * stay put. Returns the moves in the order they can be written without breaking
  * the unique groupKey.
  */
 export function planMoves(
@@ -761,7 +779,7 @@ export function planMoves(
   previous: { productId: string; store: string; ref: string }[],
   now: ReadonlyMap<string, readonly string[]>,
   readStores: Set<string>,
-): { id: string; from: string; to: string }[] {
+): KeyMove[] {
   const keyOf = new Map(existing.map((p) => [p.id, p.groupKey]));
   const total = new Map<string, number>();
   const kept = new Set<string>(); // products with an offer from a store not read this run
@@ -775,31 +793,43 @@ export function planMoves(
     const v = votes.get(o.productId) ?? votes.set(o.productId, new Map()).get(o.productId)!;
     v.set(k, (v.get(k) ?? 0) + 1);
   }
+  const size = (id: string) => total.get(id) ?? 0;
+  // The products whose listings went elsewhere, biggest first, each with the keys it would take, best first.
+  const movers: { id: string; from: string; to: string[]; emptied: boolean }[] = [];
+  for (const p of [...existing].sort((x, y) => size(y.id) - size(x.id))) {
+    const from = p.groupKey;
+    const v = votes.get(p.id);
+    // Where its listings went, most first; the name's key alone when orphaned.
+    const ranked = [...(v ?? [])].filter(([k]) => k !== from).sort((x, y) => y[1] - x[1]);
+    if (!v || !ranked.length) continue;
+    let to: string[];
+    if (!kept.has(p.id) && !v.has(from)) to = p.nameKey && p.nameKey !== from && v.has(p.nameKey) ? [p.nameKey] : ranked.map(([k]) => k);
+    else if (ranked[0][1] * 2 > size(p.id)) to = [ranked[0][0]];
+    else continue;
+    movers.push({ id: p.id, from, to, emptied: !v.has(from) });
+  }
   const holder = new Map(existing.map((p) => [p.groupKey, p.id]));
-  const moves: { id: string; from: string; to: string }[] = [];
-  for (let changed = true, pass = 0; changed && pass < 10; pass++) {
-    changed = false;
-    for (const p of existing) {
-      const v = votes.get(p.id);
-      const from = keyOf.get(p.id)!;
-      if (!v || from !== p.groupKey) continue; // no listings read, or already moved
-      // Where its listings went, most first; the name's key first when orphaned.
-      const ranked = [...v].filter(([k]) => k !== from).sort((a, b) => b[1] - a[1]);
-      if (!ranked.length) continue;
-      let candidates: string[];
-      if (!kept.has(p.id) && !v.has(from)) {
-        candidates = ranked.map(([k]) => k);
-        if (p.nameKey && v.has(p.nameKey) && p.nameKey !== from) candidates = [p.nameKey, ...candidates.filter((k) => k !== p.nameKey)];
-      } else if (ranked[0][1] * 2 > total.get(p.id)!) candidates = [ranked[0][0]];
-      else continue;
-      const to = candidates.find((k) => !holder.has(k));
-      if (!to) continue;
-      holder.delete(from);
-      holder.set(to, p.id);
-      keyOf.set(p.id, to);
-      moves.push({ id: p.id, from, to });
-      changed = true;
+  const done = new Set<string>(); // moved, or its page taken
+  const next = (takeOver: boolean): KeyMove | null => {
+    for (const p of movers) {
+      if (done.has(p.id)) continue;
+      // A held key only from a smaller product, when nothing is left on this one's own, and never as half of a swap.
+      const yields = (h: string) => p.emptied && size(h) < size(p.id) && !votes.get(h)?.has(p.from);
+      const to = p.to.find((k) => !holder.has(k) || yields(holder.get(k)!));
+      const over = to && holder.get(to);
+      if (!to || (over && !takeOver)) continue;
+      return { id: p.id, from: p.from, to, ...(over ? { over } : {}) };
     }
+    return null;
+  };
+  const moves: KeyMove[] = [];
+  // Ends: a product moves once, and one whose page was taken never does.
+  for (let m = next(false) ?? next(true); m; m = next(false) ?? next(true)) {
+    holder.delete(m.from);
+    holder.set(m.to, m.id);
+    done.add(m.id);
+    if (m.over) done.add(m.over);
+    moves.push(m);
   }
   return moves;
 }
@@ -877,12 +907,32 @@ async function pickImage(cands: ImageCandidate[]): Promise<string | null> {
   return null;
 }
 
+/** The photos of this run's TCGplayer listings, each with the key of the product it is of. */
+export function tcgPhotoKeys(reads: StoreRead[]): Map<string, string> {
+  const keys = new Map<string, string>();
+  for (const r of reads) {
+    if (!isMarketplace(r.store)) continue;
+    for (const row of r.rows) if (isTcgImage(row.imageUrl)) keys.set(row.imageUrl!, row.identity.groupKey);
+  }
+  return keys;
+}
+
+/**
+ * Is this page's photo TCGplayer's photo of a product that stands on another page? A page keeps a TCGplayer photo for good, also when
+ * the title rules learn that it is of another product; and TCG Prices reads which product a page is by the id in that photo.
+ */
+export function isBorrowedPhoto(page: { groupKey: string; imageUrl: string | null }, photoKeys: ReadonlyMap<string, string>): boolean {
+  const of = page.imageUrl ? photoKeys.get(page.imageUrl) : undefined;
+  return of !== undefined && of !== page.groupKey;
+}
+
 /**
  * Create any products this run found for the first time. Returns groupKey →
  * product id, and how many products were renamed and given an image.
  *
  * First, products whose listings have moved to a new key follow them
- * (planMoves). Then, on a full run:
+ * (planMoves), a bigger page taking a smaller one's place when they are one
+ * product. Then, on a full run:
  *   - a product whose own name no longer identifies to its key (a product is
  *     named after the listing that created it, and "Neo Discovery 2-Pack
  *     Blister" can't say which 2-pack it is once "[Unlimited Edition]"
@@ -892,8 +942,10 @@ async function pickImage(cands: ImageCandidate[]): Promise<string | null> {
  *   - every other name is re-run through cleanName, which learns new store
  *     noise between runs ("[CRI - 3]", "(anglais)", "MAX 1 PER CUSTOMER");
  *   - a product with a store photo takes TCGplayer's instead when TCGplayer
- *     lists it (pickImage), and every photo set this run is HEAD-checked
- *     (sweepImages), so a 404 is cleared and refilled next run.
+ *     lists it (pickImage), a product with TCGplayer's photo of another
+ *     page's product takes one of its own (isBorrowedPhoto), and every photo
+ *     set this run is HEAD-checked (sweepImages), so a 404 is cleared and
+ *     refilled next run.
  * Not on a partial (--only) run, which sees only some of the listings to
  * choose from. A product with no photo gets one on any run.
  */
@@ -943,16 +995,31 @@ async function upsertProducts(reads: StoreRead[], full: boolean): Promise<{ ids:
   // taken by another move, or be about to be created.
   for (const m of moved) {
     const identity = identityOf.get(m.to)!;
-    await prisma.product.update({
+    const move = prisma.product.update({
       where: { id: m.id },
       data: { groupKey: m.to, productType: identity.typeLabel, setCode: identity.set?.code ?? null },
     });
+    if (!m.over) {
+      await move;
+      continue;
+    }
+    // The smaller page of the same product ends. Its rows of shops that weren't read this run go to the bigger one (writeOffers
+    // rewrites every other shop's), but for the shops that have one there already.
+    const own = await prisma.offer.findMany({ where: { productId: m.id }, select: { store: true } });
+    await prisma.$transaction([
+      prisma.offer.updateMany({ where: { productId: m.over, store: { notIn: own.map((o) => o.store) } }, data: { productId: m.id } }),
+      prisma.product.delete({ where: { id: m.over } }),
+      move,
+    ]);
   }
   // Photos: a product with none gets the best on offer; on a full run one with
-  // a store photo moves to TCGplayer's when TCGplayer lists it.
+  // a store photo moves to TCGplayer's when TCGplayer lists it, and one with
+  // the photo of another page's product (isBorrowedPhoto) gets its own.
   const image = new Map<string, string>();
+  const photoKeys = tcgPhotoKeys(reads);
   await mapLimit([...images], 4, async ([id, cands]) => {
-    const current = byId.get(id)!.imageUrl;
+    const page = byId.get(id)!;
+    const current = full && isBorrowedPhoto(page, photoKeys) ? null : page.imageUrl;
     if (current && (!full || isTcgImage(current) || !cands.some((c) => c.marketplace))) return;
     const url = await pickImage(current ? cands.filter((c) => c.marketplace) : cands);
     if (url && url !== current) image.set(id, url);
@@ -978,7 +1045,9 @@ async function upsertProducts(reads: StoreRead[], full: boolean): Promise<{ ids:
   // name; every other name is re-cleaned.
   let renamed = 0;
   if (full) {
+    const ended = new Set(moved.map((m) => m.over));
     for (const p of existing) {
+      if (ended.has(p.id)) continue;
       const fixed = canonicalName(p.groupKey);
       const picked = names.has(p.id) ? pickName(names.get(p.id)!) : null;
       const name = fixed ?? picked ?? cleanName(p.name);
@@ -989,7 +1058,8 @@ async function upsertProducts(reads: StoreRead[], full: boolean): Promise<{ ids:
   }
   await sweepImages([...image.values(), ...[...freshImage.values()].filter((u): u is string => !!u)]);
   const all = await prisma.product.findMany({ select: { id: true, groupKey: true } });
-  console.log(`products: ${data.length} new, ${moved.length} moved to a new key, ${renamed} renamed, ${image.size + [...freshImage.values()].filter(Boolean).length} given an image, ${all.length} total`);
+  const ends = moved.filter((m) => m.over).length;
+  console.log(`products: ${data.length} new, ${moved.length} moved to a new key${ends ? ` (${ends} of them to a smaller page's, which ends)` : ""}, ${renamed} renamed, ${image.size + [...freshImage.values()].filter(Boolean).length} given an image, ${all.length} total`);
   return { ids: new Map(all.map((p) => [p.groupKey, p.id])), renamed, imaged: image.size };
 }
 

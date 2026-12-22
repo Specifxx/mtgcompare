@@ -95,3 +95,40 @@ test("cases: another quantity is another product", () => {
   assert.equal(refused("Marvel Super Heroes Collector Booster Box Case 6 Boxes MTG Sealed English Magic", "collector-booster-box-case"), false);
   assert.equal(refused("Magic the Gathering: Modern Horizons 3 Bundle Case", "bundle-case"), false);
 });
+
+// 22 December 2026: every stored eBay title (10,818) was read against the page it stood on. Each of these led its page's prices, or could.
+test("refused: one thing out of the box, a fake, two of them, a dinged one, another language", () => {
+  for (const t of [
+    "Magic The Gathering Marvel Secret Lair Deadpool Card (Foil)",
+    "Saturday Morning D&D - Unbreakable Formation Magic: Secret Lair Drop Series",
+    "MTG Secret Lair - Ultimate Bonus Card SEALED",
+    "Anger Color Banding Secret Lair x MSCHF: The Zeta Set MTG (0296)",
+    "Berserk - Wolverine Secret Lair Marvel - Mtg Magic The Gathering - Pack Fresh",
+    "MTG Secret Lair Artist Series: Nils Hamm [Upick Foil/Non Foil]August Superdop 22",
+    "Tifa Lockhart MTG Final Fantasy VII Chocobo Bundle Card (Tracked Foil)",
+    "Magic The Gathering - Marvels Spider-Man Card Bundle, 8 Cards",
+    "MTG Aetherdrift Finish Line Bundle Foil Land Pack Sealed w/ First Place Foils",
+    "Fan Made Magic Booster Pack Foundations",
+    "Magic: The Gathering – FINAL FANTASY Starter Kit – Englisch – 2 ×",
+    "Magic MTG Doctor Who Sealed Commander Deck BLAST FROM THE PAST-Dinged",
+    "MTG Universe Infinis Assassin's Creed Starter Kit FR Starter Kit",
+    "Magic the Gathering / MTG - Arena Starter Kit / Deck (2021) - portugiesisch",
+    "Magic Jenseits des Multiversums: Assassin’s Creed Einsteiger-Paket / Starter Kit",
+  ]) assert.equal(refusedListing(t), true, t);
+  // The same words on the product itself: cards in general, a seller's stock number, Warhammer's 40,000, an English kit in Germany.
+  for (const t of [
+    "Wizards of the Coast Magic The Gathering Dominaria Trading Card Bundle",
+    "Duskmourn House Of Horror The Gathering Commander Deck Miracle Worker X-072",
+    "MTG Warhammer 40 000 Tyranid Swarm Collector Commander Deck Sealed Brand New",
+    "MTG Warhammer 40,000 Commander Deck Ruinous Powers, UNOPENED.",
+    "Magic - Wilds of Ekdraine Starter Kit 2023 - Einsteigerpaket Englisch MTG",
+  ]) assert.equal(refusedListing(t), false, t);
+});
+
+test("refused by type: a deck with a pack in it is no pack, half a box no box, one deck of an anthology not all four", () => {
+  assert.equal(refusedForType("Final Fantasy VI Magic Deck - 100 Cards with Collector Booster Pack & Foil Cards", "collector-booster"), true);
+  assert.equal(refusedForType("Magic The Gathering Avatar Jumpstart Booster Individual Decks Sealed", "jumpstart-booster"), false, "half a deck, and sold as one");
+  assert.equal(refusedForType("Magic The Gathering Ikoria Lair Of Behemoths Draft Booster Box Set 18 Count", "draft-booster-box"), true);
+  assert.equal(refusedForType("MTG The Brothers War Jumpstart Booster Box 18 Packs Magic Cards", "jumpstart-booster-box"), false, "a Jumpstart box holds 18");
+  assert.equal(refusedForType("MTG Magic Breed Lethality Commander Anthology Sealed Deck w/ Box Foil Atraxa", "deck"), true);
+});

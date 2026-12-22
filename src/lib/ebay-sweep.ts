@@ -32,7 +32,7 @@ import { HOT_SET_QUERY, HOT_SETS } from "./popular";
 import { identify, isIdentity, normalizeTitle, PRODUCT_TYPES, TYPE_BY_KEY, TYPE_BY_LABEL, type TypeKey } from "./sealed-title";
 import { MARKETPLACE_OF_REGION } from "./ebay-context";
 import type { Region } from "./regions";
-import { SETS } from "./sets";
+import { SETS, SET_BY_CODE } from "./sets";
 
 /** Listings per sweep call (the Browse API's maximum). */
 export const SWEEP_PAGE = 200;
@@ -338,6 +338,25 @@ export function setWordsIn(title: string): Set<string> {
 export const isFiller = (w: string, setWords: ReadonlySet<string> = new Set()) => !NEVER_FILLER.has(w) && (EBAY_NOISE.has(w) || FILLER.has(w) || setWords.has(w));
 
 
+// One card out of a drop is listed under the drop's name: "Chaos Warp Foil 2692 Secret Lair Cats of Chaos" at US$29.50, where the drop is
+// US$67.99, was the cheapest price eBay had for it (43 of 3,061 titles, 22 December 2026). Its own name is what gives it away.
+const SAYS_SEALED = /\b(?:sealed|unopened|new|nib|bnib|factory|ovp|versiegelt)\b/;
+const ONE_CARD_TYPES = new Set<TypeKey>(["secret-lair", "collection"]);
+const SELLER_TALK = new Set("1x edition ed trad today ready asap early inhand combined standard etc edh st 5c sony playstation xmen men hedgehog".split(" "));
+
+/**
+ * Is this listing one card of the product, not the product? It never says it is sealed or new, and of its words that are neither the
+ * product's nor a seller's there are two, or one is a collector's number, or one opens the title ("Counterbalance FOIL The Eyes Have It").
+ */
+function isOneCard(title: string, words: readonly string[], product: SweepProduct, setWords: ReadonlySet<string>): boolean {
+  if (!ONE_CARD_TYPES.has(product.type)) return false;
+  const t = fold(title);
+  if (SAYS_SEALED.test(t)) return false;
+  const own = new Set(product.sigs.flat());
+  const extra = words.filter((w) => !own.has(w) && !isFiller(w, setWords) && !SELLER_TALK.has(w));
+  return extra.length > 1 || extra.some((w) => /^\d{3,4}$/.test(w) || (w.length > 3 && t.startsWith(w)));
+}
+
 export type MatchMiss = "rejected" | "no-product" | "ambiguous";
 
 /** The product a listing title IS, in this marketplace's index, or why not. */
@@ -358,6 +377,7 @@ export function matchListing(title: string, index: SweepIndex): { product: Sweep
   const have = new Set(parts.tokens);
   const vocab = index.vocab.get(id.type) ?? new Set<string>();
   const setWords = setWordsIn(title);
+  const years = title.match(/\b20[12]\d\b/g) ?? [];
   let best: SweepProduct | null = null;
   let bestScore = -1;
   let tie = false;
@@ -365,6 +385,8 @@ export function matchListing(title: string, index: SweepIndex): { product: Sweep
     // A listing that names a set is only that set's product. One that names none may take a product that has a set only when no other
     // set (and no unnamed product) shares the product's words.
     if (parts.set !== "-" && p.set !== parts.set) continue;
+    // Nor one that says another year than the set's ("Welcome Deck Blue NEW 2024", "… SDCC 2026 Iron Man" on Marvel's Spider-Man's, of 2025).
+    if (parts.set === "-" && p.set !== "-" && years.some((y) => y !== SET_BY_CODE.get(p.set)?.releaseDate.slice(0, 4))) continue;
     let score = -1;
     for (const sig of p.sigs) {
       if (!sig.every((w) => have.has(w))) continue;
@@ -383,6 +405,7 @@ export function matchListing(title: string, index: SweepIndex): { product: Sweep
   }
   if (!best) return { miss: "no-product" };
   if (tie) return { miss: "ambiguous" };
+  if (isOneCard(title, parts.tokens, best, setWords)) return { miss: "no-product" };
   return { product: best };
 }
 
