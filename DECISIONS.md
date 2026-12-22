@@ -4771,3 +4771,10 @@ here in one day.
 - Not changed: titles, headings and links (the core-update freeze ends 25 Dec), and `/deals` and the sale pages, where a "biggest deal"
   line would put the likeliest wrong listing first. `tests/answer-lines.test.ts`. Read about 5 January: ChatGPT visitors per page it
   opened (22 Dec baseline: about 2.9 per 100).
+
+## 2026-12-22: Primepull TCG blocked
+
+Owner, on the decision card: "Remove and block it" (every site). It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
+owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
+could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
+MTG Compare never listed it; it is in `BLOCKED_STORES` so no probe or registry merge can add it.
