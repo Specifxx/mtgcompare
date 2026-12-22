@@ -51,7 +51,7 @@ const atWho = (stores: number): string => (stores > 0 ? `at ${plural(stores, "st
 export function preorderAnswer(setName: string, r: R, open: readonly { productType: string; cents: number; store: string }[], checked: Day): Part[] {
   const top = askedFirst(open);
   if (!top.length) return [`No ${r.adjective} store we check was taking ${setName} pre-orders`, ...onDay(checked), "."];
-  return [`Cheapest ${setName} pre-orders in ${r.inName}`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }, ` at ${x.store}`])), stopAfter(top[top.length - 1].store)];
+  return [`Cheapest ${setName} pre-orders in ${r.adjective} stores`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }, ` at ${x.store}`])), stopAfter(top[top.length - 1].store)];
 }
 
 /**
