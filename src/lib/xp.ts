@@ -92,7 +92,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    buy clicks (goal paid, guard buy). Each variant is read against `off` alone, at half the usual p bounds (two comparisons).
   //    Exposure: a quick view that drew the box (`seen`). Own event `qv_hero` {k: "<arm>:<main|tcg|ebay>"} counts the box's clicks.
   //    SEQUENTIAL (TCGEmpire lib/earnings/experiments.ts k1-go, k1-duo): daily look from day 3; 18-31 Dec.
-  { id: "k1", arms: ["off", "go", "duo"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // k1 ENDED 22 Dec 2026 (owner: "get rid of the view deal at on all the quickview opens as that takes up too much space and diverts away
+  //    from ebay / tcgplayer price rows"): everyone gets "off", and the button and the paid pair under it are gone from the code.
+  { id: "k1", arms: ["off", "go", "duo"], start: "2026-12-18T00:00:00Z", end: "2026-12-22T01:00:00Z" },
   // m1 GROWTH (owner via coordinator, 2026-12-16: "compare-two ... as an A/B-able holdout, quick view entry"): the quick view carries
   //    "Compare with another product" (on): keep this product, open another, and see both side by side (photo, lowest in-stock store
   //    price and store, price per pack, stores in stock, a link to each page; components/CompareTwo.tsx). Against none (off, the

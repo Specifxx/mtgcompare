@@ -393,7 +393,7 @@ export function FactRows({ rows }: { rows: { key: string; figure: ReactNode; uni
 /** The guide's one eBay unit (placement listings-guide): the sealed feed, in the article's narrow column. */
 export function GuideStrip({ guide, r }: { guide: Guide; r: RegionInfo }) {
   return (
-    <div className="my-10">
+    <div className="my-10 empty:hidden">
       <EbayStrip
         region={r.region}
         context="sealed"

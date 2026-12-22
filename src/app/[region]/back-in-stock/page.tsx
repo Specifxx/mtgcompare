@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductRail } from "@/components/ProductRail";
 import { Empty, Section } from "@/components/Section";
 import { StockRow } from "@/components/StockRow";
+import { WebPushButton } from "@/components/WebPushButton";
 import { newlyTracked, digestCopy } from "@/lib/deals";
 import { isoOfDay } from "@/lib/price-history";
 import { formatRelease } from "@/lib/release";
@@ -47,6 +48,7 @@ export default async function BackInStockPage({ params }: { params: { region: st
         <p className="mt-2 text-sm text-muted">
           {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}
         </p>
+        {r.market === "US" && <WebPushButton topic="restock" className="mt-4" />}
       </header>
 
       <Section id="back" title="Back in stock" kicker={data.enough ? `Last ${BACK_DAYS} days` : undefined}>
