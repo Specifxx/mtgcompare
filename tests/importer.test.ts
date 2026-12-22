@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, offerRef, pickName, planMoves, priceOf, rankImages, rowsFromReads, sourcesFor, tcgPhotoKeys, type StoreRead } from "../src/lib/importer";
+import { demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, offerRef, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type StoreRead } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
-import { STORES, STORE_BY_KEY, TCGPLAYER, type StoreConfig } from "../src/lib/stores";
+import { regionFromCountry } from "../src/lib/regions";
+import { feedCountry, STORES, STORE_BY_KEY, TCGPLAYER, type StoreConfig } from "../src/lib/stores";
 import { identify, isIdentity, type SealedIdentity } from "../src/lib/sealed-title";
 
 const store: StoreConfig = { key: "s1", name: "Store One", base: "https://s1.example", market: "AU", platform: "shopify", country: "AU", collections: ["pokemon"] };
@@ -195,6 +196,45 @@ test("a cheap store is not a suspect store: 5 low prices among many ordinary one
   assert.equal(cheap.rows.length, 30);
   assert.deepEqual(demoteSuspectStores(reads), []);
   assert.ok(cheap.rows.every((r) => r.inStock));
+});
+
+test("a store is asked for its prices in a country that pays in its market's currency", () => {
+  for (const s of STORES.filter((x) => x.platform === "shopify")) {
+    const region = regionFromCountry(feedCountry(s));
+    assert.equal(region?.toUpperCase(), s.market, `${s.key} (${s.market}) is asked for ${feedCountry(s)}`);
+  }
+  // Homes in złoty and Danish crowns: asked for Germany, shown under their own country.
+  assert.equal(feedCountry(STORE_BY_KEY.get("cardhorizon")!), "DE");
+  assert.equal(STORE_BY_KEY.get("cardhorizon")!.country, "PL");
+  assert.equal(feedCountry({ market: "EU", country: "DK" }), "DE");
+  assert.equal(feedCountry({ market: "EU", country: "IT" }), "IT");
+  assert.equal(feedCountry({ market: "UK", country: "GB" }), "GB");
+});
+
+test("a store whose prices are all several times everyone else's was read in another currency: its read is refused", () => {
+  // Card Horizon, 2026-12-22: the euro price times 3.8, in złoty.
+  const items = [
+    { title: "Magic: The Gathering - Bloomburrow Bundle", cents: 6000 },
+    { title: "Magic: The Gathering - Foundations Play Booster Box", cents: 14000 },
+    { title: "Magic: The Gathering - Aetherdrift Play Booster Box", cents: 12000 },
+    { title: "Magic: The Gathering - Tarkir: Dragonstorm Collector Booster Box", cents: 30000 },
+    { title: "Magic: The Gathering - Reality Fracture Play Booster", cents: 549 },
+    { title: "Magic: The Gathering - Edge of Eternities Bundle", cents: 5500 },
+  ];
+  const shop = (key: string, times: number) => readOf(key, items.map((i) => ({ title: i.title, cents: Math.round(i.cents * times), market: "EU" })));
+  const reads = [shop("a", 1), shop("b", 1.1), shop("zloty", 3.8), shop("dear", 2.1)];
+  assert.ok(reads.every((r) => r.rows.length === items.length));
+  assert.deepEqual(refuseOtherCurrency(reads).map((r) => r.store), ["zloty"]);
+  assert.equal(reads[2].ok, false);
+  assert.deepEqual(reads[2].rows, []);
+  assert.match(reads[2].error!, /another currency than EUR/);
+  assert.ok(reads[3].ok && reads[3].rows.length === items.length, "a dear store is only dear");
+  // Five old boxes at a collector's price among a normal stock are not another currency.
+  const sets = ["Bloomburrow", "Duskmourn: House of Horror", "Foundations", "Aetherdrift", "Tarkir: Dragonstorm", "Edge of Eternities", "Lorwyn Eclipsed", "Secrets of Strixhaven", "The Hobbit", "Reality Fracture", "Kaldheim"];
+  const plain = (key: string, cents: (i: number) => number) => readOf(key, sets.map((s, i) => ({ title: `Magic: The Gathering - ${s} Bundle`, cents: cents(i), market: "EU" })));
+  assert.deepEqual(refuseOtherCurrency([plain("a", () => 6000), plain("b", () => 6500), plain("collector", (i) => (i < 5 ? 30000 : 6200))]), []);
+  // Two stores alone settle nothing.
+  assert.deepEqual(refuseOtherCurrency([shop("a", 1), shop("zloty", 3.8)]), []);
 });
 
 test("dormant: 20+ listings and none in stock; small or selling stores and TCGplayer are not", () => {

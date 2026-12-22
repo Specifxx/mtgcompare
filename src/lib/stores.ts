@@ -6,7 +6,7 @@
 // sealed product priced in the market's own currency. See README.md, "Adding a
 // store".
 import raw from "@/data/stores.json";
-import { regionOfMarket, type Market } from "./regions";
+import { regionFromCountry, regionOfMarket, type Market } from "./regions";
 import { isBlockedStore } from "./blocked-stores";
 
 export interface StoreConfig {
@@ -18,9 +18,8 @@ export interface StoreConfig {
   // "googlefeed" only: the https URL of the Google Shopping XML feed the shop sent us (lib/google-shopping-feed.ts). Its
   // collections are ["*"]: the whole feed, read strictly (a title must say Magic). Added by hand, never by the probe.
   feed?: string;
-  // ISO country sent as Shopify's ?country= so a Markets-enabled store prices
-  // in its own currency (see shopifyMeta in feeds.ts). The shop's home country
-  // from /meta.json; for EU stores it is the store's own eurozone country.
+  // The shop's home country (ISO), from its /meta.json: what the pages show. feedCountry() below turns it into Shopify's
+  // ?country=, so a Markets-enabled store prices in its market's currency (see shopifyMeta in feeds.ts).
   country: string;
   // Shopify collection handles / WooCommerce category slugs / BigCommerce and
   // Shopware category paths ("/sealed-product/magic-the-gathering-sealed/") to read, best first.
@@ -34,6 +33,16 @@ export interface StoreConfig {
 // the sitemap count. Marketplaces are not stores and are never in this list.
 // A banned store (lib/blocked-stores.ts) is dropped even if it reappears in stores.json.
 export const STORES: StoreConfig[] = (raw as StoreConfig[]).filter((s) => !isBlockedStore(s.key, s.name, s.base)).sort((a, b) => a.name.localeCompare(b.name));
+
+/**
+ * The country a Shopify store's feed is asked for (?country=): its home, unless that home is outside its market's currency. A
+ * Markets-enabled store answers in the money of the country it is asked for, and its /meta.json still says EUR: asked for Poland,
+ * Card Horizon's prices came back in złoty, and Card Collective's in Danish crowns (2026-12-22). Both post to Germany, which pays in
+ * euros.
+ */
+export function feedCountry(store: Pick<StoreConfig, "market" | "country">): string {
+  return store.market === "EU" && regionFromCountry(store.country) !== "eu" ? "DE" : store.country;
+}
 
 // TCGplayer: a US marketplace read through its public search API
 // (src/lib/tcgplayer.ts). Its offers live in the US market alongside the
