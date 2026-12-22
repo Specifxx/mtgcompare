@@ -23,6 +23,8 @@ test("a pre-order page opens with the cheapest Play and Collector booster box, e
   assert.equal(partsText(preorderAnswer("Nauctis: The Sunken Realm", REGIONS.us, open, DAY)), "Cheapest Nauctis: The Sunken Realm pre-orders in the US on 22 Dec 2026: Play Booster Box $114.95 at Flipside Gaming, Collector Booster Box $375 at Card x Cards.");
   // One type open: one price. Nothing open: it says so, never a price.
   assert.equal(partsText(preorderAnswer("Nauctis: The Sunken Realm", REGIONS.sg, [{ productType: "Play Booster Box", cents: 20000, store: "Hideout" }], DAY)), "Cheapest Nauctis: The Sunken Realm pre-orders in Singapore on 22 Dec 2026: Play Booster Box S$200 at Hideout.");
+  // A shop whose own name ends in a full stop ends the sentence with it.
+  assert.match(partsText(preorderAnswer("Nauctis: The Sunken Realm", REGIONS.sg, [{ productType: "Booster Box", cents: 30000, store: "Geek & Co." }], DAY)), / at Geek & Co\.$/);
   assert.equal(partsText(preorderAnswer("Nauctis: The Sunken Realm", REGIONS.nz, [], DAY)), "No New Zealand store we check was taking Nauctis: The Sunken Realm pre-orders on 22 Dec 2026.");
   // A check time we could not read is never guessed.
   assert.equal(partsText(preorderAnswer("Nauctis: The Sunken Realm", REGIONS.nz, [], null)), "No New Zealand store we check was taking Nauctis: The Sunken Realm pre-orders today.");
