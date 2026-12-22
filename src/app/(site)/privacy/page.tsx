@@ -70,7 +70,7 @@ export default function Privacy() {
               lets it and its partners serve ads based on those visits. You can opt out of personalised advertising in{" "}
               <a href="https://adssettings.google.com" rel="noopener noreferrer">Google&rsquo;s Ads Settings</a>, or opt out of some third-party vendors&rsquo; cookies at{" "}
               <a href="https://www.aboutads.info/choices" rel="noopener noreferrer">aboutads.info</a>. How Google uses data from sites that use its services is explained at{" "}
-              <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>. In the UK,
+              <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" className="break-words">policies.google.com/technologies/partner-sites</a>. In the UK,
               the EEA and Switzerland you are asked for consent before personalised ads are shown. MTG Compare itself receives no personal data from these ads.
             </p>
           </>

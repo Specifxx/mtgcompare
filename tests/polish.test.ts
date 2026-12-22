@@ -90,7 +90,7 @@ test("small targets: the theme switch, a section's link and the hero's pill are 
   assert.match(render(React.createElement(ThemeToggle)), /class="chip min-h-10 shrink-0 cursor-pointer px-2\.5 lg:min-h-9 "/);
   const section = render(React.createElement(Section, { title: "Latest sets", href: "/us/sets", linkLabel: "All sets", children: null }));
   // The negative margin keeps the words on the heading's line: only the target grows.
-  assert.match(section, /<a class="-my-2\.5 inline-flex min-h-10 shrink-0 items-center [^"]*" href="\/us\/sets">All sets →<\/a>/);
+  assert.match(section, /<a class="-my-2\.5 inline-flex min-h-10 items-center [^"]*" href="\/us\/sets">All sets →<\/a>/);
   assert.match(css, /\.hero-pill \{\s*@apply [^;]*\bmin-h-10\b/);
 });
 

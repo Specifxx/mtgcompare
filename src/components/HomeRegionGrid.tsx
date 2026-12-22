@@ -60,7 +60,7 @@ export function HomeRegionGrid({ initial }: { initial: Pick[] }) {
       </h2>
       {/* Ten slots (owner, 2026-11-13: more products here), each the same size whatever it holds (globals.css .hg-*): a row on a
           phone, two columns of rows on a tablet, the product card's shape (a square plate, the name, stock and price) from md. */}
-      <ol className="mt-6 grid divide-y divide-line sm:grid-cols-2 sm:gap-x-6 md:grid-cols-5 md:gap-x-5 md:gap-y-8 md:divide-y-0" aria-busy={list ? undefined : true}>
+      <ol className="mt-6 grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:gap-x-6 md:grid-cols-5 md:gap-x-5 md:gap-y-8 md:divide-y-0" aria-busy={list ? undefined : true}>
         {Array.from({ length: SLOTS }, (_, i) => {
           const p = list?.[i];
           return (

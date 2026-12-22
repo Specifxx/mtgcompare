@@ -150,7 +150,7 @@ export function SaleDeals({
       </div>
 
       {list.length ? (
-        <ol className="mt-4 grid gap-2">
+        <ol className="mt-4 grid grid-cols-1 gap-2">
           {list.slice(0, shown).map((row, i) => (
             <SaleRow key={row.slug} row={row} basis={f.basis} fmt={fmt} regionCode={regionCode} ebayRetailer={ebayRetailer} region={regionName} ebayLabel={ebayLabel} alertBar={i === ALERT_AFTER - 1} siteKey={siteKey} market={market} discordHref={discordHref} />
           ))}
@@ -200,7 +200,7 @@ function SaleRow({
   const path = sparkPath(row.spark, 72, 22);
   return (
     <>
-      <li className="card grid grid-cols-[64px_1fr] gap-x-3 gap-y-2 p-3 sm:grid-cols-[72px_minmax(0,1fr)_96px_9.5rem_8.5rem] sm:items-center sm:gap-x-4" data-cents={row.priceCents}>
+      <li className="card grid grid-cols-[64px_minmax(0,1fr)] gap-x-3 gap-y-2 p-3 sm:grid-cols-[72px_minmax(0,1fr)_96px_9.5rem_8.5rem] sm:items-center sm:gap-x-4" data-cents={row.priceCents}>
         <div className="row-span-2 grid h-16 w-16 place-items-center overflow-hidden rounded-lg bg-white sm:row-span-1 sm:h-[72px] sm:w-[72px]">
           {row.imageUrl ? <img src={row.imageUrl} alt={row.name} width={72} height={72} loading="lazy" decoding="async" className="h-full w-full object-contain p-1" /> : null}
         </div>

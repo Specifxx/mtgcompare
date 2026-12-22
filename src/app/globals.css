@@ -2402,6 +2402,12 @@ table thead th {
     box-shadow: none !important;
   }
 }
+/* The narrowest phones (a folded one is 344px, a zoomed iPhone 320px): half the gaps, so the menu button stays on the screen, and a
+   price like C$1,549.99 a size down, so it fits its card. */
+@media (max-width: 359.98px) {
+  .hdr .page { gap: 0.125rem; }
+  .pc-price { font-size: 1.05rem !important; }
+}
 @media (max-width: 639.98px) {
   .hdr-search:not(:focus-within) {
     position: relative;

@@ -5028,6 +5028,22 @@ link is plain, nofollow, unpaid and says so. Event `sell_calc`. More buyers only
 did (`src/lib/changelog.ts`); /feedback's "You asked, we built it" is the same list filtered to `from`. Add a line with every visible
 change; never invent one.
 
+## 2026-12-22: Every page fits its window
+
+After the day's release every kind of live page was opened at 13 widths, from a 320px phone to a 1440px computer. The header, the sale
+pages, long set names and a few others were 2 to 60 px wider than the window, so the page slid sideways and a price or a button could sit
+outside the screen.
+
+- **A bare `grid` or `1fr` is as wide as its longest word.** The sale list was as wide as the email box inside it, and the landing page's
+  "best prices" as wide as its longest product name. Lists drawn on a phone say `grid-cols-1`, and a row's word column
+  `minmax(0,1fr)`: both shrink.
+- **A section's link** ("See all The Lord of the Rings: Tales of Middle-earth sealed products") may wrap now. It is still 40px tall.
+- **The header.** Between 1280 and 1500px its controls needed more than the page column, and between 340 and 390px the signed-out person
+  icon did not fit beside the region and the menu. The header's own column is 90rem wide from 1280px, the search box keeps 15rem from
+  1400px only, and the icon gives way in that one band (Sign in is the first line of the menu there).
+- Below 360px: smaller gaps in the header, five-figure prices at 1.05rem, and the box value page's three buttons in smaller type.
+- `tests/fits-the-window.test.ts` holds the two causes and the places fixed. No words, links or addresses changed.
+
 ## 2026-12-22: The eBay purchase bonus is built, and off until eBay approves it
 
 The owner chose to build it so eBay Partner Network can test it (case 00460170). RiftCompare decides who it is on for

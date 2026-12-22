@@ -22,14 +22,14 @@ export function Section({
 }) {
   return (
     <section id={id} className={className}>
-      {/* wraps: a long "All … →" link drops under the title on a phone instead of widening the page */}
+      {/* wraps: a long "All … →" link drops under the title on a phone, and wraps itself when it is longer than the screen, instead of widening the page */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
           {kicker && <div className="eyebrow mb-1">{kicker}</div>}
           <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
         </div>
         {href && (
-          <Link href={href} prefetch={false} className="-my-2.5 inline-flex min-h-10 shrink-0 items-center text-sm font-semibold text-muted transition-colors hover:text-ink">
+          <Link href={href} prefetch={false} className="-my-2.5 inline-flex min-h-10 items-center text-sm font-semibold text-muted transition-colors hover:text-ink">
             {linkLabel} →
           </Link>
         )}
