@@ -358,6 +358,11 @@ export default function About() {
 
       <div className="prose-dex mt-6">
 
+        <h2>Use our prices on your site</h2>
+        <p>
+          Writing about a box or a precon? Our <Link href="/widgets">free price widgets</Link> put its live price on your page.
+        </p>
+
         <h2>Not affiliated</h2>
         <p>
           MTG Compare is an independent site and is not affiliated with, endorsed or sponsored by Wizards of the Coast or Hasbro. Magic: The
