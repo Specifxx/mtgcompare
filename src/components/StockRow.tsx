@@ -27,7 +27,7 @@ export function StockRow({ p, r, extra, buy = false }: { p: ProductCardData; r: 
       href={`/${r.region}/p/${p.slug}`}
       prefetch={false}
       {...(buy ? { "data-qv": p.slug, "data-qv-region": r.region, "data-qv-name": p.name, "data-qv-sub": p.productType, "data-qv-img": img ?? undefined, "data-hot-buy": "" } : {})}
-      className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3 shadow-card transition-shadow hover:shadow-lift"
+      className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3 shadow-card transition-shadow hover:shadow-lift"
     >
       <span className="plate flex h-16 w-16 shrink-0 items-center justify-center">
         {img ? <img src={img} alt={p.name} width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" /> : <span className="text-[10px] font-semibold text-faint">{p.productType}</span>}
@@ -39,7 +39,7 @@ export function StockRow({ p, r, extra, buy = false }: { p: ProductCardData; r: 
           {set ? ` · ${set.name}` : ""}
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <StockPill state={s.open ? "open" : "soldout"} preorder={pre} size="sm">
+          <StockPill state={s.open ? "open" : "soldout"} preorder={pre} size="sm" className="!h-auto min-w-0 !whitespace-normal">
             {s.text}
           </StockPill>
           {s.tcg && <span className="text-[11px] font-medium text-muted">+ TCGplayer</span>}

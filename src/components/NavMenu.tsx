@@ -151,7 +151,7 @@ export function NavMenu({ label, link, children, align = "left", xl = false }: {
           if (open) setOpen(false);
           else show();
         }}
-        className="absolute right-1 top-1/2 flex h-6 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-ink"
+        className="absolute right-0.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-ink"
       >
         <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" className={`transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>
           <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

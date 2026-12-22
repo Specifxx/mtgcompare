@@ -17,6 +17,7 @@ const SENT: ReadonlySet<string> = new Set([
   "cross_site_click", // the flagship sister-site chips on the home page (components/FlagshipSisters.tsx, 2026-12-17): {from, to}, read 31 Dec
   "mascot", // Penny's example taps (components/MascotGuide.tsx, 12-19 Dec 2026): {k: tap}; removed if under 2 per 100 home visitors
   "ebay_pop", // the eBay stand-out A/B (lib/ebay-pop.ts, 2026-11-19 to 3 Dec): one seen a visit, one first eBay click a visit
+  "search_zero", // a search nothing matched (components/SearchBox.tsx, 22 Dec 2026): {q: its words, page}, once per query; read weekly by TCGEmpire lib/analytics/signals.ts
   "share",
   "share_visit",
   "share_unlock", // the share-for-a-deal test (2026-11-18)

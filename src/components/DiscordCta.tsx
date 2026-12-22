@@ -23,7 +23,7 @@ export function DiscordCta({ href, className = "" }: { href: string | undefined 
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-[#5865F2] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4752C4]"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-[#4752C4] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#3C45A5]"
         >
           Join the Discord
         </a>
@@ -31,7 +31,7 @@ export function DiscordCta({ href, className = "" }: { href: string | undefined 
           href={TELEGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#229ED9] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1C8BC0]"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#1A73A0] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#155F85]"
         >
           Telegram
         </a>
