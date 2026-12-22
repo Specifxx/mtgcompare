@@ -5079,3 +5079,32 @@ keeps about 200 characters from the heading on.
 
 A second release of what merged after the first one. The owner asked for urgent release of the 22 December work ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is the second release; no code changes with it.
+
+## 2026-12-22: The quick view's first screen shows the shops
+
+DexCompare's change of the same day (its #730), ported: a quick view must show other stores, never only eBay and TCGplayer above a fold (owner,
+20 Dec). Without the "View deal at" button above the rows (gone since 21 Dec, his ask, and it stays gone) the rows began too low for a store's
+button to be on the first screen. Most buy clicks start in this panel. eBay, TCGplayer and Amazon still lead the list.
+
+Buttons in full view when the quick view opens (the Star Trek Play Booster Box and Collector Booster Box, US):
+
+| Screen | Now |
+| --- | --- |
+| iPhone 13, 390×664 | eBay, TCGplayer, Amazon, the cheapest store |
+| iPhone SE, 375×553 | eBay, TCGplayer, and Amazon where eBay's price is one line |
+| Pixel 7, 412×839 | the three and two or three stores |
+| iPad upright, 768×1024 | the three and five stores |
+| Laptop, 1366×768 | the three and three stores |
+
+- **eBay's small strip stands under the photo on a computer** and after the rows on a phone, instead of above the rows.
+- **A phone's rows are the product page's compact ones**, the button beside the price.
+- **Two columns only from 1024px.** Beside a 300px photo a tablet's rows were wider than their list and "View deal" was cut off at the edge.
+- **"Ad" beside the name of every paid row**, on a phone and in the quick view, instead of "affiliate link" on a line of its own.
+- **TCGplayer's note is two words beside its name in a phone's quick view**: "many sellers", or "ships from the US" on another country's page
+  (`noteShort`). The whole sentence ("many sellers, cheapest listing; 1 left at this price") was cut short there and took the line that put the
+  first store's button under the fold. Product pages and wider screens keep it.
+- **Amazon's row without a price is one line**: it said "Check on Amazon", "Search" and "Check Amazon".
+- **A phone's sheet is measured against the visible screen** (`100%`), not `vh`: in Safari `vh` counts the space behind its own bars.
+- **The cheapest-price box is two columns**, the two buttons at the foot share a row, the share button sits under Close, and a phone keeps the
+  heading "Every store's price" for screen readers only. The Compare button (half of visitors, test m1) follows the rows below 1024px.
+- `tests/quickview-first-screen.test.ts`.

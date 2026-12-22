@@ -256,7 +256,7 @@ export function offerRowsData({
       ship: ship && { ...ship, title: "" },
       // Every row is a store row for the cart (owner, 2026-11-16: eBay and TCGplayer included), on its tagged link.
       cart: { productUrl: o.url, currency: r.currency },
-      ...(o.marketplace ? { note: marketplaceNote(o.quantity) } : {}),
+      ...(o.marketplace ? { note: marketplaceNote(o.quantity), noteShort: "many sellers" } : {}),
     };
   });
   const tcg = pin ? tcgRow(tcgOffer, pin, region, placement, now) : null;
@@ -318,7 +318,7 @@ function tcgRow(offer: OfferView | null, pin: { productName: string; tcgplayer: 
     cart: { productUrl: m.url, currency: us ? r.currency : "USD" },
     lastSeen: m.lastSeen,
     ago: timeAgo(m.lastSeen, now),
-    ...(us ? { note: marketplaceNote(offer?.quantity) } : { comparable: false, note: "US$, ships from the US" }),
+    ...(us ? { note: marketplaceNote(offer?.quantity), noteShort: "many sellers" } : { comparable: false, note: "US$, ships from the US", noteShort: "ships from the US" }),
   };
 }
 

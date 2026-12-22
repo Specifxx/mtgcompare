@@ -194,97 +194,115 @@ export function QuickView() {
     <AbContext.Provider value={ab}>
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
-      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl">
+      <div className="qv-panel relative flex max-h-[calc(100%-1.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
         {/* Rift Compare's quick view layout (owner, 2026-12-06: "copy RiftCompare's entire quick view open"): the image is the big
             left column; the name, stores and share sit under it; the prices are the right column. Close is top-right on the panel. */}
-        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full bg-surface/90 text-muted shadow-card hover:bg-raised hover:text-ink">
+        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-20 grid h-11 w-11 place-items-center rounded-full bg-surface/90 text-muted shadow-card hover:bg-raised hover:text-ink lg:right-3 lg:top-3">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <div className="grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-[300px_1fr]">
-          <div className="qv-head border-b border-line bg-raised/40 p-4 sm:border-b-0 sm:border-r sm:p-5">
-            <div className="plate relative mx-auto aspect-square w-full max-w-[220px] sm:max-w-none">
-              {img ? (
-                <img src={img} alt="" className="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply" />
-              ) : (
-                <div className="flex h-full items-center justify-center p-2 text-center text-[11px] font-semibold text-[#5c606c]">{sub}</div>
+        {/* What the first screen holds (2026-12-22): the eBay, TCGplayer and first store rows, each with its button in view. Under the
+            fold were every store's button on a phone and all but eBay's on a laptop. From lg the eBay strip sits under the photo, in
+            space that was empty, instead of above the rows; below it follows the rows (owner, 20 Dec: a quick view must show other
+            stores, never only eBay and TCGplayer above a fold). Below lg the two columns are one list (`contents`), put in order by
+            the `order` classes: beside a 300px photo a tablet's rows were too narrow, their buttons cut off at the edge. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[300px_1fr]">
+          <div className="contents lg:block lg:border-r lg:border-line lg:bg-raised/40">
+            <div className="qv-head relative shrink-0 border-b border-line bg-raised/40 p-3 lg:border-b-0 lg:bg-transparent lg:p-5 lg:pb-4">
+              <div className="plate relative mx-auto aspect-square w-full lg:max-w-[min(100%,27vh)]">
+                {img ? (
+                  <img src={img} alt="" className="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply" />
+                ) : (
+                  <div className="flex h-full items-center justify-center p-2 text-center text-[11px] font-semibold text-[#5c606c]">{sub}</div>
+                )}
+              </div>
+              {sub && <p className="mt-3 text-xs font-semibold text-muted">{sub}</p>}
+              <h2 className="mt-0.5 font-display text-xl font-bold leading-snug">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+              {got && (
+                <div className="mt-1 flex items-center gap-2">
+                  {got.stores > 0 && (
+                    <p className="text-xs text-faint">
+                      In stock at {got.inStock} of {got.stores} {got.stores === 1 ? "store" : "stores"}
+                    </p>
+                  )}
+                  {/* Below lg it sits under Close, beside the name. */}
+                  <ShareButton title={name} path={head.href} kind="product" text={got.share} className="ml-auto max-lg:!absolute max-lg:right-2 max-lg:top-[3.375rem]" />
+                </div>
               )}
             </div>
-            {sub && <p className="mt-3 text-xs font-semibold text-muted">{sub}</p>}
-            <h2 className="mt-0.5 font-display text-xl font-bold leading-snug">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
-            {data && data !== "loading" && data.stores > 0 && (
-              <p className="mt-1 text-xs text-faint">
-                In stock at {data.inStock} of {data.stores} {data.stores === 1 ? "store" : "stores"}
-              </p>
+            {got && (
+              <div className="order-2 shrink-0 px-4 pb-4 empty:hidden lg:px-5">
+                <CompareButton item={{ api: head.api, href: head.href, region: head.region, name, img }} />
+              </div>
             )}
-            {got && <ShareButton title={name} path={head.href} kind="product" text={got.share} className="mt-2" />}
-            {got && <CompareButton item={{ api: head.api, href: head.href, region: head.region, name, img }} />}
+            {got && (
+              <div className="order-2 min-w-0 shrink-0 px-4 pb-4 lg:px-5 lg:pb-5 lg:[&_ul]:grid lg:[&_ul]:grid-cols-2 lg:[&_ul>li]:w-full lg:[&_ul_a]:w-full">
+                <MiniSealedAds
+                  region={head.region}
+                  context={got.ebay.context ?? `item:${got.ebay.slug}`}
+                  tcg={[]}
+                  ebayPlacement="listings-quickview-mini"
+                  tcgPlacement="tcgplayer-strip-quickview"
+                  ebayQuery={got.ebay.query}
+                  tcgSearchHref={got.ads?.tcgSearch ?? ""}
+                  floor={got.ebay.floor}
+                />
+              </div>
+            )}
           </div>
-        {/* Prices first on a phone (calm palette, 2026-11-12): the ad pair sat above the rows and pushed every store's price off the
-            first screen of the sheet. Below sm it follows the price table; from sm, where the rows are in view either way, it leads. */}
-        <div className="flex min-w-0 flex-col p-4 sm:p-5">
-          {/* The cheapest-price box leads; the price history now sits below the rows (owner, 2026-11-17). The paid
-              pair and the rows are in every arm untouched. */}
-          {/* No buy button in the box (owner, 2026-12-22; test k1 ended): it took too much space and pulled buyers past the paid rows. */}
-          {cheapest && (
-            <div className="mb-4 shrink-0 rounded-xl border border-line p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cheapest price</p>
-              <p className="tabular text-3xl font-extrabold">{cheapest.price}</p>
-              <p className="truncate text-sm text-muted">{cheapest.name}</p>
-              {/* Postage and the total it makes, when the store's checkout was measured (Fiverr review F2, 2026-11-17). */}
-              {cheapest.ship && cheapest.ship.max > 0 && (
-                <p className="mt-0.5 text-xs text-muted">
-                  {cheapest.ship.text}
-                  {cheapest.ship.total && <> · <b className="font-semibold text-ink">{cheapest.ship.total}</b></>}
-                </p>
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:p-5">
+            <div className="order-1 flex shrink-0 flex-col px-4 pb-4 pt-3 lg:p-0">
+              {/* The cheapest-price box leads; the price history sits below the rows (owner, 2026-11-17). No buy button in the box
+                  (owner, 2026-12-22; test k1 ended): it took too much space and pulled buyers past the paid rows. */}
+              {cheapest && (
+                <div className="mb-3 grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-end gap-x-4 rounded-xl border border-line px-4 py-2.5 lg:mb-4 lg:py-3 lg:pr-14">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cheapest price</p>
+                    <p className="tabular text-3xl font-extrabold leading-9">{cheapest.price}</p>
+                  </div>
+                  <div className="min-w-0 pb-0.5">
+                    <p className="truncate text-sm font-semibold">{cheapest.name}</p>
+                    {/* Postage and the total it makes, when the store's checkout was measured (Fiverr review F2, 2026-11-17). */}
+                    {cheapest.ship && cheapest.ship.max > 0 && (
+                      <p className="text-xs text-muted">
+                        {cheapest.ship.text}
+                        {cheapest.ship.total && <> · <b className="font-semibold text-ink">{cheapest.ship.total}</b></>}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+              <h3 className="mb-1.5 text-sm font-semibold max-sm:sr-only lg:mb-3 lg:text-base">Every store&rsquo;s price</h3>
+              {data === "loading" ? (
+                <Skeleton />
+              ) : data ? (
+                <div className="card shrink-0 overflow-hidden">
+                  <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} caseLine={data.caseLine ?? null} />
+                </div>
+              ) : (
+                <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>
               )}
             </div>
-          )}
-          {/* On a phone the store rows come BEFORE this strip (2026-12-22; owner 20 Dec: a quick view must show other stores,
-              never only eBay and TCGplayer above a fold). It sat above them, so the sheet's first screen ended at the heading
-              "Every store's price" and no shop row or button was in view. From sm the order is the markup's. */}
-          {data && data !== "loading" && (
-            <div className="mb-4 shrink-0 max-sm:order-1 max-sm:mb-0 max-sm:mt-4">
-              <MiniSealedAds
-                region={head.region}
-                context={data.ebay.context ?? `item:${data.ebay.slug}`}
-                tcg={[]}
-                ebayPlacement="listings-quickview-mini"
-                tcgPlacement="tcgplayer-strip-quickview"
-                ebayQuery={data.ebay.query}
-                tcgSearchHref={data.ads?.tcgSearch ?? ""}
-                floor={data.ebay.floor}
-              />
-            </div>
-          )}
-          <h3 className="mb-3 text-base font-semibold">Every store&rsquo;s price</h3>
-          {data === "loading" ? (
-            <Skeleton />
-          ) : data ? (
-            <div className="card shrink-0 overflow-hidden">
-              <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} caseLine={data.caseLine ?? null} />
-            </div>
-          ) : (
-            <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>
-          )}
-          {/* Card-care picks on Amazon under the rows (owner, 2026-12-16: "more amazon links on ... quickviews"), as on the product
-              page: never on a pre-order. Placement amazon-accessory-quickview. */}
-          {got && !got.preorder && <AmazonAccessories region={head.region} page={head.href} variant="quickview" className="mt-4 shrink-0 max-sm:order-2" />}
-          {/* The price history sits below the rows (owner, 2026-11-17: moved from the top). */}
-          {(got?.history || got?.tcgHistory) && (
-            <div className="mt-4 shrink-0 [min-height:13.5rem] max-sm:order-2">
-              <PriceHistoryTwoLine
-                values={got.history ? expandPoints(got.history.pts, got.history.through, 400) : []}
-                tcg={got.tcgHistory ? expandPoints(got.tcgHistory.pts, got.tcgHistory.through, 400) : []}
-                market={REGIONS[head.region].market}
-                compact
-              />
-            </div>
-          )}
+            {/* Card-care picks on Amazon under the rows (owner, 2026-12-16: "more amazon links on ... quickviews"), as on the product
+                page: never on a pre-order. Placement amazon-accessory-quickview. */}
+            {got && !got.preorder && <AmazonAccessories region={head.region} page={head.href} variant="quickview" className="order-3 shrink-0 max-lg:mx-4 max-lg:mb-4 lg:mt-4" />}
+            {/* The price history sits below the rows (owner, 2026-11-17: moved from the top). */}
+            {(got?.history || got?.tcgHistory) && (
+              <div className="order-3 shrink-0 [min-height:13.5rem] max-lg:mx-4 max-lg:mb-4 lg:mt-4">
+                <PriceHistoryTwoLine
+                  values={got.history ? expandPoints(got.history.pts, got.history.through, 400) : []}
+                  tcg={got.tcgHistory ? expandPoints(got.tcgHistory.pts, got.tcgHistory.through, 400) : []}
+                  market={REGIONS[head.region].market}
+                  compact
+                />
+              </div>
+            )}
+          </div>
         </div>
-        </div>
-        <div className="border-t border-line p-3 sm:p-4 sm:px-5">
+        {/* The two buttons share a row (stacked they took 116px of a phone's sheet). An open alert form, and a member's alert with its
+            note, take the whole row. */}
+        <div className="flex flex-wrap items-start gap-2 border-t border-line px-3 py-2 sm:px-4 lg:gap-3 lg:px-5 lg:py-3 [&>:has(p)]:basis-full [&>[role=status]]:basis-full [&>form]:basis-full">
           {/* The product page's price alert (2026-11-13): most buy clicks start in this panel and most visitors never open the product
               page, where the only alert button was. A button; the form opens in place on a tap, never by itself. */}
           {got?.alert && (
@@ -294,14 +312,20 @@ export function QuickView() {
               productId={got.alert.id}
               region={got.alert.market}
               priceCents={got.alert.cents}
-              className="mb-2 sm:mb-3"
-              buttonClassName="btn-ghost flex w-full items-center justify-center px-5 py-2 text-sm sm:py-3 sm:text-base"
+              className="min-w-0 flex-auto"
+              buttonClassName="btn-ghost flex min-h-11 w-full items-center justify-center whitespace-nowrap px-2 py-2 text-[13px] sm:text-sm lg:min-h-12 lg:px-5 lg:text-base"
               prominent
-              summary={got.alert.cents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
+              summary={
+                <>
+                  <span className="lg:hidden">{got.alert.cents == null ? "Email me at my price" : "Email me when it drops"}</span>
+                  <span className="max-lg:hidden">{got.alert.cents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}</span>
+                </>
+              }
             />
           )}
-          <Link href={head.href} prefetch={false} onClick={hide} data-see-full-page="" className="btn-ghost flex min-h-11 w-full justify-center border-ink/40 px-5 py-2 text-sm font-bold sm:min-h-12 sm:py-3 sm:text-base">
-            See full page: price history and details <span aria-hidden>→</span>
+          <Link href={head.href} prefetch={false} onClick={hide} data-see-full-page="" className="btn-ghost flex min-h-11 flex-auto items-center justify-center whitespace-nowrap border-ink/40 px-2 py-2 text-[13px] font-bold sm:text-sm lg:min-h-12 lg:px-5 lg:text-base">
+            <span className="lg:hidden">See full page</span>
+            <span className="max-lg:hidden">See full page: price history and details</span> <span aria-hidden>→</span>
           </Link>
         </div>
       </div>

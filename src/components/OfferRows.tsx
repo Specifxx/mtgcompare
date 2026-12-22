@@ -187,6 +187,8 @@ export interface StoreRowData {
   comparable?: boolean;
   /** A few words after the host line's "checked …" (TCGplayer outside the US: "US$, ships from the US"). */
   note?: string;
+  /** The same in two or three words ("many sellers"): beside the name in a phone's quick view, where the host line is not drawn (2026-12-22). */
+  noteShort?: string;
   /** The cart list (components/cart, owner 2026-11-06): a store row's own product URL and currency. TCGplayer and eBay rows too since 2026-11-16 (owner). */
   cart?: { productUrl: string; currency: string };
   /** Past FULL_ROWS in the server's order: drawn lean (store, stock, price, button), and its data carries no title, cart or shipping text. */
@@ -225,7 +227,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
   const mode = useShipMode();
   if (d.lean && !highlight) return <LeanRow d={d} preorder={preorder} />;
   return (
-    <li data-offer-row="" data-row={d.kind} data-cents={priceAttr(d)} className={highlight && !plain && !d.marketplace ? "or-row or-hl" : d.kind === "amazon" ? "or-row or-amz" : "or-row"}>
+    <li data-offer-row="" data-row={d.kind} data-search={d.search ? "" : undefined} data-live={d.live ? "" : undefined} data-note={d.note ? "" : undefined} data-cents={priceAttr(d)} className={highlight && !plain && !d.marketplace ? "or-row or-hl" : d.kind === "amazon" ? "or-row or-amz" : "or-row"}>
       <div className="or-top">
         {d.rank != null && (
           <span className="tabular -mr-0.5 shrink-0 text-sm font-bold text-muted" aria-label={`Number ${d.rank} by price`}>
@@ -233,6 +235,8 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           </span>
         )}
         <span className="or-name">{d.name}</span>
+        {/* On a phone and in the quick view this tag says it is an affiliate link; on a wide page the host line does. */}
+        {d.sponsored && <span className="or-ad ad-pill sm:hidden">Ad</span>}
         {d.from && <FromTag from={d.from} />}
         {tcg && <TcgSaleChip />}
         {pinned ? (
@@ -251,6 +255,7 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           ))
         )}
         {plain && hint && <BestHint text={hint} open={tip.open} onToggle={tip.toggle} />}
+        {d.noteShort && <span className="or-nn">{d.noteShort}</span>}
       </div>
       <div className="or-host" title={d.title || undefined}>
         {(!d.search || d.kind === "amazon" || d.kind === "tcgplayer") && d.host && <StoreVote url={d.host} name={d.name} className="-ml-1 mr-1 hidden text-muted sm:inline-flex" />}

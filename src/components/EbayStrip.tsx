@@ -1038,7 +1038,7 @@ const miniTile = (large: boolean) =>
 function MiniRow({ brand, all, large, children }: { brand: ReactNode; all: ReactNode; large: boolean; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 flex items-center gap-2">
+      <div className="mb-1.5 flex flex-wrap items-center gap-x-2 whitespace-nowrap">
         {brand}
         <span className="ml-auto">{all}</span>
       </div>
