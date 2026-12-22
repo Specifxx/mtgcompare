@@ -27,7 +27,7 @@ export const whereToBuy = {
       intro: (
         <Lede>
           MTG Compare reads the Magic sealed listings of independent stores in
-          seven markets, about twice a day. Here is how many stores each market
+          seven markets, about every six hours. Here is how many stores each market
           has, how much is in stock there today, and which stores carry the
           most.
         </Lede>

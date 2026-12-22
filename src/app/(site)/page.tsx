@@ -89,7 +89,7 @@ export default async function Landing() {
           MTG booster box, bundle &amp; Commander deck prices, <span className="text-brand">cheapest first.</span>
         </h1>
         <p className="hero-sub rise" style={riseAt(1)}>
-          {STORES.length} independent stores in {REGION_LIST.length} regions, read about twice a day. Free, no sign-up.
+          {STORES.length} independent stores in {REGION_LIST.length} regions, read about every six hours. Free, no sign-up.
         </p>
         {/* The 404's search markup: a plain GET form, so it works without script. SoftWaysIn points it at the visitor's region. */}
         <div className="hero-search rise" style={riseAt(2)}>

@@ -266,6 +266,8 @@ export interface OfferView {
   priceCents: number;
   inStock: boolean;
   lastSeen: string;
+  /** Units at this price where the source says (TCGplayer's cheapest listing); null = not stated. 1 = the next buyer takes it. */
+  quantity?: number | null;
   /** A marketplace (TCGplayer), not a store: ranked like one, never counted as one. */
   marketplace: boolean;
   /** The store's own country (ISO, stores.json): shown on EU rows, where one region spans many countries (UI pass 2026-12-16). */
@@ -299,9 +301,9 @@ export interface ProductPageData {
   usMarketplace: UsMarketplaceOffer | null;
 }
 
-const offerSelect = { store: true, title: true, url: true, priceCents: true, inStock: true, lastSeen: true } as const;
+const offerSelect = { store: true, title: true, url: true, priceCents: true, inStock: true, lastSeen: true, quantity: true } as const;
 
-function toOfferView(o: { store: string; title: string; url: string; priceCents: number; inStock: boolean; lastSeen: Date }): OfferView {
+function toOfferView(o: { store: string; title: string; url: string; priceCents: number; inStock: boolean; lastSeen: Date; quantity?: number | null }): OfferView {
   const s = STORE_BY_KEY.get(o.store);
   return {
     store: o.store,
@@ -312,6 +314,7 @@ function toOfferView(o: { store: string; title: string; url: string; priceCents:
     priceCents: o.priceCents,
     inStock: o.inStock,
     lastSeen: o.lastSeen.toISOString(),
+    quantity: o.quantity ?? null,
     marketplace: !!s && isMarketplace(s),
     storeCountry: s?.country,
   };

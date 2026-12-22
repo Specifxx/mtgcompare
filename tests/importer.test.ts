@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demotePlaceholderPrices, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, offerRef, pickName, planMoves, priceOf, rankImages, rowsFromReads, sourcesFor, type StoreRead } from "../src/lib/importer";
+import { demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, offerRef, pickName, planMoves, priceOf, rankImages, rowsFromReads, sourcesFor, type StoreRead } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
@@ -460,4 +460,63 @@ test("an in-stock all-nines placeholder price is written as sold out; a real ask
   assert.ok(reads[3].rows[1].inStock);
   assert.ok(reads[5].rows[0].inStock);
   assert.ok(!reads[6].rows[0].inStock);
+});
+
+// ── Reddit feedback, 2026-12-21: the lowest price must be one you can buy ─────
+
+test("a $94 offer that sells out or becomes $108 leaves every summary at the next refresh", () => {
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  const seen = new Date(now - 3600_000);
+  const us = STORES.filter((s) => s.market === "US").slice(0, 3).map((s) => s.key);
+  assert.equal(us.length, 3);
+  const before = [
+    { store: "tcgplayer", priceCents: 9400, inStock: true, lastSeen: seen },
+    { store: us[0], priceCents: 10495, inStock: true, lastSeen: seen },
+    { store: us[1], priceCents: 11000, inStock: true, lastSeen: seen },
+    { store: us[2], priceCents: 9900, inStock: true, lastSeen: seen },
+  ];
+  assert.equal(productStat(before, now).lowestPriceCents, 9400);
+  // TCGplayer's $94 listing sold and its next-cheapest is $108; the $99 store sold out.
+  const after = before.map((o) => (o.store === "tcgplayer" ? { ...o, priceCents: 10800 } : o.store === us[2] ? { ...o, inStock: false } : o));
+  const stat = productStat(after, now);
+  assert.equal(stat.lowestPriceCents, 10495, "the old $94 and the sold-out $99 are gone from the low");
+  assert.equal(stat.inStockStores, 2, "the sold-out store leaves the shop count");
+  assert.equal(stat.medianOpenCents, Math.round((10495 + 11000) / 2), "and the median");
+  // Nothing buyable left: no low, no in-stock count (the price history is a separate file and keeps its days).
+  const none = productStat(after.map((o) => ({ ...o, inStock: false })), now);
+  assert.equal(none.lowestPriceCents, null);
+  assert.equal(none.inStockStores, 0);
+  assert.equal(none.medianOpenCents, null);
+  assert.equal(none.marketplaceOpen, false);
+});
+
+test("a store not read for OFFER_STALE_H drops out of the low, the shop count and the median", () => {
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  const us = STORES.filter((s) => s.market === "US").slice(0, 3).map((s) => s.key);
+  const fresh = new Date(now - 6 * 3600_000);
+  const stale = new Date(now - OFFER_STALE_MS - 60_000);
+  const stat = productStat(
+    [
+      { store: us[0], priceCents: 9000, inStock: true, lastSeen: stale },
+      { store: us[1], priceCents: 10000, inStock: true, lastSeen: fresh },
+      { store: us[2], priceCents: 12000, inStock: true, lastSeen: fresh },
+    ],
+    now,
+  );
+  assert.equal(stat.lowestPriceCents, 10000);
+  assert.equal(stat.inStockStores, 2);
+  assert.equal(stat.medianOpenCents, 11000);
+  assert.ok(OFFER_STALE_MS <= 24 * 3600_000, "at most four missed six-hourly reads");
+});
+
+test("a failed read writes nothing, so it never advances an offer's last successful check", () => {
+  const store = STORES[0];
+  const now = new Date("2026-12-21T12:00:00Z");
+  const row = { identity: { groupKey: "k" }, title: "Box", url: "https://x.example/p", priceCents: 100, inStock: true, imageUrl: null };
+  const ids = new Map([["k", "P"]]);
+  assert.equal(offerRowsForRead({ ok: false, store, rows: [row] as never }, ids, now), null);
+  const ok = offerRowsForRead({ ok: true, store, rows: [row] as never }, ids, now);
+  assert.equal(ok?.length, 1);
+  assert.equal(ok?.[0].lastSeen, now);
+  assert.equal(ok?.[0].productId, "P");
 });
