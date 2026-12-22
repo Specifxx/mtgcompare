@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnswerLine } from "../src/components/AnswerLine";
-import { askedFirst, dealsAnswer, movesAnswer, partsText, preorderAnswer, restockAnswer, setAnswer, wantedAnswer, type AnswerCard } from "../src/lib/answer-lines";
+import { askedFirst, dealsAnswer, movesAnswer, partsText, preorderAnswer, productAnswer, restockAnswer, setAnswer, wantedAnswer, type AnswerCard } from "../src/lib/answer-lines";
 import { REGIONS } from "../src/lib/regions";
 
 (globalThis as Record<string, unknown>).React = React; // the components' JSX, under tsx's classic runtime
@@ -54,6 +54,30 @@ test("the home pages and All sealed open with the box most people want, at its c
   assert.match(partsText(wantedAnswer(REGIONS.au, { ...box, cents: 29999 })), / in Australian stores on 22 Dec 2026: A\$299\.99 at /);
   assert.match(partsText(wantedAnswer(REGIONS.sg, { ...box, store: "Geek & Co." })), / at Geek & Co\.$/);
   assert.deepEqual(wantedAnswer(REGIONS.sg, null), []);
+});
+
+test("a product page opens with its cheapest store, and with TCGplayer's price beside it when that is lower", () => {
+  const facts = { heading: "MTG Star Trek Play Booster Box", pre: false, store: { name: "Flipside Gaming", cents: 11495, seen: DAY }, tcgplayer: null, open: 12, listed: 20 };
+  const line = (extra: Partial<Parameters<typeof productAnswer>[1]> = {}, r = REGIONS.us) => partsText(productAnswer(r, { ...facts, ...extra }));
+  const said = "Cheapest in-stock price for MTG Star Trek Play Booster Box in US stores (checked by MTG Compare 22 Dec 2026): $114.95 at Flipside Gaming";
+  assert.equal(line(), `${said}, 12 of 20 US stores in stock.`);
+  // "in US stores", never "in the US": the page's own table shows TCGplayer's row, and calls it the best price when it asks less.
+  assert.equal(line({ tcgplayer: { cents: 9900, seen: DAY } }), `${said} ($99.00 on TCGplayer), 12 of 20 US stores in stock.`);
+  assert.equal(line({ tcgplayer: { cents: 11495, seen: DAY } }), `${said}, 12 of 20 US stores in stock.`);
+  assert.match(line({ pre: true, open: 1, listed: 1 }, REGIONS.uk), /^Cheapest pre-order price for .* in UK stores .*, 1 of 1 UK store taking pre-orders\.$/);
+  // Only TCGplayer has it: its price, and that no store does. Nothing open: nothing, never a last price.
+  assert.equal(line({ store: null, tcgplayer: { cents: 9900, seen: DAY }, open: 0 }), "MTG Star Trek Play Booster Box on TCGplayer (checked by MTG Compare 22 Dec 2026): $99.00. No US store we check has it in stock.");
+  assert.match(line({ pre: true, store: null, tcgplayer: { cents: 9900, seen: DAY }, open: 0 }), /No US store we check is taking pre-orders\.$/);
+  assert.deepEqual(productAnswer(REGIONS.us, { ...facts, store: null, open: 0 }), []);
+});
+
+test("a long name is left to the heading, so a product's price stays inside the 200 characters an index keeps", () => {
+  const line = (heading: string, only = false) => partsText(productAnswer(REGIONS.us, { heading, pre: false, store: only ? null : { name: "Flipside Gaming", cents: 123495, seen: DAY }, tcgplayer: only ? { cents: 123495, seen: DAY } : null, open: 1, listed: 2 }));
+  const long = "MTG Secret Lair Drop: Secret Lair x Dungeons & Dragons: Shadowheart's Devotion - Traditional Foil Edition";
+  assert.equal(line(long), "Cheapest in-stock price in US stores (checked by MTG Compare 22 Dec 2026): $1,234.95 at Flipside Gaming, 1 of 2 US stores in stock.");
+  assert.equal(line(long, true), "On TCGplayer (checked by MTG Compare 22 Dec 2026): $1,234.95. No US store we check has it in stock.");
+  for (const heading of ["MTG Star Trek Play Booster Box", long, "x".repeat(50), "x".repeat(54), "x".repeat(55), "x".repeat(56), "x".repeat(70), "x".repeat(105)])
+    for (const only of [false, true]) assert.match(`${heading} ${line(heading, only)}`.slice(0, 200), /\$1,234\.95/, `${heading.length} characters`);
 });
 
 test("a deals page opens with the two deals people want, each with its price and how far under the median it is", () => {
@@ -110,8 +134,8 @@ test("on every page the line is the first text after the heading", () => {
     assert.ok(line > 0, `${p}: no answer line`);
     assert.doesNotMatch(after.slice(0, line), /<(p|h2|li|dl|details)\b/, `${p}: something is said before the answer`);
   }
-  // The product and type pages draw their own line (their price links to the store's row); it names the site too.
-  assert.match(page("p/[slug]"), /data-answer="">\s*\{pre \? "Cheapest pre-order price" : "Cheapest in-stock price"\} for \{heading\} in \{r\.inName\} \(checked by \{SITE_NAME\}/);
+  // The product page writes its line in the page itself, right after its heading; the type page draws its own (its price links to the product).
+  assert.match(page("p/[slug]"), /<h1 [^>]*>\{heading\}<\/h1>\s*<\/div>\s*\{\/\*[\s\S]*?\*\/\}\s*\{answer\.length > 0 && \(\s*<p className="[^"]*" data-answer="">\s*<AnswerParts parts=\{answer\} \/>/);
   assert.match(page("type/[type]"), /"in-stock"\} price \{SITE_NAME\} found in \{r\.inName\}\s*\{checked && \(\s*<>\s*\{" "\}\s*on <span data-checked-date="">\{dayMonthYear\(checked\)\}<\/span>/);
 });
 

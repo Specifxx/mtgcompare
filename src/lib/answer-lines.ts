@@ -8,6 +8,7 @@
 import { dayMonthYear, money, plural } from "./format";
 import type { RegionInfo } from "./regions";
 import { PRODUCT_TYPES } from "./sealed-title";
+import { SITE_NAME } from "./site";
 
 type R = Pick<RegionInfo, "inName" | "adjective" | "market">;
 type Day = Date | string | null | undefined;
@@ -60,6 +61,43 @@ export function preorderAnswer(setName: string, r: R, open: readonly { productTy
 export function wantedAnswer(r: R, x: { name: string; cents: number; store: string; seen: Day } | null): Part[] {
   if (!x) return [];
   return [`Cheapest ${x.name} in ${r.adjective} stores`, ...onDay(x.seen), ": ", { price: money(x.cents, r.market) }, ` at ${x.store}${stopAfter(x.store)}`];
+}
+
+/** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
+const KEPT = 200;
+
+export interface ProductFacts {
+  /** The page's heading, which stands right above the line. */
+  heading: string;
+  pre: boolean;
+  /** The cheapest open store, and TCGplayer's open row, each with the day we read it. */
+  store: { name: string; cents: number; seen: Day } | null;
+  tcgplayer: { cents: number; seen: Day } | null;
+  /** Of the region's stores that list it, how many have it open. */
+  open: number;
+  listed: number;
+}
+
+/**
+ * /<region>/p/<product>: the cheapest store that has it, "in US stores" and never "in the US": a TCGplayer seller often asks less (667 of
+ * the 1,461 US products a store had, 2026-12-22), and the page's own table says so. The line then gives TCGplayer's price
+ * beside the store's, as TCGplayer's. When only TCGplayer has it, its price, and that no store does. Nothing open: nothing.
+ *
+ * It says the product's name again to be quotable alone, unless that pushes the price past what an index keeps: the heading right above
+ * has said it.
+ */
+export function productAnswer(r: R, p: ProductFacts): Part[] {
+  const from = p.store ?? p.tcgplayer;
+  if (!from) return [];
+  const day = from.seen ? dayMonthYear(from.seen) : "";
+  const checked: Part[] = day ? [` (checked by ${SITE_NAME} `, { date: day }, "): "] : [` (checked by ${SITE_NAME}): `];
+  const amount: Part = { price: money(from.cents, r.market) };
+  const lead = (named: string, bare: string): string => (`${p.heading} ${named}${partsText([...checked, amount])}`.length <= KEPT ? named : bare);
+  if (!p.store) return [lead(`${p.heading} on TCGplayer`, "On TCGplayer"), ...checked, amount, `. No ${r.adjective} store we check ${p.pre ? "is taking pre-orders" : "has it in stock"}.`];
+  const what = p.pre ? "Cheapest pre-order price" : "Cheapest in-stock price";
+  const where = `in ${r.adjective} stores`;
+  const under: Part[] = p.tcgplayer && p.tcgplayer.cents < p.store.cents ? [" (", { price: money(p.tcgplayer.cents, r.market) }, " on TCGplayer)"] : [];
+  return [lead(`${what} for ${p.heading} ${where}`, `${what} ${where}`), ...checked, amount, ` at ${p.store.name}`, ...under, `, ${p.open} of ${plural(p.listed, `${r.adjective} store`)} ${p.pre ? "taking pre-orders" : "in stock"}.`];
 }
 
 /** A product and how far its cheapest price is under the median of the stores that have it. */

@@ -5245,3 +5245,17 @@ A fix in how prices are read shows at the next import, and GitHub starts the sch
 always a release, so a wrong price stayed up until the schedule got round to it. `sealed-import.yml` now takes `prices_only`: the run a schedule
 would have made, started now. Its prices go live the usual way (`publish-live-data.sh`); its data commit carries no `[deploy]`, so nothing builds. Left
 unticked, a run by hand is a release as before, and so are the runs the freshness check starts. `tests/vercel-ignore-build.test.ts`.
+
+## 2026-12-22: A product page's first line: "in US stores", with TCGplayer's lower price beside it
+
+A free ChatGPT answer has a page's title and about 200 characters from its heading on, so a product page's first sentence has to be right alone. Read
+against the day's 1,614 US products with something open, it was not:
+
+- **It called a store the cheapest "in the US" while TCGplayer asked less on the same page:** 667 of the 1,461 products a US store had (9% less in the
+  middle case). It now says "in US stores" and gives the other price: "$399.95 at Galactic Toys & Collectibles ($389.01 on TCGplayer)". TCGplayer stays a
+  marketplace: "on TCGplayer", never a store and never counted as one.
+- **It said nothing on the 153 products only TCGplayer has.** It now gives TCGplayer's price and says that no US store we check has it.
+- **A long name pushed the price out of the 200 characters:** 764 products, because the heading and the sentence both say it. When both don't fit, the
+  sentence leaves the name to the heading right above. Six are left, with names of 118 characters or more.
+- `productAnswer` in `lib/answer-lines.ts`, drawn by the same `AnswerParts` as every other page's line. Titles, headings and descriptions are unchanged.
+  `tests/answer-lines.test.ts`.
