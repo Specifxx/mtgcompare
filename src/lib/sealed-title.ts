@@ -499,6 +499,9 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
   // "MTG - Commander - Pack of 4 - FINAL FANTASY - EN" (outpostbrussels) and "PACK COMMANDER (5) – SECRETS OF STRIXHAVEN – INGLÉS" (topdeck) are
   // the set's decks together, and were read as one Play Booster (2026-12-22).
   if (/\bcommander\s*(?:-\s*)?pack\s*of\s*[2-9]\b|\bpack\s*commander\s*\(\s*[2-9]\s*\)/.test(t)) return caseWord || /\bcollector'?s?\b|\bpremium\b/.test(t) ? null : "commander-deck-set";
+  // "Commander Pack" with no count is never a booster: the shop's own page of "Secretos de Strixhaven: Commander Pack" (donmazo, €225) says
+  // five decks, and it stood on the Play Booster Pack's page (2026-12-23). How many decks another shop means is not in the title.
+  if (/\bcommander\s*packs?\b/.test(t)) return null;
 
   // Commander: a deck, the set's decks together ("Set of 5", "[Set of 4]", "All 4 Decks"), never a display or case of decks.
   if (/\bcommander\s*decks?\b|\bcommander\s*20\d\d\s*decks?\b|\bcommander\s*(?:-\s*)?(?:precon|pre-?constructed)\b/.test(t)) {

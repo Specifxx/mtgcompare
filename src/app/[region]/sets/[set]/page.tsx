@@ -132,9 +132,9 @@ export default async function SetPage({ params }: { params: { region: string; se
     <div className="page py-8">
       {!(gridPageHasRoomForFooter(products.length) && products.length >= FOOTER_STRIP_MIN) && <NoPreFooter />}
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { href: `/${r.region}/sets`, label: "Sets" }, { label: s.name }]} />
-      <NewCardsStrip className="mt-2" />
+      <NewCardsStrip className="mb-4 mt-2 sm:mb-5" />
       {reveals && spoilerHref && (
-        <p className="mt-3 text-sm">
+        <p className="mb-4 mt-3 text-sm sm:mb-5">
           <Link href={`${spoilerHref}#spoilers`} prefetch={false} className="font-semibold text-brand hover:underline">
             {s.name} spoilers: {reveals.cards.length.toLocaleString("en")} cards revealed so far{reveals.fresh ? `, ${reveals.fresh} new this week` : ""} →
           </Link>
