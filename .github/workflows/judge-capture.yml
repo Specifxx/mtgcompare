@@ -14,9 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { set: m20, sha: e81506931223280ba0659f6ee2824c7fed26ff3d, day: '2026-12-19 23:40:00' }
-          - { set: m9, sha: bcfbe38574d994ffd538c0d3a3616a27f324d67a, day: '2026-12-09 14:00:00' }
-          - { set: m2, sha: 3c29447e4108c6abe60ca9c84cb7fe887bd2b5a4, day: '2026-12-02 14:00:00' }
+          - { set: bugs, sha: e81506931223280ba0659f6ee2824c7fed26ff3d, day: '2026-12-19 23:40:00' }
     steps:
       - uses: actions/checkout@v4
         with: { path: tool, sparse-checkout: judge }

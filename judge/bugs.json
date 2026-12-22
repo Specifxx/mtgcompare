@@ -1,0 +1,232 @@
+[
+ {
+  "id": "bugcontrast",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": "li[data-row=\"tcgplayer\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "good",
+    "storage": {}
+   },
+   {
+    "name": "bad",
+    "storage": {},
+    "css": "li[data-row] a[rel*=sponsored],li[data-row] a[rel*=nofollow],li[data-row] button{color:#c9d3e6!important;background:#dfe6f4!important}"
+   }
+  ]
+ },
+ {
+  "id": "bugoverlap",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "anchor": "li[data-row=\"tcgplayer\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "good",
+    "storage": {}
+   },
+   {
+    "name": "bad",
+    "storage": {},
+    "css": "li[data-row]{margin-top:-34px!important}"
+   }
+  ]
+ },
+ {
+  "id": "bugoverflow",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box"
+   }
+  ],
+  "arms": [
+   {
+    "name": "good",
+    "storage": {}
+   },
+   {
+    "name": "bad",
+    "storage": {},
+    "css": "main{width:calc(100% + 90px)!important;max-width:none!important}"
+   }
+  ]
+ },
+ {
+  "id": "bugimg",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/deals"
+   }
+  ],
+  "arms": [
+   {
+    "name": "good",
+    "storage": {}
+   },
+   {
+    "name": "bad",
+    "storage": {},
+    "css": "main img{transform:scaleX(1.9);object-fit:fill!important}"
+   }
+  ]
+ },
+ {
+  "id": "bugcover",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/deals"
+   }
+  ],
+  "arms": [
+   {
+    "name": "good",
+    "storage": {}
+   },
+   {
+    "name": "bad",
+    "storage": {},
+    "css": "main::after{content:'';position:fixed;left:0;right:0;bottom:0;height:46%;background:var(--surface,#fff);border-top:1px solid #999;z-index:60}"
+   }
+  ]
+ },
+ {
+  "id": "aa",
+  "date": "2026-12-19T23:40:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box"
+   }
+  ],
+  "arms": [
+   {
+    "name": "good",
+    "storage": {}
+   },
+   {
+    "name": "bad",
+    "storage": {},
+    "css": ""
+   }
+  ]
+ }
+]

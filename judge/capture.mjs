@@ -21,6 +21,7 @@ async function open(screen, pair, arm, view) {
   }, [{ ...(pair.storage || {}), ...arm.storage }]);
   await page.goto(base + (arm.path ?? view.path), { waitUntil: "load", timeout: 60000 });
   await page.waitForTimeout(1200);
+  if (arm.css) await page.addStyleTag({ content: arm.css });
   if (view.open) {
     const t = page.locator(view.open).nth(view.nth ?? 0);
     await t.scrollIntoViewIfNeeded();
@@ -29,9 +30,18 @@ async function open(screen, pair, arm, view) {
   }
   return { ctx, page };
 }
+// path "HAS:<text>" = the first in-stock product page (from /us and /us/deals) whose HTML holds that text
+async function resolve(path) {
+  if (!path.startsWith("HAS:")) return path;
+  const text = path.slice(4), seen = new Set();
+  for (const p of ["/us/deals", "/us"]) for (const m of (await (await fetch(base + p)).text()).matchAll(/href="(\/us\/p\/[^"#?]+)"/g)) seen.add(m[1]);
+  for (const p of seen) if ((await (await fetch(base + p)).text()).includes(text)) { console.log("resolved", text, p); return p; }
+  throw new Error("no page holds " + text);
+}
 const topOf = (page, sel) => page.evaluate((s) => { for (const e of document.querySelectorAll(s)) { const k = e.getClientRects().length ? e : [...e.querySelectorAll("*")].find((c) => c.getClientRects().length); if (k && getComputedStyle(k).visibility !== "hidden") return k.getBoundingClientRect().top + scrollY; } return null; }, sel);
 for (const pair of pairs) for (const screen of Object.keys(SCREENS)) for (const [i, view] of pair.views.entries()) {
   try {
+    view.path = await resolve(view.path);
     let y = 0;
     if (view.anchor) for (const arm of pair.arms) {
       const { ctx, page } = await open(screen, pair, arm, view);
