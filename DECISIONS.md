@@ -4723,16 +4723,18 @@ no new claim.
 Bill, 22 Dec: "the biggest issue is dexcompare and mtg visitors dropped sharply within the past couple days … diagnose and fix
 immediately and deploy urgently".
 
-- **The fall was our own counting, plus bots leaving.** From the release of 19 Dec 23:53 UTC page views were kept for 1 visitor in 3
-  (PR 546, to save on Web Analytics): the dashboard's Visitors read 897 on 19 Dec, then 234 and 278. `stripQuery`
-  (`components/VercelPageViews.tsx`) sends every person's page views again; scripted browsers are still left out. For 20 to 22 Dec
-  multiply Visitors and Page Views by 3. The saving was put at US$0.6 a day and was about US$0.03: custom events, not page views, are
-  most of the bill. To spend less, cut custom events, never people. `tests/page-views-complete.test.ts`.
+- **Our own counting and bots leaving made a real fall look bigger.** (Corrected the same day; this first said there was no real
+  fall. The visitors Reddit's posts of 12 Dec had brought were gone by the 18th, and ChatGPT's halved.) From the release of 19 Dec
+  23:53 UTC page views were kept for 1 visitor in 3 (PR 546, to save on Web Analytics): the dashboard's Visitors read 897 on 19 Dec,
+  then 234 and 278. `stripQuery` (`components/VercelPageViews.tsx`) sends every person's page views again; scripted browsers are
+  still left out. For 20 to 22 Dec multiply Visitors and Page Views by 3. The saving was put at US$0.6 a day and was about US$0.03:
+  custom events, not page views, are most of the bill. To spend less, cut custom events, never people.
+  `tests/page-views-complete.test.ts`.
 - **Before that, a wave of scripted desktop browsers** from China and Singapore had filled the count (19,890 "visitors" on 13 Dec) and
   was gone by 18 Dec.
-- **Real people are flat.** Phone visitors from western countries: 143 130 183 114 121 on 15 to 19 Dec, about 140 a day since. Buy
-  clickers: 52 to 70 a day all week. The visitors ChatGPT sends fell from about 50 a day to about 25 from the evening of 17 Dec, as on
-  every site of ours at the same hour (DexCompare DECISIONS.md, same day).
+- **Within that week real people were flat, after the fall from 12 Dec.** Phone visitors from western countries: 143 130 183 114 121
+  on 15 to 19 Dec, about 140 a day since. Buy clickers: 52 to 70 a day all week. The visitors ChatGPT sends fell from about 50 a day
+  to about 25 from the evening of 17 Dec, as on every site of ours at the same hour (DexCompare DECISIONS.md, same day).
 
 ## 2026-12-22: The eBay row refuses a price under 60% of the cheapest store
 
@@ -4778,3 +4780,19 @@ Owner, on the decision card: "Remove and block it" (every site). It takes only Z
 owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
 could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
 MTG Compare never listed it; it is in `BLOCKED_STORES` so no probe or registry merge can add it.
+
+## 2026-12-22: A shop that posts nothing is not the cheapest shop
+
+Larry's Game Store was the cheapest US store on 104 of our products, Cosmic Games on 44 and Gamer's Gauntlet on 39. None of them posts
+an order: Larry's banner says "We are not shipping any orders", Cosmic's shipping policy says "Shipping is not available at this time",
+and Gamer's Gauntlet's says "We are currently only offering in-store pickup". Their feeds and cart buttons look normal, so the import
+believed them. DexCompare had the same shops on far fewer products (its DECISIONS.md, same day).
+
+- The import now opens one page of every shop with something in stock (its cheapest product; these notices are banners, on every page),
+  and the shipping policy of a Shopify shop whose cart quoted no delivery in the last weekly check. If the shop's own words say it takes
+  no orders online or posts none, its rows are written as sold out until the words go (`demoteShopsThatPostNothing`,
+  `lib/page-stock-check.ts`). About 900 requests a run, one or two a shop, robots.txt obeyed.
+- **A silent cart is not proof**: PVP Shoppe's quotes nothing and it ships. Only the shop's words count, a page that cannot be read is
+  believed, and "we do not ship to PO boxes", "not shipping until 2 January" or one item's "local pick-up only" change nothing.
+- Tried on the real pages of 878 shops before merging: it refused nine, cheapest on 197 products between them, and none that posts.
+  `tests/page-stock-check.test.ts`. `SKIP_PAGE_CHECK=1` turns it off.
