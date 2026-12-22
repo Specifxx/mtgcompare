@@ -20,7 +20,9 @@ import { Tabs, type Tab } from "@/components/Tabs";
 import { Folds } from "@/components/Fold";
 import { homeRails, regionOverview, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
+import { HomeChanged } from "@/components/home/HomeChanged";
 import { HomeGuides } from "@/components/home/HomeGuides";
+import { backInStockData, priceMovesData } from "@/lib/stock-data";
 import { homeGuides } from "@/content/guides/home";
 import { dealsCopy, dealsInMarket, nearestRegion } from "@/lib/deals";
 import { cardOpen } from "@/lib/compact";
@@ -79,7 +81,7 @@ export async function generateMetadata({ params }: { params: { region: string } 
  */
 export default async function RegionHome({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
-  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles] = await Promise.all([
+  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles, moves, back] = await Promise.all([
     homeRails(r.market),
     getOverview(r.market),
     dealsInMarket(r.market, { take: 24 }),
@@ -88,6 +90,9 @@ export default async function RegionHome({ params }: { params: { region: string 
     setCountsGrouped(r.market),
     typeLabelsInMarket(r.market),
     tcgplayerTiles({ take: 12, minCents: FEATURE_MIN_USD_CENTS }).catch(() => []),
+    // What changed this week (components/home/HomeChanged.tsx, 2026-12-22): the same reads as /price-moves and /back-in-stock.
+    priceMovesData(r.market).catch(() => null),
+    backInStockData(r.market, 12).catch(() => null),
   ]);
   // The soonest upcoming set with a pre-order page: the hero's pill and the pre-order tab's "see all" go there.
   const preorderGuide = openPreorderGuides(undefined, r.region)[0] ?? null;
@@ -317,6 +322,9 @@ export default async function RegionHome({ params }: { params: { region: string 
 
         {/* Guides and price analysis, the second block (owner, 2026-12-20: guides "very easily accessible" on the home page). */}
         <HomeGuides r={r} guides={homeGuides(r.region)} />
+
+        {/* What a returning visitor missed: price drops and restocks (owner, 2026-12-22). */}
+        <HomeChanged r={r} drops={moves?.enough ? moves.down : []} backs={back?.enough ? back.items : []} />
 
         {latestSets.length > 0 && (
           <Section title="Latest sets" href={`/${r.region}/sets`} linkLabel="All sets" className="reveal mt-16 sm:mt-24">

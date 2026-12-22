@@ -162,6 +162,17 @@ test("a guide's per-pack column is filled only where the count is certain", () =
   assert.match(row("play-box"), /Per pack — /, "no count for a Play Booster box that doesn't state one");
 });
 
+test("the pack-count guide states the box size of every Play Booster set that is out", async () => {
+  const { playEraSets } = await import("../src/content/guides/how-many-packs-in-magic-products");
+  const sets = playEraSets("2026-12-22");
+  const of = (code: string) => sets.find((x) => x.code === code);
+  assert.deepEqual([of("mkm")?.playBox, of("inr")?.playBox, of("dft")?.playBox, of("trk")?.playBox], [36, 36, 30, 30]);
+  assert.equal(of("nau"), undefined, "a set that is not out yet is not listed");
+  assert.ok(sets.every((x) => x.collectorBox === 12 && x.bundle === 9));
+  const html = renderGuide("how-many-packs-in-magic-products", "us");
+  assert.match(text(html), /Packs in a booster box, set by set/);
+});
+
 test("the strip goes after the first live section", () => {
   for (const g of GUIDES) {
     const s = GUIDE_MODULES[g.slug].outline(REGIONS.us, guideFixture()).sections;

@@ -4,7 +4,7 @@ import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 import { SITE_URL } from "@/lib/site";
 import Link from "@/components/Link";
-import { pickShareArm, SHARE_ARM_KEY, shareUrl, type ShareArm } from "@/lib/share-link";
+import { shareUrl, type ShareArm } from "@/lib/share-link";
 import { Icon } from "./Icon";
 import { myRef, withRef } from "@/lib/member-ref";
 
@@ -16,19 +16,13 @@ import { myRef, withRef } from "@/lib/member-ref";
 
 export type ShareKind = "product" | "set" | "list" | "guide" | "deals";
 
+// The label test ended 22 Dec 2026: "Share" grew into "Share · get a deal" after the page had drawn and pushed the price
+// table about on phones. Everyone sees the one steady label, and everyone gets the thank-you deal after a share.
 export function ShareButton({ title, path, kind, text, deal, className = "" }: { title: string; path: string; kind: ShareKind; /** the message, e.g. the real price gap (lib/share-link.ts) */ text?: string; /** share-for-a-deal: the region's deals page (never passed by the quick view) */ deal?: string; className?: string }) {
   const [note, setNote] = useState("");
-  const [arm, setArm] = useState<ShareArm>("plain");
+  const arm: ShareArm = "reward";
   const [thanks, setThanks] = useState(false);
-  useEffect(() => {
-    if (!deal) return;
-    try {
-      const a = pickShareArm(localStorage.getItem(SHARE_ARM_KEY), Math.random());
-      localStorage.setItem(SHARE_ARM_KEY, a);
-      setArm(a);
-    } catch {}
-  }, [deal]);
-  const reward = !!deal && arm === "reward";
+  const reward = !!deal;
   function unlock() {
     if (!reward) return;
     setThanks(true);
@@ -79,12 +73,11 @@ export function ShareButton({ title, path, kind, text, deal, className = "" }: {
       <button
         type="button"
         onClick={share}
-        className={`inline-flex h-11 ${reward ? "gap-1.5 px-3.5 text-sm font-semibold" : "w-11"} items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-ink/30 hover:text-ink`}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-ink/30 hover:text-ink"
         aria-label={`Share ${kind === "set" ? "this set" : kind === "list" ? "this list" : "this product"}`}
         title="Share"
       >
         <Icon name="share" size={18} />
-        {reward && <span>Share · get a deal</span>}
       </button>
       <span
         role="status"

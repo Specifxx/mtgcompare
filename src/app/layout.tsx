@@ -23,6 +23,7 @@ import "@/components/store-vote.css";
 import "@/components/vault/vault.css";
 import "@/components/site-reviews/site-reviews.css";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { VisitSignals } from "@/components/VisitSignals";
 import { AiReferralTracker } from "@/components/AiReferralTracker";
 import { XpRoot, XpSeen } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
@@ -118,6 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PaidVisitTagger />
         <ShareArrival />
         <ReturnBeacon />
+        <VisitSignals products={["p"]} />
         <BxTracker />
         <AiReferralTracker />
         <XpRoot />

@@ -3,7 +3,7 @@
    unreadable and too small to tap on a phone. */
 .sv { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; white-space: nowrap; font-size: 12px; line-height: 1; }
 .sv-t { display: inline-flex; align-items: center; gap: 2px; margin-right: 2px; color: #15803d; font-weight: 600; }
-.sv-b { display: inline-flex; align-items: center; gap: 3px; padding: 6px 7px; margin: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 12px; line-height: 1; cursor: pointer; opacity: 0.6; }
+.sv-b { display: inline-flex; align-items: center; gap: 3px; padding: 6px 7px; margin: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 12px; line-height: 1; cursor: pointer; opacity: 0.8; }
 .sv-b[aria-pressed="true"] { opacity: 1; }
 .sv-up[aria-pressed="true"] { color: #15803d; }
 .sv-dn[aria-pressed="true"] { color: #b91c1c; }

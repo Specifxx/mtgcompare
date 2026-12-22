@@ -16,6 +16,7 @@ import { BROWSE_QUERY_EVENT, isBrowsePath, loadIndex, peekIndex, searchHref, sea
 import { REGIONS, type Region } from "@/lib/regions";
 import { Icon } from "./Icon";
 import { StockPill } from "./StockPill";
+import { missWords } from "@/lib/visit-signals";
 
 // The site's search box: the header's (size "sm") and the region home hero's ("lg"). Props are unchanged from before the typeahead:
 // { region, size = "sm", autoFocus = false }, so every existing mount keeps working.
@@ -192,7 +193,10 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
       if (reported.current === key) return;
       reported.current = key;
       const page = window.location.pathname.split("/").filter(Boolean)[1] ?? "home";
-      gaEvent(miss ? "search_zero" : "search_fixed", { q: term.toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40), page });
+      const q = missWords(term);
+      gaEvent(miss ? "search_zero" : "search_fixed", { q, page });
+      // GA4 is read by nobody: the misses also go to Vercel, for the weekly signals (2026-12-22).
+      if (miss && q) track("search_zero", { q, page });
     }, 1500);
     return () => window.clearTimeout(t);
   }, [ix, term, ranked.total, cards.length, fixed]);

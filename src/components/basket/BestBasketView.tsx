@@ -141,7 +141,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, region]);
 
-  if (cart === null) return <div className="mt-6" aria-busy="true" />;
+  if (cart === null) return <div className="mt-6 min-h-[80svh]" aria-busy="true" />; // same height as below, so nothing under it jumps
 
   function basketUrl() {
     return location.origin + location.pathname + "?utm_source=share&utm_medium=list&utm_campaign=best_basket" + listHash(lines);
@@ -160,7 +160,7 @@ export function BestBasketView({ region, market }: { region: Region; market: str
   const fmt = (c: number) => money(c, market);
 
   return (
-    <div className="ce-planner mt-6 space-y-5">
+    <div className="ce-planner mt-6 min-h-[80svh] space-y-5">
       {incoming && <section className="card p-4 sm:p-5" aria-label="Shared basket">
         <h2 className="font-bold">Shared basket · {incoming.length} {incoming.length === 1 ? "product" : "products"}</h2>
         <p className="mt-1 text-sm">Replace this working basket and check current prices in {market}. Your shortlist stays intact.</p>

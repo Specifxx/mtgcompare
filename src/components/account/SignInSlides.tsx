@@ -118,7 +118,7 @@ function Dots({ n, i, set, light = false }: { n: number; i: number; set: (k: num
           aria-label={`Show slide ${k + 1} of ${n}`}
           aria-current={k === i}
           onClick={() => set(k)}
-          className={`grid h-6 place-items-center ${k === i ? "w-7" : "w-4"}`}
+          className={`grid h-6 place-items-center ${k === i ? "w-7" : "w-6"}`}
         >
           <span className={`block h-1.5 rounded-full transition-all ${k === i ? `w-6 ${light ? "bg-white" : "bg-brand"}` : `w-1.5 ${light ? "bg-white/45" : "bg-ink/25"}`}`} />
         </button>
