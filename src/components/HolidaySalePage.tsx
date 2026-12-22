@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
+import { AnswerParts } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
@@ -19,6 +20,7 @@ import { PreorderBanner } from "@/components/PreorderBanner";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { FamilyCluster } from "@/components/FamilyCluster";
+import { dealsAnswer } from "@/lib/answer-lines";
 import { blackFriday, cyberMonday, eventCopy, EVENT_NAMES, seasonYear, type SaleEvent } from "@/lib/black-friday";
 import { dearestInStock, GRADED_SEARCHES, olderShelf } from "@/lib/price-watch";
 import { olderInStockData, priceMovesData } from "@/lib/stock-data";
@@ -26,7 +28,7 @@ import { OutboundLink } from "@/components/OutboundLink";
 import { ebayCardSearchUrl, ebayLabel, ebayRetailer, ebaySearchUrl, REL_SPONSORED, tcgplayerSearchUrl, type Placement } from "@/lib/affiliate";
 import { SET_BY_CODE } from "@/lib/sets";
 import { lastCheckedAt, type ProductCardData } from "@/lib/data";
-import { belowMsrpUS, dealPct, dealsInMarket, fitTitle } from "@/lib/deals";
+import { belowMsrpUS, dealPct, dealsInMarket, fitTitle, topDeals } from "@/lib/deals";
 import { money, plural, relativeDay, timeAgo } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
 import { regionOrNotFound, type Market } from "@/lib/regions";
@@ -91,6 +93,10 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
       eBay
     </OutboundLink>
   );
+  // The first line (2026-12-22, lib/answer-lines.ts): of the list's products under other stores today, the two most shoppers want, in stock
+  // and at the list's own price and discount.
+  const under = new Map(saleRows.flatMap((x) => (x.median && !x.preorder ? [[x.slug, { cents: x.priceCents, pct: x.median.pct }] as const] : [])));
+  const answer = dealsAnswer(r, topDeals(deals.filter((p) => under.get(p.slug)?.cents === p.lowestPriceCents), (p) => under.get(p.slug)!.pct), checked);
   const pcts = saleRows.map((x) => Math.max(x.typical?.pct ?? 0, x.median?.pct ?? 0));
   const best = pcts.length ? Math.max(...pcts) : null;
   const when =
@@ -116,7 +122,12 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
           <Icon name="tag" size={14} /> {name} {year} · {r.name}
         </div>
         <h1 className="mt-2 page-title">{copy.h1(r)}</h1>
-        <p className="mt-2 text-[15px] leading-6 text-muted">
+        <p className="mt-2 text-[15px] leading-6 text-muted" data-answer={answer.length > 0 ? "" : undefined}>
+          {answer.length > 0 && (
+            <>
+              <AnswerParts parts={answer} />{" "}
+            </>
+          )}
           {saleRows.length > 0 ? (
             <>
               <b className="text-ink">{plural(saleRows.length, "deal")}</b> today{best != null ? <>, up to <b className="text-ink">{best}% off</b></> : ""}, checked{" "}

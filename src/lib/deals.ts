@@ -71,10 +71,10 @@ export function dealPct(p: ProductCardData): number {
 }
 
 /** The two deals most shoppers want, of two types: what a deals or sale page's first line says (answer-lines.ts dealsAnswer). */
-export function topDeals(deals: readonly ProductCardData[]): DealFact[] {
+export function topDeals(deals: readonly ProductCardData[], pct = dealPct): DealFact[] {
   const ranked = rankCards(deals).filter((p) => p.lowestPriceCents != null);
   const second = ranked.find((p) => p.productType !== ranked[0].productType);
-  return [ranked[0], second].flatMap((p) => (p ? [{ name: p.name, cents: p.lowestPriceCents!, pct: dealPct(p) }] : []));
+  return [ranked[0], second].flatMap((p) => (p ? [{ name: p.name, cents: p.lowestPriceCents!, pct: pct(p) }] : []));
 }
 
 // ─── The deals page's sections ──────────────────────────────────────────────────
