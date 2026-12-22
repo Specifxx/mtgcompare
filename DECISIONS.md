@@ -4699,3 +4699,14 @@ and reads `/push-feed.json` twice a day (`lib/push-feed.ts`, the pages' own list
 service, so it stays hidden until that side is live and needs no Vercel variable. US only, because the lists are per market and the US
 is most of the traffic. Read: `push_optin` by topic, and `return_visit` with via `push` (unsampled), at two and four weeks; if fewer
 than 1 in 100 visitors of those pages opt in after four weeks, take the button off. `tests/web-push.test.ts`.
+
+## 2026-12-22: Pages that hold still, lighter pictures, more life
+
+Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more
+dynamic", with page visitors as the first goal. An audit of Rift, Dex, MTG, TCG Prices and OP (Playwright in Actions, phone at 4x
+CPU slowdown and desktop, axe) set the list. The page body and the pages drawn in the browser keep their height while they load, so
+the footer no longer jumps. The share button says "Share" from the first paint (its "get a deal" label test ended: the longer label
+pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
+dots and arrows meet contrast and tap sizes. New on the region home: "What changed this week" (`HomeChanged`, after the guides):
+price drops and restocks, the same rows and data as /price-moves and /back-in-stock, hidden in a week with fewer than three. No ad,
+no new claim.

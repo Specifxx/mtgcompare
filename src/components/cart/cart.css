@@ -76,7 +76,8 @@
 }
 .ce-cart-toast a { color: #fff; font-weight: 700; text-decoration: underline; }
 
-.ce-cart-page { display: grid; gap: 1rem; margin: 1rem 0 2.5rem; }
+/* Tall enough from the first paint that the footer and ads below never jump when the saved list appears. */
+.ce-cart-page { display: grid; align-content: start; gap: 1rem; margin: 1rem 0 2.5rem; min-height: 80svh; }
 .ce-cart-summary { margin: 0; font-size: 1.05rem; }
 .ce-cart-note { margin: 0; font-size: 0.9rem; opacity: 0.8; }
 .ce-cart-empty { display: grid; justify-items: center; gap: 0.6rem; padding: 3rem 1rem; text-align: center; border: 1px dashed color-mix(in srgb, currentColor 25%, transparent); border-radius: 1rem; }

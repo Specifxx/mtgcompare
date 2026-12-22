@@ -14,7 +14,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       {/* The landing page, About and the blog get the sale bar and TCGplayer's sale card too (owner, 2026-11-27: "on every
           single website"), for the default region (the US), as the header is built for it on the server. */}
       <HolidayStrip region="us" />
-      <main id="main" className="relative min-w-0 flex-1">
+      <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
         {children}
         {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
         <SponsorAds site="mtg" />
