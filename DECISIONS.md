@@ -4644,3 +4644,23 @@ Star Trek play box, traced 21 Dec (import of 10:03 UTC): US low $104.95 at four 
 TCGplayer $107.98 (its cheapest English standard listing, item price). Every cheapest link carries its Shopify `?variant=`; prices are
 the stores' own USD; the TCGplayer market price (`tcg-market.json`) is a separate benchmark, never a row. Nothing in the stored data
 explains a wrong price; the reports fit stock and TCGplayer single units moving between reads, which the changes above address.
+
+## The eBay strips and in-feed eBay tiles are off (2026-12-22)
+
+Bill, 22 Dec: "focus on maximising new users and retention - so people might find ads annoying so we want to eliminate [them]". The
+page-level eBay strip (`EbayStrip`: browse, set, type, product, deals, packs, releases, stores, guides, 404) and the eBay tile dropped
+between products in long grids (`EbayFeedTile`) are off by one switch, `EBAY_STRIPS_ON` in `lib/ebay-ads.ts`. The 20 Dec placement read
+found no tagged order from eBay strips and in-content blocks in 14 days. Paid rows in price tables, the quick view and the sold-out
+box are the comparison and stay. The boxes around a strip are `empty:hidden`, so no gap is left. Watch: pages per phone visit and buy
+clickers per phone visitor, two weeks before against two weeks after.
+
+## Web push: "Notify me" for restocks and pre-orders, no account (2026-12-22)
+
+Bill, 22 Dec: "we now want to maximise page visitors for all our websites rather than affiliate link clicks - that is #1 priority".
+DexCompare's browser notifications (21 Dec), here: a button on the US back-in-stock page (topic `restock`) and on the US release
+calendar and pre-order pages (topic `preorders`). Asked only on a click, one notification a day at most, off with the same button; no
+account, no email, nothing floating over a page. This site stores nothing: RiftCompare's push service keeps the browser's push address
+and reads `/push-feed.json` twice a day (`lib/push-feed.ts`, the pages' own lists). The button reads the public key and topics from the
+service, so it stays hidden until that side is live and needs no Vercel variable. US only, because the lists are per market and the US
+is most of the traffic. Read: `push_optin` by topic, and `return_visit` with via `push` (unsampled), at two and four weeks; if fewer
+than 1 in 100 visitors of those pages opt in after four weeks, take the button off. `tests/web-push.test.ts`.

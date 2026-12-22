@@ -30,6 +30,13 @@ export default function Privacy() {
           shared alert service. It keeps them only for that alert, emails you once to confirm, and deletes them when
           you stop the alert (every email has a link) or after six months. MTG Compare itself never stores them.
         </p>
+        <h2>Browser notifications</h2>
+        <p>
+          If you press &ldquo;Notify me&rdquo; on the back-in-stock, release calendar or a pre-order page and allow notifications, your browser gives our
+          shared alert service its push address for this site (a technical address, no name or email). It uses it only to send the notification
+          you asked for, at most one a day, and deletes it when you turn notifications off (the same button), when the browser says it is gone,
+          or after six months. Nothing is asked until you press the button.
+        </p>
         <h2>Analytics</h2>
         <p>
           We use Vercel Web Analytics to count page views, and clicks on outbound buy links. A page view is recorded by its path only: what you

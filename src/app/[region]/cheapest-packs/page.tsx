@@ -128,7 +128,7 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
         </div>
       )}
 
-      <div className="mt-10">{strip}</div>
+      <div className="mt-10 empty:hidden">{strip}</div>
 
       {groups.map((g) => {
         const counts = [...new Set(g.rows.map((x) => x.packs))].sort((a, b) => a - b);

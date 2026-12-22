@@ -76,6 +76,12 @@ export const FEED_WIDE_MIN_TAIL = 24;
 export const FEED_FIRST_INDEX = 6;
 
 /**
+ * The page-level eBay strips and the in-feed eBay tiles in product grids (owner, 22 Dec 2026: ads people find annoying go). Off: neither
+ * earned a tagged order in the 14 days to 20 Dec. Never gates the price table's eBay row.
+ */
+export const EBAY_STRIPS_ON: boolean = false;
+
+/**
  * Where the in-feed tiles go in a grid of `total` real products: the 1-based count of real products BEFORE each tile (16, 32 …), at
  * most `max` of them, and only where at least `minTail` products follow. Pure and deterministic, so server and client render the same
  * markup.
