@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ProductCardData } from "@/lib/data";
-import { FEED_PLACEMENTS, withFeed, type FeedSurface } from "@/lib/ebay-ads";
+import { EBAY_STRIPS_ON, FEED_PLACEMENTS, withFeed, type FeedSurface } from "@/lib/ebay-ads";
 import type { Region } from "@/lib/regions";
 import { EbayFeedTile } from "./EbayStrip";
 import { ProductCard } from "./ProductCard";
@@ -60,11 +60,11 @@ export function ProductGrid({
             <ProductCard key={p.slug} p={p} region={region} priority={i < eager} />
           ))}
         </div>
-        {strip && <div className="mt-8">{strip}</div>}
+        {strip && <div className="mt-8 empty:hidden">{strip}</div>}
       </>
     );
   }
-  const entries = withFeed(products, tiles);
+  const entries = withFeed(products, EBAY_STRIPS_ON ? tiles : undefined);
   const at = strip ? Math.min(stripAfter, entries.length) : -1;
   return (
     <>
@@ -79,7 +79,7 @@ export function ProductGrid({
         return i + 1 === at
           ? [
               cell,
-              <div key="ebay-strip" className="col-span-full">
+              <div key="ebay-strip" className="col-span-full empty:hidden">
                 {strip}
               </div>,
             ]

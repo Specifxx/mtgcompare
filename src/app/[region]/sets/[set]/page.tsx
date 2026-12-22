@@ -248,7 +248,7 @@ export default async function SetPage({ params }: { params: { region: string; se
             >
               No {r.adjective} store we track lists {s.name} sealed product right now.
             </Empty>
-            <div className="mt-4">{strip}</div>
+            <div className="mt-4 empty:hidden">{strip}</div>
           </>
         )}
       </Section>

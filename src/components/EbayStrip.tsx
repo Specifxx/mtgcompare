@@ -18,7 +18,7 @@ import {
   type AcceptedItem,
   type FeedKind,
 } from "@/lib/ebay-context";
-import { FEED_FIRST_INDEX } from "@/lib/ebay-ads";
+import { EBAY_STRIPS_ON, FEED_FIRST_INDEX } from "@/lib/ebay-ads";
 import { listingCents, pickListing, type PriceFloor } from "@/lib/ebay-offer-row";
 import { money } from "@/lib/format";
 import { isRegion, REGIONS, type Region } from "@/lib/regions";
@@ -536,7 +536,16 @@ export interface EbayStripProps {
   className?: string;
 }
 
-export function EbayStrip({ region, context, placement, variant = "full", headings, search = {}, highlight, site, narrow = false, regionKnown = true, className = "" }: EbayStripProps) {
+/**
+ * The page-level strip, OFF since 22 Dec 2026 (owner: "people might find ads annoying"): no tagged order came from the eBay strips and
+ * in-content blocks in the 14 days to 20 Dec. The price table's eBay row, the quick view and the sold-out box are not this and stay.
+ * EBAY_STRIPS_ON (lib/ebay-ads.ts) brings it back; the boxes around it are `empty:hidden`, so an off strip leaves no gap.
+ */
+export function EbayStrip(props: EbayStripProps) {
+  return EBAY_STRIPS_ON ? <EbayStripUnit {...props} /> : null;
+}
+
+export function EbayStripUnit({ region, context, placement, variant = "full", headings, search = {}, highlight, site, narrow = false, regionKnown = true, className = "" }: EbayStripProps) {
   const count = SHOWN[variant];
   const portrait = isCardContext(context);
   const min = context.startsWith("item:") ? 1 : Math.min(2, count);

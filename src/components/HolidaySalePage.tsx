@@ -158,7 +158,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
             No product is at least 10% under its own 30-day price or under the median of three or more {r.adjective} stores right now. The page fills in as soon as one is.
           </Empty>
         )}
-        <div className="mt-8">{strip}</div>
+        <div className="mt-8 empty:hidden">{strip}</div>
       </section>
 
       {us && msrp.length > 0 && (

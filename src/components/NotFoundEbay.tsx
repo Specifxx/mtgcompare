@@ -113,7 +113,7 @@ export function NotFoundSearch() {
 export function NotFoundEbay() {
   const { known, region } = usePathRegion();
   return (
-    <div style={{ visibility: known ? "visible" : "hidden" }} className="mx-auto mt-10 max-w-3xl text-left">
+    <div style={{ visibility: known ? "visible" : "hidden" }} className="mx-auto mt-10 max-w-3xl text-left empty:hidden">
       <EbayStrip region={region ?? X_DEFAULT_REGION} context="sealed" variant="slim" placement="listings-notfound" regionKnown={false} search={{ kind: "sealed", query: "" }} />
     </div>
   );

@@ -12,6 +12,7 @@ import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
 import { Icon } from "@/components/Icon";
 import { Empty } from "@/components/Section";
+import { WebPushButton } from "@/components/WebPushButton";
 import { FamilyCluster } from "@/components/FamilyCluster";
 import { calendarProducts, CALENDAR_TYPES } from "@/lib/data";
 import { money, plural, relativeDay } from "@/lib/format";
@@ -165,6 +166,7 @@ export default async function ReleasesPage({ params }: { params: { region: strin
       </p>
 
       <NextSetBox r={r} next={next} c={nextCount} today={today} />
+      {r.market === "US" && <WebPushButton topic="preorders" className="mt-6" />}
 
       <section className="mt-12" aria-labelledby="upcoming">
         <h2 id="upcoming" className="mb-4 font-display text-2xl font-bold tracking-tight">

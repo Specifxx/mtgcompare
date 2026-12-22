@@ -74,6 +74,7 @@ export function viaOf(referrer: string, search: string, ownHost: string): string
   const source = (q.get("utm_source") ?? "").toLowerCase();
   if (medium === "email" || source === "email" || source.includes("alert") || source.includes("digest")) return "email";
   if (source === "share") return "share";
+  if (source === "push") return "push"; // a tapped browser notification (lib/web-push.ts)
   if (source === "pwa" || source === "homescreen") return "homescreen";
   if (source === "rss" || source === "discord" || source === "telegram") return source;
   let host = "";
