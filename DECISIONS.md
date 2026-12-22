@@ -4843,6 +4843,18 @@ above refuses, each with the time its own pages last said so. TCG Prices reads i
 every game: Larry's Game Store was still its cheapest shop for 57 Weiss Schwarz, Vanguard and Yu-Gi-Oh! products after our Magic rows
 were right. A shop stays listed for three days after it last said so, because one run may fail to open it.
 
+## 2026-12-22: Quick view on phones shows shop rows first; a four-figure eBay price fits its tile; the saving line is a whole sentence
+
+The AI judges' review of the flagship sites (22 Dec) confirmed three faults in screenshots. (1) On a phone the quick view's
+first screen ended at the heading "Every store's price": the small eBay and TCGplayer strip sat above the rows and the two
+fixed buttons at the foot (price alert, see full page) took the rest, so no shop row or button was in view. Below `sm` the
+strip now follows the rows (CSS `order`, the markup is unchanged, the paid eBay and TCGplayer rows still lead the table) and
+the two fixed buttons are slimmer. From `sm` up nothing moves. (2) The strip's `w-24` tile was narrower than a four-figure price
+("US$2,350.00"), which ran into the next tile: the tile is `w-28` and the price is 13px and never wraps. (3) The desktop price
+box said "up to $210 — you save $X by buying at the cheapest", a sentence with no start; it now reads "Other stores charge up to
+$210: you save $X by buying at the cheapest". The blank space in that box is the reserved height of the stacked tops (so the box
+never jumps when eBay's price arrives) and was left as it is on purpose.
+
 ## 2026-12-22: The Hot 100 opens on its chart on a phone
 
 The owner asked why the sites peaked in November and what would take them higher. The best week for real visitors (16-22 November) was

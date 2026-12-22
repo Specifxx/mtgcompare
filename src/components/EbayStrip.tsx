@@ -1030,8 +1030,10 @@ export interface MiniTcgTile {
 // Rift Compare's exact ad look (owner, 2026-12-06: "copy RiftCompare's code for this exactly"): TCGEmpire's EbayAdCarouselLive.
 // The quick view takes its compact tiles (w-24, a 3:4 photo, the price under it, no title); the product page takes the full tiles
 // (w-32, with the title). A header line with the eBay wordmark and "Ad · live listings on eBay", and Rift's affiliate note under it.
+// w-28, not w-24, and a 13px price that never wraps (2026-12-22): a four-figure price ("US$2,350.00") was wider than the
+// tile and ran over its edge into the next one.
 const miniTile = (large: boolean) =>
-  `flex shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised ${large ? "w-32" : "w-24"}`;
+  `flex shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised ${large ? "w-32" : "w-28"}`;
 
 function MiniRow({ brand, all, large, children }: { brand: ReactNode; all: ReactNode; large: boolean; children: ReactNode }) {
   return (
@@ -1107,7 +1109,7 @@ export function MiniSealedAds({
                     <img src={i.imageUrl} alt={i.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                   </span>
                   {large && <span className="mt-1.5 line-clamp-2 text-[11px] leading-tight text-muted">{i.title}</span>}
-                  <span className="mt-1 text-sm font-extrabold tabular text-ink">{formatPrice(i.price)}</span>
+                  <span className="mt-1 whitespace-nowrap text-[13px] leading-5 font-extrabold tabular text-ink">{formatPrice(i.price)}</span>
                   <span className="sr-only">{i.title}, on eBay</span>
                 </OutboundLink>
               </li>
@@ -1146,7 +1148,7 @@ export function MiniSealedAds({
                   <img src={t.imageUrl} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </span>
                 {large && <span className="mt-1.5 line-clamp-2 text-[11px] leading-tight text-muted">{t.name}</span>}
-                <span className="mt-1 text-sm font-extrabold tabular text-ink">{usd(t.priceCents)}</span>
+                <span className="mt-1 whitespace-nowrap text-[13px] leading-5 font-extrabold tabular text-ink">{usd(t.priceCents)}</span>
                 <span className="sr-only">{t.name}, on TCGplayer</span>
               </OutboundLink>
             </li>
