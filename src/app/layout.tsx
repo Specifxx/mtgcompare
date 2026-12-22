@@ -29,6 +29,7 @@ import { XpRoot, XpSeen } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
 import { BxTracker } from "@/components/BxTracker";
+import { ImageFallback } from "@/components/ImageFallback";
 import { EbayPopArm } from "@/components/EbayPopArm";
 import { EbayTakeover } from "@/components/EbayTakeover";
 import { NavBoost } from "@/components/NavBoost";
@@ -120,6 +121,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <ReturnBeacon />
         <VisitSignals products={["p"]} />
+        <ImageFallback />
         <BxTracker />
         <AiReferralTracker />
         <XpRoot />
