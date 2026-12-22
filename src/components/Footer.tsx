@@ -117,13 +117,13 @@ export function Footer({ region, listed }: { region: Region | null; listed?: Rea
             </Link>
             : <a href={`mailto:${CONTACT_EMAIL}`} className="underline decoration-line underline-offset-2 hover:decoration-ink">{CONTACT_EMAIL}</a>
           </p>
-          {/* Our Instagram (owner, 2026-11-29: @tcgprices.app, one account for every card game, a daily price-check reel). A plain
+          {/* Our Instagram (owner, 2026-11-29: @tcgprices.app, one account for every card game). A plain
               link, never a prompt. Not one of our sites, so the one-footer-link rule is untouched. */}
           <p className="mt-3 text-xs text-muted">
             <a href={INSTAGRAM} rel="noopener" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
               Follow @tcgprices.app on Instagram
             </a>
-            : a daily price check for every card game.
+            : prices, releases and giveaways for every card game.
           </p>
         </div>
 
