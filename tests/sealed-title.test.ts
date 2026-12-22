@@ -3,7 +3,7 @@
 // expensive failure, so many of these assert that two different products do NOT share a groupKey.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonicalName, classify, cleanName, detectSet, floorCents, foreignByHandle, identify, isIdentity, PRODUCT_TYPES, titleCase, TYPE_BY_SLUG } from "../src/lib/sealed-title";
+import { boxOfPack, canonicalName, classify, cleanName, detectSet, floorCents, foreignByHandle, identify, isIdentity, PRODUCT_TYPES, titleCase, TYPE_BY_SLUG, type SealedIdentity } from "../src/lib/sealed-title";
 import { SETS, SET_BY_CODE } from "../src/lib/sets";
 
 function key(title: string, strict = false): string {
@@ -984,4 +984,61 @@ test("the German print of a bundle is not the English one; 'alle 4 Decks' is the
   // Our own examples, from the code review.
   for (const t of ["BUNDLE DE FINAL FANTASY MAGIC THE GATHERING", "MTG Final Fantasy Bundle DE (English)"]) assert.equal(key(t), "fin|bundle", t);
   for (const t of ["alle 4 Varianten", "alle 4 Decks verf\u00fcgbar", "Collector Edt. Set (alle 4 Decks)"]) assert.notEqual(key(`Star Trek Commander Deck (${t})`), "trk|commander-deck-set", t);
+});
+
+test("a booster box however its shop writes it: 'Boosters Box', 'Pack Box', 'Full Box', 'Sealed box of boosters', 'Box Collector' (2026-12-22)", () => {
+  assert.equal(key("Magic The Gathering - Marvel Super Heroes - Play Boosters Box | ENG MTG"), "msh|play-booster-box");
+  assert.equal(key("MTG - Innistrad Remastered - Collector Boosters Box ENG"), "inr|collector-booster-box");
+  assert.equal(key("Lorwyn Eclipsed Play Booster Pack Box"), "ecl|play-booster-box");
+  assert.equal(key("Final Fantasy | Play Booster Sealed Box | Magic: The Gathering"), "fin|play-booster-box");
+  assert.equal(key("Marvel Super Heroes Play Booster Full Box"), "msh|play-booster-box");
+  assert.equal(key("MARVEL: DARKHOLD DESTINY: Play Booster *Sealed box of boosters*"), "mdd|play-booster-box");
+  assert.equal(key("NAUCTIS: THE SUNKEN REALM: Collector Booster *Sealed box of boosters*"), "nau|collector-booster-box");
+  assert.equal(key("Magic the Gathering - Box Collector: Lorwyn Eclipsed (12 Booster) ENG"), "ecl|collector-booster-box");
+  assert.equal(key("Magic: The Gathering | Teenage Mutant Ninja Turtles - Collector-boosterbox (English)"), "tmt|collector-booster-box");
+  // Misspelt or run together.
+  assert.equal(key("Outlaws of Thunder Junction Play Booster BoxMagic The Gathering:"), "otj|play-booster-box");
+  assert.equal(key("MTG Collector Booster Dislay - Tarkir: Dragonstorm"), "tdm|collector-booster-box");
+  assert.equal(key("Collecctor Booster TMNT"), "tmt|collector-booster");
+  // One pack stays one pack.
+  assert.equal(key("Magic Duskmourn House of Horrors Collector Single Booster ENG"), "dsk|collector-booster");
+  assert.equal(key("Lorwyn Eclipsed Play Booster Pack"), "ecl|play-booster");
+});
+
+test("titles read as one Play Booster that are another product (2026-12-22)", () => {
+  for (const t of ["Magic \u2013 Star Trek: Pack d\u2019AP", "MTG : Le Hobbit \u2013 Pack d\u2019AP", "MTG \u2013 Ravnica Remastered : Boite Booster Draft (36)"]) assert.equal(key(t), "REJECT:foreign", t);
+  assert.equal(key("MTG \u2013 Ravnica Remastered : Boite Booster collector (12) (Ang)"), "rvr|collector-booster-box");
+  assert.equal(key("Magic The Gathering Marvel Super Heroes Premium Double Sleeving Pack 100- Comic Burst Red"), "REJECT:accessory");
+  for (const t of [
+    "Magic: The Gathering Star Trek Play Booster 3er-Pack Englisch",
+    "Magic: The Gathering Double Masters 3-Booster Draft Pack (Factory Sealed)",
+    "Magic: the Gathering Foundations Jumpstart 2-Booster Pack",
+  ]) assert.equal(key(t), "REJECT:multiple", t);
+  for (const t of [
+    "MTG Theros Beyond Death Deckbuilder\u2019s Toolkit EN, 4 Booster",
+    "Magic: The Gathering Teenage Mutant Ninja Turtles Booster Tin",
+    "MTG Teenage Mutant Ninja Turtles - Booster Tin (Assorted)",
+  ]) assert.equal(key(t), "REJECT:unclassified", t);
+  // A set's decks together, and never the Collector's Edition four on the normal set's page (A$800 to A$1,000 beside A$300).
+  assert.equal(key("MTG - Commander - Pack of 4 - FINAL FANTASY - EN"), "fin|commander-deck-set");
+  assert.equal(key("PACK COMMANDER (5) \u2013 SECRETS OF STRIXHAVEN \u2013 INGL\u00c9S"), "sos|commander-deck-set");
+  for (const t of [
+    "MTG Marvel Super Heroes Collector Commander Deck (Set of 4)",
+    "Magic: The Gathering \u2014 Marvel Super Heroes - Collectors Commander Deck - Set of 4",
+    "Magic the Gathering Marvel Super Heroes English Collector's Commander Deck - Set of 4",
+  ]) assert.equal(key(t), "REJECT:unclassified", t);
+  assert.equal(key("MTG Final Fantasy - Commander Deck [Collector's Edition] (Counter Blitz)"), "commander-deck|fin|blitz-collector-counter");
+});
+
+test("the box that holds a pack: boxOfPack (2026-12-22)", () => {
+  const box = (t: string) => {
+    const id = identify(t);
+    const b = isIdentity(id) ? boxOfPack(id) : null;
+    return b && [b.groupKey, b.name, b.slugBase].join(" / ");
+  };
+  assert.equal(box("Star Trek Play Booster"), "trk|play-booster-box / Star Trek Play Booster Box / star-trek-play-booster-box");
+  assert.equal(box("Magic Avatar the Last Airbender Collector Single Booster ENG"), "tla|collector-booster-box / Avatar: The Last Airbender Collector Booster Box / avatar-the-last-airbender-collector-booster-box");
+  for (const t of ["Star Trek Play Booster Box", "Star Trek Bundle", "Star Trek Prerelease Pack"]) assert.equal(box(t), null, t);
+  // The same identity a box's own title gets, so its rows land on the box's page.
+  assert.deepEqual(boxOfPack(identify("Star Trek Play Booster") as SealedIdentity), identify("Star Trek Play Booster Box"));
 });

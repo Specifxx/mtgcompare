@@ -47,7 +47,7 @@ import { policyPostsNothing, shopRefusal } from "./page-stock-check";
 import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAPE_HEADERS, sleep } from "./scrape-http";
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
-import { canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { boxOfPack, canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
 import { optionFaults, otherProducts, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { hostOf, loadDenylist } from "./denylist";
@@ -73,6 +73,7 @@ export interface StoreRead {
   ok: boolean;
   error: string | null;
   rows: ImportRow[];
+  packs?: ImportRow[]; // every listing read as a single booster, not only the cheapest of each (boxesTitledAsPacks)
   products: number; // feed products read, before identify()
   rediscovered: boolean;
   ms: number;
@@ -218,7 +219,7 @@ function noteUnknownPreorder(store: StoreConfig, title: string): void {
  * A store's rows, one per product: the cheapest listing it has of each. A listing prices the product its title names, and each other
  * product its options sell (listing-options.ts otherProducts): the pack beside the box, a Secret Lair drop's foil beside its non-foil.
  */
-export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut: OptionTally = {}): ImportRow[] {
+export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut: OptionTally = {}, packs: ImportRow[] = []): ImportRow[] {
   const best = new Map<string, ImportRow>();
   const seen = new Set<string>();
   const add = (p: FeedProduct, identity: SealedIdentity, tally?: OptionTally): boolean => {
@@ -230,6 +231,7 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
     const url = priced.inStock && store.platform === "shopify" ? withShopifyVariant(p.url, variantId) : p.url;
     const row: ImportRow = { identity, title: p.title, url, imageUrl: p.imageUrl, ...priced };
     if (p.imageUrl && p.imageWidth && p.imageHeight) row.imageArea = p.imageWidth * p.imageHeight;
+    if (boxOfPack(identity)) packs.push(row);
     const prev = best.get(identity.groupKey);
     if (!prev || better(row, prev)) best.set(identity.groupKey, row);
     return true;
@@ -359,12 +361,71 @@ export async function readStore(store: StoreConfig): Promise<StoreRead> {
     const cut = reads.find((r) => r.truncatedAtPage);
     const partial = cut ? `${CUT_OFF_ERROR} at page ${cut.truncatedAtPage} of ${cut.handle}` : undefined;
     const optionsLeftOut: OptionTally = {};
-    const rows = rowsFromReads(store, reads, optionsLeftOut);
-    return { store, ok: true, error: null, partial, rows, products, rediscovered, ms: Date.now() - t0, optionsLeftOut };
+    const packs: ImportRow[] = [];
+    const rows = rowsFromReads(store, reads, optionsLeftOut, packs);
+    return { store, ok: true, error: null, partial, rows, packs, products, rediscovered, ms: Date.now() - t0, optionsLeftOut };
   } catch (e) {
     const error = e instanceof RateLimitedError ? `rate limited: ${e.message}` : (e as Error).message || String(e);
     return { store, ok: false, error, rows: [], products: 0, rediscovered: false, ms: Date.now() - t0 };
   }
+}
+
+// When a single booster's title is on the box (boxesTitledAsPacks): a price of at least this many of the set's single packs, and between
+// these shares of what its box costs.
+const BOX_MIN_PACKS = 5;
+const BOX_PRICE_SHARE = { min: 0.5, max: 1.6 };
+// Titles that do say one pack, whatever the price.
+const SAYS_ONE_PACK = /\bpacks?\b|\bsingles?\b|\bsleeved\b|\bblister\b|\b1\s*x\b|\bx\s*1\b/i;
+const BOOSTER_LINES = ["play", "collector", "draft", "jumpstart"];
+
+/**
+ * Read a box that its shop titles as one booster as the box. About 60 shops call their booster boxes "Star Trek Play Booster" (justahobby,
+ * derpycards, mypops), which reads as a single pack: on 22 December 2026 95 of them in stock were thrown away as packs at 20 times the price
+ * (dropHighOutliers), and 200 sold-out ones stood on the packs' pages at $100 to $1,000. The price says which it is: it is that of the set's
+ * box and of five or more of its packs, each against the other listings of every market (roughly in US$, in stock ones first). A title that
+ * says "pack" or names two kinds of booster keeps its reading. Runs before the price checks. Returns how many listings it moved.
+ */
+export function boxesTitledAsPacks(reads: StoreRead[]): number {
+  const asks = new Map<string, { all: number[]; inStock: number[] }>();
+  for (const r of reads) {
+    if (!r.ok || isMarketplace(r.store)) continue;
+    for (const row of r.rows) {
+      const k = row.identity.groupKey;
+      const a = asks.get(k) ?? asks.set(k, { all: [], inStock: [] }).get(k)!;
+      const usd = roughUsdCents(row.priceCents, r.store.market);
+      a.all.push(usd);
+      if (row.inStock) a.inStock.push(usd);
+    }
+  }
+  const middles = (key: string) => {
+    const a = asks.get(key);
+    return a ? [a.inStock, a.all].filter((v) => v.length >= 3).map(median) : [];
+  };
+  const isBox = (row: ImportRow, market: string): boolean => {
+    const box = boxOfPack(row.identity);
+    const title = row.title.toLowerCase();
+    if (!box || SAYS_ONE_PACK.test(title) || BOOSTER_LINES.filter((l) => title.includes(l)).length > 1) return false;
+    const usd = roughUsdCents(row.priceCents, market);
+    const packs = middles(row.identity.groupKey);
+    if (!packs.length || usd < Math.max(...packs) * BOX_MIN_PACKS) return false;
+    return middles(box.groupKey).some((m) => usd >= m * BOX_PRICE_SHARE.min && usd <= m * BOX_PRICE_SHARE.max);
+  };
+  let moved = 0;
+  for (const r of reads) {
+    if (!r.ok || isMarketplace(r.store) || !r.packs?.length) continue;
+    const boxes = new Set(r.packs.filter((row) => isBox(row, r.store.market)));
+    if (!boxes.size) continue;
+    // The shop's rows again, one per product: the packs without these listings, the boxes with them.
+    const best = new Map(r.rows.filter((row) => !boxOfPack(row.identity)).map((row) => [row.identity.groupKey, row]));
+    for (const p of r.packs) {
+      const row = boxes.has(p) ? { ...p, identity: boxOfPack(p.identity)! } : p;
+      const prev = best.get(row.identity.groupKey);
+      if (!prev || better(row, prev)) best.set(row.identity.groupKey, row);
+    }
+    r.rows = [...best.values()];
+    moved += boxes.size;
+  }
+  return moved;
 }
 
 /**
@@ -522,7 +583,7 @@ export function refuseOtherCurrency(reads: StoreRead[]): { store: string; multip
 // in stock, the price is the platform's all-nines placeholder (measured 2026-11-16: 24 such in-stock rows on the live data, a
 // A$9,999 Battle Partners box next to A$155 ones). A genuine ask of this size sits near the other stores', so the rule needs a
 // median to disagree with, or a price no sealed product asks (US$9,999 and up).
-const PLACEHOLDER_PRICES = new Set([99999, 999999, 9999999]);
+const PLACEHOLDER_PRICES = new Set([99999, 999900, 999999, 9999900, 9999999]);
 const PLACEHOLDER_MEDIAN_MULTIPLE = 3;
 
 /**
@@ -539,7 +600,7 @@ export function demotePlaceholderPrices(reads: StoreRead[]): number {
       if (!row.inStock || !PLACEHOLDER_PRICES.has(row.priceCents)) continue;
       const m = medians.get(`${r.store.market}|${row.identity.groupKey}`);
       if (m != null && row.priceCents <= m * PLACEHOLDER_MEDIAN_MULTIPLE) continue;
-      if (m == null && row.priceCents < 999999) continue; // $999.99 alone: no market to judge it by
+      if (m == null && row.priceCents < 999900) continue; // $999.99 alone: no market to judge it by
       row.inStock = false;
       demoted++;
       console.warn(`  placeholder price: ${r.store.key} "${row.title}" ${row.priceCents} written as sold out`);
@@ -1331,6 +1392,8 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
   if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}; ${placed} of them priced as the product they are`);
 
   refuseOtherCurrency(reads);
+  const asBoxes = boxesTitledAsPacks(reads);
+  if (asBoxes) console.log(`${asBoxes} listings titled as one booster are priced as the box, and read as it`);
   const closedShops = process.env.SKIP_PAGE_CHECK === "1" ? [] : await demoteShopsThatPostNothing(reads);
   const suspectStores = demoteSuspectStores(reads);
   const placeholderPrices = demotePlaceholderPrices(reads);

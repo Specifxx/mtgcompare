@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, offerRef, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type StoreRead } from "../src/lib/importer";
+import { boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, offerRef, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
@@ -149,7 +149,9 @@ test("in-stock listings far below the market median are dropped", () => {
 function readOf(key: string, items: { title: string; cents: number; inStock?: boolean; market?: string }[]): StoreRead {
   const s = { ...store, key, market: (items[0]?.market ?? "AU") as StoreConfig["market"] };
   const products = items.map((it, i) => prod(`${key}-${i}`, it.title, [[it.cents, it.inStock ?? true]]));
-  return { store: s, ok: true, error: null, products: products.length, rediscovered: false, ms: 0, rows: rowsFromReads(s, [{ handle: "magic-the-gathering", ok: true, products }]) };
+  const packs: ImportRow[] = [];
+  const rows = rowsFromReads(s, [{ handle: "magic-the-gathering", ok: true, products }], {}, packs);
+  return { store: s, ok: true, error: null, products: products.length, rediscovered: false, ms: 0, rows, packs };
 }
 
 test("in-stock listings far above the market median are dropped: packs and bundles at 4x, boxes of recent sets at 3x", () => {
@@ -665,12 +667,44 @@ test("an in-stock all-nines placeholder price is written as sold out; a real ask
     readOf("e", [{ title: "Magic: The Gathering - Reality Fracture Play Booster Box", cents: 99999, inStock: false }]), // already sold out: untouched
     readOf("alone", [{ title: "Magic: The Gathering - Final Fantasy Play Booster Box", cents: 99999 }]), // no market to judge $999.99 by: kept
     readOf("big", [{ title: "Magic: The Gathering - Final Fantasy Play Booster Box", cents: 999999 }]), // US$9,999.99: demoted
+    readOf("hub", [{ title: "The Lost Caverns of Ixalan Commander Deck - Ahoy Mateys", cents: 999900 }]), // A$9,999.00, thecardhubaustralia, the only one in stock: demoted
   ];
-  assert.equal(demotePlaceholderPrices(reads), 2);
+  assert.equal(demotePlaceholderPrices(reads), 3);
   assert.ok(!reads[3].rows[0].inStock, "its row stays, as sold out");
   assert.ok(reads[3].rows[1].inStock);
   assert.ok(reads[5].rows[0].inStock);
   assert.ok(!reads[6].rows[0].inStock);
+  assert.ok(!reads[7].rows[0].inStock);
+});
+
+test("a box that its shop titles as one booster is priced as the box; a dear pack, and a title that says pack, are not (2026-12-22)", () => {
+  const market = (key: string, pack: number, box: number) =>
+    readOf(key, [
+      { title: "Magic: The Gathering - Star Trek - Play Booster Pack", cents: pack },
+      { title: "Magic: The Gathering - Star Trek - Play Booster Box", cents: box },
+      { title: "Magic: The Gathering - Star Trek - Collector Booster Pack", cents: 3999 },
+      { title: "Magic: The Gathering - Star Trek - Collector Booster Box", cents: 45000 },
+    ]);
+  const reads = [
+    market("a", 599, 14500),
+    market("b", 649, 14999),
+    market("c", 699, 15999),
+    // mypops' and derpycards' own titles; the second shop also sells the pack, and keeps it.
+    readOf("mypops", [{ title: "Magic The Gathering (MTG): Star Trek\u2122 Play Booster", cents: 19999 }, { title: "Magic The Gathering (MTG): Star Trek\u2122 Collector Booster *PREORDER*", cents: 65999 }]),
+    readOf("both", [{ title: "Magic the Gathering - Star Trek Play Booster", cents: 14800 }, { title: "Star Trek Play Booster Pack", cents: 625 }]),
+    readOf("lot", [{ title: "Star Trek Play Booster Pack", cents: 14500 }]), // says pack: thrown out later as a price, never the box
+    readOf("dear", [{ title: "Magic the Gathering - Star Trek Play Booster", cents: 2900 }]), // under five packs
+    readOf("two", [{ title: "Star Trek Collector Booster & Play Booster", cents: 45000 }]), // two lines: which box is not said
+  ];
+  const keys = (r: StoreRead) => r.rows.map((x) => `${x.identity.groupKey} ${x.priceCents}`).sort();
+  assert.equal(boxesTitledAsPacks(reads), 3);
+  assert.deepEqual(keys(reads[3]), ["trk|collector-booster-box 65999", "trk|play-booster-box 19999"]);
+  assert.equal(reads[3].rows[0].identity.name, "Star Trek Play Booster Box");
+  assert.deepEqual(keys(reads[4]), ["trk|play-booster 625", "trk|play-booster-box 14800"]);
+  assert.deepEqual(keys(reads[5]), ["trk|play-booster 14500"]);
+  assert.deepEqual(keys(reads[6]), ["trk|play-booster 2900"]);
+  assert.deepEqual(keys(reads[7]), ["trk|collector-booster 45000"]);
+  assert.deepEqual(keys(reads[0]), ["trk|collector-booster 3999", "trk|collector-booster-box 45000", "trk|play-booster 599", "trk|play-booster-box 14500"]);
 });
 
 // ── Reddit feedback, 2026-12-21: the lowest price must be one you can buy ─────
