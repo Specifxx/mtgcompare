@@ -15,6 +15,7 @@ const INVITE = [
   "Request an invite to purchase this item",
   "Enter the draw for a chance to buy",
   "Purchase ballot: winners will be contacted by email",
+  "Pre order price £160 release day price £180 Pre orders are limited to Pokemon league attendees only", // Dice Cup Cafe (UK), 22 December 2026
 ];
 const BUYABLE = [
   "Destined Rivals Booster Box",
@@ -24,6 +25,8 @@ const BUYABLE = [
   "Pokémon TCG: Draw Deck Starter",
   "Shuffle and draw: Commander Deck",
   "Power Reserve (Jungle) Theme Deck",
+  "Orders are limited to 2 per customer only",
+  "Members earn points on every order",
 ];
 
 test("invite-only wordings are caught, ordinary titles are not", () => {

@@ -14,8 +14,12 @@ const PICKUP_ONLY = new RegExp(
     // "only available for pickup", "available for local pickup only", "only for in store collection"
     String.raw`\bonly\s+(?:available\s+)?(?:for|via|by|through)\s+(?:local\s+|in[- ]?store\s+)?(?:pick[- ]?up|collection)\b`,
     String.raw`\b(?:for|via|by)\s+(?:local\s+|in[- ]?store\s+)?(?:pick[- ]?up|collection)\s+only\b`,
+    // "LOCAL PICK UP/DELIVERY ONLY."; not "free local pick up or delivery only $5"
+    String.raw`\blocal\s+pick[- ]?up\s*(?:\/|or|and|&)\s*(?:local\s+)?delivery\s+only\b(?!\s*[$£€\d])`,
     // "no shipping", "no postage", "no delivery (pickup only)"; not "no shipping fee / charge / cost" (a free-postage promise)
     String.raw`\bno\s+(?:shipping|postage|delivery|mail\s*order)\b(?!\s*(?:fee|cost|charge|surcharge|label)s?\b)`,
+    // "(IN STORE, NO SHIP)"; not "no ship date yet"
+    String.raw`\bno\s+ship\b(?!\s+(?:date|fee|cost|charge)s?\b)`,
     String.raw`\bnot\s+(?:available|eligible)\s+for\s+(?:shipping|delivery|postage|mail\s*order)\b`,
     // "cannot be shipped", "can't be posted", "will not be mailed"; not "cannot be shipped to PO boxes / outside the US / overseas",
     // which is a shipping policy, not a refusal to post
@@ -29,6 +33,24 @@ const PICKUP_ONLY = new RegExp(
 /** Whether the text says the item is collected from the store and never posted. */
 export function isPickupOnly(text: string | null | undefined): boolean {
   return !!text && PICKUP_ONLY.test(text);
+}
+
+// A label a shop puts on the title of a listing it does not post (2026-12-22): sold to locals ("| PREORDER 29 JAN - LOCAL ONLY", "[Local Pick-Up]",
+// "… IN STORE PICKUP"), or opened on the shop's live stream instead of sent sealed ("- LIVESTREAM ONLY", "(LIVE RIP ONLY)"). From the title alone: a
+// description says "local only" of a tournament and "in store pickup" of everything. "(IN STOCK IN STORE)" goes in the cart like any other box, and
+// "Blue Sky Stream" is a Japanese set.
+const NOT_POSTED_TITLE = new RegExp(
+  [
+    String.raw`\blocal\s+only\b`,
+    String.raw`[[(]\s*(?:local|in[- ]?store)\s+pick[- ]?up\s*[\])]|\b(?:local|in[- ]?store)\s+pick[- ]?up\s*$`,
+    String.raw`(?<!\bsky\s+)\b(?:live\s*-?\s*)?(?:stream|rip)\s+only\b|^\W*live\s*-?\s*stream\b`,
+  ].join("|"),
+  "i",
+);
+
+/** Whether the listing's own title is labelled as sold to locals, or as opened on the shop's stream. */
+export function isTitledNotPosted(title: string | null | undefined): boolean {
+  return !!title && NOT_POSTED_TITLE.test(title);
 }
 
 // Shops whose own product tag marks what is sold over the counter, on a page whose "Add to cart" button works all the same (2026-12-22). By shop

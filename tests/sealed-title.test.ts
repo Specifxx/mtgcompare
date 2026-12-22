@@ -119,6 +119,10 @@ test("variant boxes with other contents are never the set's box", () => {
   assert.equal(key("Magic The Gathering - Phyrexia All Will Be One - Collector Booster Omega Box"), "REJECT:not-sealed");
   assert.equal(key("Reality Fracture - Collector Booster Omega Pack"), "REJECT:not-sealed");
   assert.equal(key("FINAL FANTASY - Collector Booster Sample Pack"), "REJECT:not-sealed");
+  // Collector Store (US) opens these on its stream; it sells the sealed pack under the plain title.
+  assert.equal(key("*BREAK* Magic the Gathering: Final Fantasy Play Booster Pack"), "REJECT:not-sealed");
+  assert.equal(key("*Break* Magic the Gathering: Star Trek Collector Booster Pack"), "REJECT:not-sealed");
+  assert.notEqual(key("Final Fantasy Commander Deck (Limit Break) | Magic: The Gathering"), "REJECT:not-sealed");
   assert.equal(key("The Hobbit - Box Topper"), "REJECT:not-sealed");
 });
 
@@ -1000,6 +1004,10 @@ test("a booster box however its shop writes it: 'Boosters Box', 'Pack Box', 'Ful
   assert.equal(key("Outlaws of Thunder Junction Play Booster BoxMagic The Gathering:"), "otj|play-booster-box");
   assert.equal(key("MTG Collector Booster Dislay - Tarkir: Dragonstorm"), "tdm|collector-booster-box");
   assert.equal(key("Collecctor Booster TMNT"), "tmt|collector-booster");
+  // "Aftrmath" (eventhorizonhobbies): The Aftermath's 24 five-card boosters led March of the Machine's draft box in Canada, C$149.99 beside C$249.99.
+  assert.equal(key("March of the Machine The Aftrmath- Collectors Booster Box"), "mat|collector-booster-box");
+  assert.equal(key("March of the Machine The Aftrmath- Draft Booster Box"), "REJECT:vague");
+  assert.equal(key("March of the Machine The Aftrmath- Draft Booster Pack"), "REJECT:vague");
   // One pack stays one pack.
   assert.equal(key("Magic Duskmourn House of Horrors Collector Single Booster ENG"), "dsk|collector-booster");
   assert.equal(key("Lorwyn Eclipsed Play Booster Pack"), "ecl|play-booster");

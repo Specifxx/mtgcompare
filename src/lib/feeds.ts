@@ -5,7 +5,7 @@
 //
 // Everything is normalised to FeedProduct so the importer has one code path.
 import { REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
-import { isCounterTagged, isPickupOnly, pickupText } from "./pickup-only";
+import { isCounterTagged, isPickupOnly, isTitledNotPosted, pickupText } from "./pickup-only";
 import { inviteOnlyUrl, inviteText, isInviteOnly } from "./invite-only";
 import { decodeEntities } from "./sealed-title";
 import type { GoogleFeedItem } from "./google-shopping-feed";
@@ -126,7 +126,7 @@ export async function readShopifyCollection(
           }))
           .filter((v) => Number.isFinite(v.priceCents) && v.priceCents > 0),
         currency: null,
-        pickupOnly: isPickupOnly(pickupText([p.title, Array.isArray(p.tags) ? p.tags.join(", ") : p.tags, p.body_html])),
+        pickupOnly: isTitledNotPosted(p.title) || isPickupOnly(pickupText([p.title, Array.isArray(p.tags) ? p.tags.join(", ") : p.tags, p.body_html])),
         inviteOnly:
           isInviteOnly(inviteText([p.title, Array.isArray(p.tags) ? p.tags.join(", ") : p.tags, p.body_html, ...(p.variants ?? []).map((v) => v.title)])) ||
           inviteOnlyUrl(productUrl(base, p)),
@@ -261,7 +261,7 @@ export function wooProduct(p: WooProductRaw): FeedProduct | null {
     imageUrl: p.images?.[0]?.src ?? null,
     variants: [{ priceCents, available: p.is_in_stock === true && p.is_purchasable !== false }],
     currency: p.prices?.currency_code ?? null,
-    pickupOnly: isPickupOnly(pickupText([p.name, tags.join(", "), p.short_description, p.description])) || isCounterTagged(p.permalink, tags),
+    pickupOnly: isTitledNotPosted(p.name) || isPickupOnly(pickupText([p.name, tags.join(", "), p.short_description, p.description])) || isCounterTagged(p.permalink, tags),
     inviteOnly: isInviteOnly(inviteText([p.name, tags.join(", "), p.short_description, p.description])) || inviteOnlyUrl(p.permalink),
   };
 }
@@ -322,7 +322,7 @@ export function feedItemProduct(i: GoogleFeedItem): FeedProduct {
     imageUrl: i.imageUrl,
     variants: [{ priceCents: i.priceCents, available: i.availability === "in_stock" || i.availability === "preorder" }],
     currency: i.currency,
-    pickupOnly: isPickupOnly(pickupText([i.title, i.productType])),
+    pickupOnly: isTitledNotPosted(i.title) || isPickupOnly(pickupText([i.title, i.productType])),
     inviteOnly: isInviteOnly(inviteText([i.title, i.productType])) || inviteOnlyUrl(i.link),
   };
 }

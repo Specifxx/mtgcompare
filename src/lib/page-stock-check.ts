@@ -74,9 +74,13 @@ const POLICY_POSTS_NOTHING = new RegExp(
 const ITEM_NOT_POSTED = new RegExp(String.raw`\bthis\s+(?:item|product)\s+(?:can\s*not|can['’]t|will\s+not|won['’]t)\s+be\s+(?:shipped|posted|mailed)\b${NO_BUT}(?!\s+(?:separately|together|prior)\b)`, "i");
 
 // This item is for the shop counter only. "In-store only items cannot be shipped" and 'Products labeled "In-Store Only"' (Gootzy Gaming, on every
-// page) are the shop's terms, not this item.
+// page) are the shop's terms, not this item. "En magasin seulement" stands beside the price (Remi Card Trader); "Retours en magasin seulement" is another
+// matter.
 const ITEM_NOT_ONLINE =
-  /(?<!\b(?:labell?ed|marked|tagged)\s+["'“‘]?)\bin[- ]?store\s+only\b(?!["'”’]?\s+(?:items|products)\b)|\bnot\s+(?:sold|available(?:\s+to\s+buy)?)\s+online\b|\bavailable\s+(?:to\s+buy\s+)?in[- ]?(?:store|person)\s+only\b|\bin[- ]?(?:store|person)\s+purchase\s+only\b|\bnot\s+available\s+for\s+(?:online\s+)?(?:purchase|shipping|delivery)\b/i;
+  /(?<!\b(?:labell?ed|marked|tagged)\s+["'“‘]?)\bin[- ]?store\s+only\b(?!["'”’]?\s+(?:items|products)\b)|\bnot\s+(?:sold|available(?:\s+to\s+buy)?)\s+online\b|\bavailable\s+(?:to\s+buy\s+)?in[- ]?(?:store|person)\s+only\b|\bin[- ]?(?:store|person)\s+purchase\s+only\b|\bnot\s+available\s+for\s+(?:online\s+)?(?:purchase|shipping|delivery)\b|(?<!(?:retours?|changes?|paiements?|rabais)\s+)\ben\s+magasin\s+seulement\b/i;
+// Its own sentence, by the capital: "Please contact us for more information on this product. Only available in-store." (Mega Games Penrith), not "a
+// promo only available in-store".
+const ONLY_IN_STORE = /\bOnly\s+available\s+in[- ]?(?:store|person)(?=\s*(?:[.!]|$))/;
 
 // The one stock the shop posts from has none left (Geekery: "Warehouse - Shipping Only Out of stock Flagstaff - In Store Pickup Only In stock").
 const NONE_TO_POST = /\bshipping\s+only\s+out\s+of\s+stock\b/i;
@@ -123,7 +127,7 @@ export function pageStockVerdict(html: string, url = "", country = ""): PageVerd
   const page = readShopPage(html, url);
   if (SHOP_CLOSED_ONLINE.test(page.shop)) return refuse("online ordering unavailable", true);
   if (SHOP_PICKUP_ONLY.test(page.shop)) return refuse("in-store pickup only, nothing is posted", true);
-  if (ITEM_NOT_ONLINE.test(page.item)) return refuse("in store only");
+  if (ITEM_NOT_ONLINE.test(page.item) || ONLY_IN_STORE.test(page.item)) return refuse("in store only");
   if (ITEM_NOT_POSTED.test(page.item) || NONE_TO_POST.test(page.item)) return refuse("collected from the shop, never posted");
   if (page.itemClasses.some((c) => ITEM_HELD_CLASS.test(c))) return refuse("held for the shop");
   if (SALE_GATED.test(page.item) || GATE_MARKUP.test(html)) return refuse("sale gated (raffle, invite or account rules)");
