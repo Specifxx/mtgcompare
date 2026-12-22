@@ -918,6 +918,14 @@ test("Avatar's Commander's Bundle is its own product; any other set's 'Commander
   assert.equal(key("Magic Marvel Super Heroes Bundle Gift Edition"), "msh|gift-bundle");
 });
 
+// 2026-12-22, skyfoxgames (Canada): two cards, not fifteen. A Commander deck that says it holds the sample is still the deck.
+test("a sample of a Collector Booster is not a Collector Booster", () => {
+  for (const t of ["DUSKMOURN - SAMPLE COLLECTOR'S BOOSTER PACK", "Outlaws of Thunder Junction Collector Booster Sample Pack", "Commander Masters Collector Booster Sample"])
+    assert.ok(key(t).startsWith("REJECT:"), `${t}: ${key(t)}`);
+  assert.equal(key("Duskmourn: House of Horror - Collector Booster Pack"), "dsk|collector-booster");
+  assert.equal(classify("Commander Masters Commander Deck - Planeswalker Party with Collector Booster Sample"), "commander-deck");
+});
+
 test("Theme Boosters, Seeded Boosters and the Mythic Edition are not the set's boosters (2026-12-22)", () => {
   for (const t of [
     "Guilds of Ravnica - Theme Booster Display Box",

@@ -5323,3 +5323,9 @@ box or a shop's display on one pack's page, an opened kit. The eBay row stands f
 - Measured on the day's 3,114 product pages with an eBay row: 93 change, 66 of them to an eBay search and the rest to the right listing. 145 of 11,267 stored rows go.
   About 16 of those are right listings on three leftover pages whose titles today's rules already file under the product's main page; the leftover pages end when
   their last old store rows do.
+
+## 2026-12-22: A sample of a Collector Booster is not a Collector Booster
+
+"DUSKMOURN - SAMPLE COLLECTOR'S BOOSTER PACK" (Sky Fox Games, C$19.99) led Duskmourn's Collector Booster Pack in Canada, where the next shop asks C$99.99. The
+sample is two cards and comes with a Commander deck. "Sample pack" was already refused; a booster title with "sample" anywhere now is too (`classifyIn` in
+`lib/sealed-title.ts`, where "sampler" already was), and a Commander deck that says it holds one is still the deck.

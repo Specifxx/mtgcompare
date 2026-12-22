@@ -551,8 +551,9 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
 
   // Variant boxes with their own contents: never the set's box. Nor (2026-12-22) Ravnica's Mythic Edition (US$280 on the Draft Booster
   // Box's page), a Theme Booster (35 cards of one colour, 2018 to 2020; TCGplayer's display of them was the cheapest "Draft Booster Box" of
-  // five sets) or a Prerelease's Seeded Booster.
-  if (/\bspecial\s*edition\b|\bvip\b|\bhalf\s*(?:box|display)\b|\bmini\s*(?:box|display)\b|\bsampler\b|\bmythic\s*edition\b|\b(?:theme|seeded)\s*boosters?\b/.test(t)) return null;
+  // five sets), a Prerelease's Seeded Booster, or the sample of a Collector Booster, two cards, that comes with a Commander deck ("SAMPLE
+  // COLLECTOR'S BOOSTER PACK", C$19.99 where the next shop asks C$99.99).
+  if (/\bspecial\s*edition\b|\bvip\b|\bhalf\s*(?:box|display)\b|\bmini\s*(?:box|display)\b|\bsample[rs]?\b|\bmythic\s*edition\b|\b(?:theme|seeded)\s*boosters?\b/.test(t)) return null;
   // Nor a product with boosters in it: the Turtles' "Booster Tin" (A$30 to A$39 on the Play Booster's page), a Deckbuilder's Toolkit, a
   // "Gift Pack", a "Booster Kit" or "Booster Collection" (2026-12-22).
   if (/\btins?\b|\btool\s*kit\b|\bgift\s*packs?\b|\bbooster\s*(?:kit|collection)\b/.test(t)) return null;
