@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { isCheckoutLink, listingKeyUrl, shopifyCartUrl, withShopifyVariant } from "../src/lib/checkout-link";
 import { offerLink, TCGPLAYER_KEY } from "../src/lib/affiliate";
 import { offerRef, priceOf } from "../src/lib/importer";
+import type { OptionProduct } from "../src/lib/listing-options";
 
 // Straight to checkout RETIRED 2026-12-02 (mobile test report, BUG-01; DECISIONS.md): offerLink returns the store's product page
 // now. shopifyCartUrl stays, for the cart drawer only. (It was as RiftCompare (#340) and OP Compare (#99), DECISIONS.md 2026-11-06.)
@@ -40,6 +41,7 @@ test("priceOf names the in-stock variant it priced", () => {
     { id: 1000002, priceCents: 25000, available: true },
     { id: 1000003, priceCents: 20000, available: false },
   ] };
-  assert.equal(priceOf(p, 0)?.variantId, 1000002);
-  assert.equal(priceOf({ ...p, variants: [{ id: 1000003, priceCents: 20000, available: false }] }, 0)?.variantId, undefined, "sold out → no cart");
+  const box: OptionProduct = { type: "play-booster-box", groupKey: "blb|play-booster-box", set: null };
+  assert.equal(priceOf(p, 0, box)?.variantId, 1000002);
+  assert.equal(priceOf({ ...p, variants: [{ id: 1000003, priceCents: 20000, available: false }] }, 0, box)?.variantId, undefined, "sold out → no cart");
 });

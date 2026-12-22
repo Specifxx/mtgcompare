@@ -14,35 +14,49 @@ function prod(id: string, title: string, variants: [number, boolean][]): FeedPro
   return { id, title, url: `https://s1.example/products/${id}`, imageUrl: null, currency: null, variants: variants.map(([priceCents, available]) => ({ priceCents, available })) };
 }
 
+/** What identify() reads a title as, for the option rule inside priceOf. */
+function read(title: string) {
+  const id = identify(title, { strict: false });
+  assert.ok(isIdentity(id), title);
+  return id;
+}
+
 test("price: cheapest AVAILABLE variant, never a sub-floor deposit variant", () => {
-  const p = prod("a", "Surging Sparks Booster Box", [[100, true], [26995, true], [24995, false]]);
-  assert.deepEqual(priceOf(p, 10500), { priceCents: 26995, inStock: true });
-  const sold = prod("b", "Surging Sparks Booster Box", [[26995, false], [25995, false]]);
-  assert.deepEqual(priceOf(sold, 10500), { priceCents: 25995, inStock: false });
-  assert.equal(priceOf(prod("c", "x", [[500, true]]), 10500), null);
+  const box = read("Magic: The Gathering - Bloomburrow Play Booster Box");
+  const p = prod("a", "Bloomburrow Play Booster Box", [[100, true], [26995, true], [24995, false]]);
+  assert.deepEqual(priceOf(p, 10500, box), { priceCents: 26995, inStock: true });
+  const sold = prod("b", "Bloomburrow Play Booster Box", [[26995, false], [25995, false]]);
+  assert.deepEqual(priceOf(sold, 10500, box), { priceCents: 25995, inStock: false });
+  assert.equal(priceOf(prod("c", "x", [[500, true]]), 10500, box), null);
 });
 
-test("price: a multi-unit option is never the product's price", () => {
-  const tin = prod("t", "Pokemon 30th Celebration Mini Tin", []);
-  tin.variants = [
-    { priceCents: 2995, available: false, title: "Single Tin" },
-    { priceCents: 27999, available: true, title: "Display (10 Tins)" },
+test("price: an option that is not the product its title names is never its price, and is counted by reason", () => {
+  const box = read("Magic: The Gathering - The Hobbit Play Booster Box");
+  const hobbit = prod("h", "Magic: The Gathering - The Hobbit Play Booster Box", []);
+  hobbit.variants = [
+    { id: 1, priceCents: 600, available: true, title: "Hobbit Booster" },
+    { id: 2, priceCents: 18000, available: true, title: "Hobbit Display" },
   ];
-  assert.deepEqual(priceOf(tin, 600), { priceCents: 2995, inStock: false });
-  const one = prod("o", "Pokemon Surging Sparks Booster Box", []);
-  one.variants = [{ priceCents: 26995, available: true, title: "Default Title" }];
-  assert.deepEqual(priceOf(one, 10500), { priceCents: 26995, inStock: true });
+  const leftOut = {};
+  assert.deepEqual(priceOf(hobbit, 0, box, leftOut), { priceCents: 18000, inStock: true, variantId: 2 });
+  assert.deepEqual(leftOut, { other: 1 });
+  // the product itself sold out: sold out, not the price of six of them
+  hobbit.variants = [{ priceCents: 15000, available: false, title: "Play Booster Box" }, { priceCents: 87000, available: true, title: "Sealed Case (6 Play Booster Boxes)" }];
+  assert.deepEqual(priceOf(hobbit, 0, box), { priceCents: 15000, inStock: false });
+  hobbit.variants = [{ priceCents: 26995, available: true, title: "Default Title" }];
+  assert.deepEqual(priceOf(hobbit, 10500, box), { priceCents: 26995, inStock: true });
 });
 
-test("price: a damaged-box variant is never the product's price", () => {
-  const etb = prod("d", "Pokémon Destined Rivals Elite Trainer Box", []);
-  etb.variants = [
-    { priceCents: 21995, available: true, title: "Damaged Box" },
-    { priceCents: 24995, available: true, title: "Standard" },
+test("price: a damaged box is never the product's price, even when the shop sells no other", () => {
+  const bundle = read("Magic: The Gathering - Bloomburrow Bundle");
+  const p = prod("d", "Magic: The Gathering - Bloomburrow Bundle", []);
+  p.variants = [
+    { priceCents: 3995, available: true, title: "Damaged Box" },
+    { priceCents: 4995, available: true, title: "Standard" },
   ];
-  assert.deepEqual(priceOf(etb, 10500), { priceCents: 24995, inStock: true });
-  etb.variants = [{ priceCents: 21995, available: true, title: "Minor box damage" }, { priceCents: 22995, available: true, title: "Dented" }];
-  assert.equal(priceOf(etb, 10500), null);
+  assert.deepEqual(priceOf(p, 0, bundle), { priceCents: 4995, inStock: true });
+  p.variants = [{ priceCents: 3995, available: true, title: "Minor box damage" }, { priceCents: 4295, available: true, title: "Dented" }];
+  assert.equal(priceOf(p, 0, bundle), null);
 });
 
 test("a store keeps its best listing per product: in stock beats cheaper-but-sold-out", () => {
