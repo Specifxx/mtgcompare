@@ -4985,3 +4985,26 @@ DexCompare's two changes of the same day, ported (its DECISIONS.md has the evide
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: One listing, a row for each product its options are
+
+"A listing's option is read like a title before it is a price", above, leaves an option out of the price when it is not the product the
+title names. Often it is another product we list: the pack beside the box, the case beside both, a Secret Lair drop's foil beside its
+non-foil. mysterymtg.com's Reality Fracture Collector Booster pack at US$31.00 is the second option of a "Collector Display", so the
+pack's page led with US$34.99.
+
+`otherProducts` (`src/lib/listing-options.ts`) says which product such an option is, and `rowsFromReads` gives it a row on that page. The
+row opens the shop at that option, and the price floor and the outlier rules judge it like any other.
+
+- **Only an option that names the product and nothing else.** A booster, box or case of the title's set, of the line the option names or
+  the title's; or the drop's other finish. Then the option must pass every rule of `optionFaults` as that product. "Bundle of 2", a case
+  of 24, "Booster Box (36 packs)" on a Set Booster, raised or halo foil, and a superdrop's options (each a different drop) name no
+  product of ours and stay out. So do a set's Commander decks under the title of the set of them.
+- **Measured** on the day's 11,585 listings with named options: 973 more rows from 57 shops, 429 of them in stock, none lost. 316 pages
+  gain a shop that has it in stock (178 of those rows are Secret Lairs, 160 booster boxes); 13 get a new cheapest price and 16 their first. Every
+  wording placed and every wording left out was read, and eight listings were checked at the shops.
+- **No new pages.** All 64 products that were not listed before are Secret Lair editions one shop sells, which `src/lib/focus.ts` leaves
+  out.
+- **One listing now holds rows of several products**, all with the same address but for `?variant=`. `planMoves` takes every product a
+  listing sells, and a stored row votes for its own (`keyOfOffer`): otherwise a pack's page could follow its shops to the box.
+- The import's line on options left out also says how many of them were priced as the product they are.

@@ -13,7 +13,7 @@
 //
 // Pure module (no DB, no fetch), like sealed-title.ts, whose words it shares.
 import type { BoosterLine } from "./sets";
-import { detectSet, LANG_NAMES, normalizeTitle, SAYS_ENGLISH, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { detectSet, identify, isIdentity, LANG_NAMES, normalizeTitle, SAYS_ENGLISH, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
 
 /** What the listing's title was read as (identify). */
 export type OptionProduct = Pick<SealedIdentity, "type" | "groupKey" | "set">;
@@ -295,4 +295,79 @@ export function optionFaults(titles: (string | null | undefined)[], product: Opt
     if (EVENT.test(t)) return "event";
     return isOther(t, options, titles[i]!, product) ? "other" : null;
   });
+}
+
+// ── another product under the same title ─────────────────────────────────────
+//
+// The box and the pack, or a drop's foil and its non-foil, are often one listing with an option for each. The option its title does not
+// name belongs on its own product's page (importer.ts rowsFromReads), but only an option that names that product and nothing else.
+
+export interface OtherProduct {
+  identity: SealedIdentity;
+  /** What the shop would call a listing of this alone. */
+  title: string;
+  /** Which of the listing's options it is. */
+  options: number[];
+}
+
+const NAMES_BOX = new RegExp(`\\b(?:${BOX}|${DISPLAY})\\b`);
+// Words that go with a booster, a box or a case without adding anything to it: "1x Sealed Box / English", "Single Pack".
+const PLAIN_WORDS =
+  /\b(?:1|x|a|the|of|per|single|individual|loose|sleeved|full|complete|whole|factory|sealed|unopened|new|normal|regular|standard|english|eng|en|magic|mtg|boosters?)\b/g;
+
+/** One pack, box or case of the set's boosters. The line or the unit an option does not name is the title's: "Pack", "Collector". */
+function boosterUnit(raw: string, product: OptionProduct, market: string | undefined): SealedIdentity | null {
+  const { set } = product;
+  const titleLine = LINE_OF.get(product.type);
+  if (!titleLine || !set) return null;
+  const t = withoutBrackets(fold(raw));
+  const said = LINES.filter((l) => LINE_WORDS[l].test(t));
+  if (said.length > 1) return null;
+  const line = said[0] ?? titleLine;
+  const titleUnit = said.length ? product.type.slice(titleLine.length + 1) : null;
+  const unit = NAMES_CASE.test(t) ? "booster-box-case" : NAMES_BOX.test(t) ? "booster-box" : NAMES_PACK.test(t) ? "booster" : titleUnit;
+  const type = `${line}-${unit}` as TypeKey;
+  if (type === product.type || !LINE_OF.has(type)) return null;
+  const left = [PACKS_INSIDE, CARDS_INSIDE, LINE_WORDS[line], new RegExp(RULES.get(type)!.own.source, "g"), PLAIN_WORDS].reduce((rest, re) => rest.replace(re, " "), t);
+  const words = (text: string): string[] => text.match(/[a-z\d]+/g) ?? [];
+  const setWords = words(normalizeTitle(set.name).toLowerCase());
+  if (/[+&]/.test(t) || words(left).some((w) => !setWords.includes(w))) return null;
+  const id = identify(`${set.name} ${TYPE_BY_KEY.get(type)!.label}`, { market });
+  return isIdentity(id) && id.groupKey === `${set.code}|${type}` ? id : null;
+}
+
+// An option that names a drop's edition and nothing else: "Rainbow Foil", "Traditional Foil / English", "Foil Etched Edition".
+const EDITION = /^(?:non\s*-?\s*foil|(?:(?:rainbow|traditional|galaxy|etched)\s+)?foil(?:\s+etched)?)(?:\s+edition)?(?:\s*\/\s*english)?$/;
+// Printed for a few drops beside the ordinary foil.
+const SPECIAL_FOIL = /\b(?:galaxy|etched)\b/;
+const EDITION_IN_TITLE = /[([]?\s*\b(?:non\s*-?\s*foil|(?:(?:rainbow|traditional|galaxy|etched)\s+)?foil(?:\s+etched)?)(?:\s+edition)?\b\s*[)\]]?/gi;
+const dropOf = (groupKey: string) => groupKey.split(/[|-]/).filter((w) => w !== "foil" && w !== "nonfoil").join(" ");
+
+/** The Secret Lair drop its title names, in the edition the option names. */
+function otherDropEdition(raw: string, options: string[], title: string, product: OptionProduct, market: string | undefined): { identity: SealedIdentity; title: string } | null {
+  const t = fold(raw);
+  if (product.type !== "secret-lair" || !EDITION.test(t)) return null;
+  if (SPECIAL_FOIL.test(t) && options.some((o) => EDITION.test(o) && FOIL.test(o) && !NON_FOIL.test(o) && !SPECIAL_FOIL.test(o))) return null;
+  const drop = title.replace(EDITION_IN_TITLE, " ").replace(/\s+/g, " ").replace(/[\s:–—|-]+$/, "");
+  const name = `${drop} - ${raw.split("/")[0].replace(/\bedition\b/i, "").trim()} Edition`;
+  const id = identify(name, { market });
+  return isIdentity(id) && id.groupKey !== product.groupKey && dropOf(id.groupKey) === dropOf(product.groupKey) ? { identity: id, title: name } : null;
+}
+
+/** The other products a listing sells, by its options. Every one passes the rules above as the product it is. */
+export function otherProducts(titles: (string | null | undefined)[], title: string, product: OptionProduct, market?: string): OtherProduct[] {
+  const faults = optionFaults(titles, product);
+  if (faults.every((f) => !f || f === "card")) return [];
+  const options = titles.map((t) => (t ? fold(t) : ""));
+  const found = new Map<string, OtherProduct>();
+  titles.forEach((raw, i) => {
+    if (!raw || !faults[i]) return;
+    const unit = boosterUnit(raw, product, market);
+    const other = unit ? { identity: unit, title: unit.name } : otherDropEdition(raw, options, title, product, market);
+    if (!other || optionFaults([raw], other.identity)[0]) return;
+    const seen = found.get(other.identity.groupKey);
+    if (seen) seen.options.push(i);
+    else found.set(other.identity.groupKey, { ...other, options: [i] });
+  });
+  return [...found.values()];
 }

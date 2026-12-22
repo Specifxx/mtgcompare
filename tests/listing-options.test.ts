@@ -2,7 +2,7 @@
 // read, as it stood on 2026-12-22: title, then each option with what is wrong with it (null: it is the product). Add one per rule.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { optionFaults, type OptionFault } from "../src/lib/listing-options";
+import { optionFaults, otherProducts, type OptionFault } from "../src/lib/listing-options";
 import { identify, isIdentity } from "../src/lib/sealed-title";
 
 type Case = [title: string, options: Record<string, OptionFault | null>];
@@ -153,4 +153,74 @@ test("one unnamed option is the product itself", () => {
   assert.deepEqual(optionFaults(["Default Title"], box), [null]);
   assert.deepEqual(optionFaults([undefined], box), [null]);
   assert.deepEqual(optionFaults([], box), []);
+});
+
+// ── the other products a listing sells ───────────────────────────────────────
+
+/** Each option, and the product (its key) it is priced as: null when it is the title's own, or no product of ours. */
+function placed(cases: [title: string, options: Record<string, string | null>][]) {
+  for (const [title, options] of cases) {
+    const id = identify(title, { strict: false, market: "US" });
+    assert.ok(isIdentity(id), `${title}: not read as a product`);
+    const names = Object.keys(options);
+    const others = otherProducts(names, title, id, "US");
+    assert.deepEqual(Object.fromEntries(names.map((n, i) => [n, others.find((o) => o.options.includes(i))?.identity.groupKey ?? null])), options, title);
+  }
+}
+
+test("the pack, the box and the case under one title are priced on their own pages", () => {
+  placed([
+    ["Reality Fracture (FRA) Collector Display", { Box: null, Pack: "fra|collector-booster" }],
+    ["MTG Star Trek Play Booster", { "Booster Pack": null, "Booster Box": "trk|play-booster-box", "Case  (6 booster boxes)": "trk|play-booster-box-case" }],
+    ["Magic: Modern Horizons 3 Play Booster", { Display: "mh3|play-booster-box", Pack: null }],
+    ["Marvel Spider-man Collector Boosters", { "Individual Booster Pack": null, "Complete Box": "spm|collector-booster-box" }],
+    ["The Hobbit - Collector Booster Display", { New: null, "Sealed Case": "hob|collector-booster-box-case" }],
+    ["Magic the Gathering: Kamigawa: Neon Dynasty - Set Booster Packs & Boxes", { "1 Set Booster Pack": null, "1 Set Booster Box (30 Packs)": "neo|set-booster-box" }],
+    ["Magic: The Gathering® | Marvel Super Heroes Collector Booster/ Display", { "Collectors Booster": "msh|collector-booster" }],
+    // The option names the other booster, and sometimes only that: it is a pack of it where the title is a pack, a box where it is a box.
+    ["March of the Machine The Aftermath Booster Packs", { "Epilogue Booster": null, "Collector Booster": "mat|collector-booster" }],
+    ["March of the Machine The Aftermath Booster Boxes", { Epilogue: null, Collector: "mat|collector-booster-box" }],
+  ]);
+});
+
+test("an option we have no page for, or cannot name, is priced nowhere", () => {
+  placed([
+    ["MTG: Nauctis The Sunken Realm Play Booster Display", { "1 Display": null, "3 Displays": null }],
+    ["Magic The Gathering Teenage Mutant Ninja Turtles Play Booster", { "Bundle of 2": null }],
+    // Our Collector Booster case is six boxes; a Set or Draft Booster has no case.
+    ["MTG: Nauctis: The Sunken Realm - Collector Boosters (Pack, Box or Case)", { "Booster Pack": "nau|collector-booster", "Booster Box (12 Packs)": "nau|collector-booster-box", "Booster Case (24 Boxes)": null }],
+    ["MTG: Lord of the Rings: Tales of Middle-Earth - Draft Booster", { Pack: null, "Booster Box": "ltr|draft-booster-box", "Booster Case": null }],
+    // Thirty packs make a Set Booster box.
+    ["Magic The Gathering: Streets Of New Capenna Set Booster", { "Booster Box (36 packs)": null }],
+    ["Final Fantasy: Collector Pack", { "Full Display": "fin|collector-booster-box", "Single Pack": null, "Japanese Pack": null }],
+    ["Magic: the Gathering - Ikoria Lair of Behemoths Booster", { Pack: null, Box: "iko|draft-booster-box", "Pack (Japanese)": null }],
+    ["Magic: The Gathering: Star Trek Play Booster Box", { Sealed: null, "Opened Live": null }],
+    ["MTG NAUCTIS sunken realms BUNDLE / DRAFT NIGHT / SECRET LAIR", { "Bundle 2027-01-29": null, "Draft Night 2027-01-29": null, "Secret Lair 2027-02-26": null }],
+    ["MTG: Okaun, Eye of Chaos - Secret Lair Drop Series (TCG)", { "Near Mint (NM)": null, Foil: null }],
+  ]);
+});
+
+test("a drop's other finish is priced on that edition's page, a finish we do not list is not", () => {
+  placed([
+    ["Magic the Gathering, Secret Lair: KEXP: Where the Music Matters", { "Rainbow Foil": "secret-lair|-|foil-kexp-matters-music-where" }],
+    ["The Fairest Drop of All   MTG Secret Lair", { "Traditional Foil": "secret-lair|-|all-fairest-foil", "Non Foil": null }],
+    ["Magic: The Gathering Secret Lair x Dungeons & Dragons: Death is in the Eyes of the Beholder I", { "Non-Foil / English": null, "Rainbow Foil / English": "secret-lair|-|beholder-death-dragons-dungeons-eyes-foil-i-is" }],
+    ["Magic The Gathering, Secret Lair: PixelSnowLands.jpg", { "Non-Foil": null, "Foil Etched": null, "Traditional Foil": "secret-lair|-|foil-jpg-pixelsnowlands" }],
+    ["Magic the Gathering, Secret Lair: Alien Auroras", { "Galaxy Foil": "secret-lair|-|alien-auroras-foil" }],
+    ["Magic the Gathering, Secret Lair: EVERYTHING IS ON FIRE", { "Raised Foil": null }],
+    // A superdrop's options are its drops.
+    ["Magic: The Gathering: Secret Lair - Avatar: The Last Airbender Superdrop", { "A Lot to Learn / Non Foil": null, "A Lot to Learn / Foil": null }],
+    ["Magic: The Gathering Secret Lair x FINAL FANTASY: Weapons", { "Non-Foil / English": null, "JP Rainbow Foil / English": null }],
+  ]);
+});
+
+test("the row is called what the shop would call it alone", () => {
+  const titleOf = (title: string, option: string) => {
+    const id = identify(title, { strict: false, market: "US" });
+    assert.ok(isIdentity(id));
+    return otherProducts([option], title, id, "US")[0]?.title;
+  };
+  assert.equal(titleOf("Reality Fracture (FRA) Collector Display", "Pack"), "Reality Fracture Collector Booster Pack");
+  assert.equal(titleOf("The Fairest Drop of All   MTG Secret Lair", "Traditional Foil"), "The Fairest Drop of All MTG Secret Lair - Traditional Foil Edition");
+  assert.equal(titleOf("Magic: The Gathering Secret Lair x Dungeons & Dragons: Death is in the Eyes of the Beholder I", "Rainbow Foil / English"), "Magic: The Gathering Secret Lair x Dungeons & Dragons: Death is in the Eyes of the Beholder I - Rainbow Foil Edition");
 });
