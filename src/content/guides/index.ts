@@ -173,7 +173,7 @@ export const GUIDES: readonly Guide[] = [
     description: "Collector Booster boxes hold 12 packs, Play Booster boxes 30 or 36, a recent Bundle 9. Every Magic product's count, and the price per pack today.",
     kicker: "Pack counts",
     published: D,
-    updated: D,
+    updated: "2026-12-22", // the count set by set, and the questions people search
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },
