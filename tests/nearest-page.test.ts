@@ -45,7 +45,9 @@ test("an address the catalogue does not know goes to the product its words name"
 test("the pages: a 307 to a page that exists, and a 404 only for an address that names nothing", () => {
   const product = src("app/[region]/p/[slug]/page.tsx");
   const load = product.slice(product.indexOf("async function load("), product.indexOf("type Loaded"));
-  const order = ["culledTarget(slug", "await pageForUnknownProduct(slug, r)", "redirect(near)", "notFound()", "redirect(nearestPage(r.region, p, await pagesHere(r.market)))"];
+  // First of all a page that joined another product's: for good to that one, and for now to its set's while nothing here lists it.
+  assert.match(load, /if \(q && .*permanentRedirect\(`\/\$\{r\.region\}\/p\/\$\{merged\}`\);\s+if \(q\) redirect\(nearestPage\(r\.region, q, await pagesHere\(r\.market\)\)\);/);
+  const order = ["mergedTarget(slug)", "culledTarget(slug", "await pageForUnknownProduct(slug, r)", "redirect(near)", "notFound()", "redirect(nearestPage(r.region, p, await pagesHere(r.market)))"];
   assert.ok(order.every((x) => load.includes(x)));
   assert.deepEqual(order.map((x) => load.indexOf(x)).sort((a, b) => a - b), order.map((x) => load.indexOf(x)), "in this order");
   // A 301 stays in a browser after the product is listed here again.

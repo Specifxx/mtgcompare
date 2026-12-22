@@ -13,9 +13,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { prisma } from "../src/lib/db";
 import { buildPublicFiles, type Tables } from "../src/lib/public-data/export";
-import { META_FILE, type PublicDataMeta } from "../src/lib/public-data/format";
+import { FILES, META_FILE, type PublicDataMeta } from "../src/lib/public-data/format";
 import { execFileSync } from "node:child_process";
-import { demandSlugs, focusCatalog, type FocusOffer, type FocusProduct } from "../src/lib/focus";
+import { readCulled } from "../src/lib/culled";
+import { demandSlugs, focusCatalog, mergedPages, type FocusOffer, type FocusProduct, type ProductPage } from "../src/lib/focus";
 import { dayOf, HISTORY_FILE, isPriceHistory, updatePriceHistory, type PriceHistory } from "../src/lib/price-history";
 import { readTcgHistory, readTcgMarket, TCG_HISTORY_FILE, tcgRows } from "../src/lib/tcg-market";
 import { buildPricedSets, serializePricedSets } from "../src/lib/priced-sets";
@@ -50,6 +51,15 @@ function readDemand(): Set<string> {
   }
 }
 
+/** The pages the last snapshot listed; none before the first export. */
+function readListed(dir: string): ProductPage[] {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, FILES.Product), "utf8")) as ProductPage[];
+  } catch {
+    return [];
+  }
+}
+
 async function main() {
   const outArg = process.argv.indexOf("--out");
   const dir = path.resolve(outArg > 0 ? process.argv[outArg + 1] : path.join(process.cwd(), "data", "public"));
@@ -76,11 +86,13 @@ async function main() {
 
   // The low-traction cull (lib/focus.ts, owner 2026-11-07): only listed products, their offers and stats reach the site. The
   // database and the price history below keep everything, so a product that qualifies again comes back with its chart.
-  const { keep, culled } = focusCatalog(
-    tables.Product as unknown as FocusProduct[],
-    tables.Offer as unknown as FocusOffer[],
-    readDemand(),
-  );
+  // A page that joined another product's (lib/focus.ts mergedPages) is known only from the files this run replaces. People who find the
+  // old address on Google are looking for the page it leads to, so their searches count for that one.
+  const demand = readDemand();
+  const moved = mergedPages(tables.Product as unknown as ProductPage[], { products: readListed(dir), culled: readCulled(dir) });
+  for (const [slug, { to }] of moved) if (demand.has(slug)) demand.add(to);
+  const { keep, culled } = focusCatalog(tables.Product as unknown as FocusProduct[], tables.Offer as unknown as FocusOffer[], demand);
+  for (const [slug, { to, id }] of moved) culled[slug] = `p:${to}${id ? `:${id}` : ""}`;
   const listed = { ...tables } as Tables;
   listed.Product = tables.Product.filter((r) => keep.has(String(r.id)));
   listed.Offer = tables.Offer.filter((r) => keep.has(String(r.productId)));
@@ -94,11 +106,11 @@ async function main() {
     const now = base[model].length;
     if (before && now < before / 2) throw new Error(`refusing to export: ${model} fell from ${before} to ${now} rows`);
   }
-  console.log(`[export] focus: ${listed.Product.length} of ${tables.Product.length} products listed, ${Object.keys(culled).length} culled`);
+  console.log(`[export] focus: ${listed.Product.length} of ${tables.Product.length} products listed, ${Object.keys(culled).length - moved.size} culled, ${moved.size} old addresses on the page they joined`);
 
   const files = buildPublicFiles(listed, { generatedAt: new Date(), source: process.env.DB_SOURCE_NAME || "DATABASE_URL" });
   fs.mkdirSync(dir, { recursive: true });
-  // Culled product slug → its type page's slug ("" = the region's home): the product page 301s there (lib/culled.ts).
+  // Where each address that is no longer a page goes (lib/culled.ts).
   files.set(CULLED_FILE, `${JSON.stringify(Object.fromEntries(Object.entries(culled).sort(([a], [b]) => (a < b ? -1 : 1))))}\n`);
   let bytes = 0;
   for (const [name, body] of files) {

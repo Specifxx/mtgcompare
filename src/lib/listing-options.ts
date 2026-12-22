@@ -13,7 +13,7 @@
 //
 // Pure module (no DB, no fetch), like sealed-title.ts, whose words it shares.
 import type { BoosterLine } from "./sets";
-import { detectSet, identify, isIdentity, LANG_NAMES, normalizeTitle, SAYS_ENGLISH, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { detectSet, identify, isEnglishOption, isIdentity, LANG_NAMES, normalizeTitle, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
 
 /** What the listing's title was read as (identify). */
 export type OptionProduct = Pick<SealedIdentity, "type" | "groupKey" | "set">;
@@ -78,7 +78,6 @@ function isCard(options: string[], type: TypeKey): boolean {
 
 // ── language ─────────────────────────────────────────────────────────────────
 
-const ENGLISH_CODE = /(?:^|\/\s*)eng?(?:\s*\/|$)/;
 // A language's name anywhere, or its code where only a code stands: the whole value, in brackets, or after a dash at the end.
 const LANGUAGE = new RegExp(
   `${LANG_NAMES}|(?:^|[([/]\\s*|\\s-\\s*)(?:jp|kr|cn|de|deu|ger|fr|fra|es|esp|spa|it|ita|pt|nl|pl)\\s*(?:[)\\]/]|$)`,
@@ -90,7 +89,7 @@ const FRA_CODE = /[([]\s*fra\s*[)\]]/g;
 
 function wrongLanguage(t: string, product: OptionProduct): boolean {
   if (JAPANESE_PRINT.test(t)) return true;
-  if (SAYS_ENGLISH.test(t) || ENGLISH_CODE.test(t)) return false;
+  if (isEnglishOption(t)) return false;
   return LANGUAGE.test(product.set?.code === "fra" ? t.replace(FRA_CODE, " ") : t);
 }
 

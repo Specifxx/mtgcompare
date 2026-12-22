@@ -26,6 +26,18 @@ test("the feed carries each product's open price per market and the site's own d
   assert.deepEqual(f.deals, [{ n: "Box", u: "/us/p/box", r: "US", p: 10000, ref: 14000, refLabel: "store median" }]);
 });
 
+test("an alert set on a page that joined another product's finds its product under the new id (2026-12-22)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "feed-"));
+  const product = (id: string, slug: string) => ({ id, slug, name: slug, productType: "Secret Lair Drop", setCode: null });
+  fs.writeFileSync(path.join(dir, "products.json"), JSON.stringify([product("p1", "beyond-vault-33"), product("p2", "cats-of-chaos")]));
+  fs.writeFileSync(path.join(dir, "product-stats.json"), JSON.stringify([{ productId: "p1", market: "US", lowestPriceCents: 3999, inStockStores: 9, listedStores: 9, marketplaceOpen: false, medianOpenCents: 3999 }]));
+  // Two pages that joined it, one from before ids were kept, one whose product is not listed today, and a culled product.
+  fs.writeFileSync(path.join(dir, "culled.json"), JSON.stringify({ "vault-33-wpn": "p:beyond-vault-33:old1", "vault-33-sld": "p:beyond-vault-33:old2", "older-vault": "p:beyond-vault-33", "gone-drop": "p:not-listed:old3", "one-shop-drop": "secret-lair" }));
+  const f = buildAlertFeed(dir, new Date("2026-12-22T00:00:00Z"));
+  assert.deepEqual(f.moved, { old1: "p1", old2: "p1" });
+  assert.deepEqual(Object.keys(f.items), ["p1"], "an old id is never an item: the weekly email would read it as a second product");
+});
+
 test("the form posts only to the shared service and parses prices strictly", () => {
   assert.equal(ALERT_SERVICE, "https://riftcompare.com/api/sister-alerts");
   assert.equal(parseAmount("45"), 4500);

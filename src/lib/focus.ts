@@ -16,7 +16,7 @@
  * on 2026-11-07, almost no search impressions) need the comparison: two in-stock sources in one market. Everything else is culled; its URL 301s to its type page (culled.json).
  */
 import { SET_BY_CODE } from "./sets";
-import { TYPE_BY_LABEL } from "./sealed-title";
+import { identify, isIdentity, TYPE_BY_LABEL } from "./sealed-title";
 
 export const LOW_VALUE_TYPES = new Set(["Secret Lair Drop", "Commander Deck", "Deck", "Prerelease Pack", "Special Bundle", "Scene Box", "Collection"]);
 export const DEMAND_MIN_IMPRESSIONS = 10;
@@ -77,4 +77,56 @@ export function focusCatalog(products: readonly FocusProduct[], offers: readonly
     else culled[p.slug] = TYPE_BY_LABEL.get(p.productType)?.slug ?? "";
   }
   return { keep, culled };
+}
+
+/** A product's page: as the database has it now, or as the last snapshot listed it. */
+export interface ProductPage {
+  id: string;
+  slug: string;
+  groupKey: string;
+  name: string;
+}
+/** Where an ended page's address goes: the product it is now, and the product id it had, when the last snapshot knew it. */
+export interface MovedPage {
+  to: string;
+  id?: string;
+}
+
+/**
+ * Product addresses that are another product's page now, old slug → that product. When the title rules learn that two names are one
+ * product (sealed-title.ts, product-lines.ts), one page gets every listing and the import deletes the other. What the other one was
+ * is then only in the snapshot this export replaces: the pages it listed, by key and name, and the ones it left out, by the words of
+ * their address, which are read as nearest-page.ts reads an address it does not know.
+ *
+ * A page that ended goes to the product that has its key or its name's. One that names no product of ours is left out: a store may
+ * list it again tomorrow, and nearest-page.ts finds it a place until then. An address once moved stays moved, and follows when its
+ * product joins yet another. Pure.
+ */
+export function mergedPages(
+  products: readonly ProductPage[],
+  last: { products: readonly ProductPage[]; culled: Readonly<Record<string, string>> },
+): Map<string, MovedPage> {
+  const byKey = new Map(products.map((p) => [p.groupKey, p.slug]));
+  const here = new Set(products.map((p) => p.slug));
+  const place = (name: string, own = ""): string | undefined => {
+    const id = identify(name, { strict: false });
+    return byKey.get(own) ?? (isIdentity(id) ? byKey.get(id.groupKey) : undefined);
+  };
+  const out = new Map<string, MovedPage>();
+  for (const p of last.products) {
+    const to = here.has(p.slug) ? undefined : place(p.name, p.groupKey);
+    if (to) out.set(p.slug, { to, id: p.id });
+  }
+  const gone = Object.entries(last.culled).filter(([slug]) => !here.has(slug));
+  for (const [slug, v] of gone) {
+    const to = v.startsWith("p:") ? undefined : place(slug.replace(/-/g, " "));
+    if (to) out.set(slug, { to });
+  }
+  // Last, so that a page an earlier one moved to can itself have moved above.
+  for (const [slug, v] of gone) {
+    if (!v.startsWith("p:")) continue;
+    const [, to, id] = v.split(":");
+    out.set(slug, { to: here.has(to) ? to : (out.get(to)?.to ?? to), ...(id ? { id } : {}) });
+  }
+  return out;
 }

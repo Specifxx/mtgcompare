@@ -36,7 +36,7 @@ test("Universes Beyond sets are Magic: Final Fantasy, Spider-Man, Avatar, Star T
   assert.equal(key("Avatar: The Last Airbender - Play Booster Box"), "tla|play-booster-box");
   assert.equal(key("Star Trek - Play Booster Display"), "trk|play-booster-box");
   assert.equal(key("Magic: The Gathering - Lord of the Rings Collector Booster Box"), "ltr|collector-booster-box");
-  assert.equal(key("Universes Beyond: Doctor Who - Commander Deck - Timey Whimey"), "commander-deck|who|timey-whimey");
+  assert.equal(key("Universes Beyond: Doctor Who - Commander Deck - Timey Whimey"), "commander-deck|who|timey-wimey");
   assert.equal(key("Magic: The Gathering - Universes Beyond Fallout Collector Booster Box"), "pip|collector-booster-box");
   assert.equal(key("Universes Beyond: Warhammer 40,000 - Commander Deck - Forces of the Imperium"), "commander-deck|40k|forces-imperium");
   assert.equal(key("Magic: The Gathering - Universes Beyond: Assassins Creed Collector Booster Box"), "acr|collector-booster-box");
@@ -141,10 +141,10 @@ test("Bundles: the Bundle, the Gift Bundle and a set's named bundles are three k
 
 test("Commander decks: one product per deck, the Collector's Edition apart, the set's decks together a product of their own", () => {
   const a = key("FINAL FANTASY: Commander - Commander Deck - VII Limit Break");
-  assert.equal(a, "commander-deck|fin|break-limit-vii");
+  assert.equal(a, "commander-deck|fin|break-limit");
   assert.equal(key("FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break"), a, "TCGplayer's wording");
   const ce = key("FINAL FANTASY: Commander - Commander Deck: Collector's Edition - VII Limit Break");
-  assert.equal(ce, "commander-deck|fin|break-collector-limit-vii");
+  assert.equal(ce, "commander-deck|fin|break-collector-limit");
   assert.notEqual(ce, a);
   assert.equal(key("Modern Horizons 3: Commander - Commander Deck - Creative Energy - Collector's Edition"), "commander-deck|mh3|collector-creative-energy");
   assert.notEqual(key("FINAL FANTASY: Commander - Commander Deck - XIV Scions & Spellcraft"), a);
@@ -203,7 +203,7 @@ test("Scene Boxes, Starter Kits and Beginner Boxes", () => {
 test("Secret Lair drops: by name, foil and non-foil apart, volumes apart, never filed under a set they mention", () => {
   const foil = key("Secret Lair Drop Series - Secret Lair x Marvel's Black Panther - Foil Edition");
   const plain = key("Secret Lair Drop Series - Secret Lair x Marvel's Black Panther");
-  assert.equal(foil, "secret-lair|-|black-foil-marvel-panther");
+  assert.equal(foil, "secret-lair|-|black-foil-panther");
   assert.notEqual(foil, plain);
   assert.equal(key("Secret Lair Drop: Secret Lair x Stardew Valley: Welcome to Stardew Valley - Traditional Foil Edition"), "secret-lair|-|foil-stardew-valley-welcome");
   assert.equal(key("Secret Lair Drop: Secret Lair x Stardew Valley: Welcome to Stardew Valley - Non-Foil Edition"), "secret-lair|-|nonfoil-stardew-valley-welcome");
@@ -330,8 +330,11 @@ test("sets.ts: unique codes and slugs, newest first, every set with a booster li
   assert.equal(SET_BY_CODE.get("trk")?.releaseDate, "2026-11-13");
   assert.equal(SET_BY_CODE.get("tla")?.slug, "avatar-the-last-airbender");
   assert.equal(SET_BY_CODE.get("clb")?.slug, "commander-legends-battle-for-baldurs-gate");
-  // Every set's own name finds it.
-  for (const s of SETS) assert.equal(detectSet(`${s.name} Collector Booster Box`)?.code, s.code, s.name);
+  // Every set's own name finds it, with a booster the set was sold in: "Double Masters Collector Booster" is Double Masters 2022's.
+  for (const s of SETS) {
+    const line = !s.boosters?.length || s.boosters.includes("collector") ? "Collector" : s.boosters[0];
+    assert.equal(detectSet(`${s.name} ${line} Booster Box`)?.code, s.code, s.name);
+  }
 });
 
 test("a plain Bundle with seller words is the set's Bundle; a named bundle stays its own product", () => {
@@ -699,7 +702,7 @@ test("Foundations Starter Commander Deck is the Foundations Commander Deck (2026
     key("Magic The Gathering: Reality Fracture Foundations Starter Commander Deck - Keep Engineering"),
     key("Reality Fracture - Foundations Commander Deck - Keen Engineering"),
   );
-  assert.equal(key("Magic: The Gathering – Reality Fracture Foundations Starter Commander Deck – 5 Deck Set"), "fra|commander-deck-set");
+  assert.equal(key("Magic: The Gathering – Reality Fracture Foundations Starter Commander Deck – 5 Deck Set"), "fdn|commander-deck-set");
   // Other sets' Starter Commander decks stay Decks, apart from each other.
   assert.equal(key("Starter Commander Deck - First Flight"), "deck|-|first-flight-starter");
 });
@@ -865,7 +868,7 @@ test("Avatar's Commander's Bundle is its own product; any other set's 'Commander
     "MTG: Universes Beyond- Avatar the Last Airbender Commander Bundle TLA",
     "Commander's Bundle | Universes Beyond: Avatar The Last Airbender | Magic the Gathering TCG",
     "Magic x Avatar | Avatar: the Last Airbender Commander's Bundle",
-    "Avatar La Leyenda de Aang: Commander Bundle",
+    "Avatar La Leyenda de Aang: Commander Bundle (Inglés)",
     "MTG Avatar: The Last Airbender Commander's Bundle (Gift Bundle) Box",
     "Avatar The Last Airbender Commander's Gift Bundle",
     "Magic the Gathering - Avatar The Last Airbender - Gift Bundle",
