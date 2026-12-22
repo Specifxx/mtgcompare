@@ -5272,3 +5272,10 @@ reader of WooCommerce shops (26 here) never did.
 - "Retrait boutique uniquement" (La règle du jeu, France, 91 products) is "collected in store only" too.
 - Read against the shops' listings of the evening, no Magic listing carries either tag today: nothing changes here until one does.
 - `tests/pickup-only.test.ts`. The file is the same on DexCompare.
+
+## 2026-12-22: The Black Friday and Cyber Monday pages open with a price too
+
+They stay up all year, and ChatGPT opened /us/black-friday 13 times in the day to 22 December. Their first words were a count ("76 deals today, up to 50% off"), so an assistant that keeps about 200 characters had no
+price from them. They now open as the deals pages do: the two deals most shoppers want, each with its price, and the day. The two come from the page's own
+list, in stock and never a pre-order, at the price and the discount the list shows, so the first line cannot disagree with it. A country with no deal under its
+stores' median keeps the count. `HolidaySalePage.tsx`, `topDeals` in `lib/deals.ts`, `tests/black-friday.test.ts`.
