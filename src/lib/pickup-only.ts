@@ -7,6 +7,8 @@ const PICKUP_ONLY = new RegExp(
     // "local pickup only", "in-store pick up only", "store pickup only", "pickup in store only", "collection only", "click & collect only",
     // "local pick-up and purchase only"
     String.raw`\b(?:local|in[- ]?store|store|shop|club|counter)?[- ]?(?:pick[- ]?up|collection|collect|click\s*(?:&|and|\+|n|'n')\s*collect)(?:\s+(?:in|from|at)[- ]?(?:store|shop))?(?:\s+and\s+purchase)?\s+only\b`,
+    // "Retrait boutique uniquement" (La règle du jeu, France, as a product tag)
+    String.raw`\bretrait\s+(?:en\s+)?(?:boutique|magasin)\s+uniquement\b`,
     // "in-store only", "instore only"
     String.raw`\bin[- ]?store\s+only\b`,
     // "only available for pickup", "available for local pickup only", "only for in store collection"
@@ -27,6 +29,19 @@ const PICKUP_ONLY = new RegExp(
 /** Whether the text says the item is collected from the store and never posted. */
 export function isPickupOnly(text: string | null | undefined): boolean {
   return !!text && PICKUP_ONLY.test(text);
+}
+
+// Shops whose own product tag marks what is sold over the counter, on a page whose "Add to cart" button works all the same (2026-12-22). By shop
+// and by the whole tag: at another shop "in store" can mean "in stock".
+const COUNTER_TAGS: { host: string; tag: RegExp }[] = [
+  // Northeast Games & Hobbies (Massachusetts): its 72 "In Store" products are the counter's price list, single packs ("Magic Fat Pack", $2.00) and
+  // the newest releases at list price. Its 30th Celebration Elite Trainer Box at $54.99 led 58 US shops, the next one asking $98.95.
+  { host: "northeastgamesandhobbies.com", tag: /^in[ _-]?store$/i },
+];
+
+/** Whether the shop's own tag says this product is sold over its counter only (by the shop's address and the tag). */
+export function isCounterTagged(url: string, tags: readonly string[]): boolean {
+  return COUNTER_TAGS.some((c) => url.includes(c.host) && tags.some((t) => c.tag.test(t.trim())));
 }
 
 /** Tags, a title and a description (HTML allowed) joined into one text for isPickupOnly. */

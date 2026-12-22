@@ -5260,3 +5260,15 @@ against the day's 1,614 US products with something open, it was not:
 - The pre-order pages read store pre-orders only, so their line says "in US stores" as well.
 - `productAnswer` in `lib/answer-lines.ts`, drawn by the same `AnswerParts` as every other page's line. Titles, headings and descriptions are unchanged.
   `tests/answer-lines.test.ts`.
+
+## 2026-12-22: The tags of a WooCommerce shop's products are read like a Shopify shop's
+
+DexCompare's most looked-at box led with $54.99 when every other shop asked $98.95 or more: the shop, Northeast Games & Hobbies, marks what it sells over the
+counter only with a product tag, "In Store", on a page whose "Add to cart" button works all the same. The reader of Shopify shops has always read tags; the
+reader of WooCommerce shops (26 here) never did.
+
+- `wooProduct` in `lib/feeds.ts` puts a product's tags with its name and its words, for the pick-up rule and the raffle rule, as on Shopify.
+- **"In Store" alone counts at that one shop only** (`COUNTER_TAGS` in `lib/pickup-only.ts`): elsewhere it can mean "in stock".
+- "Retrait boutique uniquement" (La règle du jeu, France, 91 products) is "collected in store only" too.
+- Read against the shops' listings of the evening, no Magic listing carries either tag today: nothing changes here until one does.
+- `tests/pickup-only.test.ts`. The file is the same on DexCompare.

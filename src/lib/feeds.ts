@@ -5,7 +5,7 @@
 //
 // Everything is normalised to FeedProduct so the importer has one code path.
 import { REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
-import { isPickupOnly, pickupText } from "./pickup-only";
+import { isCounterTagged, isPickupOnly, pickupText } from "./pickup-only";
 import { inviteOnlyUrl, inviteText, isInviteOnly } from "./invite-only";
 import { decodeEntities } from "./sealed-title";
 import type { GoogleFeedItem } from "./google-shopping-feed";
@@ -223,7 +223,7 @@ export function rankCollections(handles: string[]): string[] {
 
 export const WOO_API = "/wp-json/wc/store/v1";
 
-interface WooProductRaw {
+export interface WooProductRaw {
   id: number;
   name: string;
   type?: string;
@@ -233,6 +233,7 @@ interface WooProductRaw {
   description?: string;
   short_description?: string;
   images?: { src?: string }[];
+  tags?: { name?: string }[];
   prices?: { price?: string; currency_code?: string; currency_minor_unit?: number };
 }
 interface WooCategoryRaw {
@@ -242,7 +243,8 @@ interface WooCategoryRaw {
   count?: number;
 }
 
-function wooProduct(p: WooProductRaw): FeedProduct | null {
+/** One product of the Store API as the importer reads it. Its tags count like a Shopify product's: "In store only", "Raffle". */
+export function wooProduct(p: WooProductRaw): FeedProduct | null {
   // A variable product's options (1 pack / 3 packs / box…) have different
   // prices the Store API doesn't list per option — we can't tell which one a
   // sealed product is, so it is skipped rather than guessed.
@@ -251,6 +253,7 @@ function wooProduct(p: WooProductRaw): FeedProduct | null {
   const raw = Number(p.prices?.price ?? "0");
   if (!Number.isFinite(raw) || raw <= 0) return null;
   const priceCents = Math.round((raw / Math.pow(10, minor)) * 100);
+  const tags = (p.tags ?? []).map((t) => decodeEntities(t.name ?? "")).filter(Boolean);
   return {
     id: String(p.id),
     title: decodeEntities(p.name ?? ""),
@@ -258,8 +261,8 @@ function wooProduct(p: WooProductRaw): FeedProduct | null {
     imageUrl: p.images?.[0]?.src ?? null,
     variants: [{ priceCents, available: p.is_in_stock === true && p.is_purchasable !== false }],
     currency: p.prices?.currency_code ?? null,
-    pickupOnly: isPickupOnly(pickupText([p.name, p.short_description, p.description])),
-    inviteOnly: isInviteOnly(inviteText([p.name, p.short_description, p.description])) || inviteOnlyUrl(p.permalink),
+    pickupOnly: isPickupOnly(pickupText([p.name, tags.join(", "), p.short_description, p.description])) || isCounterTagged(p.permalink, tags),
+    inviteOnly: isInviteOnly(inviteText([p.name, tags.join(", "), p.short_description, p.description])) || inviteOnlyUrl(p.permalink),
   };
 }
 
