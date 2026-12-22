@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-22T01:31:07.604Z",
+ "generatedAt": "2026-12-22T02:40:35.030Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,20 +198,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Foundations Commander Deck - Tramplesaurus Rex",
-   "url": "https://mtgcompare.app/us/p/foundations-commander-deck-tramplesaurus-rex",
-   "cents": 3000,
-   "currency": "USD",
-   "store": "Dark Vassal Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/693144_in_1000x1000.jpg",
-   "refCents": 5999,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Phyrexia: All Will Be One Jumpstart Booster Box",
    "url": "https://mtgcompare.app/us/p/phyrexia-all-will-be-one-jumpstart-booster-box",
    "cents": 10000,
@@ -221,6 +207,20 @@
    "refCents": 20000,
    "refLabel": "median store price",
    "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
+   "cents": 3700,
+   "currency": "USD",
+   "store": "Dark Vassal Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6999,
+   "refLabel": "median store price",
+   "savingPct": 47
   },
   {
    "kind": "deal",
