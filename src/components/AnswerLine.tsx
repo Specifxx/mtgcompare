@@ -24,6 +24,16 @@ export function AnswerParts({ parts }: { parts: readonly Part[] }) {
   );
 }
 
+/** The answer at the head of a page's own opening paragraph, or nothing when there is none. */
+export function AnswerLead({ parts }: { parts: readonly Part[] }) {
+  if (!parts.length) return null;
+  return (
+    <>
+      <AnswerParts parts={parts} />{" "}
+    </>
+  );
+}
+
 /**
  * The first line under a page's heading (lib/answer-lines.ts): today's answer, then that we checked, how many stores and when. It comes
  * straight after the h1 in the HTML, because an assistant's index keeps about 200 characters from there.

@@ -5349,3 +5349,20 @@ never sent anywhere. All 20 read, all right. The same on DexCompare (37 there). 
 The owner was asked "Release DexCompare now, and MTG Compare once its fix is merged?" and chose "Release both today" (23:06 UTC), so what merged since 11:36 UTC does
 not wait for the evening import: above all the quick view, whose first screen on a phone had shown no shop since the day before (#612). GitHub was starting the
 scheduled jobs hours late that night. DexCompare went out at the same time through its own release workflow. No code changes with this entry.
+
+## 2026-12-22: The list pages an assistant's index reads every day open with their answer
+
+OpenAI's index reads `/us/compare-magic-sealed-prices` 23 times a day and `/us/cheapest-packs` 27 times (its own reader, 21 December). Free ChatGPT answers from its own index, which keeps a page's title and about 200 characters from the heading on. On these pages those characters described the
+page ("Every sealed product that holds a fixed number of booster packs, ranked by ..."). Each now opens with what its heading asks, from the figures the page already shows (`lib/answer-lines.ts`):
+
+- `compare-magic-sealed-prices`: the Play Booster Box most shoppers want, at the cheapest store that has it (the home pages' own line).
+- `cheapest-packs`: the price of one pack today and what buying it that way costs.
+- `box-value`: the box whose cards are worth most against its price, in US dollars in every region, as the page counts it.
+- `releases`: the next set, its day and its cheapest pre-orders. `out-of-print`: two older products most stores still have.
+
+A pre-order is never the pack price's answer, because it is not in stock. The sentences that followed are shorter, so no page grew. Titles, headings and
+descriptions are unchanged (Google's title freeze runs to 25 December). `tests/answer-lines.test.ts`. Undo: take `<AnswerLead parts={line} />` off a page.
+
+Reading those first lines found one wrong number: "March of the Machine: The Aftermath Set Booster Box" led the cheapest packs of Australia, Canada and Europe, its
+price divided by 30. It is the Epilogue Booster display, which holds 24 boosters of five cards (Wizards' "Collecting March of the Machine: The Aftermath"). 24 now
+(`lib/packs.ts`), so it leads nowhere. Every other box count of the 143 boxes and bundles we list was read again and holds.

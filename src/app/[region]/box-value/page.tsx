@@ -1,9 +1,12 @@
 import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
+import { AnswerLead } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { boxValueAnswer } from "@/lib/answer-lines";
 import { boxValueHref, boxValueRanking, RANK_FLOOR } from "@/lib/box-ev/page-data";
 import { KIND_LABEL } from "@/lib/box-ev/shared";
+import { lastCheckedAt } from "@/lib/data";
 import { detailIndexed } from "@/lib/index-tiers";
 import { regionOrNotFound, REGIONS } from "@/lib/regions";
 import { pageMeta, regionAlternates } from "@/lib/seo";
@@ -27,7 +30,9 @@ export function generateMetadata({ params }: { params: { region: string } }): Me
 
 export default async function BoxValueIndex({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
-  const rows = await boxValueRanking();
+  const [rows, checked] = await Promise.all([boxValueRanking(), lastCheckedAt("US")]);
+  const best = rows[0]?.ratio != null ? rows[0] : null;
+  const line = boxValueAnswer(best && { name: `${best.set.name} ${KIND_LABEL[best.kind]}`, ev: best.ev, price: best.price! }, checked);
   const top = Math.max(...rows.map((x) => x.ratio ?? 0), 1);
   return (
     <div className="page py-8">
@@ -35,7 +40,8 @@ export default async function BoxValueIndex({ params }: { params: { region: stri
       <header className="max-w-3xl">
         <div className="eyebrow">Box worth</div>
         <h1 className="page-title mt-2">Which Magic box is worth opening?</h1>
-        <p className="page-lead mt-3">
+        <p className="page-lead mt-3" data-answer="">
+          <AnswerLead parts={line} />
           What the cards in an average box are worth against what the box costs, best first. Wizards&rsquo; published pull rates, TCGplayer&rsquo;s US$ card prices, cards
           under {usd(RANK_FLOOR)} counted as nothing.
         </p>

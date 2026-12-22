@@ -1,11 +1,13 @@
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
+import { AnswerLead } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Section } from "@/components/Section";
 import { loadComparePage } from "@/lib/compare-magic-sealed-page";
 import { money, plural, timeAgo } from "@/lib/format";
+import { homeLine } from "@/lib/home-line";
 import { regionOrNotFound } from "@/lib/regions";
 import { faqJsonLd, itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 import { seoCopy, seoTitleText } from "@/lib/seo-titles";
@@ -37,6 +39,8 @@ export async function generateMetadata({ params }: { params: { region: string } 
 export default async function CompareMagicSealedPricesPage({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
   const data = await loadComparePage(r.market);
+  // Today's answer first: the box most shoppers here want, at the cheapest store that has it (lib/home-line.ts).
+  const line = await homeLine(r).catch(() => []);
   const { overview } = data;
   const topPopular = data.popular[0] ?? null;
   const faq = [
@@ -81,7 +85,8 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
       <header className="max-w-3xl">
         <div className="eyebrow">Compare · {r.name}</div>
         <h1 className="mt-2 page-title">Compare Magic sealed prices in {r.inName}</h1>
-        <p className="page-lead mt-3">
+        <p className="page-lead mt-3" data-answer="">
+          <AnswerLead parts={line} />
           Today&rsquo;s sealed prices from {plural(data.storeCount, `${r.adjective} store`)}
           {r.market === "US" && " and TCGplayer"}: {overview.inStock.toLocaleString("en")} in stock, cheapest first, in {r.currency}.{" "}
           {overview.lastChecked && (

@@ -5,11 +5,13 @@ import { packsThin } from "@/lib/section-thin";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
+import { AnswerLead } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
 import { Icon } from "@/components/Icon";
 import { Empty, Section } from "@/components/Section";
+import { packsAnswer } from "@/lib/answer-lines";
 import { lastCheckedAt } from "@/lib/data";
 import { nearestRegion, packsCopy, perPackLeaders, stockLabel, type PerPackRow } from "@/lib/deals";
 import { money, plural, timeAgo } from "@/lib/format";
@@ -57,6 +59,9 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
   const [leaders, checked] = await Promise.all([getLeaders(r.market), lastCheckedAt(r.market)]);
   const best = leaders.top10[0] ?? null;
   const lede = packsCopy.lede(r);
+  // The heading's own question, answered in the first line. A pre-order is not in stock, so the best pack in stock leads.
+  const stocked = leaders.top10.find(({ p }) => !isPreorderSet(p.setCode));
+  const line = packsAnswer(r, stocked ? { card: stocked.p, packs: stocked.packs, perPack: stocked.perPack } : null, checked);
   const other = REGIONS[nearestRegion(r.region)];
   const ranked = leaders.byType.flatMap((g) => g.rows).sort((a, b) => a.perPack - b.perPack || a.p.lowestPriceCents! - b.p.lowestPriceCents!);
   const groups = leaders.byType.map((g) => ({ ...g, info: TYPE_BY_LABEL.get(g.type), rows: g.rows.slice(0, PER_TYPE) }));
@@ -89,7 +94,8 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
       <header className="max-w-3xl">
         <div className="eyebrow">Price per pack · {r.name}</div>
         <h1 className="mt-2 page-title">{packsCopy.h1(r)}</h1>
-        <p className="page-lead mt-3">
+        <p className="page-lead mt-3" data-answer="">
+          <AnswerLead parts={line} />
           {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}
           {lede.tail}
         </p>

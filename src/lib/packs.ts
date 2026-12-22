@@ -13,7 +13,8 @@
 //     Fantasy). Masters-style sets sold smaller collector displays (Double Masters, Commander Masters), so those get none.
 //   - Draft Booster Box: 36 packs (Dominaria United's description); the Commander Legends, Masters 25 and Ultimate Masters
 //     style displays held 24, and are left out rather than guessed per set.
-//   - Set Booster Box: 30 packs (March of the Machine's description).
+//   - Set Booster Box: 30 packs (March of the Machine's description). The Aftermath's is its Epilogue Booster display: "Epilogue
+//     Booster displays contain 24 Epilogue Boosters", of five cards each (Wizards' Collecting article, read 2026-12-22).
 //   - Jumpstart Booster Box: 24 packs (Innistrad: Double Feature's and the Jumpstart displays). UNCERTAIN for the newest sets, so
 //     only the dedicated Jumpstart releases get a number.
 //   - Bundle: 9 Play Boosters in the Play Booster era (Wizards' Collecting Star Trek article). Older bundles held Draft or Set
@@ -27,6 +28,7 @@ const THIRTY_PACK_PLAY_BOX = "2025-02-14";
 // Draft and collector displays of these sets are not the usual size: no number rather than a wrong one.
 const ODD_DISPLAYS = new Set(["cmr", "clb", "cmm", "2xm", "2x2", "a25", "uma", "bbd", "dbl"]);
 const JUMPSTART_RELEASES = new Set(["jmp", "j22", "j25"]);
+const EPILOGUE = "mat";
 
 /** Packs in one unit of the product, or null when the line doesn't fix it (or we can't confirm it). */
 export function packsFor(type: TypeKey, setCode: string | null, name = ""): number | null {
@@ -47,6 +49,7 @@ export function packsFor(type: TypeKey, setCode: string | null, name = ""): numb
     case "draft-booster-box":
       return set && !ODD_DISPLAYS.has(set.code) ? 36 : null;
     case "set-booster-box":
+      if (set?.code === EPILOGUE) return 24;
       return set && !ODD_DISPLAYS.has(set.code) ? 30 : null;
     case "jumpstart-booster-box":
       return set && JUMPSTART_RELEASES.has(set.code) ? 24 : null;

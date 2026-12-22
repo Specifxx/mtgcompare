@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
+import { AnswerLead } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Empty } from "@/components/Section";
 import { StockRow } from "@/components/StockRow";
+import { olderAnswer } from "@/lib/answer-lines";
+import { lastCheckedAt } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
 import { regionOrNotFound } from "@/lib/regions";
@@ -38,7 +41,9 @@ export async function generateMetadata({ params }: { params: { region: string } 
 export default async function OutOfPrintPage({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
   const today = new Date().toISOString().slice(0, 10);
-  const groups = await olderInStockData(r.market, today);
+  const [groups, checked] = await Promise.all([olderInStockData(r.market, today), lastCheckedAt(r.market)]);
+  // Two of the older products most stores still have, from two sets: the first line under the heading.
+  const line = olderAnswer(r, groups.map((g) => g.items[0]), checked);
   const path = `/${r.region}/out-of-print`;
   const shown = groups.flatMap((g) => g.items.slice(0, PER_SET));
   const ld = shown.length ? itemListJsonLd({ name: `Older Magic sets in stock in ${r.inName}`, path, items: shown.map((p) => ({ path: `/${r.region}/p/${p.slug}`, name: p.name, image: p.imageUrl })) }) : null;
@@ -48,10 +53,10 @@ export default async function OutOfPrintPage({ params }: { params: { region: str
       <header className="max-w-3xl">
         <div className="eyebrow">Stock · {r.name}</div>
         <h1 className="mt-2 page-title">Older MTG sets still in stock in {r.inName}</h1>
-        <p className="page-lead mt-3">
-          Booster boxes, bundles and Commander decks from sets released more than {OLDER_MONTHS} months ago (before {formatRelease(olderCutoff(today))}) that {r.adjective} stores, often local game
-          stores, still have on the shelf today. Sets most stores carry come first. Older product is usually at only a few stores and its prices can move a lot; we show today&rsquo;s stock and
-          price, and say nothing about where they will go.
+        <p className="page-lead mt-3" data-answer="">
+          <AnswerLead parts={line} />
+          Booster boxes, bundles and Commander decks released more than {OLDER_MONTHS} months ago (before {formatRelease(olderCutoff(today))}) that {r.adjective} stores still have in stock,
+          the sets most stores carry first. Their prices can move a lot; we say nothing about where they will go.
         </p>
       </header>
       {groups.length ? (

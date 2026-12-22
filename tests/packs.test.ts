@@ -25,6 +25,7 @@ test("Collector, Draft, Set and Jumpstart displays: the usual size, and none for
   assert.equal(packsFor("draft-booster-box", "dmu"), 36);
   assert.equal(packsFor("draft-booster-box", "cmr"), null, "Commander Legends' draft display held 24");
   assert.equal(packsFor("set-booster-box", "mom"), 30);
+  assert.equal(packsFor("set-booster-box", "mat"), 24, "The Aftermath's Epilogue Booster display");
   assert.equal(packsFor("jumpstart-booster-box", "j22"), 24);
   assert.equal(packsFor("jumpstart-booster-box", "msh"), null, "unconfirmed for a main set's Jumpstart display");
 });

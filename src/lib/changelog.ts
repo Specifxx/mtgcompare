@@ -20,6 +20,7 @@ export function changeDate(iso: string): string {
 export const fromVisitors = (list: readonly Change[]) => list.filter((c) => c.from);
 
 export const CHANGES: readonly Change[] = [
+  { date: "2026-12-22", what: "The compare, cheapest packs, box worth, release dates and older sets pages open with their answer: today's price, who has it and the day we checked." },
   { date: "2026-12-22", what: "The Black Friday and Cyber Monday pages open with two of the day's deals and their prices, before the number of deals." },
   { date: "2026-12-22", what: "The first line of a product page names the cheapest store and, when a TCGplayer seller asks less, gives that price beside it. It used to name the store alone." },
   { date: "2026-12-22", what: "Shops that only hand orders over at the counter, or that have stopped taking orders, show as sold out and no longer count as the cheapest." },
