@@ -164,7 +164,7 @@ const OTHER_GAME_UB = /\bfinal\s*fantasy\s*(?:tcg|trading\s*card\s*game)\b|\blor
 // The language named in English, French, German, Italian, Spanish or Dutch, or a bracketed code. Magic sells every set in up to
 // eleven languages and stores list them side by side ("The Hobbit - Play Booster Pack - French").
 const LANG_NAMES =
-  "\\b(?:japanese|japan|jpn|jap|japonais|japonaise|japanisch\\w*|giapponese|japones|japans|japanse" +
+  "\\b(?:japanese|japaneses|japan|jpn|jpns|jap|japonais|japonaise|japanisch\\w*|giapponese|japones|japans|japanse" +
   "|korean|kor|coreen|coreenne|koreanisch\\w*|coreano|koreaans" +
   "|chinese|chn|chs|cht|chinois|chinoise|chinesisch\\w*|cinese|chino|chinees|simplified|traditional\\s*chinese|mandarin" +
   "|russian|russe|russisch\\w*|russo|ruso" +
@@ -179,11 +179,20 @@ const FOREIGN = new RegExp(
     "[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af\\u0400-\\u04ff]",
     LANG_NAMES,
     // A language code in brackets, or after a dash at the end: "(JP)", "[DE]", "- FR".
-    "[(\\[]\\s*(?:jp|jpn|jap|kr|kor|cn|cs|ct|ru|de|ger|fr|fra|it|ita|es|spa|pt|ptbr|nl|pl)\\s*[)\\]]",
+    "[(\\[]\\s*(?:jp|jpn|jap|kr|kor|cn|cs|ct|ru|de|ger|deu|fr|fra|fre|it|ita|es|esp|spa|sp|pt|ptbr|nl|pl)\\s*[)\\]]",
     "\\s-\\s*(?:jp|jpn|jap|kr|cn|ru|de|fr|it|es|pt|nl|pl)\\s*$",
-    // A bilingual print: "Commander Decks (DE/EN)" is the German-and-English product, not the English one.
-    "[(\\[]\\s*(?:de|fr|it|es|pt|nl|pl|jp)\\s*/\\s*en\\s*[)\\]]|[(\\[]\\s*en\\s*/\\s*(?:de|fr|it|es|pt|nl|pl|jp)\\s*[)\\]]",
-    "\\s(?:jp|jpn|jap|kr|cn|ru|de|fr|pt|nl|pl|ita|ger|spa)\\s*$",
+    // A bilingual print: "Commander Decks (DE/EN)", "Commander Deck Seal the Deal (ENG/ITA)" is the two-language product, not the
+    // English one.
+    "[(\\[]\\s*(?:de|ger|deu|fr|fra|it|ita|es|esp|spa|pt|nl|pl|jp)\\s*/\\s*eng?\\s*[)\\]]|[(\\[]\\s*eng?\\s*/\\s*(?:de|ger|deu|fr|fra|it|ita|es|esp|spa|pt|nl|pl|jp)\\s*[)\\]]",
+    "\\s(?:jp|jpn|jap|kr|cn|ru|de|fr|pt|nl|pl|ita|ger|deu|fra|fre|spa|esp|sp)\\s*$",
+    // 2026-12-22, the wrong-cheapest check: a code in front or in the middle ("ES - Magic: The Gathering - Aetherdrift - Booster",
+    // "MTG - DE - Star Trek Bundle", "FINAL FANTASY - FR - Display 30 boosters"), France's "VF" (its "VO" is the English print), and
+    // Italy's "ITA" or "IT" without the English beside it ("Pre-Release: ... ITA (bianco)", "Starter Kit Deck IT").
+    "^\\s*(?:de|fr|it|es|pt|nl|pl|jp)\\s+-\\s",
+    "\\s-\\s*(?:de|fr|it|es|pt|nl|pl|jp)\\s*-\\s",
+    "\\bvf\\b",
+    "(?<!\\beng?\\s*[/\\\\|&+]\\s*)\\bita\\b(?!\\s*[/\\\\|&+]\\s*eng?\\b)",
+    "\\b(?:deck|kit)\\s+it\\s*$",
     // Other languages' product words: a German "Spiel-Booster", a French "Booster de jeu", an Italian "busta", a Spanish "sobre".
     // Italian Commander deck names (2026-11-20, luckydice): "Flotta della Federazione", "Furia Klingon", "Noi Siamo i Borg",
     // "Squadra di Sbarco" are the Italian prints of the Star Trek decks, sold beside the English ones.
@@ -196,6 +205,17 @@ const FOREIGN = new RegExp(
   ].join("|"),
   "i",
 );
+
+// "FRA" is French, and it is also Reality Fracture's set code (2026-12-22): the shops that write TCGplayer's code behind every title
+// ("Reality Fracture - Play Booster Display [FRA]": Black Vault, PunkOuter, about 15 more) were missing from every page of that set.
+// Square brackets are only ever the set's code. Round ones are read as the code too ("Play Booster Pack - Reality Fracture (FRA)"),
+// but not in Europe or Canada, where a shop may mean the French print. "- FRA" at the end stays French (planeswalkers.gr).
+const FRA_CODE_SQUARE = /\[\s*FRA\s*\]/g;
+const FRA_CODE_ANY = /\[\s*FRA\s*\]|\(\s*FRA\s*\)/g;
+function withoutFraCode(t: string, market: string | undefined): string {
+  if (!/\breality\s*fracture\b/i.test(t)) return t;
+  return t.replace(market && market !== "EU" && market !== "CA" ? FRA_CODE_ANY : FRA_CODE_SQUARE, " ");
+}
 
 // Singles, slabs and anything that isn't a factory-sealed product. Also a product that was sealed and isn't quite any more ("no
 // shrink", "box wear", "minor damage"), an event ticket, a box topper, a sample or omega pack, a store's break or repack.
@@ -216,6 +236,14 @@ const MULTIPLE =
 // Collector's Edition deck's, which name the foil they are printed in.
 const SINGLE_TREATMENT = /\b(?:borderless|extended\s*art|showcase|full\s*art|retro\s*frame|serialized|step\s*-?\s*and\s*-?\s*compleat)\b/i;
 const TREATMENT_OK = /\bsecret\s*lair\b|\bcommander\s*decks?\b|\bcollector'?s?\s*edition\b|\bscene\s*box\b/i;
+
+// A code at the very end of the title, whatever " | " segment it sits in: "Foundations Commander Deck - Ingenieria Aplicada | Mazo
+// Commander MTG - ES" (2026-12-22; its English twin ends in "- EN"). stripFiller drops that segment, so this reads the whole title.
+const LAST_CODE = /\s-\s*(?:jp|jpn|jap|kr|cn|ru|de|ger|deu|fr|fra|fre|it|ita|es|esp|spa|sp|pt|nl|pl|vf)\s*$/i;
+
+// "Display de boosters de jeu" is French for a Play Booster box: the French print, unless the shop says it is the English one
+// ("Display 30 Boosters de Jeu ... Reality Fracture - Anglais", hikarudistribution; 2026-12-22).
+const FRENCH_PLAY_BOOSTERS = /\bboosters\s*de\s*jeu\b/i;
 
 /** "36 Booster Packs" is a lot of loose packs unless the title names the box, bundle or kit that holds them. */
 function countedPacks(t: string): boolean {
@@ -368,7 +396,8 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
   if (/\bcommander\s*decks?\b|\bcommander\s*20\d\d\s*decks?\b|\bcommander\s*(?:-\s*)?(?:precon|pre-?constructed)\b/.test(t)) {
     // The set's decks together, however a store says it: "Set of 4", "Display of 4", "(1 of each)", a distributor's "Carton",
     // "Commander Deck Set" (a bare "Carton" is refused below). Read before the display refusal: a "display of 4" Commander decks is the four decks.
-    const together = /\b(?:display|set)\s*of\s*(?:[2-9]|two|three|four|five)\b|\b(?:1|one)\s*of\s*each\b|\bset\s*of\s*all\b|\bcommander\s*decks?\s*set\b/.test(t) || (/\bfoundations\b/.test(t) && /\bstarter\s*commander\b/.test(t) && /\b(?:5|five)[\s-]*decks?\s*set\b/.test(t));
+    // "(LIMIT 1 OF EACH)" is a purchase limit, not the four decks (gatorscardden's US$109.99 Fallout deck, 2026-12-22).
+    const together = /\b(?:display|set)\s*of\s*(?:[2-9]|two|three|four|five)\b|(?<!\blimit(?:ed)?\s*(?:to\s*)?)\b(?:1|one)\s*of\s*each\b|\bset\s*of\s*all\b|\bcommander\s*decks?\s*set\b/.test(t) || (/\bfoundations\b/.test(t) && /\bstarter\s*commander\b/.test(t) && /\b(?:5|five)[\s-]*decks?\s*set\b/.test(t));
     if (caseWord || (/\bdisplay\b/.test(t) && !together)) return null;
     // A bare "Carton" is not read as the four decks: one store's "Star Trek Commander Deck Carton" is priced as a single deck
     // ($69.99, 2026-10-26), so it may be one deck picked from a carton. Only "1 of each" / "set of" says it is the set.
@@ -750,6 +779,15 @@ export function cleanName(title: string): string {
 
 const PRERELEASE_EVENT = /(?<!\bper\s)\bevents?\b|\b\d{1,2}(?::\d\d)?\s*(?:am|pm)\b|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
 
+// "Jumpstart" is the 2020 set's whole name and also what every later set calls its Jumpstart boosters, so a title whose set we do not
+// know lands on it: "Core Set 2022 - Jumpstart Booster Pack", "Tous Phyrexians - Booster Jumpstart", "Jumpstart 2021", "[JMP - 2022]"
+// (2026-12-22: Avatar's US$104.95 box was the 2020 box's cheapest price beside US$240 and more). Any word that is neither noise nor the
+// set's own, or any other year, and the title is refused.
+const JMP_WORDS = new Set(["open"]);
+function otherJumpstart(title: string, t: string, set: MtgSet, type: TypeKey): boolean {
+  return /\b20(?!20\b)\d{2,3}\b/.test(normalizeTitle(title)) || signatureTokens(t, set, type).some((w) => !JMP_WORDS.has(w));
+}
+
 /** Multi-kind types that may stand without a set: their own names say which product (a Secret Lair drop, a Duel Deck). */
 const SETLESS_OK = new Set<TypeKey>(["secret-lair", "deck", "collection", "starter"]);
 
@@ -781,7 +819,7 @@ const FDN_SPELLBOOK = /\bstarter\s*(?:collection\s*)?[-:–—|]?\s*spellbook(?:
 // or with an Italian one beside it ("ENG/ITA"), it is an Italian (or bilingual) print and refused as foreign, like "(DE/EN)".
 const FONDAMENTI_ENG = /\bfoundations\s*[:\\/|–—-]?\s*fondamenti\b/i;
 
-export function identify(title: string, opts: { strict?: boolean } = {}): SealedIdentity | Rejection {
+export function identify(title: string, opts: { strict?: boolean; market?: string } = {}): SealedIdentity | Rejection {
   title = title.replace(STORE_PREFIX, "");
   // Foundations Jumpstart (j25) is another set: never its "Starter Collection".
   if (/\bfoundations\b(?!\s*jumpstart)/i.test(title) && FDN_SPELLBOOK.test(title)) title = title.replace(FDN_SPELLBOOK, "Starter Collection");
@@ -795,7 +833,8 @@ export function identify(title: string, opts: { strict?: boolean } = {}): Sealed
   }
   const t = stripFiller(normalizeTitle(title));
   if (!t) return "unclassified";
-  if (FOREIGN.test(t) || new RegExp(LANG_NAMES, "i").test(normalizeTitle(title))) return "foreign";
+  if (FOREIGN.test(withoutFraCode(t, opts.market)) || new RegExp(LANG_NAMES, "i").test(normalizeTitle(title))) return "foreign";
+  if (LAST_CODE.test(normalizeTitle(title)) || (FRENCH_PLAY_BOOSTERS.test(t) && !SAYS_ENGLISH.test(t))) return "foreign";
   if (OTHER_GAME.test(t)) return "not-magic";
   if (OTHER_GAME_UB.test(t) && !MAGIC_WORD.test(t) && !MAGIC_PRODUCT.test(t)) return "not-magic";
   if (NOT_SEALED.test(t)) return "not-sealed";
@@ -844,6 +883,7 @@ export function identify(title: string, opts: { strict?: boolean } = {}): Sealed
 
   if (info.kind === "set") {
     if (!set) return "no-set";
+    if (set.code === "jmp" && otherJumpstart(title, t, set, type)) return "vague";
     if (RETAIL_EDITION.test(t)) return "retail-edition";
     return {
       groupKey: `${set.code}|${type}`,
