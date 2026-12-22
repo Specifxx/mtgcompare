@@ -705,9 +705,11 @@ export default async function ProductPage({ params }: { params: { region: string
               <div id="best-phone" className="card mt-3 flex items-center justify-between gap-3 p-3 lg:hidden" data-phone-best="">
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-muted">{pre ? "Best pre-order price" : best.marketplace ? "Best price" : "Best store price"}</div>
-                  <div className="font-display text-xl font-bold text-ink">{money(best.priceCents, r.market)}</div>
+                  <div className="font-display text-xl font-bold text-ink">
+                    {money(best.priceCents, r.market)} <span className="whitespace-nowrap font-sans text-xs font-normal text-muted">before shipping</span>
+                  </div>
                   <div className="truncate text-xs text-muted">
-                    {best.marketplace ? "on" : "at"} {best.storeName}, before shipping
+                    {best.marketplace ? "on" : "at"} {best.storeName}
                   </div>
                 </div>
                 <OutboundLink href={bestLink.href} rel={bestLink.rel} retailer={offerRetailer(best.store, best.storeName, r.market)} placement="product-best" className="btn-primary min-h-11 shrink-0 px-5 text-sm">
