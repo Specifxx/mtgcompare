@@ -4605,6 +4605,15 @@ After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of 
 over the page. Off here behind a hard `false`: the sign-in/giveaway slide in the corner (`SIGNIN_CORNER_ON`), the return nudge card (`RETURN_CARD_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
 
+## 2026-12-21: The median on the delivered basis under "Price + shipping"
+
+Reddit feedback (owner's reddit-feedback.md, item 3: "show the median alongside the low on the same cost basis"). Under "Price +
+shipping" (the default) the best-price card's headline is a delivered total, but its "X% below the median" badge and its "Median
+in-stock price" line were item prices. Now, in that ranking, both use the median DELIVERED total of the in-stock stores whose
+shipping is measured (`medianDelivered`, lib/shipping-rank.ts; 3 or more such stores, else no figure), worded "median delivered
+price … with measured shipping". Stores with unknown shipping are left out, never counted as free. Under "Price" nothing changes.
+MSRP stays compared with the item price. The deals page and JSON-LD keep the item-price median. `tests/median-delivered.test.ts`.
+
 ## 2026-12-21: Price trust from the Reddit feedback (owner's reddit-feedback.md, items 2, 4 and 5)
 
 Readers on r/mtgfinance saw "$94 become $108 at TCGplayer", could not find an advertised Star Trek box and said cheap stock had sold.

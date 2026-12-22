@@ -92,7 +92,7 @@ import { BlackFridayStrip } from "@/components/BlackFridayStrip";
 import { bfStripOn, lowCue, lowCueText } from "@/lib/bf-strip";
 import { saleStrip } from "@/lib/black-friday";
 import { isoOfDay } from "@/lib/price-history-days";
-import { rankRows } from "@/lib/shipping-rank";
+import { medianDelivered, rankRows } from "@/lib/shipping-rank";
 import { RememberSealed } from "@/components/ReturnCard";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
@@ -249,10 +249,11 @@ export default async function ProductPage({ params }: { params: { region: string
   const bestLink = best ? offerLink(best.store, best.url, r.region, "product-best") : null;
   // "Price + shipping" (the table's switch): the in-stock offer cheapest with its cheapest measured shipping, for the best-price card.
   // Null when no in-stock store has a measurement (the card then stays the price card in either ranking).
-  const byTotal = rankRows(
-    open.map((o) => ({ o, open: true, cents: o.priceCents, ship: o.marketplace ? null : shippingCell(o.store, r.market, o.priceCents, (c) => money(c, r.market)) })),
-    "total",
-  )[0];
+  const shipRows = open.map((o) => ({ o, open: true, cents: o.priceCents, ship: o.marketplace ? null : shippingCell(o.store, r.market, o.priceCents, (c) => money(c, r.market)) }));
+  const byTotal = rankRows(shipRows, "total")[0];
+  // The median on the SAME basis as the "Price + shipping" headline (Reddit feedback, 2026-12-21): the in-stock stores whose shipping
+  // is measured, by price + their cheapest measured shipping. Stores with unknown shipping are left out, never counted as free.
+  const deliveredMedian = medianDelivered(shipRows.filter((x) => !x.o.marketplace));
   const totalBest = byTotal?.ship ? byTotal : null;
   const totalLink = totalBest ? offerLink(totalBest.o.store, totalBest.o.url, r.region, "product-best") : null;
   // The cheapest store's measured shipping, for the best-price card's own shipping line (BUG-06: the stacked tops must
@@ -744,6 +745,8 @@ export default async function ProductPage({ params }: { params: { region: string
                           shipCents: totalBest.ship!.min,
                           shipText: totalBest.ship!.text,
                           shipTitle: totalBest.ship!.title,
+                          median: deliveredMedian?.cents ?? null,
+                          medianStores: deliveredMedian?.stores ?? 0,
                         }
                       : null
                   }
