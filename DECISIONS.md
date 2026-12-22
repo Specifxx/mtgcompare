@@ -5074,3 +5074,8 @@ keeps about 200 characters from the heading on.
 - **Type pages** name the day beside the price instead of at the end of the line.
 - Titles, headings, descriptions and links are unchanged (the core-update freeze ends 25 Dec). `tests/answer-lines.test.ts`. The same
   change is on DexCompare (its #723). Read about 5 January: `ai-reads.json` (TCGEmpire, branch `ai-reads`) counts the opens a day.
+
+## 2026-12-22: Second release of the day, on the owner's yes
+
+A second release of what merged after the first one. The owner asked for urgent release of the 22 December work ("When all pending tasks are done do an urgent deploys of all
+these changes"), rather than waiting for the next scheduled build. This entry is the second release; no code changes with it.
