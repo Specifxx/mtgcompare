@@ -246,6 +246,9 @@ test("the plain Bundle beside a set's named one (2026-12-23; our own examples, f
     ["Magic Star Trek Gift Bundle", { Bundle: "other", "Gift Bundle": null }],
     ["Star Trek - Beam Me Up Bundle", { Regular: "other", "Beam Me Up": null }],
     ["Reality Fracture Secret Lair Bundle", { "Preorder - 1 Per Person": null }],
-    ["Star Trek - Bundle", { Bundle: null, "Beam Me Up Bundle": "other" }],
+    ["Star Trek - Bundle", { Bundle: null, "Beam Me Up Bundle": "other", "Bundle (Beam Me Up)": "other" }],
+    ["Star Trek - Beam Me Up Bundle", { "Bundle (Beam Me Up)": null, Bundle: "other" }],
+    ["Star Trek - Beam Me Up Bundle", { Bundle: null, "Case (6 Beam Me Up Bundles)": "other" }],
+    ["Star Trek - Beam Me Up Bundle", { "1 Bundle": null, "2 Beam Me Up Bundles": "other" }],
   ]);
 });

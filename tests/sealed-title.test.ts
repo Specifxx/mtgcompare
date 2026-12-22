@@ -972,8 +972,8 @@ test("'Booster Collector' is a Collector Booster (2026-12-23)", () => {
   assert.equal(key("Pr\u00e9commande \u2013 Magic: The Gathering \u2013 Nauctis : le royaume des profondeurs \u2013 Display 12 boosters Collector (EN)"), "nau|collector-booster-box");
   assert.equal(key("Magic - Display Booster Collector - The Hobbit ENG"), "hob|collector-booster-box");
   assert.equal(key("Magic the Gathering: The Hobbit - Collector 6-Box Booster Display Case"), "hob|collector-booster-box-case");
-  // Beside another line's name it is what comes with it (our own example, from the code review).
-  assert.equal(key("Star Trek Play Booster Display (1 Booster Collector)"), "trk|play-booster-box");
+  // Beside another line's name it is what comes with it (our own examples, from the code review).
+  for (const t of ["Star Trek Play Booster Display (1 Booster Collector)", "Star Trek Play-Booster Display (1 Booster Collector)", "Star Trek Display Play (30 boosters, 1 Booster Collector)"]) assert.equal(key(t), "trk|play-booster-box", t);
 });
 
 test("the German print of a bundle is not the English one; 'alle 4 Decks' is the set of them (2026-12-23)", () => {
@@ -981,5 +981,7 @@ test("the German print of a bundle is not the English one; 'alle 4 Decks' is the
   assert.equal(key("Bundle de Star Trek"), "trk|bundle");
   assert.equal(key("Bundle de Magic: The Gathering X Star Trek \u2013 ENG"), "trk|bundle");
   assert.equal(key("Nauctis: The Sunken Realm Commander Deck - Englisch - Set (alle 4 Decks)"), "nau|commander-deck-set");
-  assert.notEqual(key("Star Trek Commander Deck (alle 4 Varianten)"), "trk|commander-deck-set");
+  // Our own examples, from the code review.
+  for (const t of ["BUNDLE DE FINAL FANTASY MAGIC THE GATHERING", "MTG Final Fantasy Bundle DE (English)"]) assert.equal(key(t), "fin|bundle", t);
+  for (const t of ["alle 4 Varianten", "alle 4 Decks verf\u00fcgbar", "Collector Edt. Set (alle 4 Decks)"]) assert.notEqual(key(`Star Trek Commander Deck (${t})`), "trk|commander-deck-set", t);
 });

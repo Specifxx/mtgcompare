@@ -264,8 +264,10 @@ function isOther(full: string, options: string[], raw: string, product: OptionPr
   if (type === "bundle" && GIFT.test(t)) return true;
   // The same two in a set whose special bundle has a name of its own: "Bundle" beside "Gift Bundle" is not the Beam Me Up Bundle.
   const special = (o: string) => lineSignature(o, "bundle", product.set?.code) !== null;
-  if (type === "bundle" && special(t)) return true;
-  if (type === "special-bundle" && !special(t) && PLAIN_BUNDLE.test(t) && options.some(special)) return true;
+  if (type === "bundle" && special(full)) return true;
+  // A case or several of the named one says nothing about what the option "Bundle" is.
+  const besideOne = () => options.some((o) => special(o) && !NAMES_CASE.test(o) && !SEVERAL.test(o) && howMany(o, rule.count) === 1);
+  if (type === "special-bundle" && !special(full) && PLAIN_BUNDLE.test(t) && besideOne()) return true;
   if (type === "gift-bundle" && !GIFT.test(t) && PLAIN_BUNDLE.test(t) && options.some((o) => GIFT.test(o))) return true;
 
   if (isPack) return howMany(t.replace(CARDS_INSIDE, " "), rule.count) > 1;
