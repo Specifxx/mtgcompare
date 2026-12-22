@@ -28,6 +28,7 @@ import raw from "../src/data/stores.json";
 import { classify } from "../src/lib/sealed-title";
 import { currencyOfMarket } from "../src/lib/regions";
 import { SCRAPE_HEADERS, robotsAllows, sleep } from "../src/lib/scrape-http";
+import { feedCountry, type StoreConfig } from "../src/lib/stores";
 import {
   PROBE_ADDRESSES,
   PROBE_MARKETS,
@@ -55,7 +56,8 @@ interface StoreRow {
   country: string;
   collections: string[];
 }
-const STORES = raw as StoreRow[];
+// Feeds and carts are opened for the country that answers in the market's currency, as the importer does (feedCountry in stores.ts).
+const STORES = (raw as StoreRow[]).map((s) => ({ ...s, country: feedCountry(s as StoreConfig) }));
 
 function arg(name: string): string | undefined {
   const hit = process.argv.slice(2).find((a) => a === `--${name}` || a.startsWith(`--${name}=`));

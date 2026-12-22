@@ -5169,3 +5169,17 @@ What "One product, one page" left, found by reading every stored store and eBay 
 - **A shop that sells the plain Bundle and the named one as options** of a "Gift Bundle" listing keeps the plain one off the named one's page. The
   rule was there for Gift Bundles only, and stopped applying when a "Gift Bundle" became the Beam Me Up Bundle.
 - `tests/sealed-title.test.ts`, `tests/listing-options.test.ts`.
+
+## 2026-12-22: Three European shops' prices were not in euros
+
+We ask a Shopify shop for the prices of its home country (`?country=`), because without it a shop with several currencies answers in the runner's
+dollars. A shop on Shopify Markets then answers in that country's money: złoty for Card Horizon (Poland, 3.8 times everyone else's prices), crowns
+for Card Collective (Denmark, 10.7 times). Magic Traders' country was written "EU", which is no country, so it answered in US dollars. `/meta.json`
+says EUR for all three, so the currency guard let them through. The same fix as DexCompare's (CompareEmpire 731).
+
+- **`feedCountry` (`lib/stores.ts`)**: a shop of our EU market whose home doesn't pay in euros is asked for Germany's prices, the same shop in the
+  currency it charges euro customers. Its own country stays in `stores.json`: the pages show it. Both probe scripts ask the same way. A test holds
+  every Shopify shop to a country that pays in its market's currency.
+- **`refuseOtherCurrency` (`lib/importer.ts`)**: a read whose in-stock prices are three times the other shops' median or more, on five products and
+  on half of those compared, is refused; the shop's last rows stay. The dearest real shop here is at 1.6 times. It runs before the other price
+  checks, whose medians such prices lift.

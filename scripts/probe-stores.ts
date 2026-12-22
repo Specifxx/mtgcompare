@@ -33,7 +33,7 @@ import {
 import { get, RateLimitedError, sleep, REQUEST_DELAY_MS } from "../src/lib/scrape-http";
 import { identify, isIdentity, type Rejection } from "../src/lib/sealed-title";
 import { REGIONS, isRegion, type Market } from "../src/lib/regions";
-import type { StoreConfig } from "../src/lib/stores";
+import { feedCountry, type StoreConfig } from "../src/lib/stores";
 import { isBlockedStore } from "../src/lib/blocked-stores";
 import { bigCommerceCategories, readHtmlCategory, type HtmlPlatform } from "../src/lib/storefront-html";
 
@@ -185,7 +185,7 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
       const handles = await sitemapCollections(c.base);
       let ranked = rankCollections(handles);
       if (!ranked.some(isMagicCollection)) ranked = [...new Set([...CONVENTIONAL.slice(0, 6), ...ranked])];
-      const country = res.country;
+      const country = feedCountry({ market: c.market, country: res.country });
       for (const h of ranked.slice(0, MAX_CANDIDATES)) {
         await sleep(REQUEST_DELAY_MS);
         reads.push(await readShopifyCollection(c.base, h, { country, maxPages: PROBE_PAGES }));

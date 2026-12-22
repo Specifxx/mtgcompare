@@ -6,7 +6,7 @@
 //   1. Currency guard — the store must charge in its market's currency, or
 //      nothing it lists is written (a C$ price must never render as US$).
 //   2. Read its configured collections, passing ?country= so a Shopify
-//      Markets store answers in its own currency (see shopifyMeta in feeds.ts).
+//      Markets store answers in its market's currency (feedCountry in stores.ts).
 //      If every configured collection has gone, rediscover from its sitemap.
 //   3. identify() every title (src/lib/sealed-title.ts) and keep the store's
 //      best listing per product: in stock first, then cheapest, and never below
@@ -51,7 +51,7 @@ import { canonicalName, cleanName, floorCents, foreignByHandle, identify, isIden
 import { optionFaults, otherProducts, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { hostOf, loadDenylist } from "./denylist";
-import { SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
+import { feedCountry, SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
 import { isTcgImage, readTcgplayerCatalogue, tcgFeedProducts, tcgImageExists } from "./tcgplayer";
 import { SHIPPING } from "./shipping";
 import { writeTcgMarket } from "./tcg-market";
@@ -127,6 +127,10 @@ const SUSPECT_STORE_MIN = 5;
 // feed, and must not be flipped to sold out wholesale (and then to dormant).
 // tcgcarddepot: 41 of 101.
 const SUSPECT_STORE_MIN_RATE = 0.2;
+// A store whose feed answers in another currency (feedCountry in stores.ts) asks the same multiple of everyone else's price on
+// everything: 3.8x in złoty, 10.7x in Danish crowns. The dearest real store of either site sits at 2.1x (2026-12-22).
+const OTHER_CURRENCY_MULTIPLE = 3;
+const OTHER_CURRENCY_MIN = 5;
 // A TCGplayer ask on an UNRELEASED set over this many times TPCi's US MSRP is a
 // pre-release placeholder ($449.99 for a $59.99 PC ETB), not a price anyone
 // will pay: the stores' pre-orders are at or near MSRP. Released sets keep
@@ -254,21 +258,22 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
 
 async function readShopifyStore(store: StoreConfig): Promise<{ reads: CollectionRead[]; rediscovered: boolean; error: string | null }> {
   const expected = storeCurrency(store);
-  const meta = await shopifyMeta(store.base, store.country);
+  const country = feedCountry(store);
+  const meta = await shopifyMeta(store.base, country);
   if (meta.currency && meta.currency !== expected) {
     return { reads: [], rediscovered: false, error: `store now charges ${meta.currency}, market ${store.market} is ${expected}` };
   }
   const reads: CollectionRead[] = [];
   for (const handle of store.collections) {
     await sleep(REQUEST_DELAY_MS);
-    reads.push(await readShopifyCollection(store.base, handle, { country: store.country, maxPages: MAX_PAGES }));
+    reads.push(await readShopifyCollection(store.base, handle, { country, maxPages: MAX_PAGES }));
   }
   if (reads.some((r) => r.ok && r.products.length)) return { reads, rediscovered: false, error: null };
   // Every configured collection is gone or empty: the store renamed them.
   const found = rankCollections(await sitemapCollections(store.base)).slice(0, 4);
   for (const handle of found) {
     await sleep(REQUEST_DELAY_MS);
-    reads.push(await readShopifyCollection(store.base, handle, { country: store.country, maxPages: MAX_PAGES }));
+    reads.push(await readShopifyCollection(store.base, handle, { country, maxPages: MAX_PAGES }));
   }
   return { reads, rediscovered: found.length > 0, error: null };
 }
@@ -473,6 +478,44 @@ export function demoteSuspectStores(reads: StoreRead[]): { store: string; low: n
     console.warn(`  suspect stock: ${r.store.key} has ${low} in-stock prices under half the market median; its rows are written as sold out`);
   }
   return demoted;
+}
+
+/**
+ * Reads whose prices are in another currency than their market's: in stock at OTHER_CURRENCY_MULTIPLE times the OTHER stores'
+ * median or more on OTHER_CURRENCY_MIN products, and on half of all those two other stores have too. The read is refused (the
+ * store's last good rows stay). Runs before the other price checks, whose medians these prices would lift.
+ */
+export function refuseOtherCurrency(reads: StoreRead[]): { store: string; multiple: number }[] {
+  const prices = new Map<string, { store: string; cents: number }[]>();
+  for (const r of reads) {
+    if (isMarketplace(r.store)) continue;
+    for (const row of r.rows) {
+      if (!row.inStock) continue;
+      const k = `${r.store.market}|${row.identity.groupKey}`;
+      (prices.get(k) ?? prices.set(k, []).get(k)!).push({ store: r.store.key, cents: row.priceCents });
+    }
+  }
+  const refused: { store: string; multiple: number }[] = [];
+  for (const r of reads) {
+    if (isMarketplace(r.store)) continue;
+    const multiples: number[] = [];
+    for (const row of r.rows) {
+      if (!row.inStock) continue;
+      const others = prices.get(`${r.store.market}|${row.identity.groupKey}`)!.filter((p) => p.store !== r.store.key);
+      if (others.length >= 2) multiples.push(row.priceCents / median(others.map((p) => p.cents)));
+    }
+    const high = multiples.filter((m) => m >= OTHER_CURRENCY_MULTIPLE).length;
+    if (high < OTHER_CURRENCY_MIN || high * 2 < multiples.length) continue;
+    refused.push({ store: r.store.key, multiple: Math.round(median(multiples) * 10) / 10 });
+  }
+  for (const { store, multiple } of refused) {
+    const r = reads.find((x) => x.store.key === store)!;
+    r.ok = false;
+    r.error = `prices read ${multiple}x the other ${r.store.market} stores': another currency than ${storeCurrency(r.store)}?; kept the previous rows`;
+    r.rows = [];
+    console.warn(`  another currency? ${store}'s in-stock prices sit at ${multiple}x the other stores'; the read is refused`);
+  }
+  return refused;
 }
 
 // A store that hides a product it cannot sell by pricing it at "$999.99" or "$9,999.00" and leaving it available: the feed says
@@ -1287,6 +1330,7 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
   leftOut.delete("placed");
   if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}; ${placed} of them priced as the product they are`);
 
+  refuseOtherCurrency(reads);
   const closedShops = process.env.SKIP_PAGE_CHECK === "1" ? [] : await demoteShopsThatPostNothing(reads);
   const suspectStores = demoteSuspectStores(reads);
   const placeholderPrices = demotePlaceholderPrices(reads);
