@@ -85,7 +85,7 @@ export function pageMeta(opts: {
   path: string;
   alternates?: Metadata["alternates"];
   image?: string | null;
-  noindex?: boolean;
+  noindex?: boolean | "google";
   /**
    * og:type. "product" is not in Next's openGraph union, so it goes out through
    * `other` and openGraph carries no `type` key at all — a `type: undefined`
@@ -110,7 +110,13 @@ export function pageMeta(opts: {
     ...(product ? { other: { "og:type": "product" } } : {}),
     // Every page has a large image now (its own, or the site's card), so every share gets the large card.
     twitter: { card: "summary_large_image", title: opts.title, description: opts.description },
-    ...(opts.noindex ? { robots: { index: false, follow: true } } : {}),
+    // "google": `robots: noindex` would hide the page from every engine, so a page held back for Google's sake names Googlebot
+    // alone and ChatGPT's own index, Bing, Brave and Perplexity may still list it (DECISIONS.md, 2026-12-22).
+    ...(opts.noindex === "google"
+      ? { robots: { index: true, follow: true, googleBot: { index: false, follow: true } } }
+      : opts.noindex
+        ? { robots: { index: false, follow: true } }
+        : {}),
   };
 }
 

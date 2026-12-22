@@ -10,3 +10,4 @@ next-env.d.ts
 data/amazon-live/
 data/fetch-live/
 verify-cheapest.json
+.indexnow-state.json

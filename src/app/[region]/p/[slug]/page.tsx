@@ -182,7 +182,8 @@ export async function generateMetadata({ params }: { params: { region: string; s
   // Thin pages stay reachable but out of the index: fewer than two listings to compare (lib/index-tiers.ts, the rule the sitemap
   // follows too, so the two agree). A noindex page carries no hreflang set either, and the set only names the regional copies that
   // are themselves indexable.
-  // NZ, SG and EU product pages are noindex whatever their stock (INDEXED_DETAIL_REGIONS, 2026-11-08).
+  // NZ, SG and EU product pages are noindex whatever their stock (INDEXED_DETAIL_REGIONS, 2026-11-08). That rule is Google's, so one
+  // with enough listings to compare stays open to every other engine (2026-12-22); a thin page is hidden from them all.
   const noindex = !detailIndexed(r.region) || productNoindex(loaded.here, p.productType);
   const path = `/${r.region}/p/${p.slug}`;
   const indexable = REGION_LIST.filter((x) => {
@@ -200,7 +201,7 @@ export async function generateMetadata({ params }: { params: { region: string; s
     path,
     alternates: noindex ? undefined : regionAlternates(r.region, `/p/${p.slug}`, indexable),
     image,
-    noindex,
+    noindex: noindex && !productNoindex(loaded.here, p.productType) ? "google" : noindex,
   });
   // The product's own tags through `other` (Next's openGraph union has no
   // product type): og:type and the price a crawler can quote. Next 14 writes

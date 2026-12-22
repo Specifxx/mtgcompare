@@ -4961,3 +4961,22 @@ move to the page of what they are.
 - Warhammer 40,000 has no Bundle: that listing is a paint set.
 
 Real titles for each in `tests/sealed-title.test.ts`.
+
+## 2026-12-22: Held back from Google is not held back from everyone, and Bing hears about every page open to it
+
+DexCompare's two changes of the same day, ported (its DECISIONS.md has the evidence).
+
+- **EU, New Zealand and Singapore product pages.** They have carried `noindex` since 8 November to spare Google seven near-identical
+  copies of each product (INDEXED_DETAIL_REGIONS). `robots: noindex` names every engine, though, so Bing (which Copilot and Yahoo read),
+  ChatGPT's own index, Brave and Perplexity left them out as well. A page there with enough listings to compare (618 today: 463 EU,
+  103 NZ, 52 SG) now says `robots: index, follow` and `googlebot: noindex, follow` (`pageMeta` with `noindex: "google"`). Google reads
+  the same answer as before. A thin page (`productNoindex`, under three listings) is still `noindex` for every engine, in every region,
+  and so are the guides, tools and box-worth pages of those three regions, which say the same as the US copy.
+- **IndexNow** is how Bing is told that a page changed. The daily job sent the whole live sitemap every night, changed or not, and the
+  sitemap names 1,953 of the 3,617 product pages open to Bing, a choice made for Google's crawl. The other 1,664 now join the list from
+  the checkout's own data (`openProductPages`, `src/lib/indexnow.ts`). The sitemap is unchanged.
+- **Only what is new, reworded or repriced goes**, 100 a request and at most 1,000 a run: a product when its cheapest price moved 5% or
+  more, a page of any kind once after `INDEXNOW_REWORDED` (the first lines of our pages changed on the 22nd), the hubs again about weekly,
+  150 a run. Bing asked DexCompare for this on 8 November, and told this site on 14 December that its crawl capacity here is limited.
+  What was sent, when and at which price is kept in the Actions cache. The first round takes five or six days, the sitemap's pages first.
+- To undo either, revert the pull request. `tests/indexnow.test.ts`, `tests/index-tiers.test.ts`.
