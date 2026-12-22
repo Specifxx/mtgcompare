@@ -4,8 +4,9 @@
 // the description the feed gives; rules here may only refuse more, never loosen. "Pickup available" is not "pickup only".
 const PICKUP_ONLY = new RegExp(
   [
-    // "local pickup only", "in-store pick up only", "store pickup only", "pickup in store only", "collection only", "click & collect only"
-    String.raw`\b(?:local|in[- ]?store|store|shop|club|counter)?[- ]?(?:pick[- ]?up|collection|collect|click\s*(?:&|and|\+|n|'n')\s*collect)(?:\s+(?:in|from|at)[- ]?(?:store|shop))?\s+only\b`,
+    // "local pickup only", "in-store pick up only", "store pickup only", "pickup in store only", "collection only", "click & collect only",
+    // "local pick-up and purchase only"
+    String.raw`\b(?:local|in[- ]?store|store|shop|club|counter)?[- ]?(?:pick[- ]?up|collection|collect|click\s*(?:&|and|\+|n|'n')\s*collect)(?:\s+(?:in|from|at)[- ]?(?:store|shop))?(?:\s+and\s+purchase)?\s+only\b`,
     // "in-store only", "instore only"
     String.raw`\bin[- ]?store\s+only\b`,
     // "only available for pickup", "available for local pickup only", "only for in store collection"

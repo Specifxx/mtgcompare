@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nextClosedShops, policyPostsNothing, shopRefusal } from "../src/lib/page-stock-check";
-import { demoteShopsThatPostNothing, type ImportRow, type StoreRead } from "../src/lib/importer";
+import { closedHosts } from "../src/lib/closed-shops";
+import { demoteListedShops, demoteShopsThatPostNothing, type ImportRow, type StoreRead } from "../src/lib/importer";
 
 const page = (text: string) => `<script>var t='We are not shipping any orders.';</script><header>${text}</header><main><h1>Star Trek Play Booster Box</h1><button>Add to cart</button></main>`;
 
@@ -118,4 +119,25 @@ test("the list TCG Prices reads keeps a shop for three days after its own pages 
     unread: "2026-12-20T09:00:00.000Z",
   });
   assert.deepEqual(nextClosedShops({}, [], now), {});
+});
+
+test("RiftCompare's daily list closes a shop our own check does not know", async () => {
+  const now = new Date("2026-12-22T21:00:00Z");
+  const at = "2026-12-22T15:20:00.000Z";
+  const list = {
+    at,
+    read: 1616,
+    shops: {
+      "gglehi.example": { at, says: "We are only able to ship TCG singles at this time.", posts: ["singles"] }, // Game Grid Lehi, on every page
+      "boxes.example": { at, says: "We do not ship single cards.", posts: ["sealed"] },
+      "open.example": { at: "2026-12-19T15:20:00.000Z", says: "We do not offer shipping" }, // three days ago, and not since
+    },
+  };
+  const closed = await closedHosts(now, async () => list);
+  assert.deepEqual([...closed.keys()], ["gglehi.example"]);
+  const reads = [read("gglehi", [["a", 7500], ["b", 9500, false]]), read("open", [["a", 7600]])];
+  assert.deepEqual(demoteListedShops(reads, closed), ["gglehi"]);
+  assert.deepEqual(reads.map((r) => r.rows.map((x) => x.inStock)), [[false, false], [true]]);
+  assert.equal((await closedHosts(now, async () => null)).size, 0, "a list that cannot be read closes nobody");
+  assert.equal((await closedHosts(now, async () => Promise.reject(new Error("timeout")))).size, 0);
 });

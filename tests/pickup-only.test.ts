@@ -22,6 +22,7 @@ const PICKUP_ONLY = [
   "Note: this preorder cannot be shipped. Collect from the shop from Friday.",
   "No shipping on this item: pickup in store only.",
   "Sealed case - This item does not ship.",
+  "Pokémon TCG | Mega Moonlit Tin **In-Store Pick-Up and Purchase Only**", // Accidentally Cool Games, 22 December 2026
 ];
 
 const POSTED = [

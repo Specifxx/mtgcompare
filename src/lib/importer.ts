@@ -50,6 +50,7 @@ import { usMsrpCents } from "./rrp";
 import { boxOfPack, canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
 import { optionFaults, otherProducts, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
+import { closedHosts } from "./closed-shops";
 import { hostOf, loadDenylist } from "./denylist";
 import { feedCountry, SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
 import { isTcgImage, readTcgplayerCatalogue, tcgFeedProducts, tcgImageExists } from "./tcgplayer";
@@ -652,6 +653,22 @@ export async function demoteShopsThatPostNothing(
     console.warn(`  cannot be ordered from: ${r.store.key} (${why}); its rows are written as sold out`);
   });
   return out.sort((a, b) => a.store.localeCompare(b.store));
+}
+
+/**
+ * Write every row of a shop on RiftCompare's daily list of closed shops as sold out too (lib/closed-shops.ts). After our own check, which goes on
+ * asking these shops itself: data/public/closed-shops.json stays what OUR reads of their pages found.
+ */
+export function demoteListedShops(reads: StoreRead[], closed: ReadonlyMap<string, string>): string[] {
+  const out: string[] = [];
+  for (const r of reads) {
+    const says = closed.get(hostOf(r.store.base));
+    if (says == null || isMarketplace(r.store) || !r.rows.some((x) => x.inStock)) continue;
+    for (const x of r.rows) x.inStock = false;
+    out.push(r.store.key);
+    console.warn(`  on the daily list of closed shops: ${r.store.key} ("${says}"); its rows are written as sold out`);
+  }
+  return out;
 }
 
 /**
@@ -1395,6 +1412,7 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
   const asBoxes = boxesTitledAsPacks(reads);
   if (asBoxes) console.log(`${asBoxes} listings titled as one booster are priced as the box, and read as it`);
   const closedShops = process.env.SKIP_PAGE_CHECK === "1" ? [] : await demoteShopsThatPostNothing(reads);
+  demoteListedShops(reads, await closedHosts());
   const suspectStores = demoteSuspectStores(reads);
   const placeholderPrices = demotePlaceholderPrices(reads);
   const outliers = dropLowOutliers(reads);
