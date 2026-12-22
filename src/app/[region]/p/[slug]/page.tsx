@@ -494,7 +494,8 @@ export default async function ProductPage({ params }: { params: { region: string
     inName: r.inName,
     adjective: r.adjective,
     preorder: pre,
-    here: loaded.here,
+    // The page's own counts, as in its first line and its table: the stats row leaves out stores not read lately (123 against 117).
+    here: loaded.here && { ...loaded.here, inStockStores: openStores, listedStores: stores.length },
     cheapest: best ? { cents: best.priceCents, storeName: best.storeName, marketplace: best.marketplace } : null,
     packs,
     history: historyDays,

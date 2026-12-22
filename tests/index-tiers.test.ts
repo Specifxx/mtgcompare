@@ -153,6 +153,8 @@ test("product FAQ: answers from the page's data only, none without data, nothing
   assert.equal(sold.length, 1);
   assert.match(sold[0].a, /^Not at our latest check: all 2 Australian stores that list it are sold out\./);
   assert.equal(productFaq({ ...base, here: null, cheapest: null, packs: null, elsewhere: [] }).length, 0);
+  // One number of stores on a page: its first line and table said "89 of 123", its first answer "89 of the 117" (22 Dec 2026).
+  assert.match(src("app/[region]/p/[slug]/page.tsx"), /here: loaded\.here && \{ \.\.\.loaded\.here, inStockStores: openStores, listedStores: stores\.length \}/);
 
   for (const f of [...withHistory, ...sold, ...productFaq({ ...base, preorder: true })]) {
     assert.equal(findBannedCopy(`${f.q} ${f.a}`), null, f.a);
