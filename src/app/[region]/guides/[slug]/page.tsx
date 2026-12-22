@@ -1,3 +1,4 @@
+import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { GUIDE_SET, GuideSetBox, gb1Live, guideBoxPicks } from "@/components/GuideSetBox";
 import { XpSeen, XpShow } from "@/components/Xp";
@@ -36,11 +37,11 @@ export function generateMetadata({ params }: { params: { region: string; slug: s
   const r = regionOrNotFound(params.region);
   const g = guideFor(params.slug, r.region);
   if (!g) return {};
-  const title = guideTitleIn(g, r);
+  const title = titleIn(guideTitleIn(g, r), r);
   const indexable = detailIndexed(r.region) && guideCopyIndexable(g, r.region);
   const meta = pageMeta({
     title,
-    description: g.description,
+    description: descriptionIn(g.description, r),
     path: `/${r.region}/guides/${g.slug}`,
     // hreflang lists only the regions the guide is offered in (the MSRP guide: the US alone).
     // Indexed in INDEXED_DETAIL_REGIONS only (2026-11-08): elsewhere noindex, its own canonical and no hreflang.
