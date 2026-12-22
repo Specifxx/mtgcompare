@@ -44,7 +44,7 @@ export async function setCountsGrouped(market: Market): Promise<Map<string, SetC
   return new Map(rows.map((r) => [r.setCode, { products: Number(r.products), inStock: Number(r.inStock) }]));
 }
 
-/** The product types the market lists anything of (one row per type): a type page with nothing here is a 404, so nothing links one. */
+/** The product types the market lists anything of (one row per type): a type with nothing here has no page, so nothing links one. */
 export async function typeLabelsInMarket(market: Market): Promise<Set<string>> {
   const fromFiles = () => [...new Set(statsInMarket(market).map(({ p }) => String(p.productType)))].map((productType) => ({ productType }));
   const rows = await routeRaw(fromFiles, () => prisma.$queryRaw<{ productType: string }[]>`

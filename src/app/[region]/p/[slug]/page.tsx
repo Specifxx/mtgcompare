@@ -13,8 +13,9 @@ import { PreorderBanner } from "@/components/PreorderBanner";
 import { dailySeries, daysOfHistory, KEEP_DAYS, MIN_DAYS, readPriceHistory } from "@/lib/price-history";
 import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES } from "@/lib/tcg-market";
 import { preorderPath } from "@/lib/preorder-guides";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { culledTarget } from "@/lib/culled";
+import { nearestPage, pageForUnknownProduct, pagesHere } from "@/lib/nearest-page";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
@@ -104,10 +105,10 @@ const getPage = cache((slug: string, market: Market) => productPage(slug, market
 const getRelated = cache((market: Market, setCode: string, slug: string) => relatedWithFormats(market, setCode, slug));
 
 /**
- * The product in this region, or a 404: unknown slug, or a product nothing in
- * this region lists (no ProductStat row and no offers). The old thin "Not
- * listed here yet" page is gone; the region chips on a real page still lead
- * to wherever it is listed. The stats are already fetched, so this costs nothing.
+ * The product in this region. One nothing here lists (no ProductStat row and no
+ * offers) goes to its set's page here, and an address the catalogue does not know
+ * to the product it names (lib/nearest-page.ts, 2026-12-22; both were 404s). Only
+ * an address that names nothing we know is a 404.
  */
 async function load(slug: string, r: RegionInfo) {
   const p = await getPage(slug, r.market);
@@ -115,10 +116,12 @@ async function load(slug: string, r: RegionInfo) {
     // Culled by the low-traction rule (lib/focus.ts): its type page lists what is left.
     const to = culledTarget(slug, r.region);
     if (to) permanentRedirect(to);
+    const near = await pageForUnknownProduct(slug, r);
+    if (near) redirect(near);
     notFound();
   }
   const here = p.stats.find((s) => s.market === r.market) ?? null;
-  if (!here && !p.offers.length) notFound();
+  if (!here && !p.offers.length) redirect(nearestPage(r.region, p, await pagesHere(r.market)));
   return { p, here };
 }
 

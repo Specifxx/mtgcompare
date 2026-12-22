@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Ago } from "@/components/Ago";
 import { BrowseGrid } from "@/components/BrowseGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -49,11 +49,12 @@ export function browseMeta(r: RegionInfo, page: number): Metadata {
 }
 
 export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
-  // Past page 1, the COUNT comes first: /us/sealed/page/9999 is a 404 that costs a count, not a page read.
+  // Past page 1, the COUNT comes first: /us/sealed/page/9999 costs a count, not a page read. It goes to page 1 (a 307: the list was
+  // that long when the URL was found, and may be again; 2026-12-22, was a 404).
   const counting = marketProductCount(r.market);
-  if (page > 1 && page > Math.ceil((await counting) / PAGE_SIZE)) notFound();
-  const [total, cards, checked] = await Promise.all([counting, marketPage(r.market, page), lastCheckedAt(r.market)]);
   const base = `/${r.region}/sealed`;
+  if (page > 1 && page > Math.ceil((await counting) / PAGE_SIZE)) redirect(base);
+  const [total, cards, checked] = await Promise.all([counting, marketPage(r.market, page), lastCheckedAt(r.market)]);
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, page > 1 ? { href: base, label: "All sealed" } : { label: "All sealed" }, ...(page > 1 ? [{ label: `Page ${page}` }] : [])]} />

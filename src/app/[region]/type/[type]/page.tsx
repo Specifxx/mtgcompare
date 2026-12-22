@@ -1,6 +1,6 @@
 import { isPreorderSet } from "@/lib/release";
 import Link from "@/components/Link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
@@ -50,9 +50,9 @@ export async function generateMetadata({ params }: { params: { region: string; t
   const sample = first && from && !isPreorderSet(first.setCode)
     ? `${first.name} from ${money(from, r.market)} in ${r.inName}. Compare ${total} MTG ${t.label.toLowerCase()} by price and availability before shipping.`
     : "";
-  // Nothing of the type here: a real 404 (it was an empty 200 with noindex, a soft 404 to Search Console). Otherwise advertise only
-  // the regions that list the type (their copies are the indexable ones).
-  if (!total) notFound();
+  // Nothing of the type here: every sealed product here (a 307, because a store may list one again; it was a 404 until 2026-12-22, and
+  // an empty 200 before that). Otherwise advertise only the regions that list the type (their copies are the indexable ones).
+  if (!total) redirect(`/${r.region}/sealed`);
   // A copy on TYPE_NOINDEX_IN (the 2026-11-30 page scorecard) is noindex, left out of every other copy's hreflang and of the sitemap.
   const indexable = typeCopyIndexable(t.slug, r.region);
   const regions = (await marketsWithType(t.label)).map(regionOfMarket).filter((x): x is RegionInfo => !!x).filter((x) => typeCopyIndexable(t.slug, x.region));
@@ -75,7 +75,7 @@ export default async function TypePage({ params }: { params: { region: string; t
   if (!t) notFound();
   const [{ open, sold, openCount, soldCount, tcgOnly: noStore }, checked] = await Promise.all([getData(r.market, t.label), lastCheckedAt(r.market)]);
   const total = openCount + soldCount;
-  if (!total) notFound();
+  if (!total) redirect(`/${r.region}/sealed`);
   // Store counts never include TCGplayer: in the US it is named separately.
   // Outside the US nothing is TCGplayer-only: listedStores is 0 there only when
   // no store but a dormant one lists the product (importer.ts, dormantStores).

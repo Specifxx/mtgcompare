@@ -8,7 +8,7 @@ import { SETS } from "@/lib/sets";
 /**
  * Every set the region lists, by series, newest first: plain links on the region home (the indexing round, 2026-10-25). The region home
  * is one click from the landing page, so every set page is two and every product in a set three (a set page lists all of its
- * products). Only sets with something listed here: an empty set page is a 404. Server-rendered, no script. A fold since 2026-11-13
+ * products). Only sets with something listed here: an empty set has no page. Server-rendered, no script. A fold since 2026-11-13
  * (components/Fold.tsx): one line of the page until opened, every link in the HTML either way.
  */
 export function SetIndex({ r, counts, types }: { r: RegionInfo; counts: ReadonlyMap<string, SetCount>; types: ReadonlySet<string> }) {

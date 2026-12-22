@@ -4840,3 +4840,21 @@ the method; the first line of the chart they had come for was some 1,200 px down
 Read at the next Hot 100 post (from 4 January): pages per phone visit from Reddit, visits with a buy click (2 of 2,596 on 19-20 Nov) and
 `weekly_signup` with placement `hot-100`. If sign-ups per visitor fall by a fifth, the box goes back up to the third line, not above the
 chart. `tests/hot100.test.ts`.
+
+## 2026-12-22: No dead ends
+
+In one day (to 04:00 UTC) AI assistants opened 202 pages here that were 404s. Nearly all were our own addresses: a product no shop in
+that country lists today (4,002 addresses), one since renamed, merged or dropped by the import (1,559), a shop's page under another
+country (1,792), a set with nothing in it, a list page past its end. The country switcher made many of them by keeping the whole path, so
+people landed on them too. An assistant that opens a dead page answers from another site.
+
+- `lib/nearest-page.ts` picks the nearest page here that lists something: the product's set, else its type, else every sealed product.
+  The product, set, type, guide and list pages redirect there. The same rule as DexCompare's (its DECISIONS.md, same day).
+- An address the catalogue does not know is read by the rules that read a shop's title, which refuse rather than guess:
+  `/us/p/aetherdrift-prerelease-take-home-kit` goes to Aetherdrift's Prerelease Pack. Words that name nothing, and another game's product,
+  are still a 404.
+- **A 307, never a 301**, except a shop's page (a shop belongs to one country for good): a shop may list the product here again tomorrow,
+  and a browser keeps a 301.
+- The switcher sends a shop's page to the other country's list of shops, and page 7 of a list to page 1.
+- Unchanged: a pre-order page with no price here is still a 404, and nothing here is a new link or a new page, so the sitemap, titles and
+  hreflang are as they were. `tests/nearest-page.test.ts`.

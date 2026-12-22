@@ -86,6 +86,8 @@ const nextConfig = {
       { source: "/stores", destination: "/us/stores", permanent: true },
       { source: "/stores/:path*", destination: "/us/stores", permanent: true },
       { source: "/release-dates", destination: "/us/releases", permanent: true },
+      // The longer file some assistants ask for beside /llms.txt (2026-12-22, was a 404).
+      { source: "/llms-full.txt", destination: "/llms.txt", permanent: true },
       { source: "/star-trek-preorders", destination: "/us/preorders/star-trek", permanent: true },
       { source: "/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)", destination: "/us/sealed", permanent: true },
       { source: "/:path(card|singles|browse|search|price-guide|movers|rising|market|commanders|decks|deck|tools|colors|keywords|gallery|trade|embed|c)/:rest*", destination: "/us/sealed", permanent: true },
