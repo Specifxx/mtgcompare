@@ -78,12 +78,12 @@ export default function CardPricesHub() {
           {[...byYear].map(([year, list]) => (
             <div key={year}>
               <h3 className="mb-3 font-display text-lg font-bold">{year}</h3>
-              <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((s) => (
                   <li key={s.slug}>
                     <Link href={`${CARDS_HUB}/${s.slug}`} prefetch={false} className="flex min-h-10 items-center justify-between gap-3 border-b border-line py-1.5 hover:text-brand">
                       <span className="min-w-0 truncate">{s.name}</span>
-                      <span className="shrink-0 text-xs text-muted">{s.cards} cards</span>
+                      <span className="shrink-0 text-xs text-muted">{s.cards} {s.cards === 1 ? "card" : "cards"}</span>
                     </Link>
                   </li>
                 ))}
