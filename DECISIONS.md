@@ -4653,3 +4653,14 @@ between products in long grids (`EbayFeedTile`) are off by one switch, `EBAY_STR
 found no tagged order from eBay strips and in-content blocks in 14 days. Paid rows in price tables, the quick view and the sold-out
 box are the comparison and stay. The boxes around a strip are `empty:hidden`, so no gap is left. Watch: pages per phone visit and buy
 clickers per phone visitor, two weeks before against two weeks after.
+
+## Web push: "Notify me" for restocks and pre-orders, no account (2026-12-22)
+
+Bill, 22 Dec: "we now want to maximise page visitors for all our websites rather than affiliate link clicks - that is #1 priority".
+DexCompare's browser notifications (21 Dec), here: a button on the US back-in-stock page (topic `restock`) and on the US release
+calendar and pre-order pages (topic `preorders`). Asked only on a click, one notification a day at most, off with the same button; no
+account, no email, nothing floating over a page. This site stores nothing: RiftCompare's push service keeps the browser's push address
+and reads `/push-feed.json` twice a day (`lib/push-feed.ts`, the pages' own lists). The button reads the public key and topics from the
+service, so it stays hidden until that side is live and needs no Vercel variable. US only, because the lists are per market and the US
+is most of the traffic. Read: `push_optin` by topic, and `return_visit` with via `push` (unsampled), at two and four weeks; if fewer
+than 1 in 100 visitors of those pages opt in after four weeks, take the button off. `tests/web-push.test.ts`.
