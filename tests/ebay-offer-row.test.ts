@@ -275,6 +275,26 @@ test("an eBay listing more than 25% under the stores' median is never the best p
   assert.equal(ebayMayBeBest(100, ebayFloorFor(75000, "USD", null, 0)), true);
 });
 
+// 2026-12-22, the prices the wrong first rows asked: a box or a shop's display on one pack's page, a dear product far under every store.
+test("the price band: a dear product's listing must reach 70% of the cheapest store or TCGplayer; none may ask over three times both", () => {
+  const at = (value: string) => ({ id: value, title: "", price: { value, currency: "USD" } });
+  const shown = (value: string, ...floor: Parameters<typeof ebayFloorFor>) => pickListing([at(value)], ebayFloorFor(...floor))?.id ?? null;
+  // Star Trek Collector Booster Box: 27 stores from 599.00, TCGplayer 589.87
+  assert.equal(shown("400.00", 59900, "USD", 65000, 27, 58987), null);
+  assert.equal(shown("424.70", 59900, "USD", 65000, 27, 58987), "424.70", "71% of the cheapest store: a real discount");
+  assert.equal(shown("400.00", 59900, "USD", 65000, 27), "400.00", "no TCGplayer price to agree with the stores: 60%");
+  assert.equal(shown("55.00", 8999, "USD", 9500, 12, 9000), "55.00", "under 100 the bar stays at 60%");
+  // March of the Machine Set Booster Pack: 8 stores from 9.86, TCGplayer 10.47; the listing was the box
+  assert.equal(shown("275.00", 986, "USD", 1100, 8, 1047), null);
+  assert.equal(shown("28.00", 986, "USD", 1100, 8, 1047), "28.00", "dear, but the product");
+  assert.equal(shown("250.00", 3425, "USD", null, 1, 8551), "250.00", "three times the HIGHER of the two");
+  // no store in stock and no TCGplayer price: a last price is a weak yardstick, so ten times
+  assert.equal(shown("100.00", 795, "USD", null, 0), null);
+  assert.equal(shown("60.00", 795, "USD", null, 0), "60.00");
+  // another currency than the stores': no opinion
+  assert.equal(pickListing([at("900.00")], ebayFloorFor(986, "GBP", 1100, 8, 1047))?.id, "900.00");
+});
+
 // 2026-12-22: a US$200 "Destined Rivals Booster Box" led the eBay row while the cheapest of 62 stores asked US$359.99.
 test("with three or more stores in stock, an eBay listing under 60% of the cheapest store price is not shown; the next one up is", () => {
   const box = (value: string) => ({ id: value, title: "Pokemon Destined Rivals Booster Box Sealed English SV10", price: { value, currency: "USD" } });

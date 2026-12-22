@@ -95,7 +95,7 @@ test("the cascade answers with the FIRST feed that has rows: a product's own lis
 });
 
 test("the response: whitelisted fields only, rows in rank order, fetchedAt = the OLDEST row, maxAgeMs", async () => {
-  const rows = [row("EBAY_AU|chase", 1, 5, { shipFree: false, shipValue: "12.00", condition: "Used" }), row("EBAY_AU|chase", 0, 9), row("EBAY_AU|chase", 2, 7, { shipFree: null })];
+  const rows = [row("EBAY_AU|chase", 1, 5, { shipFree: false, shipValue: "12.00", condition: "Ungraded" }), row("EBAY_AU|chase", 0, 9), row("EBAY_AU|chase", 2, 7, { shipFree: null })];
   const res = await call(fake(rows).deps, "au", "chase");
   assert.equal(res.status, 200);
   const body = await res.json();
@@ -106,7 +106,7 @@ test("the response: whitelisted fields only, rows in rank order, fetchedAt = the
   for (const it of body.items) assert.deepEqual(Object.keys(it).filter((k) => k !== "ship" && k !== "condition").sort(), ["id", "imageUrl", "price", "title", "url"]);
   assert.deepEqual(body.items[0].ship, { free: true });
   assert.deepEqual(body.items[1].ship, { value: "12.00", currency: "AUD" });
-  assert.equal(body.items[1].condition, "Used");
+  assert.equal(body.items[1].condition, "Ungraded");
   assert.equal(body.items[2].ship, undefined);
   assert.deepEqual(rowToItem(row("f", 0, 1, { shipFree: null, shipValue: null })).ship, undefined);
   assert.ok(!JSON.stringify(body).includes(SECRET));
@@ -274,6 +274,11 @@ test("a stored sealed row the importer's rules now refuse (a product's contents,
   const body = await (await call(fake([bad, good], {}, { "my-product": PRODUCT }).deps, "us", "item:my-product")).json();
   assert.equal(body.feed, "item");
   assert.deepEqual(body.items.map((i: { title: string }) => i.title), [good.title]);
+  // eBay's own condition, on every feed: a graded card or an opened box under a sealed product's name
+  assert.equal(rowIsSafe({ ...good, condition: "Graded" }), false);
+  assert.equal(rowIsSafe({ ...good, condition: "Open Box/Used" }), false);
+  assert.equal(rowIsSafe({ ...good, condition: "Ungraded" }), true);
+  assert.equal(rowIsSafe({ ...row("EBAY_US|chase", 0, 1), title: "MTG Final Fantasy Collector Booster Box Sealed", condition: "Used" }), false);
   // the chase (high-end sealed) feed is sealed product too: the same rules apply to its stored rows
   assert.equal(rowIsSafe({ ...row("EBAY_US|chase", 0, 1), title: "MTG Final Fantasy Collector Booster Pulled From Collector Booster Box" }), false);
   assert.equal(rowIsSafe({ ...row("EBAY_US|chase", 0, 1), title: "MTG Final Fantasy Collector Booster Box Sealed" }), true);

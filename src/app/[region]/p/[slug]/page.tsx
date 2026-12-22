@@ -13,7 +13,7 @@ import Link from "@/components/Link";
 import { PriceHistoryTwoLine } from "@/components/PriceHistoryTwoLine";
 import { PreorderBanner } from "@/components/PreorderBanner";
 import { dailySeries, daysOfHistory, KEEP_DAYS, MIN_DAYS, readPriceHistory } from "@/lib/price-history";
-import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES } from "@/lib/tcg-market";
+import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES, tcgMarketCents } from "@/lib/tcg-market";
 import { preorderPath } from "@/lib/preorder-guides";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { culledTarget, mergedTarget } from "@/lib/culled";
@@ -353,8 +353,9 @@ export default async function ProductPage({ params }: { params: { region: string
   const tcgExtra = p.offers.length > 0 && !p.offers.some((o) => o.marketplace) ? 1 : 0;
   const shape = tableShape(p.offers.length + tcgExtra, open.length + tcgExtra, p.offers.length > 0);
   const stripContext = `item:${p.slug}`;
-  // The eBay row of the price table skips a listing under 40% of the cheapest store price (60% with three or more stores in stock), when the store prices are in the eBay site's
-  // currency (not NZ or SG, served the AU and US sites): such a listing is a part of the product or a single card, not the product. The
+  // The eBay row of the price table skips a listing outside a price band measured from the cheapest store price and TCGplayer's market price
+  // (lib/ebay-offer-row.ts ebayFloorFor), when the store prices are in the eBay site's currency (not NZ or SG, served the AU and US sites):
+  // too cheap, it is a part of the product or a single card; too dear, several of it. The
   // price is the cheapest IN-STOCK store's, the rows the listing is ranked among (a sold-out or stale price can be far below what the
   // product sells for now); any store's when none is in stock.
   const cheapestCents = best?.priceCents ?? p.offers.reduce<number | null>((m, o) => (m == null || o.priceCents < m ? o.priceCents : m), null);
@@ -364,7 +365,7 @@ export default async function ProductPage({ params }: { params: { region: string
   // an eBay listing of an unreleased product is a seller's pre-sale. The same rule decides where an eBay PRICE may show at all (the
   // panel's row, the sold-out box, the buy bar): elsewhere they stay eBay searches.
   const ebayBest = ebayComparable && !pre;
-  const ebayFloor = ebayComparable ? ebayFloorFor(cheapestCents, r.currency, here?.medianOpenCents, here?.inStockStores ?? 0) : null;
+  const ebayFloor = ebayComparable ? ebayFloorFor(cheapestCents, r.currency, here?.medianOpenCents, here?.inStockStores ?? 0, tcgMarketCents(p.slug, r.currency)) : null;
   // Price signals beside the best price, each a fact about the current listings: per pack (when the product line fixes a pack count),
   // the median of the in-stock stores (from ProductStat, null under two stores), and in the US TPCi's published MSRP. Nothing is history.
   const packs = type ? packsFor(type.key, p.setCode, p.name) : null;

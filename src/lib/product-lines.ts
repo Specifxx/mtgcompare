@@ -707,8 +707,8 @@ export function dropText(title: string): string {
   return namesADrop(bare) ? bare : t;
 }
 
-/** Is a Secret Lair title's drop the foil one? A title that says neither is the non-foil: every foil says so. */
-export const isFoilDrop = (t: string): boolean => /\bfoil(?:s|ed)?\b/.test(t) && !/\bnon?\s*-?\s*foi(?:l(?:s|ed)?)?\b/.test(t);
+/** Is a Secret Lair title's drop the foil one? A title that says neither is the non-foil: every foil says so, in full or as "Rainbow" (the finish of a drop's foils; no drop is named that). */
+export const isFoilDrop = (t: string): boolean => /\b(?:foil(?:s|ed)?|rainbow)\b/.test(t) && !/\bnon?\s*-?\s*foi(?:l(?:s|ed)?)?\b/.test(t);
 
 // What is left of a title once the shop's own words are gone still has to name something.
 const NO_DROP = new Set("secret lair drop drops series x the of a and magic gathering mtg tcg foil non nonfoil rainbow traditional galaxy etched edition english en eng sealed card cards box set universes beyond".split(" "));

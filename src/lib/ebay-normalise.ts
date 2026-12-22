@@ -13,8 +13,8 @@
 import { epnTagUrl, EBAY_CAMPAIGN_ID, isItemListingUrl } from "./affiliate";
 import { cleanImageUrl, cleanPrice, cleanText, cleanTitle, feedReference, localSeller, MARKETPLACES, type FeedItem, type FeedKind, type MarketplaceId } from "./ebay-context";
 import { floorCents, fromRoughUsdCents, identify, isIdentity, TYPE_BY_KEY, type TypeKey } from "./sealed-title";
-import { refusedForType, refusedListing } from "./ebay-rules";
-export { refusedForType, refusedListing } from "./ebay-rules";
+import { notNewCondition, refusedForType, refusedListing } from "./ebay-rules";
+export { notNewCondition, refusedForType, refusedListing } from "./ebay-rules";
 import type { Region } from "./regions";
 import { regionsOfMarketplace } from "./ebay-context";
 
@@ -177,7 +177,7 @@ export const CHASE_FLOOR: Record<string, number> = { USD: 15, AUD: 20, GBP: 12, 
 /** One high-end sealed listing (a single English Magic product of a HIGH_END_TYPES type, at or over its floors), or null. */
 export function normaliseChase(raw: unknown, marketplace: MarketplaceId, now: number, kind: FeedKind = "chase"): FeedItem | null {
   const it = baseItem(raw, marketplace, now, kind);
-  if (!it || refusedListing(it.title)) return null;
+  if (!it || notNewCondition(it.condition) || refusedListing(it.title)) return null;
   const id = sealedIdentity(it.title, true);
   if (!id || !HIGH_END_TYPES.has(id.type) || refusedForType(it.title, id.type)) return null;
   const price = Number(it.price.value);
@@ -188,7 +188,7 @@ export function normaliseChase(raw: unknown, marketplace: MarketplaceId, now: nu
 /** A set's feed: one unit of sealed Magic product (any type) of THIS set, at or over its type's floor. */
 export function normaliseSetChase(raw: unknown, marketplace: MarketplaceId, now: number, setCode: string): FeedItem | null {
   const it = baseItem(raw, marketplace, now, "set");
-  if (!it || refusedListing(it.title)) return null;
+  if (!it || notNewCondition(it.condition) || refusedListing(it.title)) return null;
   const id = sealedIdentity(it.title, true);
   if (!id || id.set?.code !== setCode || refusedForType(it.title, id.type)) return null;
   if (Number(it.price.value) < typeFloor(id.type, marketplace)) return null;
@@ -243,7 +243,7 @@ export function sealedIdentity(title: string, strict: boolean) {
 /** A listing for the generic sealed feed: the classifier accepts it, the type is one of SEALED_FEED_TYPES, and its price clears that type's floor. */
 export function normaliseSealed(raw: unknown, marketplace: MarketplaceId, now: number): FeedItem | null {
   const it = baseItem(raw, marketplace, now, "sealed");
-  if (!it || refusedListing(it.title)) return null;
+  if (!it || notNewCondition(it.condition) || refusedListing(it.title)) return null;
   const id = sealedIdentity(it.title, true);
   if (!id || !SEALED_FEED_TYPES.has(id.type)) return null;
   if (Number(it.price.value) < typeFloor(id.type, marketplace)) return null;
@@ -253,7 +253,7 @@ export function normaliseSealed(raw: unknown, marketplace: MarketplaceId, now: n
 /** A listing for a type's feed: the classifier says exactly that type, at or over its floor. */
 export function normaliseType(raw: unknown, marketplace: MarketplaceId, now: number, type: TypeKey): FeedItem | null {
   const it = baseItem(raw, marketplace, now, "type");
-  if (!it || refusedListing(it.title) || refusedForType(it.title, type)) return null;
+  if (!it || notNewCondition(it.condition) || refusedListing(it.title) || refusedForType(it.title, type)) return null;
   const id = sealedIdentity(it.title, true);
   if (!id || id.type !== type) return null;
   if (Number(it.price.value) < typeFloor(type, marketplace)) return null;
@@ -315,7 +315,7 @@ export function relevantToProduct(title: string, p: ItemTarget): boolean {
 /** A listing for one product's item feed. `floor` is the type's floor in the marketplace's currency. */
 export function normaliseItemFeed(raw: unknown, marketplace: MarketplaceId, now: number, target: ItemTarget): FeedItem | null {
   const it = baseItem(raw, marketplace, now, "item");
-  if (!it || refusedListing(it.title) || refusedForType(it.title, target.type) || !relevantToProduct(it.title, target)) return null;
+  if (!it || notNewCondition(it.condition) || refusedListing(it.title) || refusedForType(it.title, target.type) || !relevantToProduct(it.title, target)) return null;
   if (Number(it.price.value) < typeFloor(target.type, marketplace)) return null;
   return it;
 }

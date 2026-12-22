@@ -104,6 +104,16 @@ export function readTcgMarket(dir = publicDataDir()): TcgMarketFile | null {
   }
 }
 
+/**
+ * A product's newest TCGplayer market price in `currency`'s cents, null when it has none or the rate is unknown: the yardstick the eBay row's
+ * price band is measured against (lib/ebay-offer-row.ts ebayFloorFor), never a price the site shows.
+ */
+export function tcgMarketCents(slug: string, currency: string, dir = publicDataDir()): number | null {
+  const points = readTcgHistory(dir)?.series[TCG_SERIES]?.[slug] ?? [];
+  const last = points.reduce<number | null>((newest, [, cents]) => cents ?? newest, null);
+  return last == null ? null : convertUsd(last, currency, readTcgMarket(dir)?.fx);
+}
+
 let cached: { mtimeMs: number; h: PriceHistory | null } | null = null;
 
 /** data/public/tcg-history.json, parsed once per deployment; null when absent or unreadable. */

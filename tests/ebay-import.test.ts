@@ -38,7 +38,7 @@ import {
 import { ALWAYS_TYPES, GATED_MAX_USD, GATED_TYPES, ITEM_CORE_USD, ITEM_FLOOR_USD, referenceUsd, tierOf } from "../src/lib/ebay-eligibility";
 import { budgetDay, DDL } from "../src/lib/ebay-store";
 import { capacityReport, runReport } from "../src/lib/ebay-report";
-import { hoursToMs, MARKET_WEIGHT, MARKETPLACE_OF_REGION } from "../src/lib/ebay-context";
+import { hoursToMs, MARKET_WEIGHT, MARKETPLACE_OF_REGION, type FeedItem } from "../src/lib/ebay-context";
 import type { Region } from "../src/lib/regions";
 import { PRODUCT_TYPES, fromRoughUsdCents, type TypeKey } from "../src/lib/sealed-title";
 import { SETS } from "../src/lib/sets";
@@ -548,6 +548,55 @@ test("run: every search is reserved BEFORE it is made; the database counter equa
   assert.ok(qs.slice(260 + sweepCalls).every((q) => !sweepQs.has(q)) && kinds.slice(260).every((k) => k === "item"), "then the per-product searches");
 });
 
+// 2026-12-22: a row lives up to three days, so a rule written today left the wrong listing at the top of its price table until then.
+test("run: stored product rows today's rules refuse are dropped first, and a product left with none is due a search", async () => {
+  const deck = planRow("commander-deck", "US", 5000, { name: "Star Trek Commander Deck - Landing Party", productId: "deck" });
+  const box = planRow("play-booster-box", "US", 16000, { name: "Aetherdrift Play Booster Box", productId: "bb" });
+  const listing = (id: string, title: string, condition = "New/Factory Sealed") => ({ id, title, condition }) as unknown as FeedItem;
+  const seeded = () => {
+    const db = fakeDb([deck, box]);
+    const at = new Date(NOW - 3_600_000); // an hour ago: fresh, so neither product would be searched
+    db.feeds.set("EBAY_US|item:deck", { items: [listing("1", "MTG Star Trek Landing Party Commander Deck only (outerbox not included)")], fetchedAt: at });
+    db.feeds.set("EBAY_US|item:bb", { items: [listing("2", "MTG Aetherdrift Play Booster Box Sealed"), listing("3", "MTG Aetherdrift Play Booster Box Sealed", "Open Box/Used")], fetchedAt: at });
+    return db;
+  };
+  const ids = (db: FakeDb, feed: string) => db.feeds.get(feed)?.items.map((it) => it.id) ?? null;
+  const said: string[] = [];
+  const run = async (db: FakeDb, opts: Parameters<typeof runImport>[1] = {}) => {
+    said.length = 0;
+    const h = harness(ebay().handler);
+    await runImport({ ...deps(db, h), log: (l) => void said.push(l) }, { only: ["items"], concurrency: 1, ...opts });
+    return h.searches().map((c) => new URL(c.url).searchParams.get("q") ?? "");
+  };
+
+  const db = seeded();
+  const searched = await run(db);
+  assert.ok(!ids(db, "EBAY_US|item:deck")?.includes("1"), "the bare deck was all it had: gone, and the product searched again in this run");
+  assert.deepEqual(ids(db, "EBAY_US|item:bb"), ["2"], "the box keeps its right listing");
+  assert.ok(searched.some((q) => /landing party/i.test(q)) && !searched.some((q) => /play booster box/i.test(q)), JSON.stringify(searched));
+  assert.ok(said.some((l) => l.includes("2 of 3 dropped")), said.join("\n"));
+
+  const dry = seeded();
+  await run(dry, { dryRun: true });
+  assert.deepEqual(ids(dry, "EBAY_US|item:deck"), ["1"], "a dry run drops nothing");
+
+  // a rule that refuses a fifth of everything is broken: nothing is dropped, and the log says so
+  const broken = seeded();
+  broken.feeds.set("EBAY_US|item:bb", { items: Array.from({ length: 40 }, (_, i) => listing(`g${i}`, "MTG Aetherdrift Play Booster Box Sealed", "Graded")), fetchedAt: new Date(NOW - 3_600_000) });
+  await run(broken);
+  assert.equal(ids(broken, "EBAY_US|item:bb")?.length, 40);
+  assert.ok(said.some((l) => l.includes("too many to be right")), said.join("\n"));
+
+  // the clean-up never stops a run
+  const down = seeded();
+  down.itemRows = async () => {
+    throw new Error("db down");
+  };
+  await run(down);
+  assert.deepEqual(ids(down, "EBAY_US|item:deck"), ["1"]);
+  assert.ok(said.some((l) => l.includes("not read again")));
+});
+
 test("run: three overlapping runs and a manual dispatch can never pass the daily cap", async () => {
   const e = ebay();
   const db = fakeDb(MANY(200));
@@ -964,9 +1013,9 @@ test("replaceFeed's advisory lock and UTC timestamps are in the SQL (source chec
 test("run: a feed's rows are REPLACED (never appended); an empty or failed refresh keeps the old rows; a refresh failure of one feed does not stop the rest", async () => {
   const rows = [planRow("bundle", "US", 6000, { id: "bun-us", name: "Aetherdrift Bundle" }), planRow("bundle", "US", 7000, { id: "bun-none", name: "Tarkir: Dragonstorm Bundle" })];
   const db = fakeDb(rows);
-  const old = (id: string) => ({ items: [{ id, title: "old", imageUrl: "https://i.ebayimg.com/x", price: { value: "1.00", currency: "USD" }, url: "https://www.ebay.com/itm/1" }], fetchedAt: new Date(NOW - 20 * 3600_000) });
-  db.feeds.set("EBAY_US|item:bun-us", old("a"));
-  db.feeds.set("EBAY_US|item:bun-none", old("b"));
+  const old = (id: string, set: string) => ({ items: [{ id, title: `MTG ${set} Bundle Sealed`, imageUrl: "https://i.ebayimg.com/x", price: { value: "1.00", currency: "USD" }, url: "https://www.ebay.com/itm/1" }], fetchedAt: new Date(NOW - 20 * 3600_000) });
+  db.feeds.set("EBAY_US|item:bun-us", old("a", "Aetherdrift"));
+  db.feeds.set("EBAY_US|item:bun-none", old("b", "Tarkir Dragonstorm"));
   const handler: Handler = (url) => {
     if (url.includes("/oauth2/token")) return okToken();
     const q = new URL(url).searchParams.get("q") ?? "";
@@ -984,7 +1033,7 @@ test("run: a feed's rows are REPLACED (never appended); an empty or failed refre
   // every search of a feed failing keeps the rows too
   const h2 = harness((url) => (url.includes("/oauth2/token") ? okToken() : json({}, 500)));
   const db2 = fakeDb(rows);
-  db2.feeds.set("EBAY_US|item:bun-us", old("a"));
+  db2.feeds.set("EBAY_US|item:bun-us", old("a", "Aetherdrift"));
   const s2 = await runImport(deps(db2, h2), { only: ["items"], concurrency: 1 });
   assert.equal(db2.feeds.get("EBAY_US|item:bun-us")!.items[0].id, "a");
   assert.equal(s2.buckets.items.failed, 2);
@@ -1062,9 +1111,9 @@ test("reports: counts and ages only, no titles or prices", async () => {
 test("run: hot sets first: each marketplace's sweep starts with the hot pass; then the hot products the sweep missed are searched one by one (packs too), then the eligible keys by value; the report counts only", async () => {
   const rows = hotRows();
   const db = fakeDb(rows);
-  const old = (ageH: number) => ({ items: [{ id: "o", title: "old", imageUrl: "https://i.ebayimg.com/x", price: { value: "1.00", currency: "USD" }, url: "https://www.ebay.com/itm/1" }], fetchedAt: new Date(NOW - ageH * 3600_000) });
-  db.feeds.set("EBAY_US|item:fra-cmd", old(5)); // stale for the skip-fresh rule, still shown: counts as a feed after the run
-  db.feeds.set("EBAY_US|item:fra-pack", old(77)); // past the 72 h stale horizon + 4 h: the purge removes it
+  const old = (ageH: number, title: string) => ({ items: [{ id: "o", title, imageUrl: "https://i.ebayimg.com/x", price: { value: "1.00", currency: "USD" }, url: "https://www.ebay.com/itm/1" }], fetchedAt: new Date(NOW - ageH * 3600_000) });
+  db.feeds.set("EBAY_US|item:fra-cmd", old(5, "MTG Reality Fracture Commander Deck Multiverse Reforged")); // stale for the skip-fresh rule, still shown: counts as a feed after the run
+  db.feeds.set("EBAY_US|item:fra-pack", old(77, "MTG Reality Fracture Play Booster Pack")); // past the 72 h stale horizon + 4 h: the purge removes it
   let n = 0;
   const h = harness((url, init) => {
     if (url.includes("/oauth2/token")) return okToken(n);

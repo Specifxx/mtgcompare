@@ -1,4 +1,4 @@
-// Which eBay listings are NOT one unit of a sealed Magic product: shared by the importer (ebay-normalise.ts, ebay-sweep.ts) and the
+// Which eBay listings are NOT one new unit of a sealed Magic product: shared by the importer (ebay-normalise.ts, ebay-sweep.ts) and the
 // website's read path (ebay-read.ts drops a stored row that today's rules refuse). Pure; imports only the title rules and the
 // set list, so the route's chain stays free of the importer's modules (tests/ebay-api.test.ts).
 import { ANTHOLOGY_DECK } from "./product-lines";
@@ -8,6 +8,18 @@ import { SETS } from "./sets";
 const CASE_TYPES = new Set<TypeKey>(["play-booster-box-case", "collector-booster-box-case", "bundle-case"]);
 const BOX_TYPES = new Set<TypeKey>(["play-booster-box", "collector-booster-box", "draft-booster-box", "set-booster-box", "jumpstart-booster-box"]);
 const PACK_TYPES = new Set<TypeKey>(["play-booster", "collector-booster", "draft-booster", "set-booster", "jumpstart-booster"]);
+
+const foldTitle = (t: string) => normalizeTitle(t).toLowerCase();
+
+// eBay's own condition of a listing, in the words of every site we read. Not new, or a graded card: one card in a slab, whatever its title
+// says. "Ungraded" ("Nicht bewertet"), "Unspecified" and "New without tags" stay: sellers of sealed packs and drops pick them because eBay's
+// card category offers little else.
+const NOT_NEW = /\b(?:used|pre-?owned|open(?:ed)?\s*box|new\s*other|like\s*new|very\s*good|good|acceptable|refurb\w*|neuwertig|sonstige|gebraucht|occasion|usato|usado|gebruikt|tweedehands|for\s*parts)\b|^(?:graded|bewertet|gradee?|valutata|gradata|gecategoriseerd)\b/;
+
+/** Does eBay's condition say the listing is not new, or a graded card? (The sweep, the per-product searches and the read path all ask.) */
+export function notNewCondition(condition: string | null | undefined): boolean {
+  return !!condition && NOT_NEW.test(foldTitle(condition));
+}
 
 /**
  * Listings never handed to a product (the catalogue sweep AND the per-product searches), on top of what identify() refuses (tested
@@ -22,7 +34,7 @@ const LISTING_REJECT = new RegExp(
     "\\b(?:pulled|taken)\\s+from\\b|\\bfrom\\s+(?:an?\\s+|the\\s+)?(?:[\\w'&-]+\\s+){0,6}?(?:booster\\s+box(?:es)?|display|bundles?|collector\\s+box|prerelease\\s+(?:pack|kit))\\b|\\b\\d{1,4}\\s*/\\s*\\d{2,4}\\b|#\\s?\\d{1,4}\\b",
     "\\b(?:missing|without|w/o|removed|incomplete|partial|contents)\\b|\\b(?:box|packaging|lands?|tokens?|promos?|cards?|dice|spindown|card\\s+box|art\\s+cards?|wrappers?)\\s+only\\b|\\bonly\\s+(?:the\\s+)?(?:box|promo|lands?|tokens?)\\b|\\bno\\s+(?:packs?|boosters?|promos?|cards?)\\b|\\bempty\\b",
     "\\brandom\\b|\\bassorted\\b|\\bvariation\\b|\\bchosen\\b|\\bvarious\\b|\\bmystery\\b|\\byou\\s+choose\\b|\\bchoose\\s+(?:your|one|from|between)\\b|\\bpick\\s+(?:your|one|from)\\b|\\bu\\s*-?\\s*pick\\b|\\byour\\s+choice\\b",
-    "\\bdamage[ds]?\\b|\\bcrushed\\b|\\btorn\\b|\\btears?\\b|\\bdents?\\b|\\bdinged\\b|\\bdings?\\b|\\bresealed\\b|\\bunsealed\\b|(?<!never\\s)(?<!not\\s)\\bopen(?:ed)?\\b|\\brepack\\w*|\\bbreaks?\\b|\\bproxy\\b|\\bproxies\\b",
+    "\\bdamage[ds]?\\b|\\bcrushed\\b|\\btorn\\b|\\btears?\\b|\\bdents?\\b|\\bdinged\\b|\\bdings?\\b|\\bresealed\\b|\\bunsealed\\b|(?<!never\\s)(?<!not\\s)\\bopen(?:n?ed)?\\b|\\brepack\\w*|\\bbreaks?\\b|\\bproxy\\b|\\bproxies\\b",
     // a single card or a grade
     "\\b(?:psa|bgs|cgc|sgc|ace)\\s*\\d{1,2}(?:[.,]\\d)?\\b|\\bgrad(?:ed|e)?\\s*\\d|\\bslab\\w*\\b|\\b(?:nm|lp|mp|hp|near\\s+mint)\\b|\\b(?:borderless|extended\\s+art|showcase|serialized)\\b(?!.*\\b(?:secret\\s+lair|commander\\s+deck)\\b)",
     // several units: "4x", "x3", "(2)", "two boxes"
@@ -35,13 +47,15 @@ const LISTING_REJECT = new RegExp(
     "(?<!trading\\s)(?<!game\\s)\\bcard\\s+bundle\\b|\\bbundle\\s+card\\b|\\bultimate\\s+bonus\\s+card\\b|\\bland\\s+pack\\b|\\bpack\\s*-?\\s*fresh\\b|\\btrack(?:ed)?\\s+foil\\b|\\bcard\\s*\\(\\s*(?:non[\\s-]*)?foil\\s*\\)|\\bmagic:?\\s+secret\\s+lair\\s+drop\\s+series\\s*$|(?<![a-z]-)(?<!\\b40[,. ]?)\\b0\\d{2,3}\\b",
     // a counterfeit that says so, ten "bags", "2 ×", an empty shop display; opened on a stream, never posted sealed
     "\\bfan\\s*-?\\s*made\\b|\\bfake\\b|\\breplica\\b|\\b(?:home|hand)\\s*-?\\s*made\\b|\\bnot\\s+(?:authentic|genuine|official|real)\\b|\\b\\d+\\s+bags?\\b|\\b[2-9]\\s*×|\\bstore\\s+display\\b|\\blive\\s+only\\b|\\brip\\s+live\\b|\\brip\\s*(?:and|n|&)\\s*ship\\b",
+    // 2026-12-22, the wrong listings that opened a price table: a deck without its box ("Commander Deck only (outerbox not included)", "SEALED
+    // DECK NO BOX"; "Shades Not Included" is a drop), worn ("Tinker Time READ - 99%"), the seller's warning to read on ("(READ!)"), a card
+    // picked from a drop ("Phyrexian Faves Selection"), the card whose name is "Deadpool, Trading Card", and another game (SolForge Fusion)
+    "\\bdecks?\\s+only\\b|\\b(?:outer\\s*)?box\\s+not\\s+included\\b|\\bno\\s+(?:outer\\s*)?box\\b|\\b\\d{2}\\s*%|\\(\\s*read\\s*!*\\s*\\)|\\bread\\s*!|\\bselection\\b|\\bdeadpool,?\\s+trading\\s+card\\b|\\bsolforge\\b",
     // not a product: a sample, an omega, a box topper, a ticket, a sleeve, a protector, a playmat
     "\\bsample\\b|\\bomega\\b|\\bbox\\s*topper\\b|\\btickets?\\b|\\bsleeves?\\b|\\bprotectors?\\b|\\bacrylic\\b|\\bplay\\s*mats?\\b|\\bdeck\\s*box\\b(?!\\s*(?:and|&|\\+))",
   ].join("|"),
   "i",
 );
-
-const foldTitle = (t: string) => normalizeTitle(t).toLowerCase();
 
 // A listing that names two DIFFERENT sets is a mixed lot or another set's product ("Bloomburrow & Duskmourn Play Booster Box").
 // Longest names first, so "Dominaria United" is one set, not Dominaria and another; "Jumpstart" is left out, being also a product
@@ -57,6 +71,9 @@ const SET_RES: { code: string; re: RegExp }[] = SETS.filter((x) => x.code !== "j
       .join("[\\s:,.'\\-]*");
     return { code: x.code, re: new RegExp([`\\b${name}\\b`, ...(x.aliases ?? [])].map((r) => `(?:${r})`).join("|"), "gi") };
   });
+// Magic's worlds. One beside a set's name says where the set plays ("Lost Caverns of Ixalan", "Neon Dynasty (Kamigawa)"); two make the listing
+// a choice of packs ("Magic the Gathering Booster - Horizons Innistrad Ikoria Core Phyrexia MTG DE EN", which stood on Ikoria's page).
+const WORLDS = /\b(?:innistrad|phyrexia|zendikar|ravnica|theros|eldraine|kamigawa|kaladesh|amonkhet|ixalan)\b/gi;
 function namesTwoSets(t: string): boolean {
   const codes = new Set<string>();
   let rest = t;
@@ -65,7 +82,7 @@ function namesTwoSets(t: string): boolean {
     codes.add(code);
     rest = rest.replace(re, " ");
   }
-  return codes.size >= 2;
+  return codes.size >= 2 || (codes.size === 1 && new Set((rest.match(WORLDS) ?? []).map((w) => w.toLowerCase())).size >= 2);
 }
 
 /** Is this listing refused whatever product it is for (LISTING_REJECT, two sets named, on the accent-folded title)? */
@@ -87,6 +104,8 @@ export function refusedForType(title: string, type: TypeKey): boolean {
   // "Set of 4" is the set's Commander decks together, a product of its own; on any other page it is several units.
   if (type !== "commander-deck-set" && /\bset\s+of\b/.test(t)) return true;
   if (PACK_TYPES.has(type) && SEVERAL_PACKS.test(t)) return true;
+  // "PRERELEASE PACK (PACK OF 15)", "PLAY BOOSTER (PACK OF 36)": a shop's display of them. "Pack of 15 Cards" is one pack.
+  if ((PACK_TYPES.has(type) || type === "prerelease-pack") && /\(\s*pack\s+of\s+\d+\s*\)/.test(t)) return true;
   // A single pack is never a box, a display or a bundle ("box fresh" is a pack), nor a deck with a pack in it ("Final Fantasy VI Magic Deck -
   // 100 Cards with Collector Booster Pack"). A Jumpstart booster is half a deck, and is sold as one ("Jumpstart Booster Individual Decks").
   if (PACK_TYPES.has(type) && (/\b(?:display|bundle)\b|\bbox\b(?!\s*fresh)/.test(t))) return true;

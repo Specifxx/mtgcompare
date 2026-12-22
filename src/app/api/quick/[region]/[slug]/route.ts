@@ -15,7 +15,7 @@ import { priceGap, shareText } from "@/lib/share-link";
 import { money } from "@/lib/format";
 import { TYPE_BY_LABEL } from "@/lib/sealed-title";
 import { daysOfHistory, MIN_DAYS, readPriceHistory } from "@/lib/price-history";
-import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES } from "@/lib/tcg-market";
+import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES, tcgMarketCents } from "@/lib/tcg-market";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import { caseLineFor } from "@/lib/case-line";
 import { relatedWithFormats } from "@/lib/product-data";
@@ -46,7 +46,7 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   const cheapestCents = best?.priceCents ?? p.offers.reduce<number | null>((m, o) => (m == null || o.priceCents < m ? o.priceCents : m), null);
   const ebayComparable = marketplaceOf(region).currency === r.currency;
   const here = p.stats.find((s) => s.market === r.market) ?? null;
-  const floor = ebayComparable ? ebayFloorFor(cheapestCents, r.currency, here?.medianOpenCents, here?.inStockStores ?? 0) : null;
+  const floor = ebayComparable ? ebayFloorFor(cheapestCents, r.currency, here?.medianOpenCents, here?.inStockStores ?? 0, tcgMarketCents(p.slug, r.currency)) : null;
   // The product page's Amazon row and tagged link (owner, 2026-11-06: a visitor-opened view of this one product is the Associates
   // policy's "pop-up windows in conjunction with your Site promoting Products closely associated with the materials on your Site"),
   // the item's own page where the import found its ASIN, but never Amazon's price: that stays on the product page (24-hour licence).

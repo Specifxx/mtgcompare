@@ -83,6 +83,20 @@ export function fakeDb(rows: PlanRow[] = [], opts: { failReplace?: (feed: string
     async planRows() {
       return rows;
     },
+    async itemRows() {
+      return [...db.feeds].filter(([k]) => k.includes("|item:")).flatMap(([feed, v]) => v.items.map((it) => ({ feed, itemId: it.id, title: it.title, condition: it.condition ?? null })));
+    },
+    async dropRows(rows) {
+      let n = 0;
+      for (const [k, v] of db.feeds) {
+        const kept = v.items.filter((it) => !rows.some((r) => r.feed === k && r.itemId === it.id));
+        n += v.items.length - kept.length;
+        // a feed is its rows: with none left it is gone, as in the table
+        if (kept.length) v.items = kept;
+        else if (v.items.length) db.feeds.delete(k);
+      }
+      return n;
+    },
     async feedAges() {
       return new Map([...db.feeds].map(([k, v]) => [k, v.fetchedAt]));
     },

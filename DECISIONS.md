@@ -5300,3 +5300,26 @@ in the tests:
   the buyer asks for them sealed.
 - Read against every sentence and all 63,082 titles of the day: only these listings change. `tests/pickup-only.test.ts`, `tests/invite-only.test.ts`,
   `tests/page-stock-check.test.ts`, `tests/sealed-title.test.ts`. The first three rules are the same on DexCompare.
+
+## 2026-12-22: The eBay row's listing is one new, unopened unit of the product, at a price that can be true
+
+The peak study read every first eBay row here and on DexCompare. About 100 were wrong: the foil of a drop on the non-foil's page, a bare deck without its box, a
+box or a shop's display on one pack's page, an opened kit. The eBay row stands first in every price table, so that is the first price a visitor sees.
+
+- **eBay's own condition counts** (`notNewCondition` in `lib/ebay-rules.ts`): graded, used and opened are refused in every language we read, on every feed, by the
+  sweep, by each product's own search and when a stored row is read. "Ungraded", "Unspecified" and "New without tags" stay: sellers of sealed product pick them.
+- **The foil in brackets, between stars or cut off** (`lib/sealed-title.ts`): "[ FOIL ]", "(FOIL)" and "*FOIL*" were thrown away with the shop codes and sellers'
+  notes that brackets and stars usually hold, so 41 foil listings were filed under the non-foil drop. eBay cuts a title at 80 characters, sometimes inside "Rainbow
+  Foil", so "Rainbow" alone marks a foil drop too. No shop's listing changes product.
+- **New refusals by title**, each from a listing that opened a table (`tests/ebay-rules.test.ts`): "deck only", "outerbox not included", "NO BOX", "READ - 99%",
+  "(READ!)", "Openned", "Selection", "Deadpool, Trading Card", another game's "Solforge", "(PACK OF 15)" on a pack or a prerelease pack, and a row of sets ("Horizons
+  Innistrad Ikoria Core Phyrexia"). One world beside a set's name is normal ("Lost Caverns of Ixalan", "Neon Dynasty (Kamigawa)"), so that last one needs two.
+- **The price band** (`ebayFloorFor` in `lib/ebay-offer-row.ts`). With three stores in stock and a cheapest of 100 or more, a listing must ask at least 70% of the
+  cheapest store or of TCGplayer's market price, whichever is lower (60% before). None may ask more than three times the higher of the two, or ten times a sold-out
+  product's last store price. TCGplayer's price is a yardstick here and is never shown by this rule.
+- **Stored rows are read again at every eBay run** (`refusedToday` in `lib/ebay-sweep.ts`). A row lives three days, so a new rule left the wrong listing up until its
+  feed was next replaced. A row goes when its condition is not new, or when neither matcher takes its title for the product; a product left with none is searched in
+  the same run. If the rules refuse more than a fifth of what is stored, nothing is dropped and the log says so.
+- Measured on the day's 3,114 product pages with an eBay row: 93 change, 66 of them to an eBay search and the rest to the right listing. 145 of 11,267 stored rows go.
+  About 16 of those are right listings on three leftover pages whose titles today's rules already file under the product's main page; the leftover pages end when
+  their last old store rows do.

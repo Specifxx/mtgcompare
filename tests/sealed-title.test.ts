@@ -204,6 +204,29 @@ test("Scene Boxes, Starter Kits and Beginner Boxes", () => {
   assert.notEqual(key("Magic the Gathering - Starter Kit 2022"), key("Magic: The Gathering - Starter Kit 2023"));
 });
 
+// 2026-12-22: "[FOIL]", "(FOIL)" and "*FOIL*" were thrown away with the shop codes and sellers' notes that brackets and stars usually hold,
+// so a foil opened the non-foil's price table on 20 drops. eBay cuts a title at 80 characters, sometimes inside "Rainbow Foil".
+test("Secret Lair drops: the foil written in brackets or between stars, or cut off by eBay after 'Rainbow', is still the foil", () => {
+  for (const [title, words] of [
+    ["Fallout : Beyond Vault 33 [ FOIL ] Secret Lair MTG Sealed", "33-foil-vault"],
+    ["MTG Secret Lair x Fallout: Greet the Dog *FOIL* FAST SHIP", "dog-fallout-fast-foil-greet"],
+    ["Secret Lair - Diabolical Dioramas (FOIL) | Sealed | Magic The Gathering MTG", "diabolical-dioramas-foil"],
+    ["MTG Secret Lair x Sonic the Hedgehog: Turbo Gear *Foil* SEALED - Magic", "foil-gear-sonic-turbo"],
+    ["Magic: The Gathering TCG: Secret Lair Tome of the Astral Sorceress - Rainbow Foi", "astral-foil-sorceress-tome"],
+    ["Magic: The Gathering TCG: Secret Lair - Secret Lair High: Class of 87 - Rainbow", "87-class-foil-high"],
+    ["Magic: The Gathering TCG: Secret Lair x Furby - Furbys The Gathering - Rainbow F", "foil-furby"],
+    // and the note that says it is not
+    ["Deadpool Secret Lair *Non- FOIL Edition* (NEW) (SEALED)", "deadpool-nonfoil"],
+    ["Magic the Gathering (MTG) Secret Lair: Diabolical Dioramas (Non Foil)", "diabolical-dioramas-nonfoil"],
+  ])
+    assert.equal(key(title), `secret-lair|-|${words}`, title);
+  const name = (t: string) => {
+    const id = identify(t, {});
+    return isIdentity(id) ? id.name : id;
+  };
+  assert.match(String(name("Fallout : Beyond Vault 33 [ FOIL ] Secret Lair MTG Sealed")), /foil/i, "the page's name says it too");
+});
+
 test("Secret Lair drops: by name, foil and non-foil apart, volumes apart, never filed under a set they mention", () => {
   const foil = key("Secret Lair Drop Series - Secret Lair x Marvel's Black Panther - Foil Edition");
   const plain = key("Secret Lair Drop Series - Secret Lair x Marvel's Black Panther");

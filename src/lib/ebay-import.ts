@@ -54,7 +54,7 @@ import {
   type ItemTarget,
 } from "./ebay-normalise";
 import { budgetDay, type ImportDb, type PlanRow } from "./ebay-store";
-import { buildSweepIndex, hotSweepQueries, marketplaceShares, SweepCollector, sweepSignatureSets, sweepVocabulary, sweepWithHot, type QueryProgress, type SweepIndex } from "./ebay-sweep";
+import { buildSweepIndex, hotSweepQueries, marketplaceShares, refusedToday, SweepCollector, sweepSignatureSets, sweepVocabulary, sweepWithHot, type QueryProgress, type SweepIndex } from "./ebay-sweep";
 import { HOT_SET_QUERY, HOT_SETS, hotRank, isHotSet, PRIORITY_MARKETPLACES } from "./popular";
 import type { Region } from "./regions";
 import { normalizeTitle, roughUsdCents, TYPE_BY_KEY, TYPE_BY_LABEL, TYPE_BY_SLUG, type TypeKey } from "./sealed-title";
@@ -820,6 +820,25 @@ class StopRun extends Error {
   }
 }
 
+/** Refusing more than this share of what is stored is a mistake in a rule, not a clean-up: the rows stay and the log says so. */
+const REFUSED_AT_MOST = 0.2;
+
+/** Drop the stored product rows today's rules would not store again (ebay-sweep.ts refusedToday). Never fatal: the purge takes them in the end. */
+async function dropRefused(db: ImportDb, rows: readonly PlanRow[], log: (line: string) => void): Promise<void> {
+  if (!db.itemRows || !db.dropRows) return;
+  try {
+    const stored = await db.itemRows();
+    const refused = refusedToday(stored, rows);
+    if (refused.length > Math.max(20, stored.length * REFUSED_AT_MOST)) {
+      log(`stored rows read again: today's rules refuse ${num(refused.length)} of ${num(stored.length)}, too many to be right, so none was dropped`);
+      return;
+    }
+    log(`stored rows read again: ${num(await db.dropRows(refused))} of ${num(stored.length)} dropped (today's rules refuse them)`);
+  } catch (e) {
+    log(`stored rows not read again (${e instanceof Error ? e.name : "error"}); the purge removes them in time`);
+  }
+}
+
 export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promise<RunSummary> {
   const { db, api, env, log } = deps;
   const now = () => api.now();
@@ -839,6 +858,7 @@ export async function runImport(deps: ImportDeps, opts: RunOptions = {}): Promis
   }
   const cap = runCap(caps, usedBefore, opts.maxCalls);
   const rows = await db.planRows();
+  if (!dry) await dropRefused(db, rows, log); // before the ages: a feed left with nothing is due a search
   // Every feed's age (also what the hot-set report counts from, with the feeds this run writes): read once, at the start.
   let ages = new Map<string, Date>();
   try {

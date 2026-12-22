@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { refusedForType, refusedListing } from "../src/lib/ebay-rules";
+import { notNewCondition, refusedForType, refusedListing } from "../src/lib/ebay-rules";
 import type { TypeKey } from "../src/lib/sealed-title";
 
 // The product's eBay listings sit at the TOP of its price list, lowest price first, so a part, a single card or the wrong variant
@@ -131,4 +131,58 @@ test("refused by type: a deck with a pack in it is no pack, half a box no box, o
   assert.equal(refusedForType("Magic The Gathering Ikoria Lair Of Behemoths Draft Booster Box Set 18 Count", "draft-booster-box"), true);
   assert.equal(refusedForType("MTG The Brothers War Jumpstart Booster Box 18 Packs Magic Cards", "jumpstart-booster-box"), false, "a Jumpstart box holds 18");
   assert.equal(refusedForType("MTG Magic Breed Lethality Commander Anthology Sealed Deck w/ Box Foil Atraxa", "deck"), true);
+});
+
+// 2026-12-22: about 100 price tables on Dex and MTG opened with a listing that was not the product (the peak study read every first eBay row).
+test("eBay's own condition: used, opened or graded is never a sealed product, in any language; ungraded and unspecified stay", () => {
+  for (const c of ["Graded", "Bewertet", "Valutata", "Gradée", "Gecategoriseerd", "Used", "Gebraucht", "Usato", "Tweedehands", "Open Box/Used", "Geöffnete Box/Gebraucht"]) assert.ok(notNewCondition(c), c);
+  for (const c of [
+    "New/Factory Sealed",
+    "Neu/Fabrikversiegelt",
+    "Neuf/scellé en usine",
+    "Nieuw/Verzegeld in fabriek",
+    "New without tags",
+    "Unspecified",
+    "Ungraded",
+    "Nicht bewertet",
+    "Non gradé",
+    "Niet gecategoriseerd",
+    "",
+    null,
+    undefined,
+  ])
+    assert.ok(!notNewCondition(c), String(c));
+});
+
+test("refused: a deck without its box, a worn or opened one, the seller's READ!, a card of a drop, another game, a shop's display of packs", () => {
+  for (const [t, type] of [
+    ["MTG Star Trek Landing Party Commander Deck only (outerbox not included)", "commander-deck"],
+    ["MTG Marvel Super Heroes Commander Deck Wakanda Forever SEALED DECK NO BOX", "commander-deck"],
+    ["Scions & Spellcraft Final Fantasy Sealed Commander Deck Only Minimal, Magic MTG", "commander-deck"],
+    ["Magic The Gathering March Of The Machine Commander Deck Tinker Time READ - 99%", "commander-deck"],
+    ["Corrupting Influence Precon Phyrexia All Will Be One Commander Deck MTG Openned", "commander-deck"],
+    ["Magic TCG: The Hobbit 'Treasures of Smaug' Scene Box - Brand New (read)", "scene-box"],
+    ["MTG Avatar The Last Airbender Scene Box Tea Time at the Jasmine Dragon NEW READ!", "scene-box"],
+    ["MtG Magic The Gathering Secret Lair Phyrexian Faves Selection", "secret-lair"],
+    ["Deadpool, Trading Card Secret Lair: Marvel's Deadpool MTG SLD", "secret-lair"],
+    ["Solforge Fusion Booster Kit NEW Sealed First Edition Stoneblade 2022 Starter Set", "starter"],
+    ["Magic the Gathering Booster - Horizons Innistrad Ikoria Core Phyrexia MTG DE EN", "draft-booster"],
+    ["MTG MARVEL SUPER HEROES PRERELEASE PACK (PACK OF 15)", "prerelease-pack"],
+    ["MTG FOUNDATIONS PLAY BOOSTER (PACK OF 36)", "play-booster"],
+  ] as [string, TypeKey][])
+    assert.ok(refused(t, type), `${type}: ${t}`);
+});
+
+test("kept: what those rules came close to (a drop called Shades Not Included, one called Read the Fine Print, a set beside its world)", () => {
+  for (const [t, type] of [
+    ["MTG Secret Lair: Shades Not Included (Foil Edition) Sealed", "secret-lair"],
+    ["MTG Secret Lair Read the Fine Print Foil Etched Sealed Magic the Gathering", "secret-lair"],
+    ["MTG Sealed Secret Lair Drop: X Marvel's: Deadpool!!", "secret-lair"],
+    ["Magic: The Gathering Strixhaven Collector Booster Pack - 15 Cards, Pack of 15", "collector-booster"],
+    ["Magic: The Gathering Aetherdrift Collector Booster (1 Pack of 15 Cards)", "collector-booster"],
+    ["MTG Lost Caverns of Ixalan Commander Deck - Blood Rites - Precon, Sealed", "commander-deck"],
+    ["Magic Innistrad MTG Crimson Vow Draft Booster Box MTG", "draft-booster-box"],
+    ["Magic the Gathering Murders at Karlov Manor Ravnica: Clue Edition Bundle English", "special-bundle"],
+  ] as [string, TypeKey][])
+    assert.ok(!refused(t, type), `${type}: ${t}`);
 });
