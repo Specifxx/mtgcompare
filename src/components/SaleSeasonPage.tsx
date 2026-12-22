@@ -73,7 +73,7 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
         <p className="page-lead mt-3">
           {when} Stores set their own prices, so this page doesn’t guess at sales: it ranks the Magic sealed products whose cheapest in-stock price sits furthest under the median of the{" "}
           {r.adjective} stores that have them, from the prices we checked{" "}
-          {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "twice a day"}. Every listing is read about twice a day through the season.
+          {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}. Every listing is read about every six hours through the season.
         </p>
         {deals.length > 0 && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-open-soft px-3 py-1 text-sm font-semibold text-open">

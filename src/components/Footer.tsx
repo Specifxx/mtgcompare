@@ -182,7 +182,7 @@ export function Footer({ region, listed }: { region: Region | null; listed?: Rea
       <div className="border-t border-line">
         <div className="page flex flex-col gap-1 py-5 text-xs leading-5 text-muted sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-6">
           <p>
-            Prices and stock are read from each store about twice a day; the store&rsquo;s own page is final.
+            Prices and stock are read from each store about every six hours; the store&rsquo;s own page is final.
             {OPERATOR !== SITE_NAME && ` Operated by ${OPERATOR}.`}
           </p>
           <p>

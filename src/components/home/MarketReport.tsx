@@ -253,7 +253,7 @@ export function MarketReport({ report }: { report: HomeReport }) {
               Commander decks follow their own releases, and a deck can stay on shelves for a long time after its set.
             </p>
             <p className="mt-3">
-              Stores are read about twice a day, so a product that returns to a store’s shelf shows up here at the next read, with the time we read it. For a set that is
+              Stores are read about every six hours, so a product that returns to a store’s shelf shows up here at the next read, with the time we read it. For a set that is
               not out yet, the pre-order pages and the{" "}
               <Link href={guideHref(r, "magic-release-dates-preorder-calendar")} prefetch={false} className={A}>
                 release calendar

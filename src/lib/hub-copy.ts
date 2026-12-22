@@ -371,7 +371,7 @@ export function storeIntro(o: {
   const cheapest = o.rows.reduce((n, x) => n + x.cheapest, 0);
   const out: string[] = [];
   out.push(
-    `${o.name} (${o.host}) is one of the ${plural(o.storesInRegion, `${o.r.adjective} online store`)} MTG Compare reads about twice a day for Magic: The Gathering sealed product. ` +
+    `${o.name} (${o.host}) is one of the ${plural(o.storesInRegion, `${o.r.adjective} online store`)} MTG Compare reads about every six hours for Magic: The Gathering sealed product. ` +
       (listed
         ? `Right now it lists ${plural(listed, "sealed product")}, ${inStock} of them in stock, every price in ${o.r.currency} as the store shows it.`
         : `We haven’t found any Magic sealed product on its site yet.`),
@@ -422,7 +422,7 @@ export interface StoreRank {
 
 /**
  * The stores with the most Magic sealed in stock, from StoreStat as the page loaded it: only stores read within the last
- * 72 hours (sealed-offers.ts OFFER_STALE_H, after which the site says "Not checked recently") with something in stock.
+ * OFFER_STALE_H hours (sealed-offers.ts, after which the site says "Not checked recently") with something in stock.
  */
 export function topStores<T extends StoreRank>(rows: T[], take = 10, now: number = Date.now()): T[] {
   return rows

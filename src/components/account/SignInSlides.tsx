@@ -53,7 +53,7 @@ export function signInSlides(): Slide[] {
       key: "alerts",
       kicker: "Free price alerts",
       title: "Name your price. We email you.",
-      body: `Set a target on any of the ${S.things} we compare. We read every store about twice a day and email you when one goes under it.`,
+      body: `Set a target on any of the ${S.things} we compare. We read every store about every six hours and email you when one goes under it.`,
       cta: "Sign in free",
       next: "/watches",
       art: <BellArt className="h-8 w-8" />,

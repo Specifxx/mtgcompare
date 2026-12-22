@@ -12,7 +12,7 @@
 //      best listing per product: in stock first, then cheapest, and never below
 //      the product type's price floor.
 //   4. Only after a SUCCESSFUL read are the store's rows replaced. A failed
-//      read keeps the old rows, which age into "unknown" after 72 hours. So
+//      read keeps the old rows, which age into "unknown" after OFFER_STALE_H (24) hours. So
 //      does a read cut off part-way, or one with under half the listings the
 //      store had last time, unless the run before saw the same (guardReads).
 //
@@ -62,6 +62,7 @@ export interface ImportRow {
   inStock: boolean;
   imageUrl: string | null;
   imageArea?: number; // pixels, when the feed said (feeds.ts)
+  quantity?: number; // units at this price, where the source says (TCGplayer only; feeds.ts FeedVariant)
 }
 
 export interface StoreRead {
@@ -171,7 +172,7 @@ const DAMAGED_VARIANT = /\b(?:damaged?|dent(?:ed|s)?|crushed|creased|torn|imperf
  * (Shopify requires_shipping false: pickup only, a service) is not a listing, and a product whose feed text says "pickup only" is
  * left out altogether (src/lib/pickup-only.ts): a visitor elsewhere cannot buy it, and the store's measured postage does not apply.
  */
-export function priceOf(p: FeedProduct, floor: number): { priceCents: number; inStock: boolean; variantId?: number } | null {
+export function priceOf(p: FeedProduct, floor: number): { priceCents: number; inStock: boolean; variantId?: number; quantity?: number } | null {
   if (p.pickupOnly || p.inviteOnly) return null;
   const posted = p.variants.filter((v) => v.requiresShipping !== false);
   // With several options, drop the multi-unit ones. A single variant is the
@@ -187,7 +188,7 @@ export function priceOf(p: FeedProduct, floor: number): { priceCents: number; in
   const pool = (inStock ? avail : priced).filter((v) => v.priceCents >= floor);
   if (!pool.length) return null;
   const pick = pool.reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
-  return { priceCents: pick.priceCents, inStock, ...(inStock && pick.id != null ? { variantId: pick.id } : {}) };
+  return { priceCents: pick.priceCents, inStock, ...(inStock && pick.id != null ? { variantId: pick.id } : {}), ...(inStock && pick.quantity ? { quantity: pick.quantity } : {}) };
 }
 
 /** Is `a` a better listing of the same product than `b`? In stock beats sold out, then cheaper wins. */
@@ -935,21 +936,32 @@ async function sweepImages(urls: string[]): Promise<void> {
   console.log(`images: ${cleared.count} cleared (HEAD failed), refilled next run`);
 }
 
+/**
+ * The rows a store's read replaces its stored rows with, or null when the read failed: a failed read writes NOTHING, so its old rows
+ * keep their old lastSeen and age into "unknown" (sealed-offers.ts) instead of looking freshly checked (Reddit feedback, 2026-12-21:
+ * "a failed refresh must never advance the successful check time"). Pure; tests/importer.test.ts.
+ */
+export function offerRowsForRead(r: Pick<StoreRead, "ok" | "store" | "rows">, ids: ReadonlyMap<string, string>, now: Date) {
+  if (!r.ok) return null;
+  return r.rows.map((row) => ({
+    productId: ids.get(row.identity.groupKey)!,
+    store: r.store.key,
+    market: r.store.market,
+    title: row.title.slice(0, 300),
+    url: row.url,
+    priceCents: row.priceCents,
+    inStock: row.inStock,
+    imageUrl: row.imageUrl,
+    quantity: row.quantity ?? null,
+    lastSeen: now,
+  }));
+}
+
 async function writeOffers(reads: StoreRead[], ids: Map<string, string>, now: Date): Promise<number> {
   let written = 0;
   for (const r of reads) {
-    if (!r.ok) continue;
-    const data = r.rows.map((row) => ({
-      productId: ids.get(row.identity.groupKey)!,
-      store: r.store.key,
-      market: r.store.market,
-      title: row.title.slice(0, 300),
-      url: row.url,
-      priceCents: row.priceCents,
-      inStock: row.inStock,
-      imageUrl: row.imageUrl,
-      lastSeen: now,
-    }));
+    const data = offerRowsForRead(r, ids, now);
+    if (!data) continue;
     await prisma.$transaction([
       prisma.offer.deleteMany({ where: { store: r.store.key } }),
       prisma.offer.createMany({ data }),

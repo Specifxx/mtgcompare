@@ -9,3 +9,4 @@ next-env.d.ts
 /probe-output/
 data/amazon-live/
 data/fetch-live/
+verify-cheapest.json
