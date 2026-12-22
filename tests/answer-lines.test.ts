@@ -51,6 +51,9 @@ test("price moves open with the biggest fall and the biggest rise, from and to",
   assert.equal(partsText(movesAnswer(REGIONS.us, down, up, "2026-12-22")), "In the US, week to 22 Dec 2026. Biggest fall: Final Fantasy Collector Booster Box, $1,500 to $799 (−47%). Biggest rise: Streets of New Capenna Collector Booster Box, $249.99 to $299.95 (+20%).");
   assert.match(partsText(movesAnswer(REGIONS.us, null, up, "2026-12-22")), /^In the US, week to 22 Dec 2026\. Biggest rise: /);
   assert.deepEqual(movesAnswer(REGIONS.us, null, null, "2026-12-22"), []);
+  // The Hot 100 is a chart of rises, so it says the rise first.
+  assert.match(partsText(movesAnswer(REGIONS.us, down, up, "2026-12-22", "up")), /^In the US, week to 22 Dec 2026\. Biggest rise: .+\(\+\d+%\)\. Biggest fall: .+\(−\d+%\)\.$/);
+  assert.match(partsText(movesAnswer(REGIONS.us, null, up, "2026-12-22", "up")), /^In the US, week to 22 Dec 2026\. Biggest rise: [^:]+\.$/);
 });
 
 test("what people ask for comes first, the cheapest of each type", () => {
@@ -79,7 +82,7 @@ test("the price, the day and our name stand in the 200 characters an assistant k
 
 test("on every page the line is the first text after the heading", () => {
   const page = (p: string) => readFileSync(new URL(`../src/app/[region]/${p}/page.tsx`, import.meta.url), "utf8");
-  for (const p of ["preorders/[set]", "sets/[set]", "back-in-stock", "price-moves"]) {
+  for (const p of ["preorders/[set]", "sets/[set]", "back-in-stock", "price-moves", "hot-100"]) {
     const src = page(p);
     const after = src.slice(src.indexOf("</h1>") + 5);
     const line = after.indexOf("<AnswerLine");

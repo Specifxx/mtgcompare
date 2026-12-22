@@ -94,3 +94,19 @@ test("the region home's Most popular shelf links the region's Hot 100 as words a
   const hero = fs.readFileSync(new URL("../src/components/home/Hero.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(hero, /hot-100/, "the hero stays words, search and ways in");
 });
+
+test("on a phone the page opens on the chart: no three-across cards, the email box after ten rows, one row for rises and drops (2026-12-22)", () => {
+  const page = fs.readFileSync("src/app/[region]/hot-100/page.tsx", "utf8");
+  // Three ProductCards across a phone are about 110px each: their prices ran out of the card. The strip is for wider screens.
+  assert.match(page, /<section className="mt-6 hidden sm:block" aria-labelledby="shop-risers">/);
+  const chart = page.slice(page.indexOf('id="hot"'), page.indexOf('id="drops"'));
+  assert.ok(chart.indexOf("rows.slice(0, HOT_FIRST)") > 0 && chart.indexOf("<KeepUpStrip") > chart.indexOf("rows.slice(0, HOT_FIRST)"), "the box follows the first rows");
+  assert.ok(chart.indexOf("rows.slice(HOT_FIRST)") > chart.indexOf("<KeepUpStrip"), "the rest of the chart follows the box");
+  assert.match(chart, /<ol start=\{HOT_FIRST \+ 1\}/);
+  // Every row, a rise or a drop, is the same line with a Buy button and the place over the photo on a phone.
+  assert.equal(page.match(/<StockRow/g)?.length, 1);
+  assert.match(page, /<StockRow\s+p=\{card\}\s+r=\{r\}\s+buy\s+placed/);
+  const row = fs.readFileSync("src/components/StockRow.tsx", "utf8");
+  assert.match(row, /placed \? "line-clamp-4 sm:line-clamp-2" : "line-clamp-2"/);
+  assert.match(row, /className="flex shrink-0 flex-col items-end text-right"/, "Buy sits under the price, never beside it");
+});

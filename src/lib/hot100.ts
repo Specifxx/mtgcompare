@@ -12,6 +12,8 @@ import type { PriceHistory } from "./price-history";
 export const CHART_MAX_PCT = 50;
 
 export const HOT_MAX = 100;
+/** The rows before the page's email box: enough to have read the chart before being asked anything (2026-12-22). */
+export const HOT_FIRST = 10;
 export const HOT_MIN_PCT = 1;
 
 export interface HotRow {
