@@ -5184,6 +5184,29 @@ says EUR for all three, so the currency guard let them through. The same fix as 
   on half of those compared, is refused; the shop's last rows stay. The dearest real shop here is at 1.6 times. It runs before the other price
   checks, whose medians such prices lift.
 
+## 2026-12-22: A booster box that its shop calls "Play Booster"
+
+About 60 shops title their booster boxes like one booster: justahobby's "Magic The Gathering: Star Trek Play Booster", mypops' "Star Trek Collector Booster
+*PREORDER*" at C$659.99. We read them as the pack. The import of 09:34 UTC threw 147 such in-stock listings away as packs at 4 to 30 times the price, and
+some 200 sold-out ones stood on the packs' pages at US$100 to US$1,000.
+
+- **`boxesTitledAsPacks` (`lib/importer.ts`)**: a listing titled as one booster is the box when its price says so: five or more of that set's packs,
+  and between half and 1.6 times its box, each against the middle price of every other shop (all markets, roughly in US$, in stock first, three
+  prices or more). It keeps the pack's reading when the title says pack, single, sleeved, blister or 1x, or names two kinds of booster. A shop that
+  sells both keeps both. It runs before the price checks.
+- **The price decides, never a number in the title.** "(12)", "[36]" and "(15 Cards)" stand behind single packs too (theguardtower writes the
+  display's size behind US$4 packs), so a count proves nothing.
+- **Titles** (`lib/sealed-title.ts`): "Boosters Box", "Booster Pack Box", "Full Box", "Sealed box of boosters", "Box Collector", "Collector-boosterbox",
+  "Boite Booster" and three misspellings are the box; "Collector Single Booster" and "Booster Pack [Collector's Edition]" are Collector Boosters. No longer
+  read as one Play Booster: French Prerelease Packs ("Pack d'AP"), sleeves, "3er-Pack", "2-Booster Pack", tins, toolkits, booster kits, "Pack of 4"
+  Commander decks. The Collector's Edition Commander decks together (A$800 to A$1,000) leave the page of the normal four. A French "Boite Booster" with
+  no "(Ang)" is the French print.
+- **"$9,999.00"** (and "$99,999.00") is a placeholder price like "$9,999.99": thecardhubaustralia's Ahoy Mateys deck was Australia's only one in stock.
+
+**Measured** on a copy of the database, with the last run's thrown-out listings put back: 291 listings become the box, 47 are still thrown out instead of
+147 (45 of them Card Horizon's and Card Collective's złoty and crowns, fixed the same day), no page appears or ends, and five cheapest prices fall, each read
+(Bloomburrow Play Booster Box, US: US$210 to US$180). `tests/importer.test.ts`, `tests/sealed-title.test.ts`.
+
 ## 2026-12-22: Closed shops, from one daily list of every shop
 
 - Our own check opens one product page a shop and knows a few wordings. Two it did not know led 40 products here: Game Grid Lehi ("We are only able to ship
