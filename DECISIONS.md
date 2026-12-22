@@ -4742,6 +4742,19 @@ or two. The next listing up takes the row; with none, the row is an eBay search.
 stores change, nearly all another product: a single card on a Secret Lair page, a theme booster box on the draft box, a US$180
 "Collector Booster Box" against US$414.95. Owner brief, 21 Dec: "Fix incorrect prices".
 
+## 2026-12-22: Two buyer guides: Bundle vs Gift Bundle, and Draft Night vs a booster box
+
+Bill: "we need some more guides and blog posts on riftcompare, dexcompare, and mtgcompare - can you create two each for today?" Both
+are "A or B" questions, the shape that earns search visits here, and each is read from live prices in every region.
+
+- **`magic-bundle-vs-gift-bundle`** ("mtg gift bundle" ranks 13.6 on the type page): by Wizards' own contents lists the Gift Bundle is the
+  Bundle plus one Collector Booster, so the guide compares the extra with a loose Collector Booster, set by set.
+  `GIFT_BUNDLE_SETS` lists the sets that really have one: stores also file Star Trek's Beam Me Up Bundle, the Turtles' Pizza Bundle and
+  others as "Gift Bundle", and those hold something else. Add a set there only from Wizards' own page.
+- **`magic-draft-night-vs-play-booster-box`** (stores list Draft Night for nine sets and no page explained it): cost per player from the
+  kit, the box and loose packs. Sets before 2026 are left out: Draft Night began with Lorwyn Eclipsed.
+- Pack counts stay out of `lib/packs.ts`: both products mix pack kinds, so no per-pack price is shown for them anywhere.
+
 ## 2026-12-22: The first line under a heading is the answer
 
 The same change as DexCompare, the same day (owner: "Im starting to realise how important AEO is so we need to focus"). Free ChatGPT
