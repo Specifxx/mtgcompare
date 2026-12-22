@@ -13,7 +13,7 @@
 //
 // Pure module (no DB, no fetch), like sealed-title.ts, whose words it shares.
 import type { BoosterLine } from "./sets";
-import { detectSet, identify, isIdentity, LANG_NAMES, normalizeTitle, SAYS_ENGLISH, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { detectSet, identify, isIdentity, LANG_NAMES, namesPremiumBundle, normalizeTitle, SAYS_ENGLISH, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
 
 /** What the listing's title was read as (identify). */
 export type OptionProduct = Pick<SealedIdentity, "type" | "groupKey" | "set">;
@@ -262,6 +262,10 @@ function isOther(full: string, options: string[], raw: string, product: OptionPr
   if (type === "secret-lair" && otherEdition(full, product.groupKey)) return true;
   if (type === "collection" && PREMIUM.test(t) && options.some((o) => !PREMIUM.test(o))) return true;
   if (type === "bundle" && GIFT.test(t)) return true;
+  // The same two in the sets whose premium bundle has a name of its own (Beam Me Up, Secret Lair, Arcanum).
+  const premium = (o: string) => GIFT.test(o) || namesPremiumBundle(o, product.set);
+  if (type === "bundle" && premium(t)) return true;
+  if (type === "special-bundle" && !premium(t) && PLAIN_BUNDLE.test(t) && options.some(premium)) return true;
   if (type === "gift-bundle" && !GIFT.test(t) && PLAIN_BUNDLE.test(t) && options.some((o) => GIFT.test(o))) return true;
 
   if (isPack) return howMany(t.replace(CARDS_INSIDE, " "), rule.count) > 1;

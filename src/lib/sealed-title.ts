@@ -338,7 +338,9 @@ function boosterLine(t: string, set: MtgSet | null): Line | "vague" {
   let named: Line | null = null;
   // "Booster Collector" is the French and Italian order of the words: "Booster Collector - Marvel Super Heroes" at 38.99 euros was on the
   // Play Booster Pack's page, "Display 12 boosters Collector" of Nauctis at 329.98 on the Play Booster Box's (2026-12-23).
-  if (/\bcollector'?s?\s*(?:\d+\s*-?\s*box\s*)?(?:booster|box|display|pack)|(?<!\b(?:play|draft|set)\s*)\bboosters?\s*collector\b/.test(t)) named = "collector";
+  if (/\bcollector'?s?\s*(?:\d+\s*-?\s*box\s*)?(?:booster|box|display|pack)/.test(t)) named = "collector";
+  // Never beside another line: "Play Booster Display (1 Booster Collector)" is the Play box.
+  else if (/\bboosters?\s*collector\b/.test(t) && !/\b(?:play|draft|set|jump\s*start)\s*(?:booster|box|display|pack)/.test(t)) named = "collector";
   else if (/\bjump\s*start\b/.test(t) && !(lines && lines.length === 1 && lines[0] === "jumpstart")) named = "jumpstart";
   else if (/\bplay\s*(?:booster|box|display|pack)/.test(t)) named = "play";
   else if (/\bdraft\s*(?:booster|box|display|pack)/.test(t)) named = "draft";
@@ -420,12 +422,17 @@ const PREMIUM_BUNDLE: Record<string, { named: RegExp; key: string[] }> = {
 };
 // "Gift Bundle", "Bundle Gift Edition", "Gift and Special Bundle". Never a seller's "Bundle, great gift".
 const GIFT_BUNDLE = /\bgift\s*(?:edition\s*|and\s*special\s*)?bundle\b|\bbundle\s*[-:–—(|]?\s*gift\s*(?:edition|special)\b/;
+/** Whether a listing's option (lower case) names the set's premium bundle. */
+export const namesPremiumBundle = (t: string, set: MtgSet | null): boolean => premiumBundle(t, set) !== null;
 /** The key words of the set's premium bundle when a bundle title (lower case) names it; null otherwise. The Chaos Vault drops are not it. */
 function premiumBundle(t: string, set: MtgSet | null): string[] | null {
   const p = set ? PREMIUM_BUNDLE[set.code] : undefined;
   if (!p || /\bchaos\s*vault\b/.test(t)) return null;
   return p.named.test(t) || GIFT_BUNDLE.test(t) ? p.key : null;
 }
+// What stores add to its name without naming another product: "Secret Lair Drop Bundle", "Gift and Special Bundle", "Collector Beam Me Up
+// Bundle", "Destiny Destiny Arcanum Bundle", an eBay title cut off at "Engli".
+const PREMIUM_FILLER = new Set("edition special drop collector collectors destiny wpn presell engli alias por cliente".split(" "));
 // Bundles a shop puts together itself: "Star Trek Jingle Bells Bundle", "… 8 Crazy Nights Bundle" at US$840 (one shop's nine Christmas
 // lots), "Nauctis Mega Bundle [EARLY BIRD]" at A$1,289 (2026-12-23). Wizards sells no bundle by these names.
 const SHOP_BUNDLE = /\bearly\s*bird\b|\bmega\s*bundle\b|\bjingle\s*bells\b|\bstocking\s*stuffer\b|\bcrazy\s*nights\b|\bthe\s*halls\b|\bkling\s*-?\s*on\s*-?\s*a\s*-?\s*shelf\b|\bscenic\s*holiday\b|\bchristmas\b/i;
@@ -450,7 +457,7 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
     // A bare "Carton" is not read as the four decks: one store's "Star Trek Commander Deck Carton" is priced as a single deck
     // ($69.99, 2026-10-26), so it may be one deck picked from a carton. Only "1 of each" / "set of" says it is the set.
     if (/\bcarton\b/.test(t) && !together) return null;
-    if (together || /\bset\s*of\s*(?:[2-9]|two|three|four|five)\b|\balle?\s*(?:[2-9]|four|five)\b|\bcomplete\s*set\b|\bdecks\s*bundle\b/.test(t)) {
+    if (together || /\bset\s*of\s*(?:[2-9]|two|three|four|five)\b|\ball\s*(?:[2-9]|four|five)\b|\balle\s*(?:[2-9]|vier)\s*decks\b|\bcomplete\s*set\b|\bdecks\s*bundle\b/.test(t)) {
       // The four Collector's or Premium Edition decks together are not the set's Commander Deck Set: one key per set holds only the
       // regular decks (2026-11-21: retrogamerbros's "Premium Commander Deck - Set of 4", GBP318.95, sat on the GBP159 set's page).
       return /\bcollector'?s?\s*edition\b|\bpremium\b/.test(t) ? null : "commander-deck-set";
@@ -583,9 +590,15 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
   if ((type === "bundle" || type === "special-bundle") && set?.code === "tla" && (COMMANDER_BUNDLE.test(t) || /\bgift\b/.test(t))) return ["commander"];
   if (type === "bundle" || type === "special-bundle") {
     const premium = premiumBundle(t, set);
-    if (premium) return premium;
+    if (premium) {
+      // Read the rest without its names: a word that says more ("Not Secret Lair", "Beam Me Up Bundle Lands") keeps it off the page.
+      const bare = t.replace(new RegExp(PREMIUM_BUNDLE[set!.code].named.source, "g"), " ").replace(/\bgift\b/g, " ");
+      const more = signatureTokens(bare, set, "special-bundle").filter((w) => !BUNDLE_SELLER_WORDS.has(w) && !PREMIUM_FILLER.has(w));
+      return [...new Set([...premium, ...more])].sort();
+    }
     // "Standard Bundle" (unpluggedgames) is the set's Bundle, beside the premium one; "Bundle de Star Trek" is Spanish for "of".
-    t = t.replace(/\bstandard\b|\bde\b/g, " ");
+    // Never a bare "de": "The Hobbit Bundle- DE - MTG" is the German print.
+    t = t.replace(/\bstandard\b|(?<=\bbundle\s)de\b(?=\s*(?:magic|star)\b)/g, " ");
   }
   // A store's own SKU written into the title ("Starter Collection MTG-FND-STC", "Bundle MTG-StarTrek-BNDL"): a catalogue code, not
   // the product's name (2026-11-18). Removed before the set's name, which would otherwise eat "StarTrek" out of the middle of it.
@@ -899,7 +912,9 @@ const FONDAMENTI_ENG = /\bfoundations\s*[:\\/|–—-]?\s*fondamenti\b/i;
 
 // Nauctis under its German and French names. Same rule as Fondamenti: the English print when the title says so ("Nauctis: Das versunkene
 // Reich – Prerelease-Pack (EN)", cardknights, sgames, lantredepo), refused otherwise (2026-12-23).
-const NAUCTIS_ABROAD = /\bnauctis\s*[:\-–—|]?\s*(?:das\s*versunkene\s*reich|le\s*royaume\s*des\s*profondeurs)\b/i;
+const NAUCTIS_ABROAD = /\bdas\s*versunkene\s*reich\b|\ble\s*royaume\s*des\s*profondeurs\b/i;
+// The German print: "The Hobbit Bundle- DE - MTG", "Star Trek Bundle DE Booster". Never the Spanish "BUNDLE DE MAGIC" (2026-12-23).
+const GERMAN_BUNDLE = /\b(?:Bundle|BUNDLE)\s*[-–:|(\[]*\s*DE\b(?!\s*[/+&]|\s+(?:MAGIC|Magic|STAR|Star)\b)/;
 
 export function identify(title: string, opts: { strict?: boolean; market?: string } = {}): SealedIdentity | Rejection {
   title = title.replace(STORE_PREFIX, "");
@@ -909,9 +924,9 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
     title = title.replace(FONDAMENTI_ENG, "Foundations");
   }
   if (/\bfondamenti\b/i.test(title)) return "foreign";
-  if (NAUCTIS_ABROAD.test(title)) {
+  if (NAUCTIS_ABROAD.test(title) && /\bnauctis/i.test(title)) {
     if (!SAYS_ENGLISH.test(title)) return "foreign";
-    title = title.replace(NAUCTIS_ABROAD, "Nauctis: The Sunken Realm");
+    title = title.replace(NAUCTIS_ABROAD, " ");
   }
   if (PRERELEASE_TAG.test(title)) {
     const rest = title.replace(PRERELEASE_TAG, " ");
@@ -957,6 +972,7 @@ export function identify(title: string, opts: { strict?: boolean; market?: strin
   // Reality Fracture Play Booster" (a "BUNDLE:" prefix, or a list naming two or more boosters, packs or decks).
   if ((type === "bundle" || type === "special-bundle") && (/^\s*bundle\s*[:\-–]/i.test(t) || (t.match(/\b(?:boosters?|packs?|decks?)\b/gi)?.length ?? 0) >= 2 && /,/.test(t))) return "multiple";
   if ((type === "bundle" || type === "special-bundle") && SHOP_BUNDLE.test(t)) return "multiple";
+  if ((type === "bundle" || type === "special-bundle") && GERMAN_BUNDLE.test(title)) return "foreign";
   // A bundle with a name of its own is not the set's Bundle: "Secrets of Strixhaven - Codex Bundle", "Duskmourn Nightmare Bundle",
   // "Star Trek - Beam Me Up Bundle". Whatever words are left once the set and the noise are gone name it.
   if (type === "bundle" && set) {

@@ -1013,3 +1013,15 @@ test("a deck or box the shop picks names no product (2026-12-23)", () => {
   for (const t of ["MTG Star Trek Commander Deck (4 Kinds)", "MtG: Star Trek Commander deck (4 varianten)", "MTG: Marvel Darkhold Destiny Scene Box - ONE AT RANDOM (Pre-order)"]) assert.equal(key(t), "REJECT:vague", t);
   assert.equal(key("MTG STAR TREK SCENE BOX - Entreprise Q"), key("Star Trek Scene Box - Enterprise Q"));
 });
+
+test("what the 23 Dec rules must not take (code review)", () => {
+  // The German print is not the English Bundle.
+  for (const t of ["Marvel Super Heroes Bundle- DE - MTG", "The Hobbit Bundle- DE - MTG", "Magic: The Gathering Star Trek Bundle DE Booster 13+ Wizards of the Coast"]) assert.equal(key(t), "REJECT:foreign", t);
+  assert.equal(key("Nauctis\u2122: Das versunkene Reich \u2013 Play Booster Display"), "REJECT:foreign");
+  assert.equal(key("Nauctis, le royaume des profondeurs - Play Booster Display"), "REJECT:foreign");
+  assert.equal(key("Nauctis\u2122: Das versunkene Reich \u2013 Bundle (EN)"), "nau|bundle");
+  assert.equal(key("Star Trek Play Booster Display (1 Booster Collector)"), "trk|play-booster-box");
+  for (const t of ["Reality Fracture Bundle (Not Secret Lair)", "Reality Fracture Bundle (without Secret Lair)"]) assert.notEqual(key(t), "special-bundle|fra|lair-secret", t);
+  assert.notEqual(key("Star Trek Beam Me Up Bundle Lands"), "special-bundle|trk|beam-me");
+  assert.notEqual(key("Star Trek Commander Deck (alle 4 Varianten)"), "trk|commander-deck-set");
+});

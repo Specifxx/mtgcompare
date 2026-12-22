@@ -224,3 +224,12 @@ test("the row is called what the shop would call it alone", () => {
   assert.equal(titleOf("The Fairest Drop of All   MTG Secret Lair", "Traditional Foil"), "The Fairest Drop of All MTG Secret Lair - Traditional Foil Edition");
   assert.equal(titleOf("Magic: The Gathering Secret Lair x Dungeons & Dragons: Death is in the Eyes of the Beholder I", "Rainbow Foil / English"), "Magic: The Gathering Secret Lair x Dungeons & Dragons: Death is in the Eyes of the Beholder I - Rainbow Foil Edition");
 });
+
+test("the plain Bundle beside a set's premium bundle (2026-12-23; our own examples, from the code review)", () => {
+  check([
+    ["Magic Star Trek Gift Bundle", { Bundle: "other", "Gift Bundle": null }],
+    ["Star Trek - Beam Me Up Bundle", { Regular: "other", "Beam Me Up": null }],
+    ["Reality Fracture Secret Lair Bundle", { "Preorder - 1 Per Person": null }],
+    ["Star Trek - Bundle", { Bundle: null, "Beam Me Up Bundle": "other" }],
+  ]);
+});
