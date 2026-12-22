@@ -18,7 +18,7 @@ export function ChaseCards({ setName, region, cards, setHref }: { setName: strin
   return (
     <Section id="chase-cards" title={`The cards worth pulling from ${setName}`} kicker="TCGplayer market price, US$" href={setHref} linkLabel={`${setName} card prices`}>
       <div className="card overflow-x-auto" data-chase-cards="">
-        <table className="w-full min-w-[24rem] text-sm">
+        <table className="w-full min-w-[34rem] text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">
               <th scope="col" className="px-3 py-2 font-medium">Card</th>
@@ -34,7 +34,7 @@ export function ChaseCards({ setName, region, cards, setHref }: { setName: strin
               const q = `${c.n} ${setName}${c.no ? ` ${c.no}` : ""}`;
               return (
                 <tr key={c.id} className="border-b border-line last:border-0">
-                  <td className="px-3 py-2">
+                  <td className="min-w-[11rem] px-3 py-2">
                     <Link href={cardPath(c.set, c.s)} prefetch={false} className="flex items-center gap-3 hover:underline">
                       <img src={cardImage(c.id)} alt={`${c.n}, ${setName}${c.no ? ` #${c.no}` : ""}`} width={40} height={56} loading="lazy" decoding="async" className="h-14 w-10 shrink-0 rounded bg-raised object-contain" />
                       <span className="min-w-0">

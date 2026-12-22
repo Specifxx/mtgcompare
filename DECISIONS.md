@@ -4797,6 +4797,22 @@ believed them. DexCompare had the same shops on far fewer products (its DECISION
 - Tried on the real pages of 878 shops before merging: it refused nine, cheapest on 197 products between them, and none that posts.
   `tests/page-stock-check.test.ts`. `SKIP_PAGE_CHECK=1` turns it off.
 
+## 2026-12-22: The clean look: one ink, no glow, a menu you can read (Bill: "very clean websites … less like AI slop")
+
+Bill, 22 Dec: "i want these websites to look less like AI slop and more like state of the art with no bugs", "visitor friendly first",
+"apple and google's selling point is that they are clean and easy to understand. We want to be the same". The rules, on DexCompare, MTG
+Compare, TCG Prices and RiftCompare:
+
+- The styles are one block at the end of `globals.css` (`clean-look:start … end`). To undo it, delete the block.
+- Headlines are one ink; labels are words, not small spaced capitals. No glows, rings, dot grids or colour washes behind a page, and no
+  card lifts under the pointer. The brand colour is for what you can press.
+- The phone menu is one list of groups; tap one to open it (the group of the page you are on is open). It was about 60 links in a row.
+- A phone's first screen on a product: photo beside the name, then the best price with one button (`#best-phone`, as DexCompare since
+  11 Dec, "before shipping" said beside it), then the price alert, then "I own this". A table row is name, price and stock with its button on the right.
+- Fixed on the way: the chase-card table's names ran under the next column on a phone; `header {}` put a line under every page's title.
+- Nothing changed in the URLs, titles, headings, prices, ranking, ads or structured data, nor in the palette (test th1 runs to 2 Jan).
+- The approved slogan "Every price. One look." opens the home page's sentence.
+
 ## 2026-12-22: Past low prices nobody could have paid came out of the price history
 
 Larry's Game Store, Gamer's Gauntlet, Cosmic Games and six more of the shops above had set the recorded lowest price of 250 products

@@ -657,7 +657,7 @@ export default async function ProductPage({ params }: { params: { region: string
         </div>
 
         <div className="min-w-0">
-          <div className="flex items-start gap-4">
+          <div className="ph-top flex items-start gap-4">
             {img && (
               <div className="plate flex h-24 w-24 shrink-0 items-center justify-center p-1.5 lg:hidden">
                 <picture>
@@ -666,8 +666,8 @@ export default async function ProductPage({ params }: { params: { region: string
                 </picture>
               </div>
             )}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="ph-body min-w-0 flex-1">
+              <div className="ph-facts flex flex-wrap items-center gap-1.5">
                 <span className={chip}>{p.productType}</span>
                 {set && (
                   <Link
@@ -682,7 +682,7 @@ export default async function ProductPage({ params }: { params: { region: string
                 {set && <span className={pre ? "rounded-full bg-pre-soft px-2.5 py-1 text-xs font-semibold leading-4 text-pre" : chip}>{releaseChip(set.releaseDate, pre)}</span>}
                 {packs != null && <span className={`${chip} hidden sm:inline`}>{plural(packs, "booster pack")}</span>}
               </div>
-              <div className="mt-2">
+              <div className="ph-name mt-2">
                 <ShareButton title={heading} path={`/${r.region}/p/${p.slug}`} kind="product" deal={`/${r.region}/deals`} text={shareText(heading, priceGap(open.filter((o) => !o.marketplace).map((o) => ({ priceCents: o.priceCents, storeName: o.storeName }))), (c) => money(c, r.market))} className="float-right -mt-1 ml-2" />
                 <h1 className="text-balance font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">{heading}</h1>
               </div>
@@ -695,13 +695,27 @@ export default async function ProductPage({ params }: { params: { region: string
                   {stores.length ? `, ${openStores} of ${plural(stores.length, `${r.adjective} store`)} ${pre ? "taking pre-orders" : "in stock"}` : ""}.
                 </p>
               )}
-              {/* My collection (lib/vault.ts): valued in this region from /prices.json, kept in the browser only. */}
-              <VaultAddButton id={p.id} name={heading} href={`/${r.region}/p/${p.slug}`} image={img?.small ?? null} market={r.market} currency={r.currency} addedCents={here?.lowestPriceCents ?? 0} className="mt-3" />
             </div>
           </div>
 
           {best && bestLink ? (
             <>
+              {/* Phones: the best price, its store and one button on the first screen, as DexCompare has had since 2026-12-11 (Bill,
+                  2026-12-22: "put the customer first"). The same store, link and click as the card's button; the sticky bar watches it. */}
+              <div id="best-phone" className="card mt-3 flex items-center justify-between gap-3 p-3 lg:hidden" data-phone-best="">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-muted">{pre ? "Best pre-order price" : best.marketplace ? "Best price" : "Best store price"}</div>
+                  <div className="font-display text-xl font-bold text-ink">
+                    {money(best.priceCents, r.market)} <span className="whitespace-nowrap font-sans text-xs font-normal text-muted">before shipping</span>
+                  </div>
+                  <div className="truncate text-xs text-muted">
+                    {best.marketplace ? "on" : "at"} {best.storeName}
+                  </div>
+                </div>
+                <OutboundLink href={bestLink.href} rel={bestLink.rel} retailer={offerRetailer(best.store, best.storeName, r.market)} placement="product-best" className="btn-primary min-h-11 shrink-0 px-5 text-sm">
+                  {best.marketplace ? `Buy on ${best.storeName}` : <>Go to store<span className="sr-only"> ({best.storeName})</span></>} <span aria-hidden="true">↗</span>
+                </OutboundLink>
+              </div>
               {/* The best price: the cheapest store's, or the product's eBay listing when that is cheaper (BestPriceCard, in the browser). */}
               <div id="best" className="mt-4 hidden lg:block" data-phone-folds-into-rows="">
                 <BestPriceCard
@@ -814,6 +828,9 @@ export default async function ProductPage({ params }: { params: { region: string
               a1
             />
           </div>
+          {/* My collection (lib/vault.ts): valued in this region from /prices.json, kept in the browser only. Under the price and the alert
+              since 2026-12-22: on a phone it stood between the product's name and its price. */}
+          <VaultAddButton id={p.id} name={heading} href={`/${r.region}/p/${p.slug}`} image={img?.small ?? null} market={r.market} currency={r.currency} addedCents={here?.lowestPriceCents ?? 0} className="mt-3" />
           {/* The a1 label test (lib/xp.ts, 8-22 Dec): the same ONE control, only its words and starting price differ by arm. */}
           {here?.lowestPriceCents != null && <XpSeen id="a1" />}
           {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}

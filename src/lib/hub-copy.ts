@@ -313,7 +313,7 @@ export function setsBySeries(): { series: string; sets: MtgSet[] }[] {
   return SERIES_ORDER.map((series) => ({ series, sets: SETS.filter((s) => s.series === series) })).filter((g) => g.sets.length > 0);
 }
 
-/** The oldest year SETS covers ("English-language sets from XY (2014) on"). */
+/** The oldest year SETS covers ("English-language sets from 2018 on"). */
 export function firstSetYear(): number {
   return Math.min(...SETS.map((s) => Number(s.releaseDate.slice(0, 4))));
 }

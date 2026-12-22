@@ -66,8 +66,8 @@ test("ProductRail: one scrolling row on a phone, a grid from sm, every card a li
   assert.equal(renderToStaticMarkup(React.createElement(ProductRail, { products: [], region: "uk" })), "", "nothing to show: nothing rendered");
 });
 
-test("Icon: the twelve names, inline SVG in currentColor, decorative unless titled", () => {
-  assert.deepEqual([...ICON_NAMES].sort(), ["arrow-right", "calendar", "check", "clock", "close", "info", "menu", "search", "share", "store", "tag", "truck"]);
+test("Icon: the thirteen names, inline SVG in currentColor, decorative unless titled", () => {
+  assert.deepEqual([...ICON_NAMES].sort(), ["arrow-right", "calendar", "check", "chevron-down", "clock", "close", "info", "menu", "search", "share", "store", "tag", "truck"]);
   for (const name of ICON_NAMES) {
     const svg = renderToStaticMarkup(React.createElement(Icon, { name }));
     assert.match(svg, /^<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"/, name);

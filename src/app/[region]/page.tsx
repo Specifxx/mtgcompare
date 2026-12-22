@@ -263,7 +263,7 @@ export default async function RegionHome({ params }: { params: { region: string 
           Compare MTG booster box, bundle &amp; Commander deck prices in <span className="text-brand">{r.inName}</span>
         </h1>
         <p className="hero-sub rise" style={riseAt(1)}>
-          Today&rsquo;s prices and stock from {plural(storeCount, `${r.adjective} store`)}
+          Every price. One look. Today&rsquo;s prices and stock from {plural(storeCount, `${r.adjective} store`)}
           {r.market === "US" && " and TCGplayer"}, cheapest first.
         </p>
         <div className="hero-search rise" style={riseAt(2)}>
