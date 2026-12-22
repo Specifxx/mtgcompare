@@ -352,7 +352,7 @@ test("a stale TCGplayer offer renders priced with its last-checked time, never t
 test("the quick view's ad tiles copy Rift Compare's EbayAdCarouselLive look (owner, 2026-12-06): w-24 tiles, 3:4 photos, the header line; the eBay row's price is the store rows' price", () => {
   const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
   assert.match(strip, /const miniTile = \(large: boolean\) =>/, "one tile for both sizes");
-  assert.match(strip, /w-24/, "Rift's compact tile");
+  assert.match(strip, /w-28/, "Rift's compact tile, one step wider since 2026-12-22 so a four-figure price fits");
   assert.match(strip, /aspect-\[3\/4\]/, "Rift's 3:4 photo");
   assert.match(strip, /Ad · live listings on eBay/, "Rift's header line");
   assert.match(strip, /className="or-price">\{cents != null/, "the eBay row's price is the store rows' price, not a larger one (owner, 2026-12-05)");
