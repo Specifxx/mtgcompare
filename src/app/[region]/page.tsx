@@ -45,7 +45,6 @@ import { MarketReport } from "@/components/home/MarketReport";
 import { SetIndex } from "@/components/SetIndex";
 import { setCountsGrouped, typeLabelsInMarket } from "@/lib/hub-data";
 import { rankCards } from "@/lib/home-demand";
-import { MascotGuide } from "@/components/MascotGuide";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -284,11 +283,9 @@ export default async function RegionHome({ params }: { params: { region: string 
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox region={r.region} size="lg" />
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27); the region row, with flags (owner, 2026-11-02). */}
         {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
             any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
         <div className="max-md:hidden">
-          <MascotGuide examples={["Final Fantasy", "Collector Booster", "Commander Deck"]} />
           <RegionChips region={r.region} className="hero-markets rise mt-6 justify-center" style={riseAt(3)} />
         </div>
         <WaysIn links={ways} label={`Popular pages in ${r.inName}`} />

@@ -26,7 +26,6 @@ import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
 import { remix, uniqueTiles } from "@/lib/ad-singles";
-import { MascotGuide } from "@/components/MascotGuide";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js CDN_PAGES, "/"), like the region pages, never ISR and never
 // prerendered at build (a build reads no data: tests/vercel-ignore-build.test.ts). The region block's default (US) picks come from the
@@ -104,11 +103,9 @@ export default async function Landing() {
             </button>
           </form>
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27); the region row, with flags (owner, 2026-11-02). */}
         {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
             any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
         <div className="max-md:hidden">
-          <MascotGuide examples={["Final Fantasy", "Collector Booster", "Commander Deck"]} submit />
           <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
         </div>
         <SoftWaysIn formId="landing-search" links={HERO_LINKS} />
