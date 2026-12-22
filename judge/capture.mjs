@@ -43,16 +43,18 @@ for (const pair of pairs) for (const screen of Object.keys(SCREENS)) for (const 
   try {
     view.path = await resolve(view.path);
     let y = 0;
-    if (view.anchor) for (const arm of pair.arms) {
+    if (view.scroll) y = view.scroll[screen] ?? 0;
+    if (view.anchor && !process.env.ARM) for (const arm of pair.arms) {
       const { ctx, page } = await open(screen, pair, arm, view);
       const t = await topOf(page, view.anchor);
       await ctx.close();
       if (t != null) { y = Math.max(0, Math.round(t - SCREENS[screen].viewport.height * 0.4)); break; }
       console.log("no anchor", pair.id, arm.name, screen);
     }
-    for (const arm of pair.arms) {
+    // ARM=before: this build is one side only (two builds of the site, one per side)
+    for (const arm of pair.arms.filter((a) => !process.env.ARM || a.name === process.env.ARM)) {
       const { ctx, page } = await open(screen, pair, arm, view);
-      if (view.anchor) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(900); await page.evaluate((v) => scrollTo(0, v), y); }
+      if (view.anchor || view.scroll) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(900); await page.evaluate((v) => scrollTo(0, v), y); }
       await page.waitForTimeout(700);
       await page.screenshot({ path: `${out}/${pair.id}.${arm.name}.${screen}.${i}.jpg`, type: "jpeg", quality: 82 });
       console.log("shot", pair.id, arm.name, screen, i, y);

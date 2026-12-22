@@ -1,0 +1,422 @@
+[
+ {
+  "id": "mtghome",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us"
+   },
+   {
+    "path": "/us",
+    "scroll": {
+     "phone": 800,
+     "desk": 820
+    }
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtghome2",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us",
+    "scroll": {
+     "phone": 1700,
+     "desk": 1700
+    }
+   },
+   {
+    "path": "/us",
+    "scroll": {
+     "phone": 2700,
+     "desk": 2600
+    }
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtgdeals",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/deals"
+   },
+   {
+    "path": "/us/deals",
+    "scroll": {
+     "phone": 900,
+     "desk": 860
+    }
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtgproduct",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box"
+   },
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "scroll": {
+     "phone": 700,
+     "desk": 700
+    }
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtgproduct2",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "scroll": {
+     "phone": 2300,
+     "desk": 1600
+    }
+   },
+   {
+    "path": "/us/p/star-trek-play-booster-box",
+    "scroll": {
+     "phone": 3300,
+     "desk": 2400
+    }
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtgquick",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/deals",
+    "open": "main a[href*=\"/us/p/\"]"
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtghot",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/hot-100"
+   },
+   {
+    "path": "/us/hot-100",
+    "scroll": {
+     "phone": 800,
+     "desk": 800
+    }
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtgsets",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/sets"
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ },
+ {
+  "id": "mtgguide",
+  "date": "2026-12-22T05:00:00Z",
+  "storage": {
+   "xp-r1": "off",
+   "xp-t1": "off",
+   "xp-s1": "on",
+   "xp-q1": "off",
+   "xp-p1": "off",
+   "xp-x1": "off",
+   "xp-k1": "off",
+   "xp-m1": "off",
+   "xp-wt1": "off",
+   "xp-f1": "off",
+   "xp-tt1": "off",
+   "xp-tg1": "off",
+   "xp-th1": "dark",
+   "xp-d1": "off",
+   "xp-w1": "compare",
+   "xp-pb1": "popup",
+   "xp-gw1": "off",
+   "xp-db1p": "hold",
+   "xp-db1d": "hold",
+   "xp-gb1": "off"
+  },
+  "views": [
+   {
+    "path": "/us/guides"
+   }
+  ],
+  "arms": [
+   {
+    "name": "before",
+    "storage": {}
+   },
+   {
+    "name": "after",
+    "storage": {}
+   }
+  ]
+ }
+]
