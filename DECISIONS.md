@@ -4688,3 +4688,19 @@ and reads `/push-feed.json` twice a day (`lib/push-feed.ts`, the pages' own list
 service, so it stays hidden until that side is live and needs no Vercel variable. US only, because the lists are per market and the US
 is most of the traffic. Read: `push_optin` by topic, and `return_visit` with via `push` (unsampled), at two and four weeks; if fewer
 than 1 in 100 visitors of those pages opt in after four weeks, take the button off. `tests/web-push.test.ts`.
+
+## Every visitor is counted again: the 1-in-3 page view sample is gone (2026-12-22)
+
+Bill, 22 Dec: "the biggest issue is dexcompare and mtg visitors dropped sharply within the past couple days … diagnose and fix
+immediately and deploy urgently".
+
+- **The fall was our own counting, plus bots leaving.** From the release of 19 Dec 23:53 UTC page views were kept for 1 visitor in 3
+  (PR 546, to save on Web Analytics): the dashboard's Visitors read 897 on 19 Dec, then 234 and 278. `stripQuery`
+  (`components/VercelPageViews.tsx`) sends every person's page views again; scripted browsers are still left out. For 20 to 22 Dec
+  multiply Visitors and Page Views by 3. The saving was put at US$0.6 a day and was about US$0.03: custom events, not page views, are
+  most of the bill. To spend less, cut custom events, never people. `tests/page-views-complete.test.ts`.
+- **Before that, a wave of scripted desktop browsers** from China and Singapore had filled the count (19,890 "visitors" on 13 Dec) and
+  was gone by 18 Dec.
+- **Real people are flat.** Phone visitors from western countries: 143 130 183 114 121 on 15 to 19 Dec, about 140 a day since. Buy
+  clickers: 52 to 70 a day all week. The visitors ChatGPT sends fell from about 50 a day to about 25 from the evening of 17 Dec, as on
+  every site of ours at the same hour (DexCompare DECISIONS.md, same day).
