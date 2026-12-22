@@ -4717,3 +4717,19 @@ pushed the price table down on phones; the deal itself stays for everyone). Disc
 dots and arrows meet contrast and tap sizes. New on the region home: "What changed this week" (`HomeChanged`, after the guides):
 price drops and restocks, the same rows and data as /price-moves and /back-in-stock, hidden in a week with fewer than three. No ad,
 no new claim.
+
+## Every visitor is counted again: the 1-in-3 page view sample is gone (2026-12-22)
+
+Bill, 22 Dec: "the biggest issue is dexcompare and mtg visitors dropped sharply within the past couple days … diagnose and fix
+immediately and deploy urgently".
+
+- **The fall was our own counting, plus bots leaving.** From the release of 19 Dec 23:53 UTC page views were kept for 1 visitor in 3
+  (PR 546, to save on Web Analytics): the dashboard's Visitors read 897 on 19 Dec, then 234 and 278. `stripQuery`
+  (`components/VercelPageViews.tsx`) sends every person's page views again; scripted browsers are still left out. For 20 to 22 Dec
+  multiply Visitors and Page Views by 3. The saving was put at US$0.6 a day and was about US$0.03: custom events, not page views, are
+  most of the bill. To spend less, cut custom events, never people. `tests/page-views-complete.test.ts`.
+- **Before that, a wave of scripted desktop browsers** from China and Singapore had filled the count (19,890 "visitors" on 13 Dec) and
+  was gone by 18 Dec.
+- **Real people are flat.** Phone visitors from western countries: 143 130 183 114 121 on 15 to 19 Dec, about 140 a day since. Buy
+  clickers: 52 to 70 a day all week. The visitors ChatGPT sends fell from about 50 a day to about 25 from the evening of 17 Dec, as on
+  every site of ours at the same hour (DexCompare DECISIONS.md, same day).
