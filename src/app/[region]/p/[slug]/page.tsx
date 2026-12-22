@@ -342,7 +342,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const tcgExtra = p.offers.length > 0 && !p.offers.some((o) => o.marketplace) ? 1 : 0;
   const shape = tableShape(p.offers.length + tcgExtra, open.length + tcgExtra, p.offers.length > 0);
   const stripContext = `item:${p.slug}`;
-  // The eBay row of the price table skips a listing under 40% of the cheapest store price, when the store prices are in the eBay site's
+  // The eBay row of the price table skips a listing under 40% of the cheapest store price (60% with three or more stores in stock), when the store prices are in the eBay site's
   // currency (not NZ or SG, served the AU and US sites): such a listing is a part of the product or a single card, not the product. The
   // price is the cheapest IN-STOCK store's, the rows the listing is ranked among (a sold-out or stale price can be far below what the
   // product sells for now); any store's when none is in stock.

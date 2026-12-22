@@ -275,6 +275,16 @@ test("an eBay listing more than 25% under the stores' median is never the best p
   assert.equal(ebayMayBeBest(100, ebayFloorFor(75000, "USD", null, 0)), true);
 });
 
+// 2026-12-22: a US$200 "Destined Rivals Booster Box" led the eBay row while the cheapest of 62 stores asked US$359.99.
+test("with three or more stores in stock, an eBay listing under 60% of the cheapest store price is not shown; the next one up is", () => {
+  const box = (value: string) => ({ id: value, title: "Pokemon Destined Rivals Booster Box Sealed English SV10", price: { value, currency: "USD" } });
+  const feed = [box("200.00"), box("330.00"), box("359.99")];
+  assert.equal(pickListing(feed, ebayFloorFor(35999, "USD", 40000, 62), 36)?.id, "330.00");
+  assert.equal(pickListing([box("200.00")], ebayFloorFor(35999, "USD", 40000, 3), 36), null, "nothing believable: the row is an eBay search");
+  assert.equal(pickListing(feed, ebayFloorFor(35999, "USD", 40000, 2), 36)?.id, "200.00", "one or two stores are a weaker reference: 40%");
+  assert.equal(pickListing([box("216.00")], ebayFloorFor(35999, "USD", 40000, 62), 36)?.id, "216.00", "a real discount just over the bar stays");
+});
+
 test("page weight (site review X1 2026-11-10; folded 2026-12-09): a long table's server HTML holds the cheapest ten stores; past FULL_ROWS a row is lean in the data and the markup", () => {
   const offers = Array.from({ length: FULL_ROWS + 5 }, (_, i) => offer(`store${i}`, 5000 + i * 100, i % 3 !== 2));
   const html = render(React.createElement(OfferTable, { offers, region: "us", preorder: false, ebay: { slug: "x-etb", query: "X Elite Trainer Box", floor: null, packs: null } }));
