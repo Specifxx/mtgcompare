@@ -59,6 +59,44 @@ test("price: a damaged box is never the product's price, even when the shop sell
   assert.equal(priceOf(p, 0, bundle), null);
 });
 
+test("a listing that sells the box and the pack is a row on both pages, each opening its own option", () => {
+  // mysterymtg.com, 2026-12-22.
+  const listing = prod("reality-fracture-fra-collector-display", "Reality Fracture (FRA) Collector Display", []);
+  listing.imageUrl = "https://cdn.shopify.com/fra-collector-display.jpg";
+  listing.variants = [
+    { id: 40000000011, priceCents: 37000, available: true, title: "Box" },
+    { id: 40000000012, priceCents: 3100, available: true, title: "Pack" },
+  ];
+  const tally = {};
+  const read = (products: FeedProduct[]) => rowsFromReads({ ...store, market: "US" }, [{ handle: "magic-the-gathering", ok: true, products }], tally);
+  const seen = (products: FeedProduct[]) => read(products).map((r) => [r.identity.groupKey, r.title, r.priceCents, r.inStock, r.url.split("/products/")[1], r.imageUrl && "photo"]);
+  assert.deepEqual(seen([listing]), [
+    ["fra|collector-booster-box", "Reality Fracture (FRA) Collector Display", 37000, true, "reality-fracture-fra-collector-display?variant=40000000011", "photo"],
+    // A display's photo is no pack's.
+    ["fra|collector-booster", "Reality Fracture Collector Booster Pack", 3100, true, "reality-fracture-fra-collector-display?variant=40000000012", null],
+  ]);
+  assert.deepEqual(tally, { other: 1, placed: 1 });
+  // The pack alone sold out: that is the pack's row, and no price for the box.
+  listing.variants[1].available = false;
+  assert.deepEqual(seen([listing]).map((r) => [r[0], r[2], r[3]]), [["fra|collector-booster-box", 37000, true], ["fra|collector-booster", 3100, false]]);
+  // The shop's own listing of the pack is cheaper: one row a product.
+  listing.variants[1].available = true;
+  assert.deepEqual(seen([listing, prod("fra-pack", "Magic: The Gathering - Reality Fracture Collector Booster Pack", [[2999, true]])]).map((r) => [r[0], r[2]]), [["fra|collector-booster-box", 37000], ["fra|collector-booster", 2999]]);
+  // Nobody can order from it: neither page.
+  assert.deepEqual(read([{ ...listing, pickupOnly: true }]), []);
+});
+
+test("a drop sold only in foil under a title that does not say so is the foil's row, with its photo", () => {
+  // cardmonstergames.com, 2026-12-22.
+  const listing = prod("kexp", "Magic the Gathering, Secret Lair: KEXP: Where the Music Matters", []);
+  listing.imageUrl = "https://cdn.shopify.com/kexp.jpg";
+  listing.variants = [{ id: 40000000021, priceCents: 4999, available: true, title: "Rainbow Foil" }];
+  const rows = rowsFromReads({ ...store, market: "US" }, [{ handle: "magic-the-gathering", ok: true, products: [listing] }]);
+  assert.deepEqual(rows.map((r) => [r.identity.groupKey, r.identity.name, r.priceCents, r.imageUrl]), [
+    ["secret-lair|-|foil-kexp-matters-music-where", "Secret Lair: KEXP: Where the Music Matters - Rainbow Foil Edition", 4999, "https://cdn.shopify.com/kexp.jpg"],
+  ]);
+});
+
 test("a store keeps its best listing per product: in stock beats cheaper-but-sold-out", () => {
   const rows = rowsFromReads(store, [
     {
@@ -214,11 +252,13 @@ function stored(offers: Record<string, string[]>) {
   return Object.entries(offers).flatMap(([productId, refs]) => refs.map((ref) => ({ productId, ref, store: ref.startsWith("unread") ? "down" : "up" })));
 }
 const READ = new Set(["up"]);
+/** What this run read: a listing's ref, and the key of each product it sells. */
+const sells = (listings: [ref: string, ...keys: string[]][]) => new Map(listings.map(([ref, ...keys]) => [ref, keys]));
 
 test("moves: a product follows most of its listings to a key no product holds", () => {
   const existing = [{ id: "P", groupKey: "blister|-|2pack-discovery-neo" }];
   const prev = stored({ P: ["a", "b", "c"] });
-  const now = new Map([["a", "blister|-|2pack-discovery-neo-unlimited"], ["b", "blister|-|2pack-discovery-neo-unlimited"], ["c", "blister|-|2pack-discovery-neo"]]);
+  const now = sells([["a", "blister|-|2pack-discovery-neo-unlimited"], ["b", "blister|-|2pack-discovery-neo-unlimited"], ["c", "blister|-|2pack-discovery-neo"]]);
   assert.deepEqual(planMoves(existing, prev, now, READ), [{ id: "P", from: "blister|-|2pack-discovery-neo", to: "blister|-|2pack-discovery-neo-unlimited" }]);
   // Half is not most; nor are listings of stores that weren't read this run.
   assert.deepEqual(planMoves(existing, stored({ P: ["a", "b", "c", "d"] }), now, READ), []);
@@ -228,7 +268,7 @@ test("moves: a product follows most of its listings to a key no product holds", 
 test("moves: a product whose listings all leave, split several ways, follows them instead of dying", () => {
   // The merged "First Partner Illustration Collection" splits into Series 1, 2 and 3.
   const existing = [{ id: "P", groupKey: "fpic", nameKey: "fpic-series3" }];
-  const now = new Map([["a", "fpic-series1"], ["b", "fpic-series1"], ["c", "fpic-series3"], ["d", "fpic-series2"]]);
+  const now = sells([["a", "fpic-series1"], ["b", "fpic-series1"], ["c", "fpic-series3"], ["d", "fpic-series2"]]);
   // To the series its own name says, though Series 1 got more of its listings.
   assert.deepEqual(planMoves(existing, stored({ P: ["a", "b", "c", "d"] }), now, READ), [{ id: "P", from: "fpic", to: "fpic-series3" }]);
   // A name that says none of them: where most went.
@@ -241,7 +281,7 @@ test("moves: a product whose listings all leave, split several ways, follows the
         { id: "T", groupKey: "blister|-|1pack-espathra" },
       ],
       stored({ P: ["s1", "s2", "s3", "d1", "d2"], T: ["t"] }),
-      new Map([["s1", "blister|-|1pack-espathra"], ["s2", "blister|-|1pack-espathra"], ["s3", "blister|-|1pack-espathra"], ["d1", "blister|-|2pack-espathra"], ["d2", "blister|-|2pack-espathra"], ["t", "blister|-|1pack-espathra"]]),
+      sells([["s1", "blister|-|1pack-espathra"], ["s2", "blister|-|1pack-espathra"], ["s3", "blister|-|1pack-espathra"], ["d1", "blister|-|2pack-espathra"], ["d2", "blister|-|2pack-espathra"], ["t", "blister|-|1pack-espathra"]]),
       READ,
     ),
     [{ id: "P", from: "blister|-|espathra", to: "blister|-|2pack-espathra" }],
@@ -249,7 +289,7 @@ test("moves: a product whose listings all leave, split several ways, follows the
   // Also when a listing vanished from a store that was read: it goes with the rest.
   assert.deepEqual(planMoves(existing, stored({ P: ["a", "b", "c", "d", "gone"] }), now, READ), [{ id: "P", from: "fpic", to: "fpic-series3" }]);
   // Not when a listing stays, or when a store that lists it wasn't read this run (it isn't dying).
-  assert.deepEqual(planMoves(existing, stored({ P: ["a", "b", "c", "d", "e"] }), new Map([...now, ["e", "fpic"]]), READ), []);
+  assert.deepEqual(planMoves(existing, stored({ P: ["a", "b", "c", "d", "e"] }), new Map([...now, ...sells([["e", "fpic"]])]), READ), []);
   assert.deepEqual(planMoves(existing, stored({ P: ["a", "b", "c", "d", "unread"] }), now, READ), []);
 });
 
@@ -258,7 +298,7 @@ test("moves: two products after the same free key — exactly one moves", () => 
     { id: "A", groupKey: "k-a" },
     { id: "B", groupKey: "k-b" },
   ];
-  const now = new Map([["a1", "K"], ["a2", "K"], ["b1", "K"]]);
+  const now = sells([["a1", "K"], ["a2", "K"], ["b1", "K"]]);
   const moves = planMoves(existing, stored({ A: ["a1", "a2"], B: ["b1"] }), now, READ);
   assert.deepEqual(moves, [{ id: "A", from: "k-a", to: "K" }]);
 });
@@ -270,7 +310,7 @@ test("moves: a swap blocks itself; a chain resolves whatever the order", () => {
       { id: "B", groupKey: "k2" },
     ],
     stored({ A: ["a"], B: ["b"] }),
-    new Map([["a", "k2"], ["b", "k1"]]), READ);
+    sells([["a", "k2"], ["b", "k1"]]), READ);
   assert.deepEqual(swap, []);
   // A wants B's key; B wants a free one. A is visited first but moves second.
   const chain = planMoves(
@@ -279,7 +319,7 @@ test("moves: a swap blocks itself; a chain resolves whatever the order", () => {
       { id: "B", groupKey: "k2" },
     ],
     stored({ A: ["a"], B: ["b"] }),
-    new Map([["a", "k2"], ["b", "k3"]]), READ);
+    sells([["a", "k2"], ["b", "k3"]]), READ);
   assert.deepEqual(chain, [
     { id: "B", from: "k2", to: "k3" },
     { id: "A", from: "k1", to: "k2" },
@@ -290,7 +330,27 @@ test("moves: a swap blocks itself; a chain resolves whatever the order", () => {
     { id: "A", groupKey: "k2" },
     { id: "B", groupKey: "k3" },
   ];
-  assert.deepEqual(planMoves(after, stored({ A: ["a"], B: ["b"] }), new Map([["a", "k2"], ["b", "k3"]]), READ), []);
+  assert.deepEqual(planMoves(after, stored({ A: ["a"], B: ["b"] }), sells([["a", "k2"], ["b", "k3"]]), READ), []);
+});
+
+test("moves: a listing that sells the box and the pack holds both pages, and moves each to its own new key", () => {
+  const existing = [
+    { id: "BOX", groupKey: "fra|collector-booster-box" },
+    { id: "PACK", groupKey: "fra|collector-booster" },
+  ];
+  const prev = stored({ BOX: ["both"], PACK: ["both"] });
+  // Whichever is read first.
+  assert.deepEqual(planMoves(existing, prev, sells([["both", "fra|collector-booster-box", "fra|collector-booster"]]), READ), []);
+  assert.deepEqual(planMoves(existing, prev, sells([["both", "fra|collector-booster", "fra|collector-booster-box"]]), READ), []);
+  // The set's code changed: the pack's page is the pack's, not the box's.
+  assert.deepEqual(planMoves(existing, prev, sells([["both", "rfr|collector-booster-box", "rfr|collector-booster"]]), READ), [
+    { id: "BOX", from: "fra|collector-booster-box", to: "rfr|collector-booster-box" },
+    { id: "PACK", from: "fra|collector-booster", to: "rfr|collector-booster" },
+  ]);
+  const drop = [{ id: "FOIL", groupKey: "secret-lair|-|foil-kexp" }];
+  assert.deepEqual(planMoves(drop, stored({ FOIL: ["both"] }), sells([["both", "secret-lair|-|kexp-music-nonfoil", "secret-lair|-|foil-kexp-music"]]), READ), [
+    { id: "FOIL", from: "secret-lair|-|foil-kexp", to: "secret-lair|-|foil-kexp-music" },
+  ]);
 });
 
 test("offer refs: the same hash the database computes (md5 of 'store url', 16 hex)", () => {

@@ -48,7 +48,7 @@ import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAP
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
 import { canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
-import { optionFaults, type OptionFault, type OptionProduct } from "./listing-options";
+import { optionFaults, otherProducts, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { hostOf, loadDenylist } from "./denylist";
 import { SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
@@ -162,8 +162,8 @@ const STORE_COVERAGE_MIN_ROWS = 20;
 const COVERAGE_ERROR = "coverage dropped";
 const CUT_OFF_ERROR = "feed cut off";
 
-/** Options left out of the prices, by reason: one log line a run (runImport). */
-export type OptionTally = Partial<Record<OptionFault, number>>;
+/** Options left out of their listing's price, by reason, and how many of those are priced as the product they are: one log line a run (runImport). */
+export type OptionTally = Partial<Record<OptionFault | "placed", number>>;
 
 /**
  * Pick the price a product lists at: the cheapest orderable option at or above the floor. An option that is not the product its
@@ -210,9 +210,26 @@ function noteUnknownPreorder(store: StoreConfig, title: string): void {
   UNKNOWN_PREORDERS.push({ store: store.key, market: store.market, title: title.slice(0, 200) });
 }
 
-export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut?: OptionTally): ImportRow[] {
+/**
+ * A store's rows, one per product: the cheapest listing it has of each. A listing prices the product its title names, and each other
+ * product its options sell (listing-options.ts otherProducts): the pack beside the box, a Secret Lair drop's foil beside its non-foil.
+ */
+export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut: OptionTally = {}): ImportRow[] {
   const best = new Map<string, ImportRow>();
   const seen = new Set<string>();
+  const add = (p: FeedProduct, identity: SealedIdentity, tally?: OptionTally): boolean => {
+    const price = priceOf(p, floorCents(identity.type, store.market), identity, tally);
+    if (!price) return false;
+    // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the
+    // store's checkout with exactly this item in the cart (lib/checkout-link.ts).
+    const { variantId, ...priced } = price;
+    const url = priced.inStock && store.platform === "shopify" ? withShopifyVariant(p.url, variantId) : p.url;
+    const row: ImportRow = { identity, title: p.title, url, imageUrl: p.imageUrl, ...priced };
+    if (p.imageUrl && p.imageWidth && p.imageHeight) row.imageArea = p.imageWidth * p.imageHeight;
+    const prev = best.get(identity.groupKey);
+    if (!prev || better(row, prev)) best.set(identity.groupKey, row);
+    return true;
+  };
   for (const r of reads) {
     const strict = !isMagicCollection(r.handle) && !r.handle.startsWith("search:");
     for (const p of r.products) {
@@ -223,16 +240,13 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
       if (!isIdentity(id)) continue;
       // The URL handle names another language where the title does not (sealed-title.ts foreignByHandle).
       if (foreignByHandle(p.url, p.title)) continue;
-      const price = priceOf(p, floorCents(id.type, store.market), id, leftOut);
-      if (!price) continue;
-      // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the
-      // store's checkout with exactly this item in the cart (lib/checkout-link.ts).
-      const { variantId, ...priced } = price;
-      const url = priced.inStock && store.platform === "shopify" ? withShopifyVariant(p.url, variantId) : p.url;
-      const row: ImportRow = { identity: id, title: p.title, url, imageUrl: p.imageUrl, ...priced };
-      if (p.imageWidth && p.imageHeight) row.imageArea = p.imageWidth * p.imageHeight;
-      const prev = best.get(id.groupKey);
-      if (!prev || better(row, prev)) best.set(id.groupKey, row);
+      add(p, id, leftOut);
+      for (const other of otherProducts(p.variants.map((v) => v.title), p.title, id, store.market)) {
+        // The listing's photo is a drop's in either finish, but a box's is not its pack's.
+        const imageUrl = other.identity.type === id.type ? p.imageUrl : null;
+        const placed = add({ ...p, title: other.title, imageUrl, variants: other.options.map((i) => p.variants[i]) }, other.identity);
+        if (placed) leftOut.placed = (leftOut.placed ?? 0) + other.options.length;
+      }
     }
   }
   return [...best.values()];
@@ -696,6 +710,20 @@ async function previousOfferRefs(): Promise<{ productId: string; store: string; 
 }
 
 /**
+ * Which of the products a listing sells today a stored offer of it is an offer of: the one it is filed under, or, when a rule has
+ * renamed them all, the one whose key is most like it (the pack's old key goes to the pack's new one, not the box's).
+ */
+function keyOfOffer(filedUnder: string, keys: readonly string[]): string {
+  if (keys.includes(filedUnder)) return filedUnder;
+  const words = new Set(filedUnder.split(/[|-]/));
+  const likeness = (key: string) => {
+    const parts = key.split(/[|-]/);
+    return parts.filter((w) => words.has(w)).length / (words.size + parts.length);
+  };
+  return keys.reduce((a, b) => (likeness(b) > likeness(a) ? b : a));
+}
+
+/**
  * Which existing products follow their listings to a new key. Pure, so it is
  * tested without a database (tests/importer.test.ts).
  *
@@ -720,6 +748,9 @@ async function previousOfferRefs(): Promise<{ productId: string; store: string; 
  * listings, keeps its page as the 2-pack when another product already holds
  * the single-pack key).
  *
+ * A listing can sell several products (rowsFromReads), all under one ref: each
+ * stored offer of it votes for the one it is an offer of (keyOfOffer).
+ *
  * Products are visited in order, repeatedly, so one can take a key another
  * move freed (a chain); two products swapping keys block each other and stay
  * put. Returns the moves in the order they can be written without breaking
@@ -728,21 +759,22 @@ async function previousOfferRefs(): Promise<{ productId: string; store: string; 
 export function planMoves(
   existing: { id: string; groupKey: string; nameKey?: string | null }[],
   previous: { productId: string; store: string; ref: string }[],
-  now: Map<string, string>,
+  now: ReadonlyMap<string, readonly string[]>,
   readStores: Set<string>,
 ): { id: string; from: string; to: string }[] {
+  const keyOf = new Map(existing.map((p) => [p.id, p.groupKey]));
   const total = new Map<string, number>();
   const kept = new Set<string>(); // products with an offer from a store not read this run
   const votes = new Map<string, Map<string, number>>();
   for (const o of previous) {
     total.set(o.productId, (total.get(o.productId) ?? 0) + 1);
     if (!readStores.has(o.store)) kept.add(o.productId);
-    const k = now.get(o.ref);
-    if (k === undefined) continue;
+    const keys = now.get(o.ref);
+    if (!keys?.length) continue;
+    const k = keyOfOffer(keyOf.get(o.productId) ?? "", keys);
     const v = votes.get(o.productId) ?? votes.set(o.productId, new Map()).get(o.productId)!;
     v.set(k, (v.get(k) ?? 0) + 1);
   }
-  const keyOf = new Map(existing.map((p) => [p.id, p.groupKey]));
   const holder = new Map(existing.map((p) => [p.groupKey, p.id]));
   const moves: { id: string; from: string; to: string }[] = [];
   for (let changed = true, pass = 0; changed && pass < 10; pass++) {
@@ -870,11 +902,12 @@ async function upsertProducts(reads: StoreRead[], full: boolean): Promise<{ ids:
   const byKey = new Map(existing.map((p) => [p.groupKey, p]));
   const byId = new Map(existing.map((p) => [p.id, p]));
   const slugs = new Set(existing.map((p) => p.slug));
-  const now = new Map<string, string>();
+  const now = new Map<string, string[]>();
   const identityOf = new Map<string, SealedIdentity>();
   for (const r of reads)
     for (const row of r.rows) {
-      now.set(offerRef(r.store.key, row.url), row.identity.groupKey);
+      const ref = offerRef(r.store.key, row.url);
+      (now.get(ref) ?? now.set(ref, []).get(ref)!).push(row.identity.groupKey);
       if (!identityOf.has(row.identity.groupKey)) identityOf.set(row.identity.groupKey, row.identity);
     }
   const nameKeys = existing.map((p) => {
@@ -1180,7 +1213,9 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
 
   const leftOut = new Map<string, number>();
   for (const r of reads) for (const [why, n] of Object.entries(r.optionsLeftOut ?? {})) leftOut.set(why, (leftOut.get(why) ?? 0) + n);
-  if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}`);
+  const placed = leftOut.get("placed") ?? 0;
+  leftOut.delete("placed");
+  if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}; ${placed} of them priced as the product they are`);
 
   const closedShops = process.env.SKIP_PAGE_CHECK === "1" ? [] : await demoteShopsThatPostNothing(reads);
   const suspectStores = demoteSuspectStores(reads);
