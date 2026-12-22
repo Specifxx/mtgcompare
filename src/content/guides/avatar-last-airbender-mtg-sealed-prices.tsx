@@ -13,7 +13,7 @@ const SPEC: SetGuideSpec = {
     <>
       <p>
         Magic: The Gathering – Avatar: The Last Airbender is a Universes Beyond set sold as Play Boosters and Collector Boosters, Jumpstart Boosters, a Bundle and a
-        Gift Bundle, a Starter Kit, Prerelease packs and Scene Boxes. Stores list no Commander precon decks for it, so the Starter Kit and the Jumpstart Boosters are
+        Commander’s Bundle, a Starter Kit, Prerelease packs and Scene Boxes. Stores list no Commander precon decks for it, so the Starter Kit and the Jumpstart Boosters are
         the ready-to-play ways in.
       </p>
       <p>

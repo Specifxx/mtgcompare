@@ -48,6 +48,7 @@ import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAP
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
 import { canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { optionFaults, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { hostOf, loadDenylist } from "./denylist";
 import { SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
@@ -78,6 +79,7 @@ export interface StoreRead {
   // Why an ok read may be incomplete (a feed cut off part-way); guardReads
   // decides whether its rows may replace the store's current ones.
   partial?: string;
+  optionsLeftOut?: OptionTally;
 }
 
 // The photo HEAD sweep (sweepImages) runs 4 at a time for at most this long.
@@ -160,30 +162,21 @@ const STORE_COVERAGE_MIN_ROWS = 20;
 const COVERAGE_ERROR = "coverage dropped";
 const CUT_OFF_ERROR = "feed cut off";
 
-// A variant that is several of the product ("Display (10)", "Case of 6",
-// "3 x", "Booster Box" on a pack listing) — stores sell singles and multiples
-// as options of one listing, and the multiple's price is not the product's.
-const MULTI_VARIANT = /\bdisplays?\b|\bcases?\b|\bbox\s*of\b|\bsets?\s*of\b|\bbundle\b|\blot\b|\bbooster\s*box\b|\b(?:[2-9]|[1-9]\d)\s*x\b|\bx\s*(?:[2-9]|[1-9]\d)\b|\b(?:[2-9]|[1-9]\d)\s*(?:packs?|tins?|boxes|units?|pcs|pieces)\b|\bfull\s*(?:set|case)\b|\ball\s*\d/i;
-
-// A variant sold as damaged ("Dented Box", "Damaged", "Minor Box Damage", "Imperfect"): the store's cheaper, cosmetically flawed
-// copy of the same product. It is never the product's price (the title rules already refuse a damaged product by name).
-const DAMAGED_VARIANT = /\b(?:damaged?|dent(?:ed|s)?|crushed|creased|torn|imperfect(?:ions?)?|cosmetic|blemish(?:ed)?|box\s*(?:wear|damage)|(?:minor|slight|light|small)\s+(?:box\s+|corner\s+|seal\s+)?(?:wear|damage|dents?|tears?)|seconds|b-?\s*grade|open(?:ed)?\s*box)\b/i;
+/** Options left out of the prices, by reason: one log line a run (runImport). */
+export type OptionTally = Partial<Record<OptionFault, number>>;
 
 /**
- * Pick the price a product lists at: the cheapest orderable variant at or above the floor. A variant the store never posts
- * (Shopify requires_shipping false: pickup only, a service) is not a listing, and a product whose feed text says "pickup only" is
- * left out altogether (src/lib/pickup-only.ts): a visitor elsewhere cannot buy it, and the store's measured postage does not apply.
+ * Pick the price a product lists at: the cheapest orderable option at or above the floor. An option that is not the product its
+ * title names (a display, a set of decks, another language, opened, a seat at a prerelease, a single card's condition:
+ * listing-options.ts) has no say, nor has one the store never posts (Shopify requires_shipping false: pickup only, a service). A
+ * product whose feed text says "pickup only" is left out altogether (src/lib/pickup-only.ts), as is an invite-only one
+ * (src/lib/invite-only.ts): a visitor elsewhere cannot buy it, and the store's measured postage does not apply.
  */
-export function priceOf(p: FeedProduct, floor: number): { priceCents: number; inStock: boolean; variantId?: number; quantity?: number } | null {
+export function priceOf(p: FeedProduct, floor: number, product: OptionProduct, leftOut: OptionTally = {}): { priceCents: number; inStock: boolean; variantId?: number; quantity?: number } | null {
   if (p.pickupOnly || p.inviteOnly) return null;
-  const posted = p.variants.filter((v) => v.requiresShipping !== false);
-  // With several options, drop the multi-unit ones. A single variant is the
-  // product itself, whatever its (often "Default Title") name says.
-  // A damaged-condition variant is dropped when the store lists others (all damaged: no listing); a lone variant is the product
-  // itself, and its title is judged upstream.
-  const multi = posted.length > 1;
-  const single = multi ? posted.filter((v) => !v.title || (!MULTI_VARIANT.test(v.title) && !DAMAGED_VARIANT.test(v.title))) : posted;
-  const priced = single.filter((v) => v.priceCents > 0);
+  const faults = optionFaults(p.variants.map((v) => v.title), product);
+  for (const f of faults) if (f) leftOut[f] = (leftOut[f] ?? 0) + 1;
+  const priced = p.variants.filter((v, i) => !faults[i] && v.requiresShipping !== false && v.priceCents > 0);
   if (!priced.length) return null;
   const avail = priced.filter((v) => v.available);
   const inStock = avail.length > 0;
@@ -217,7 +210,7 @@ function noteUnknownPreorder(store: StoreConfig, title: string): void {
   UNKNOWN_PREORDERS.push({ store: store.key, market: store.market, title: title.slice(0, 200) });
 }
 
-export function rowsFromReads(store: StoreConfig, reads: CollectionRead[]): ImportRow[] {
+export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut?: OptionTally): ImportRow[] {
   const best = new Map<string, ImportRow>();
   const seen = new Set<string>();
   for (const r of reads) {
@@ -230,7 +223,7 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[]): Impo
       if (!isIdentity(id)) continue;
       // The URL handle names another language where the title does not (sealed-title.ts foreignByHandle).
       if (foreignByHandle(p.url, p.title)) continue;
-      const price = priceOf(p, floorCents(id.type, store.market));
+      const price = priceOf(p, floorCents(id.type, store.market), id, leftOut);
       if (!price) continue;
       // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the
       // store's checkout with exactly this item in the cart (lib/checkout-link.ts).
@@ -346,7 +339,9 @@ export async function readStore(store: StoreConfig): Promise<StoreRead> {
     // small, healthy catalogue. guardReads decides whether to trust it.
     const cut = reads.find((r) => r.truncatedAtPage);
     const partial = cut ? `${CUT_OFF_ERROR} at page ${cut.truncatedAtPage} of ${cut.handle}` : undefined;
-    return { store, ok: true, error: null, partial, rows: rowsFromReads(store, reads), products, rediscovered, ms: Date.now() - t0 };
+    const optionsLeftOut: OptionTally = {};
+    const rows = rowsFromReads(store, reads, optionsLeftOut);
+    return { store, ok: true, error: null, partial, rows, products, rediscovered, ms: Date.now() - t0, optionsLeftOut };
   } catch (e) {
     const error = e instanceof RateLimitedError ? `rate limited: ${e.message}` : (e as Error).message || String(e);
     return { store, ok: false, error, rows: [], products: 0, rediscovered: false, ms: Date.now() - t0 };
@@ -1182,6 +1177,10 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
     );
     return r;
   });
+
+  const leftOut = new Map<string, number>();
+  for (const r of reads) for (const [why, n] of Object.entries(r.optionsLeftOut ?? {})) leftOut.set(why, (leftOut.get(why) ?? 0) + n);
+  if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}`);
 
   const closedShops = process.env.SKIP_PAGE_CHECK === "1" ? [] : await demoteShopsThatPostNothing(reads);
   const suspectStores = demoteSuspectStores(reads);

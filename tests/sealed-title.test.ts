@@ -855,3 +855,110 @@ test("'LIMIT 1 OF EACH' is a purchase limit, not the set of decks (gatorscardden
   assert.ok(key("Star Trek Commander Deck Set (1 of each)").startsWith("trk|commander-deck-set"));
   assert.ok(key("MARVEL SUPER HEROES - Commander Decks (1 Carton of 4 Decks, 1 of Each)").startsWith("msh|commander-deck-set"));
 });
+
+test("Avatar's Commander's Bundle is its own product; any other set's 'Commander Bundle' is its decks together (2026-12-22)", () => {
+  // 37 listings from US$125 to C$274 sat on the page of the plain Bundle (US$60 and up). Wizards made Avatar no Gift Bundle: a shop that
+  // sells one means this box.
+  for (const t of [
+    "Avatar: The Last Airbender - Commander's Bundle [TLA]",
+    "Magic The Gathering \u2013 Avatar: The Last Airbender Commander\u2019s Bundle (Englisch)",
+    "MTG: Universes Beyond- Avatar the Last Airbender Commander Bundle TLA",
+    "Commander's Bundle | Universes Beyond: Avatar The Last Airbender | Magic the Gathering TCG",
+    "Magic x Avatar | Avatar: the Last Airbender Commander's Bundle",
+    "Avatar La Leyenda de Aang: Commander Bundle",
+    "MTG Avatar: The Last Airbender Commander's Bundle (Gift Bundle) Box",
+    "Avatar The Last Airbender Commander's Gift Bundle",
+    "Magic the Gathering - Avatar The Last Airbender - Gift Bundle",
+    "Bundle Gift Edition Avatar: The Last Airbender Ingl\u00e9s - Magic The Gathering",
+  ]) assert.equal(key(t), "special-bundle|tla|commander", t);
+  assert.equal(canonicalName("special-bundle|tla|commander"), "Avatar: The Last Airbender Commander's Bundle");
+  assert.equal(key("Avatar: The Last Airbender Commander's Bundle"), "special-bundle|tla|commander");
+  assert.equal(key("Avatar: The Last Airbender - Bundle [TLA]"), "tla|bundle");
+  assert.equal(key("Avatar: The Last Airbender - Bundle Case"), "tla|bundle-case");
+
+  assert.equal(key("Final Fantasy - Bundle Commander - 4 Decks (ENG)"), "fin|commander-deck-set");
+  assert.equal(key("Lorwyn Eclipsed - Bundle Commander - 2 Decks (ENG)"), "ecl|commander-deck-set");
+  assert.equal(key("Magic: Nauctis the Sunken Realm Pre-order Commander Bundle [EARLY BIRD]"), "nau|commander-deck-set");
+  assert.equal(key("Magic: The Gathering TCG: Universes Beyond Warhammer 40,000 Commander Bundle Set"), "40k|commander-deck-set");
+  assert.equal(key("Magic: Nauctis the Sunken Realm Pre-order Premium Commander Bundle [EARLY BIRD]"), "REJECT:unclassified");
+  // Paint sets; a set with no Bundle. Assassin's Creed had one.
+  assert.equal(key("Warhammer: Bundles"), "REJECT:unclassified");
+  assert.equal(key("Magic: The Gathering - Universes Beyond - Assassin's Creed - Bundle"), "acr|bundle");
+  // Every other set's Gift Bundle stays one.
+  assert.equal(key("Magic Marvel Super Heroes Bundle Gift Edition"), "msh|gift-bundle");
+});
+
+test("Theme Boosters, Seeded Boosters and the Mythic Edition are not the set's boosters (2026-12-22)", () => {
+  for (const t of [
+    "Guilds of Ravnica - Theme Booster Display Box",
+    "War of the Spark - Theme Booster Pack [White]",
+    "Ikoria Lair of Behemoths - Theme Booster (Monsters)",
+    "Magic: The Gathering Theros Beyond Death Red Theme Booster (35 Cards, Factory Sealed)",
+    "MTG Throne of Eldraine Theme Boosters",
+    'Secrets of Strixhaven: "Quandrix" Seeded Booster - Secrets of Strixhaven',
+    "Ravnica Allegiance - Booster Box (Mythic Edition)",
+  ]) assert.equal(key(t), "REJECT:unclassified", t);
+  assert.equal(key("Guilds of Ravnica - Booster Box"), "grn|draft-booster-box");
+  assert.ok(key("Magic | Lorwyn Eclipsed Theme Deck").startsWith("deck|ecl"));
+});
+
+test("two or more packs, decks or Prerelease Packs under one price are not one (2026-12-22)", () => {
+  for (const t of [
+    "MTG: Foundations Jumpstart Booster 2-Pack",
+    "MTG: Foundations Jumpstart 2 Pack Box",
+    "MTG FOUNDATIONS JUMPSTART 2-pack boosters",
+    "Magic: The Gathering TCG: Avatar the Last Airbender Jumpstart Pack - 2-Packs",
+    "Star Trek - Play Booster LEO x3 PACK",
+    "Core Set 2020 - Booster LEO x3 PACK",
+    "Magic: The Gathering - Secrets of Strixhaven Theme Deck 2-Pack",
+    "Magic: The Gathering \u2013 Reality Fracture Prerelease Pack (15 Packs)",
+    "MTG Secrets of Strixhaven \u2013 Commander (Mazos sueltos y/o Pack 5) - Ingl\u00e9s",
+  ]) assert.equal(key(t), "REJECT:multiple", t);
+  // A box, a kit and a bundle say how many packs are inside; a set's own number is no count.
+  assert.equal(key("Magic the Gathering - Double Masters 2022 - Collector Booster Box (4 Packs)"), "2x2|collector-booster-box");
+  assert.equal(key("Magic The Gathering Double Masters 2022 Collector Booster Box | 4 Packs"), "2x2|collector-booster-box");
+  assert.equal(key("MTG MODERN HORIZONS 3 PACK"), "mh3|play-booster");
+  assert.ok(key("Magic The Gathering: Foundations Prerelease Kit (6 Packs)").startsWith("prerelease-pack|fdn"));
+  assert.ok(key("Lorwyn Eclipsed: Pre-Release Pack (15)").startsWith("prerelease-pack|ecl"));
+});
+
+test("a Spanish shop's 'sobres' and 'caja': thirty packs are the box, nine in a Bundle are the Bundle (2026-12-22)", () => {
+  assert.equal(key("Magic Play Booster 30 Sobres Star Trek"), "trk|play-booster-box");
+  assert.equal(key("Magic | Play Booster 30 Sobres Reality Fracture"), "fra|play-booster-box");
+  assert.equal(key("PLAY BOOSTER EDGE OF ETERNITIES (30 SOBRES)"), "eoe|play-booster-box");
+  assert.equal(key("Caja Play Booster The Hobbit 30 sobres - Ingl\u00e9s"), "hob|play-booster-box");
+  assert.equal(key("Collector Booster Display (12 Sobres) Modern Horizons 3 Ingl\u00e9s - Magic The Gathering"), "mh3|collector-booster-box");
+  assert.equal(key("Magic | Bundle 9 Sobres Reality Fracture"), "fra|bundle");
+  assert.equal(key("Magic Bundle TCG Marvel Super Heroes (9 Sobres)"), "msh|bundle");
+  assert.equal(key("SOBRE PLAY BOOSTER AETHERDRIFT - MAGIC THE GATHERING (INGL\u00c9S)"), "dft|play-booster");
+});
+
+test("Prerelease Packs, Scene Boxes and event seats named in other languages (2026-12-22)", () => {
+  for (const t of [
+    "MTG Star Trek \u2013 Present Pack",
+    "MTG Reality Fracture \u2013 Pack Presentaci\u00f3n",
+    "Avatar - Pack d'Avant-Premi\u00e8re - Magic: The Gathering",
+    "Magic: The Gathering | Star Trek\u2122 Szenenbox | Foil-Szenenkarten, Play-Booster & Sammler-Aufsteller",
+    "Magic: The Gathering \u2013 Avatar: The Last Airbender Sammler-Display & Booster (Englisch)",
+  ]) assert.equal(key(t), "REJECT:foreign", t);
+  for (const t of ["SAMEDI 30 JANVIER 2027 \u00b7 19H00 \u2013 MAGIC : NAUCTIS PRERELEASE (SEALED)", "VENDREDI 29 JANVIER 2027 \u00b7 19H00 \u2013 MAGIC : NAUCTIS PRERELEASE (SEALED)"]) assert.equal(key(t), "REJECT:not-sealed", t);
+});
+
+test("a card shop's collector number marks a single card, a shelf code does not (2026-12-22)", () => {
+  for (const t of [
+    "Damnation (121) - Secret Lair Drop (SLD)",
+    "Garruk Wildspeaker (1) - Duel Decks: Garruk vs. Liliana (DDD)",
+    "Venser, Shaper Savant (15) - From the Vault: Twenty (V13)",
+    "Mind Flayer, the Shadow (SLD-340) [Secret Lair Drop] Foil",
+    "Akroma's Vengeance (V13-011) [From the Vault: Twenty] Foil",
+    "Eaten by Piranhas - Magic: The Gathering Foundations: Beginner Box (Uncommon) [BFDN-507]",
+    "Pack Rat (RVR-455) - Ravnica Remastered",
+    "Secret Lair Drop - (SLD-1738) - Berserk (1738) (Borderless)",
+  ]) assert.equal(key(t), "REJECT:not-sealed", t);
+  for (const t of ["Secret Lair: Purr Majesty [SLD - 33]", "Secret Lair x Chaos Vault Drop: Alien Auroras [Secret Lair Drop Series]", "Reality Fracture - Play Booster Pack [FRA - 2026]"]) assert.ok(!key(t).startsWith("REJECT"), t);
+});
+
+test("'Edt.' is Edition: a Collector's or regular Commander deck with no deck named is vague (2026-12-22)", () => {
+  assert.equal(key('MTG- Modern Horizons 3 "Collectors Edt. "Commander decks'), "REJECT:vague");
+  assert.equal(key("MTG- Warhammer 40K Commander Deck- Regular Edt."), "REJECT:vague");
+});

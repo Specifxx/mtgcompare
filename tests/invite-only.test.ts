@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inviteOnlyUrl, inviteText, isInviteOnly } from "../src/lib/invite-only";
 import { priceOf } from "../src/lib/importer";
+import type { OptionProduct } from "../src/lib/listing-options";
 import type { FeedProduct } from "../src/lib/feeds";
 
 const INVITE = [
@@ -40,8 +41,10 @@ test("inviteText strips HTML", () => {
   assert.equal(isInviteOnly(inviteText(["Box", "tags", "<p>Sold <b>invite only</b>.</p>"])), true);
 });
 
+const BOX: OptionProduct = { type: "play-booster-box", groupKey: "blb|play-booster-box", set: null };
+
 test("priceOf never prices an invite-only product", () => {
   const p: FeedProduct = { id: "x", title: "x", url: "https://s/x", imageUrl: null, currency: null, variants: [{ priceCents: 5000, available: true }], inviteOnly: true };
-  assert.equal(priceOf(p, 0), null);
-  assert.notEqual(priceOf({ ...p, inviteOnly: false }, 0), null);
+  assert.equal(priceOf(p, 0, BOX), null);
+  assert.notEqual(priceOf({ ...p, inviteOnly: false }, 0, BOX), null);
 });

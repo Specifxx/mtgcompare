@@ -52,6 +52,8 @@ subject, only when the owner asks.
 - `src/lib/sealed-title.ts` `identify()` decides what a store title is, and refuses rather than guesses: singles, graded,
   accessories, other games, other languages, store-made bundles and damaged product are left out. Wrongly merging two products is
   worse than missing one. Every rule changed gets a real store title in `tests/sealed-title.test.ts`.
+- `src/lib/listing-options.ts` `optionFaults()` decides which of a listing's options (box or case, language, foil, opened, event seat) is
+  the product its title names; only those are priced. Every rule changed gets a real listing in `tests/listing-options.test.ts`.
 - A region compares only stores that charge in its currency; prices are never converted for display.
 - Stores live in `src/data/stores.json` (Shopify or WooCommerce, the store's Magic sealed collections).
 - Pages are `force-dynamic` and cached by Vercel's CDN through `next.config.js` headers, never ISR; no page reads a cookie, header

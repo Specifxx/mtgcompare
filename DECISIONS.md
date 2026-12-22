@@ -4914,3 +4914,50 @@ stored, 87 change; each was read.
 - **"(LIMIT 1 OF EACH)"** is a purchase limit, not the set of four decks.
 
 Left alone: "Challenger Deck 2020" with no deck named, which every shop sells the same way.
+
+## 2026-12-22: A listing's option is read like a title before it is a price
+
+A shop sells several things under one title and tells them apart in the option. The import took the cheapest option in stock, so in
+Europe the Lost Caverns of Ixalan Set Booster Box page led with €189.99 for an option named "Italian / Normal"; the cheapest English box
+is €349.95. `src/lib/listing-options.ts` (`optionFaults`) now says which options are the product the title names, and `priceOf` prices
+only those. It replaces `MULTI_VARIANT` and `DAMAGED_VARIANT`, which knew a case and a dented box, in English, and only beside another
+option. DexCompare's rule of the same day is the same idea for Pokémon.
+
+Refused, by what the shop itself writes: a case, a display, "Set of 2", "Both Decks" or a loose pack; another line ("Collector" under a
+Draft Booster); the foil edition of a Secret Lair drop listed as non-foil; another language; opened, "A Grade" (a returned box), damaged;
+a deposit; a seat at the prerelease ("Friday, 6pm", "1/30 - 1:30 - 2HG"); "In-Store Pick Up"; and every option of a single card titled
+after its product ("Near Mint (NM)" under "Secret Lair Drop Series"). An option that says none of this is the product, as before.
+
+- **Measured** on the 11,198 listings with named options in the day's feeds, old pick against new: 562 change. 362 leave (272 of them
+  single cards), 82 are now sold out in English while another language or edition is not, 61 cost more, 55 come in, 2 other. Every one was
+  read. On the site: 44 product pages get another cheapest shop price, 23 of them none in stock, and one page, a single card, loses its
+  only listing. The 5,300 or so in-stock picks that 4 or more shops can be compared on were held against their middle price, and the 92
+  far from it read as well.
+- **A lone option is judged too.** "Japanese / Normal" alone on an English title is the Japanese one.
+- **Pack counts are what is inside, not how many are sold**: "Booster Box (x30 Packs)" is one box, "1 pack (15 cards)" one pack.
+- **"Near Mint" does not make a card of a sealed product.** Some shops grade everything ("Near Mint / English / New" on a Bundle).
+- Only Shopify's feed names its options (848 of our 878 shops). A refusal can only take a price away. The import prints how many options
+  it left out, by reason.
+
+`tests/listing-options.test.ts` holds real listings, one or more per rule; add the shop's own words there before changing a rule.
+
+## 2026-12-22: Titles that named another product than the page they were on
+
+Found while reading the options above. All 61,192 titles we have on file were read by the old rules and the new: 455 change, and each was
+read. 278 are single cards or event seats, 105 sell another product or several at once, 14 are in another language or name no line, 58
+move to the page of what they are.
+
+- **Theme and seeded boosters are not Draft Boosters.** Their displays were on the Draft Booster Box pages of Guilds of Ravnica, Ravnica
+  Allegiance, War of the Spark, Throne of Eldraine and Theros Beyond Death. We have no page for them, so they are refused.
+- **Avatar: The Last Airbender has a Commander's Bundle**, Wizards' own product (its WPN page lists a Bundle and a Commander's Bundle, no
+  Gift Bundle). 37 listings from US$125 to C$274 were on the plain Bundle's page (US$60 and up). They join the seven shops that call it
+  the Gift Bundle; that page keeps its address and takes the product's name. In any other set "Commander Bundle" is all its Commander
+  decks together, and a premium or collector's one is refused.
+- **"Jumpstart Booster 2-Pack", "x 3 Packs"** and the like are several, refused on anything sold singly (boosters and decks).
+- **A card's number in the title** ("(CMA-132)", "(121) - Secret Lair Drop") makes it a single card. "(2025-01)" and a set's own code
+  do not.
+- **Spanish and French**: "Sobres" beside a count of 12 or more is the box; "Sammler Booster", "Avant-Première" and "Presentación" are
+  not English; "19H00" and a weekday in French, German, Spanish or Italian are an event's.
+- Warhammer 40,000 has no Bundle: that listing is a paint set.
+
+Real titles for each in `tests/sealed-title.test.ts`.
