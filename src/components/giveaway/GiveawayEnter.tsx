@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { GiveawayPanel, type Me, type PanelApi } from "./GiveawayPanel";
+import { useSoftRegion } from "@/components/RegionSuggest";
+import { ebaySearchUrl } from "@/lib/affiliate";
 import { GiveawayWatchPicks } from "./GiveawayWatchPicks";
 import { GIVEAWAY_SERVICE, giveawayState, closesLine } from "@/lib/giveaway";
 import { readStored, writeStored } from "@/lib/premium-member";
@@ -69,6 +71,7 @@ export function GiveawayEnter({ discordUrl }: { discordUrl?: string }) {
       /* private window: the invite just doesn't count */
     }
   }, []);
+  const region = useSoftRegion();
   const api: PanelApi = {
     load: () => giveawayCall({}),
     act: async (action, extra = {}) => {
@@ -91,6 +94,7 @@ export function GiveawayEnter({ discordUrl }: { discordUrl?: string }) {
     <GiveawayPanel
       api={api}
       closesText={closesLine()}
+      ebayHref={ebaySearchUrl("booster box", region, "giveaway-bonus")}
       premiumHref="/premium"
       signIn={
         <a
