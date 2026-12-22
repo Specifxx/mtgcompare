@@ -159,7 +159,7 @@ export function SaleDeals({
         <p className="mt-4 rounded-xl border border-line px-4 py-6 text-sm text-muted">No deal matches these filters right now. Try another product type or price.</p>
       )}
       {list.length > shown && (
-        <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-secondary mt-3 min-h-11 w-full px-4 text-sm sm:w-auto">
+        <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-ghost mt-3 min-h-11 w-full px-4 text-sm sm:w-auto">
           Show {Math.min(PAGE, list.length - shown)} more of {list.length}
         </button>
       )}
@@ -290,7 +290,7 @@ function AlertsBar({ siteKey, market, discordHref, region }: { siteKey: string; 
           <span className="sr-only" aria-hidden="true">
             <input name="website" tabIndex={-1} autoComplete="off" />
           </span>
-          <button type="submit" disabled={state === "sending"} className="btn-secondary min-h-10 shrink-0 px-3 text-sm">
+          <button type="submit" disabled={state === "sending"} className="btn-ghost min-h-10 shrink-0 px-3 text-sm">
             {state === "sending" ? "Saving…" : "Email me"}
           </button>
         </form>
