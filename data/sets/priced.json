@@ -53,7 +53,7 @@
   "otj": ["AU","CA","EU","NZ","SG","UK","US"],
   "pip": ["AU","CA","EU","NZ","UK","US"],
   "rix": ["AU","CA","UK","US"],
-  "rna": ["AU","CA","EU","SG","UK","US"],
+  "rna": ["AU","CA","EU","UK","US"],
   "rvr": ["AU","CA","EU","NZ","UK","US"],
   "snc": ["AU","CA","EU","UK","US"],
   "sos": ["AU","CA","EU","NZ","SG","UK","US"],

@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-22T04:14:00.575Z",
+ "generatedAt": "2026-12-22T10:00:32.293Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -92,9 +92,9 @@
    "currency": "AUD",
    "store": "Pro Gamers",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 23999,
+   "refCents": 23747,
    "refLabel": "median store price",
-   "savingPct": 44
+   "savingPct": 43
   },
   {
    "kind": "deal",
@@ -226,15 +226,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Kaldheim Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
-   "cents": 499,
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
+   "cents": 3795,
    "currency": "USD",
-   "store": "Funtime Toys and Gifts",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
-   "refCents": 900,
+   "store": "Poke-Collect",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6997,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 46
   },
   {
    "kind": "deal",
@@ -254,29 +254,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Nauctis: The Sunken Realm Secret Lair Bundle",
-   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-secret-lair-bundle",
-   "cents": 8999,
+   "title": "Secret Lair Drop: Secret Lair x Masters of the Universe: Allies and Enemies of Eternia - Non-Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-masters-of-the-universe-allies-and-enemies-of-eternia-non-f",
+   "cents": 3966,
    "currency": "USD",
-   "store": "Kollect Korner",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733602_in_1000x1000.jpg",
-   "refCents": 16247,
+   "store": "Black Vault Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/715717_in_1000x1000.jpg",
+   "refCents": 6599,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 40
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes Bundle",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
-   "cents": 3895,
+   "title": "Secret Lair Drop: Secret Lair x The Hobbit: Over the Edge of the Wild - Traditional Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-the-hobbit-over-the-edge-of-the-wild-traditional-foil-editi",
+   "cents": 2799,
    "currency": "USD",
-   "store": "Poke-Collect",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6999,
+   "store": "Triad Cards and Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/711015_in_1000x1000.jpg",
+   "refCents": 4500,
    "refLabel": "median store price",
-   "savingPct": 44
+   "savingPct": 38
   },
   {
    "kind": "deal",
@@ -456,7 +456,21 @@
    "currency": "EUR",
    "store": "CardyX",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675602_in_1000x1000.jpg",
-   "refCents": 595,
+   "refCents": 597,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-bundle",
+   "cents": 2999,
+   "currency": "EUR",
+   "store": "CardyX",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 5996,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -478,27 +492,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Avatar: The Last Airbender - Scene Box (Tea Time at the Jasmine Dragon)",
-   "url": "https://mtgcompare.app/eu/p/avatar-the-last-airbender-scene-box-tea-time-at-the-jasmine-dragon",
-   "cents": 4990,
-   "currency": "EUR",
-   "store": "Baruzcard.it",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648716_in_1000x1000.jpg",
-   "refCents": 9945,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
    "title": "Avatar: The Last Airbender - Scene Box (The Black Sun Invasion)",
    "url": "https://mtgcompare.app/eu/p/avatar-the-last-airbender-scene-box-the-black-sun-invasion",
    "cents": 2290,
    "currency": "EUR",
    "store": "La Gilda di Busto",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/648713_in_1000x1000.jpg",
-   "refCents": 4495,
+   "refCents": 4498,
    "refLabel": "median store price",
    "savingPct": 49
   },
@@ -512,7 +512,7 @@
    "currency": "EUR",
    "store": "CardyX",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/621115_in_1000x1000.jpg",
-   "refCents": 6497,
+   "refCents": 6499,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -576,6 +576,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "SG",
+   "title": "Reality Fracture Collector Booster Box",
+   "url": "https://mtgcompare.app/sg/p/reality-fracture-collector-booster-box",
+   "cents": 45800,
+   "currency": "SGD",
+   "store": "Daimonji TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692983_in_1000x1000.jpg",
+   "refCents": 60000,
+   "refLabel": "median store price",
+   "savingPct": 24
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "SG",
    "title": "The Hobbit Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/the-hobbit-play-booster-box",
    "cents": 18900,
@@ -597,20 +611,6 @@
    "store": "Daimonji TCG",
    "image": "https://cdn.shopify.com/s/files/1/0558/2114/0029/files/marvel-super-heroes-scene-box-villains-unleashed-magic-the-gathering.jpg?v=1769587641",
    "refCents": 6000,
-   "refLabel": "median store price",
-   "savingPct": 20
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "SG",
-   "title": "The Hobbit Bundle",
-   "url": "https://mtgcompare.app/sg/p/the-hobbit-bundle",
-   "cents": 7000,
-   "currency": "SGD",
-   "store": "Flagship Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692966_in_1000x1000.jpg",
-   "refCents": 8750,
    "refLabel": "median store price",
    "savingPct": 20
   }
