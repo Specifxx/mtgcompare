@@ -1,3 +1,4 @@
+import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import { detailIndexed } from "@/lib/index-tiers";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
@@ -45,14 +46,14 @@ export function generateMetadata({ params }: { params: { region: string; tool: s
   const t = TOOL_BY_SLUG.get(params.tool);
   if (!t) return {};
   const meta = pageMeta({
-    title: t.title,
-    description: t.description,
+    title: titleIn(t.title, r),
+    description: descriptionIn(t.description, r),
     path: toolHref(r.region, t.slug),
     // Indexed in INDEXED_DETAIL_REGIONS only (2026-11-08): elsewhere noindex, its own canonical and no hreflang.
     alternates: detailIndexed(r.region) ? regionAlternates(r.region, `/tools/${t.slug}`, toolRegions(t).filter(detailIndexed)) : undefined,
     noindex: !detailIndexed(r.region),
   });
-  return { ...meta, title: toolMetaTitle(t.title) };
+  return { ...meta, title: toolMetaTitle(titleIn(t.title, r)) };
 }
 
 export default function ToolPage({ params }: { params: { region: string; tool: string } }) {

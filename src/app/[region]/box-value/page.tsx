@@ -1,3 +1,4 @@
+import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -16,8 +17,8 @@ const usd = (c: number) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
 export function generateMetadata({ params }: { params: { region: string } }): Metadata {
   const r = regionOrNotFound(params.region);
   return pageMeta({
-    title: "Which MTG Booster Box Is Worth Opening? Expected Value by Set",
-    description: "Every Magic booster box we can value, ranked by what its cards are worth against what the box costs. Worked out from Wizards' published pull rates and TCGplayer prices.",
+    title: titleIn("Which MTG Booster Box Is Worth Opening? Expected Value by Set", r),
+    description: descriptionIn("Every Magic booster box we can value, ranked by what its cards are worth against what the box costs. Worked out from Wizards' published pull rates and TCGplayer prices.", r),
     path: `/${r.region}/box-value`,
     alternates: detailIndexed(r.region) ? regionAlternates(r.region, "/box-value", Object.values(REGIONS).filter((x) => detailIndexed(x.region))) : undefined,
     noindex: !detailIndexed(r.region),

@@ -4604,3 +4604,15 @@ products. The header keeps the market switcher and the search.
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the sign-in/giveaway slide in the corner (`SIGNIN_CORNER_ON`), the return nudge card (`RETURN_CARD_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## 2026-12-22 — Statically prerendered pages never answer HTTP 500 on refresh; regional copies name their country
+
+Bill: a full SEO and AEO audit, shipped now; page visitors are the first priority.
+
+- **HTTP 500 on refresh.** `ensureLiveData()` read the live manifest with `fetch(..., { cache: "no-store" })`. When a sitemap or
+  another statically prerendered route regenerated, Next threw "Page changed from static to dynamic at runtime": the first request
+  (Bingbot on the sitemaps) got a 500. It now uses node's own http client, which Next does not patch
+  (`tests/live-data-static.test.ts`).
+- **One title for four to seven copies.** Guides, tools and hubs offered in several regions shared one `<title>` and one meta
+  description. Outside the US they now name the country (`lib/regional-copy.ts`, `tests/regional-copy.test.ts`); the US copies, the
+  visible headings and the URLs are unchanged.

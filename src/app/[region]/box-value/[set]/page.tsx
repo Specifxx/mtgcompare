@@ -1,3 +1,4 @@
+import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -22,13 +23,16 @@ const load = cache((region: string, set: string) => boxValuePage(regionOrNotFoun
 const usd = (c: number) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
 const dayText = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "");
 
+/** "an Edge of Eternities", "an MTG Star Trek". */
+const an = (name: string) => `${/^([aeio]|MTG\b)/i.test(name) ? "an" : "a"} ${name}`;
+
 function describe(d: BoxValuePage): string {
   const parts = d.boxes.map((b) => {
     const ev = d.ev[b.kind] ?? 0;
     const price = d.prices[b.kind]?.us?.cents;
     return `a ${KIND_LABEL[b.kind]} opens to about ${usd(ev)} in cards${price ? ` (box ${usd(price)})` : ""}`;
   });
-  return `Is a ${d.set.name} box worth opening? On average ${parts.join("; ")}. Worked out from Wizards' published pull rates and TCGplayer prices, with the best pulls and their odds.`;
+  return `Is ${an(d.set.name)} box worth opening? On average ${parts.join("; ")}. Worked out from Wizards' published pull rates and TCGplayer prices, with the best pulls and their odds.`;
 }
 
 export async function generateMetadata({ params }: { params: { region: string; set: string } }): Promise<Metadata> {
@@ -37,8 +41,8 @@ export async function generateMetadata({ params }: { params: { region: string; s
   if (!d) return {};
   const path = `/${r.region}/box-value/${d.set.slug}`;
   return pageMeta({
-    title: `Is a ${withMtg(d.set.name)} Box Worth Opening? Expected Value`,
-    description: describe(d),
+    title: titleIn(`Is ${an(withMtg(d.set.name))} Box Worth Opening? Expected Value`, r),
+    description: descriptionIn(describe(d), r),
     path,
     alternates: detailIndexed(r.region) ? regionAlternates(r.region, `/box-value/${d.set.slug}`, Object.values(REGIONS).filter((x) => detailIndexed(x.region))) : undefined,
     noindex: !detailIndexed(r.region),
@@ -54,7 +58,7 @@ export default async function BoxValueSetPage({ params }: { params: { region: st
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: `Is a ${withMtg(set.name)} box worth opening?`,
+    name: `Is ${an(withMtg(set.name))} box worth opening?`,
     description: describe(d),
     url: `${SITE_URL}${path}`,
     isBasedOn: odds.source,

@@ -1,3 +1,4 @@
+import { titleIn } from "@/lib/regional-copy";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DailyGame } from "@/components/DailyGame";
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
 export function generateMetadata({ params }: { params: { region: string } }): Metadata {
   const r = regionOrNotFound(params.region);
   return pageMeta({
-    title: `${SITE_NAME} Price Duel: the daily Magic sealed price game`,
+    title: titleIn("Price Duel: the daily Magic sealed price game", r),
     description: `Ten pairs of Magic sealed products a day: pick the one that costs more at stores in ${r.inName} right now. Same puzzle for everyone, keep your streak, share your score. Free, no account.`,
     path: `/${r.region}/daily`,
     alternates: regionAlternates(r.region, "/daily"),
