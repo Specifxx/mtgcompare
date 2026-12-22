@@ -745,7 +745,7 @@
 {"store":"tcgdragon","market":"UK","listed":112,"inStock":81,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":false,"updatedAt":"2026-12-21T22:28:07.097Z"},
 {"store":"tcgmanavault","market":"NZ","listed":6,"inStock":6,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":false,"updatedAt":"2026-12-21T22:28:07.098Z"},
 {"store":"tcgplatform","market":"EU","listed":20,"inStock":0,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":true,"updatedAt":"2026-12-21T22:28:07.099Z"},
-{"store":"tcgplayer","market":"US","listed":1730,"inStock":1730,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":false,"updatedAt":"2026-12-21T22:28:06.537Z"},
+{"store":"tcgplayer","market":"US","listed":1730,"inStock":1730,"lastOkAt":"2026-12-22T01:26:57.744Z","lastError":null,"dormant":false,"updatedAt":"2026-12-22T01:28:31.320Z"},
 {"store":"tcgroupau","market":"AU","listed":19,"inStock":1,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":false,"updatedAt":"2026-12-21T22:28:07.104Z"},
 {"store":"tcgsphere","market":"EU","listed":22,"inStock":7,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":false,"updatedAt":"2026-12-21T22:28:07.101Z"},
 {"store":"tcgstar","market":"EU","listed":4,"inStock":0,"lastOkAt":"2026-12-21T22:17:57.229Z","lastError":null,"dormant":false,"updatedAt":"2026-12-21T22:28:07.102Z"},

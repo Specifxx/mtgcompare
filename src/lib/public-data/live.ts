@@ -18,6 +18,8 @@
 // tag stale (invalidateByTag): each page re-renders on its next visit (stale-while-revalidate, the visitor never waits) with
 // the new prices. No build, no ISR write.
 import fs from "node:fs";
+import http from "node:http";
+import https from "node:https";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { bundledDataDir, META_FILE, PUBLIC_DATA_FORMAT, publicDataDir, setLiveDataDir, type PublicDataMeta } from "./format";
@@ -102,10 +104,28 @@ export function isNewer(candidate: string, current: string | null): boolean {
   return Date.parse(candidate) > Date.parse(current);
 }
 
-async function get(url: string, signal: AbortSignal): Promise<Buffer> {
-  const r = await fetch(url, { cache: "no-store", signal });
-  if (!r.ok) throw new Error(`${url.replace(/\?.*$/, "")}: HTTP ${r.status}`);
-  return Buffer.from(await r.arrayBuffer());
+/**
+ * One uncached GET over node's own client, never `fetch`. Next patches fetch, and a `cache: "no-store"` fetch while a statically
+ * prerendered page or sitemap regenerates makes Next throw "Page changed from static to dynamic at runtime": the visitor (Google
+ * and Bing included) got HTTP 500 until another request had already done this check (found 2026-12-22; tests/live-data-static.test.ts).
+ */
+function get(url: string, signal: AbortSignal): Promise<Buffer> {
+  const where = url.replace(/\?.*$/, "");
+  return new Promise((resolve, reject) => {
+    const client = url.startsWith("http://") ? http : https;
+    const req = client.get(url, { signal, headers: { "user-agent": "live-data" } }, (res) => {
+      if (res.statusCode !== 200) {
+        res.resume();
+        reject(new Error(`${where}: HTTP ${res.statusCode}`));
+        return;
+      }
+      const parts: Buffer[] = [];
+      res.on("data", (c: Buffer) => parts.push(c));
+      res.on("end", () => (res.complete ? resolve(Buffer.concat(parts)) : reject(new Error(`${where}: cut off`))));
+      res.on("error", reject);
+    });
+    req.on("error", reject);
+  });
 }
 
 function liveRoot(): string {

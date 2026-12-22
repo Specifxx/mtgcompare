@@ -11,6 +11,7 @@ import { PreorderMarketplaces } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
 import { RevealHub } from "@/components/RevealHub";
 import { LaunchAlert } from "@/components/LaunchAlert";
+import { WebPushButton } from "@/components/WebPushButton";
 import { LaunchBoard, launchRows } from "@/components/LaunchBoard";
 import { inLaunchWindow, launchSignupOpen } from "@/lib/launch";
 import { revealsFor } from "@/lib/reveals";
@@ -247,6 +248,7 @@ export default async function PreorderPage({ params }: Params) {
       )}
 
       {pre && <SummaryStrip r={r} s={summary} reach={reachText} />}
+      {us && <WebPushButton topic="preorders" className="mt-6" />}
 
       <ReleaseGlance set={set} facts={glanceFacts(set, guide)} today={today} />
 
