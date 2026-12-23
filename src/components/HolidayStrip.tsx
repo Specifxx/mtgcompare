@@ -40,7 +40,7 @@ export function HolidayStrip({ region, today = new Date().toISOString().slice(0,
         title: `MTG sealed deals in ${r.inName}`,
         line: "booster boxes and bundles under the median store price today",
         href: sectionHref(region, "deals"),
-        hrefs: { boxingDay: sectionHref(region, afterChristmas: sectionHref(region, "boxingDay"), newYear: sectionHref(region, "januarySales") },
+        hrefs: { boxingDay: sectionHref(region, "boxingDay"), afterChristmas: sectionHref(region, "boxingDay"), newYear: sectionHref(region, "januarySales") },
         ad: (
         <OutboundLink
           href={tcgplayerSearchUrl("", region, "tcgplayer-offer-bar")}
