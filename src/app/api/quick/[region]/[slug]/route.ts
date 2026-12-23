@@ -1,5 +1,6 @@
 import { offerRowsData } from "@/components/OfferTable";
 import { ebayQuery } from "@/components/Marketplaces";
+import { mergedTarget } from "@/lib/culled";
 import { productPage, setTcgplayerTiles } from "@/lib/data";
 import { tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement } from "@/lib/affiliate";
 import { thumb } from "@/lib/images";
@@ -33,7 +34,9 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   if (!isRegion(params.region)) return Response.json({ error: "unknown region" }, { status: 404, headers });
   const region = params.region;
   const r = REGIONS[region];
-  const p = await productPage(params.slug, r.market);
+  // A card drawn before its page joined another product's (an older tab, a page the CDN still holds) opens that product's prices.
+  const joined = mergedTarget(params.slug);
+  const p = (await productPage(params.slug, r.market)) ?? (joined ? await productPage(joined, r.market) : null);
   if (!p || !p.offers.length) return Response.json({ error: "not listed here" }, { status: 404, headers });
   // As the product page computes them (src/app/[region]/p/[slug]/page.tsx).
   const type = TYPE_BY_LABEL.get(p.productType);
