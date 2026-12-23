@@ -5,6 +5,7 @@
 // Photos are fetched when the card is drawn (about once a day per region: the route is CDN-cached), each with a timeout, and
 // only kept when they arrive as PNG or JPEG (satori draws nothing else). A photo that fails draws a plain tile, never a broken card.
 import { ImageResponse } from "next/og";
+import { asJpeg } from "@/lib/og/jpeg";
 import { BRAND, BrandHeader, INK, LINE, MUTED, OG_SIZE, ogFonts } from "@/lib/og-card";
 
 const UP = "#147638";
@@ -112,12 +113,12 @@ function Column({ title, rows, photos, up, empty }: { title: string; rows: HotCa
   );
 }
 
-/** The card as a PNG response: photos fetched first, then drawn. Half the week's biggest rises, half its biggest drops (owner, 2026-11-20). */
-export async function hotCard(c: HotCard): Promise<ImageResponse> {
+/** The card as a JPEG (lib/og/jpeg.ts says why): photos fetched first, then drawn. Half the week's biggest rises, half its biggest drops (owner, 2026-11-20). */
+export async function hotCard(c: HotCard): Promise<Response> {
   const ups = c.rows.slice(0, 3);
   const downs = c.drops.slice(0, 3);
   const photos = await Promise.all([...ups, ...downs].map((r) => photoData(r.imageUrl)));
-  return new ImageResponse(
+  return asJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -154,5 +155,5 @@ export async function hotCard(c: HotCard): Promise<ImageResponse> {
       </div>
     ),
     { ...OG_SIZE, fonts: [...ogFonts()] },
-  );
+  ));
 }

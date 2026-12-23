@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { decode } from "jpeg-js";
 import React from "react";
 import { drawablePhoto } from "../src/lib/images";
 import { photoCard, plateData, plateUrl } from "../src/lib/og/photo-card";
@@ -23,14 +24,15 @@ test("the plate asks for a rendition big enough and only draws PNG or JPEG", asy
   assert.equal(await plateData("http://insecure.example/x.jpg"), null);
 });
 
-test("the photo card draws a 1200x630 PNG", async () => {
+test("the photo card draws a 1200x630 JPEG, and says no when its photo cannot be drawn", async () => {
   // A 1x1 white PNG.
   const photo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
-  const res = photoCard({ photo, name: "Test Booster Box", best: { price: "$1.00", store: "A Store" }, compared: "3 US stores in stock", chips: ["Checked daily"] });
-  const buf = Buffer.from(await res.arrayBuffer());
-  assert.equal(buf.subarray(1, 4).toString(), "PNG");
-  assert.equal(buf.readUInt32BE(16), 1200);
-  assert.equal(buf.readUInt32BE(20), 630);
+  const card = { name: "Test Booster Box", best: { price: "$1.00", store: "A Store" }, compared: "3 US stores in stock", chips: ["Checked daily"] };
+  const res = await photoCard({ photo, ...card });
+  assert.equal(res.headers.get("content-type"), "image/jpeg");
+  const got = decode(Buffer.from(await res.arrayBuffer()), { useTArray: true });
+  assert.deepEqual([got.width, got.height], [1200, 630]);
+  await assert.rejects(photoCard({ photo: "data:image/png;base64,AAAA", ...card }));
 });
 
 test("the share card's price is the cheapest in-stock store, never a marketplace, eBay or Amazon", () => {
@@ -42,7 +44,7 @@ test("the share card's price is the cheapest in-stock store, never a marketplace
   assert.match(route, /Vercel-CDN-Cache-Control/);
   // A photo that failed is never held for the day (Reddit freezes the first thumbnail it gets).
   assert.match(route, /const MISSED = "public, s-maxage=60";/);
-  assert.match(route, /const missed = !!p && drawablePhoto\(p\.imageUrl\) && !photo;/);
+  assert.match(route, /const missed = !!p && drawablePhoto\(p\.imageUrl\) && !shown;/);
   assert.match(route, /"Vercel-CDN-Cache-Control", missed \? MISSED : CDN/);
   const page = read("src/app/[region]/p/[slug]/page.tsx");
   assert.match(page, /gap \|\| drawablePhoto\(p\.imageUrl\)/);

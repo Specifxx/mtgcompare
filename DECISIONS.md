@@ -5577,3 +5577,25 @@ prices on a phone.
 - **`/<region>/price-moves` opens with its lists.** Two paragraphs on how a move is counted stood above them, and the rises above the falls. A
   fall is what a shopper can act on, and `#down` is where the weekly price-drop posts lead: falls first, then rises, then the method. A week
   with only rises opens with those. Titles, headings and addresses are unchanged. DexCompare's page is the same.
+
+## 2026-12-23: Link pictures are light enough for WhatsApp, and a pre-order page's shows the set's products
+
+A shared link shows its picture before anybody reads a word of the page.
+
+- **WhatsApp asks for link pictures under 600 KB** and may show none above it
+  (developers.facebook.com/documentation/business-messaging/whatsapp/link-previews). `next/og` writes PNG only, and a photo makes a heavy
+  PNG. The products' pictures, the giveaway's, the Hot 100's and the pre-order pages' go out as JPEGs of quality 88 (`lib/og/jpeg.ts`, plain
+  JavaScript, so the build has no program file to forget). The drawings of words alone stay PNG.
+- **A photo that cannot be drawn** no longer costs the link its picture: the card without a photo goes out for a minute, as it does when the
+  photo server does not answer.
+- **A pre-order page's picture takes four of the set's products from the day's data, in TCGplayer's photos** (`lib/preorder-og.ts`): the
+  play booster box in front, the collector box, the bundle and a pack. It showed no product for any set, because the photos were files
+  somebody had to add, and it still carried DexCompare's first logo and red. The pages come by themselves for every new set, and now their
+  pictures do too. Never a shop's photo: before a set is out those can be blank stand-ins.
+- **The white around each product is cut off first** (`lib/og/trim.ts`), so a box and a bundle stand there at one size. With no photo at all
+  the words go out alone, for a minute.
+- **"Store prices" once the set is out.** Star Trek's still said "pre-order prices" six weeks after its release.
+- Drawn with the real photos and looked at one by one: eleven products, the giveaway, three Hot 100s and the three pre-order pages weigh 115
+  to 185 KB. As PNGs, 25 products asked on 23 December had weighed up to 608 KB and the giveaway 467.
+  `tests/og-jpeg.test.ts`, `tests/preorder-og.test.ts`. DexCompare's are the same. Undo: revert this change. No address, title or text on a
+  page changed.

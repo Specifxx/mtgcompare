@@ -28,9 +28,9 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   // The import's own median of the in-stock store prices, the figure the page shows.
   const typical = p?.stats.find((s) => s.market === r?.market)?.medianOpenCents ?? null;
   const name = p && p.name.length > 60 ? `${p.name.slice(0, 58)}…` : p?.name;
-  const res =
+  const shown =
     r && p && photo
-      ? photoCard({
+      ? await photoCard({
           photo,
           name: p.name,
           best: cheapest ? { price: money(cheapest.priceCents, r.market), store: cheapest.storeName } : null,
@@ -41,8 +41,14 @@ export async function GET(_req: Request, { params }: { params: { region: string;
               ? `${stores} ${r.adjective} ${stores === 1 ? "store" : "stores"} in stock`
               : `${r.adjective} stores compared daily`,
           chips: cheapest ? ["Checked daily", `Prices in ${r.currency}`] : [`Prices in ${r.currency}`],
+        }).catch((e) => {
+          console.error(`[og] the photo of ${p.slug} could not be drawn`, e);
+          return null;
         })
-      : r && p && gap
+      : null;
+  const res =
+    shown ??
+    (r && p && gap
       ? ogCard({
           tag: r.name,
           lines: [
@@ -54,10 +60,10 @@ export async function GET(_req: Request, { params }: { params: { region: string;
           sub: `${gap.pct}% less · ${gap.sellers} ${r.adjective} stores compared`,
           chips: [`Prices in ${r.currency}`, "In stock, checked daily"],
         })
-      : ogCard({ lines: [["Compare Magic", false], ["sealed prices", true]], sub: "Booster boxes, Collector boxes, bundles and more", chips: [] });
-  // A photo we wanted and could not fetch (a timeout, a 403) draws a card without it: held one minute, never a day, so the next
+      : ogCard({ lines: [["Compare Magic", false], ["sealed prices", true]], sub: "Booster boxes, Collector boxes, bundles and more", chips: [] }));
+  // A photo we wanted and could not fetch or draw (a timeout, a 403) leaves a card without it: held one minute, never a day, so the next
   // fetch (Reddit's crawler freezes the first thumbnail it gets) tries the photo again.
-  const missed = !!p && drawablePhoto(p.imageUrl) && !photo;
+  const missed = !!p && drawablePhoto(p.imageUrl) && !shown;
   res.headers.set("Cache-Control", missed ? "public, max-age=60" : "public, max-age=3600");
   res.headers.set("CDN-Cache-Control", missed ? MISSED : CDN);
   res.headers.set("Vercel-CDN-Cache-Control", missed ? MISSED : CDN);

@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { decode } from "jpeg-js";
 import React from "react";
 import { giveawayCard } from "../src/lib/og/giveaway-card";
 
@@ -10,12 +11,10 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "u
 const PHOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
 
 for (const photo of [PHOTO, null]) {
-  test(`the giveaway card draws a 1200x630 PNG ${photo ? "with" : "without"} the prize photo`, async () => {
-    const res = giveawayCard({ photo, prize: "Birds of Paradise (Ravnica Remastered)", closes: "Closes 14 February 2027" });
-    const buf = Buffer.from(await res.arrayBuffer());
-    assert.equal(buf.subarray(1, 4).toString(), "PNG");
-    assert.equal(buf.readUInt32BE(16), 1200);
-    assert.equal(buf.readUInt32BE(20), 630);
+  test(`the giveaway card draws a 1200x630 JPEG ${photo ? "with" : "without"} the prize photo`, async () => {
+    const res = await giveawayCard({ photo, prize: "Birds of Paradise (Ravnica Remastered)", closes: "Closes 14 February 2027" });
+    const got = decode(Buffer.from(await res.arrayBuffer()), { useTArray: true });
+    assert.deepEqual([got.width, got.height], [1200, 630]);
   });
 }
 

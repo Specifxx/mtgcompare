@@ -16,6 +16,7 @@ import { HOME_DEMAND, rankCards } from "./home-demand";
 import { CLICK_WEIGHT, demandOf, rankItems, type RankFacts } from "./home-rank";
 import { readTcgMarket } from "./tcg-market";
 import { readTop } from "./cards";
+import type { SetPhoto } from "./preorder-og";
 import { mixSingles, ownSetFirst, pickSingles, SINGLE_POOL, singleImage, singleUrl, type SingleCard } from "./ad-singles";
 
 export interface ProductCardData {
@@ -478,6 +479,16 @@ export async function setMarketplaceOffers(setCode: string): Promise<Map<string,
     select: { title: true, url: true, priceCents: true, inStock: true, lastSeen: true, product: { select: { slug: true } } },
   });
   return new Map(rows.map(({ product, lastSeen, ...o }) => [product.slug, { ...o, lastSeen: lastSeen.toISOString() }]));
+}
+
+/** A set's products by type, each with its photo and how many stores list it in all the markets together: the pre-order page's link picture. */
+export async function setPhotos(setCode: string): Promise<SetPhoto[]> {
+  const rows = await prisma.product.findMany({
+    where: { setCode, imageUrl: { not: null } },
+    take: 80,
+    select: { productType: true, imageUrl: true, stats: { select: { listedStores: true } } },
+  });
+  return rows.map(({ stats, ...p }) => ({ ...p, listedStores: stats.reduce((n, s) => n + s.listedStores, 0) }));
 }
 
 /**
