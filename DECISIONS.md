@@ -5562,5 +5562,7 @@ prices on a phone.
   promises is not already on the list (`launchAlertMet`).
 - **At the same price the store with the lower measured postage is named** (`cheaperDeliveryFirst`), on every page that names a cheapest
   store. The list said Galactic Toys for a box that Over the Brick, first in the opened table, sells at the same $119.95 with free shipping.
+- **eBay and TCGplayer are one line each on a phone,** the button beside the words (`PreorderMarketplaces`): with their buttons on rows of
+  their own, no store was on the screen an opened product starts with, against the owner's rule of 20 December for the quick views.
 - No "pre-order at <store>" button on a row: the owner had such buttons taken out of the quick views, and an opened row has every store's.
 - `tests/set-price-list.test.ts`. DexCompare's page is the same. Undo: revert this change; no address, title or structured data changed.

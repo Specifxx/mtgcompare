@@ -310,6 +310,15 @@ test("marketplace rows: eBay first (the region's search, eBay blue, Ad, not a pr
   }
 });
 
+test("on a phone a marketplace is one line, its button beside its words: the first store is on the same screen", () => {
+  const html = quiet(React.createElement(PreorderMarketplaces, { region: "us", productName: "Delta Reign Booster Box", tcgplayer: tcgOffer(19990) }));
+  const rows = [...html.matchAll(/<li class="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(rows.length >= 2);
+  for (const c of rows) assert.doesNotMatch(c, /flex-wrap/, "the button never drops under the words");
+  // What a phone leaves out of a button, a screen reader still hears.
+  for (const a of anchors(html).slice(1)) assert.match(a.text, /^View on TCGplayer /);
+});
+
 test("a pre-order price list: marketplaces pinned on top, then the stores numbered 1, 2, 3 by price, 'Cheapest store' on #1, closed rows unnumbered", () => {
   const stores = storeOffers(BOX_OFFERS, NOW);
   const html = quiet(

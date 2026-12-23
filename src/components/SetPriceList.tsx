@@ -32,7 +32,7 @@ export function priceListParts(groups: readonly SetOfferGroup[], lead: number = 
 }
 
 /** Phone and tablet: photo, words, price. From lg one line of columns: photo, name, cheapest store, per pack, price, stores. */
-const COLS = "grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_10rem_6.5rem_6.5rem] lg:gap-x-5";
+const COLS = "grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_10rem_6.5rem_6.5rem] lg:gap-x-5 xl:grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_13rem_6.5rem_6.5rem]";
 
 export interface SetPriceListProps {
   groups: readonly SetOfferGroup[];
