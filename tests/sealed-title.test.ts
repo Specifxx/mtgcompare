@@ -1103,3 +1103,21 @@ test("the box that holds a pack: boxOfPack (2026-12-22)", () => {
   // The same identity a box's own title gets, so its rows land on the box's page.
   assert.deepEqual(boxOfPack(identify("Star Trek Play Booster") as SealedIdentity), identify("Star Trek Play Booster Box"));
 });
+
+test("a set named by a Roman numeral, a misspelling or a product it never had (2026-12-24)", () => {
+  assert.equal(key("Modern Horizons II Collector Booster Box (pre-order)"), "mh2|collector-booster-box");
+  assert.equal(key("Modern Horizons II Draft Booster Box (pre-order)"), "mh2|draft-booster-box");
+  assert.equal(key("MTG Modern Horizons Draft Booster Box"), "mh1|draft-booster-box");
+  assert.equal(key("MTG Magic The Gathering Drakhold Destiny Bundle (Ships April 2027)"), "mdd|bundle");
+  assert.equal(key("MTG Magic The Gathering Darkhold Fantasy Gods Of Asgard Commander Deck (Ship April 2027)"), key("Marvel: Darkhold Destiny Commander Deck - Gods of Asgard"));
+  assert.equal(key("MTG Magic The Gathering Dark Hold Destiny x6 Collector Booster Box Sealed Case (Ships April 2027)"), "mdd|collector-booster-box-case");
+  for (const by of ["Marvel", "Marvel:", "Marvel's", "Marvels", "Marvel’s"]) assert.equal(key(`${by} Darkhold Destiny Bundle`), "mdd|bundle", by);
+  // The 2021 set never had a Draft Night; what both sets sold stays where it was, and what a title cannot settle stays refused.
+  assert.equal(key("Strixhaven - Draft Night"), "sos|draft-night");
+  assert.equal(key("Magic: The Gathering Strixhaven Draft Night Kit Sealed (FREE SHIPPING)"), "sos|draft-night");
+  assert.equal(key("Strixhaven: School of Mages Draft Night"), "sos|draft-night");
+  assert.equal(key("Strixhaven Collector Booster Pack"), "stx|collector-booster");
+  assert.equal(key("Strixhaven Draft Booster Box - 36 Play Boosters"), "REJECT:vague");
+  assert.equal(key("Strixhaven: School of Mages Draft Booster Pack"), "stx|draft-booster");
+  assert.equal(key("Magic: The Gathering - Nauctis: The Sunken Realm Destiny Bundle: The Sunken Realm Destiny Bundle"), "REJECT:vague");
+});

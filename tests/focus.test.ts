@@ -113,6 +113,14 @@ test("a page that ended goes to the page its product has now", () => {
   });
 });
 
+// 2026-12-24: a rule that moves a listing to another set moves the page it had there too.
+test("the Draft Night page of the set that never had one leads to the right set's", () => {
+  const now: ProductPage = { id: "n", slug: "secrets-of-strixhaven-draft-night", groupKey: "sos|draft-night", name: "Secrets of Strixhaven Draft Night" };
+  const old: ProductPage = { id: "o", slug: "strixhaven-school-of-mages-draft-night", groupKey: "stx|draft-night", name: "Strixhaven: School of Mages Draft Night" };
+  assert.deepEqual(Object.fromEntries(mergedPages([now], { products: [old], culled: {} })), { [old.slug]: { to: now.slug, id: "o" } });
+  assert.deepEqual(Object.fromEntries(movedAway([now, old], new Set(["n"]))), { [old.slug]: { to: now.slug, id: "o" } });
+});
+
 // 2026-12-22: the old address of 20 pages like these led to the list of every Commander deck or drop until their last old row was gone.
 test("a page left out while its listings are on another product's page leads there, and its alerts with it", () => {
   const products: ProductPage[] = [

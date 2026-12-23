@@ -12,7 +12,7 @@
 // listing-options.ts is the same idea for Pokémon.
 //
 // Pure module (no DB, no fetch), like sealed-title.ts, whose words it shares.
-import { lineSignature } from "./product-lines";
+import { lineSignature, setByProduct } from "./product-lines";
 import type { BoosterLine } from "./sets";
 import { detectSet, identify, isEnglishOption, isIdentity, LANG_NAMES, normalizeTitle, TYPE_BY_KEY, UNITS_PER_CASE, wrongCaseQuantity, type SealedIdentity, type TypeKey } from "./sealed-title";
 
@@ -248,8 +248,10 @@ function isOther(full: string, options: string[], raw: string, product: OptionPr
 
   if (type === "commander-deck-set") return options.some((o) => TOGETHER.test(o)) ? !TOGETHER.test(full) : rule.not!.test(t);
   if (NOT_THIS.test(full)) return true;
-  const named = detectSet(raw);
-  if (named && product.set && named.code !== product.set.code && !SETS_AND_LINES.has(named.code)) return true;
+  // The set it names, read as a title's is: "Strixhaven Draft Night" is Secrets of Strixhaven's.
+  const named = detectSet(raw)?.code;
+  const code = named && setByProduct(normalizeTitle(raw).toLowerCase(), named);
+  if (code && product.set && code !== product.set.code && !SETS_AND_LINES.has(code)) return true;
   if (line) {
     const said = LINES.filter((l) => LINE_WORDS[l].test(t));
     if (said.length && !said.includes(line)) return true;

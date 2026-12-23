@@ -59,6 +59,8 @@ test("the Bundle, the Gift Bundle and the Draft Night are three products", () =>
     ["Marvel's Spider-Man - Gift Bundle", { "Preorder - 1 Per Person": null, "Gift Bundle Inverell": null, Adelaide: null }],
     ["MTG NAUCTIS sunken realms BUNDLE / DRAFT NIGHT / SECRET LAIR", { "Bundle 2027-01-29": "other", "Draft Night 2027-01-29": null, "Secret Lair 2027-02-26": "other" }],
     ["MTG - Avatar: The Last Airbender - Bundle", { "Magic: The Gathering": null }],
+    // The option names its set as the title does, short, and is read the same way (2026-12-24).
+    ["Strixhaven - Draft Night", { "Strixhaven Draft Night": null, "Strixhaven Bundle": "other" }],
   ]);
 });
 
