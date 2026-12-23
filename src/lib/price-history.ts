@@ -93,6 +93,31 @@ export function updatePriceHistory(prev: PriceHistory | null, rows: readonly Tod
   return { v: HISTORY_VERSION, since: prev ? Math.min(prev.since, today) : today, through: Math.max(prev?.through ?? today, today), series };
 }
 
+/** The first whole day on which the import showed products that sell under their type's floor at their own price (importer.ts admitUnderFloor). */
+export const FLOORS_FIXED = dayOf("2026-12-24");
+
+/**
+ * Forget what the type floors recorded. Before FLOORS_FIXED a price under its type's floor never reached a page: a scene box that shops
+ * sold at US$19.99 stands in the history at US$25.00 for weeks, and a pair of Commander decks as sold out. The first price under the
+ * floor would then read as a fall, or as "back in stock", that no shop made. So a series that has been under its floor starts at its first
+ * such price, or with what it stood at on FLOORS_FIXED when the price fell later. `floorOf`: the type's floor in the market
+ * (sealed-title.ts floorCents), 0 for a product without one. Pure (tests/price-history.test.ts).
+ */
+export function forgetFloorDays(h: PriceHistory, floorOf: (market: string, slug: string) => number): PriceHistory {
+  const series: PriceHistory["series"] = {};
+  for (const [market, bySlug] of Object.entries(h.series)) {
+    series[market] = {};
+    for (const [slug, pts] of Object.entries(bySlug)) {
+      const floor = floorOf(market, slug);
+      const under = (p: Point) => p[1] != null && p[1] < floor;
+      const first = pts.some(under) ? pts.findIndex((p) => under(p) || p[0] >= FLOORS_FIXED) : 0;
+      const before = pts[first - 1];
+      const opening: Point[] = before && pts[first][0] > FLOORS_FIXED ? [[FLOORS_FIXED, before[1], before[2]]] : [];
+      series[market][slug] = [...opening, ...pts.slice(first)];
+    }
+  }
+  return { ...h, series };
+}
 
 /** A product's daily values from its first snapshot (or `days` back, whichever is later) to the history's last day. */
 export function dailySeries(h: PriceHistory, market: string, slug: string, days = 90): DayValue[] {

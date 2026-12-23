@@ -17,9 +17,10 @@ import { FILES, META_FILE, type PublicDataMeta } from "../src/lib/public-data/fo
 import { execFileSync } from "node:child_process";
 import { readCulled } from "../src/lib/culled";
 import { demandSlugs, focusCatalog, mergedPages, movedAway, type FocusOffer, type FocusProduct, type ProductPage } from "../src/lib/focus";
-import { dayOf, HISTORY_FILE, isPriceHistory, updatePriceHistory, type PriceHistory } from "../src/lib/price-history";
+import { dayOf, forgetFloorDays, HISTORY_FILE, isPriceHistory, updatePriceHistory, type PriceHistory } from "../src/lib/price-history";
 import { readTcgHistory, readTcgMarket, TCG_HISTORY_FILE, tcgRows } from "../src/lib/tcg-market";
 import { buildPricedSets, serializePricedSets } from "../src/lib/priced-sets";
+import { floorCents, TYPE_BY_LABEL } from "../src/lib/sealed-title";
 import { STORES } from "../src/lib/stores";
 import { STORE_HISTORY_FILE, storeRows, type OfferLike } from "../src/lib/store-history";
 import { CALLS_FILE, isCallLog, recordCalls, type CallLog } from "../src/lib/insights";
@@ -134,7 +135,12 @@ async function main() {
   const todayRows = (tables.ProductStat as unknown as { productId: string; market: string; lowestPriceCents: number | null; inStockStores: number; marketplaceOpen: boolean }[])
     .map((s) => ({ market: s.market, slug: slugOf.get(s.productId) ?? "", cents: s.inStockStores > 0 || s.marketplaceOpen ? s.lowestPriceCents : null, stores: s.inStockStores }))
     .filter((r) => r.slug);
-  const history = JSON.stringify(updatePriceHistory(prevHistory, todayRows, dayOf(new Date())));
+  const typeOf = new Map((tables.Product as unknown as { slug: string; productType: string }[]).map((p) => [p.slug, TYPE_BY_LABEL.get(p.productType)?.key]));
+  const typeFloor = (market: string, slug: string) => {
+    const type = typeOf.get(slug);
+    return type ? floorCents(type, market) : 0;
+  };
+  const history = JSON.stringify(forgetFloorDays(updatePriceHistory(prevHistory, todayRows, dayOf(new Date())), typeFloor));
   fs.writeFileSync(historyPath, history);
   bytes += history.length;
   // The STORE-ONLY history (lib/store-history.ts: independent stores' own prices, never TCGplayer, eBay or Amazon) behind Market Insights,
@@ -147,7 +153,7 @@ async function main() {
   } catch {
     /* first run: scripts/backfill-store-history.ts seeds it from git */
   }
-  const storeHistory = updatePriceHistory(prevStore, storeRows(tables.Product as unknown as { id: string; slug: string }[], tables.Offer as unknown as OfferLike[]), dayOf(new Date()));
+  const storeHistory = forgetFloorDays(updatePriceHistory(prevStore, storeRows(tables.Product as unknown as { id: string; slug: string }[], tables.Offer as unknown as OfferLike[]), dayOf(new Date())), typeFloor);
   const storeBody = JSON.stringify(storeHistory);
   fs.writeFileSync(storePath, storeBody);
   bytes += storeBody.length;

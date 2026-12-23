@@ -5638,3 +5638,23 @@ set's name on it, and Darkhold Destiny's case a photo that no longer loads. The 
   photo goes the product's number, by which TCG Prices reads our shop prices. Read against TCGplayer's whole catalogue of the day (2,998
   products): 80 photos, four of them of products that have a page here, all four the right product.
 - `tests/importer.test.ts`, `tests/tcgplayer.test.ts`. Undo: revert this change. No address, title, text or price changed.
+
+## 2026-12-23: a product that sells under its type's floor is shown at its own price
+
+A floor (`floorCents`) is one guess for each KIND of product: a scene box US$25, a pair of Commander decks US$100. A price under it was
+dropped without a word. Marvel's and Star Trek's scene boxes sell at US$19 to 25 now, so their US pages stood at exactly US$25.00, up to
+three weeks long. The Commander deck pairs of Edge of Eternities (US$88.73) and Lorwyn Eclipsed (US$79.46) said that nobody had them, and
+Aetherdrift's (US$62.23) showed one shop at US$104.99.
+
+- **TCGplayer's market price is what that very product sold for lately.** Where it says the guess is too high, the floor is 60% of it (80%
+  for a pair of decks, of which one alone costs up to three quarters), never more than the type's (`believableFloor`,
+  `admitUnderFloor` in `lib/importer.ts`). Only for scene boxes, Commander decks and pairs, other decks, bundles, prerelease packs and
+  starter kits. **Secret Lair keeps its floor**: single promo cards are titled as drops and sell for US$3 to 18. So do boxes, cases and
+  packs. Two catalogue products read as one speak for neither.
+- Tried on TCGplayer's whole catalogue of the day (2,998 products): seven products come in, each the right one, and twelve stay out: eleven
+  Secret Lair titles and one box of another kind. The import's log names every listing it lets in, and every one it still leaves out.
+- A run that does not read TCGplayer uses the market prices of the last one that did, or those rows would come and go.
+- **The price history starts again for such a product** (`forgetFloorDays`): the floor had recorded US$25.00, or nobody in stock, and the
+  first real price would have read as a fall or a comeback that no shop made. On today's files it changes nothing: no price is under a floor.
+- Deals and price alerts' deals keep the type's floor: a deal is left out, never a wrong one.
+- `tests/importer.test.ts`, `tests/price-history.test.ts`. Undo: revert this change. No address, title or text changed.
