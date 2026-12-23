@@ -9,12 +9,15 @@
 //     If a figure is not certain, the guide leaves it out.
 //   • No pull rates, expected value, investment, trend or "best time to buy" claims, no quotes, no invented dates or numbers.
 //   • Live numbers say "today" or "right now", with when the prices were checked. Nothing may match BANNED_COPY.
-//   • `published` and `updated` are editorial dates, set by hand when a guide is written or substantively edited.
+//   • `published` and `updated` are editorial dates, set by hand when a guide is written or substantively edited. The one exception is a
+//     `ranked` guide (ranked.ts, 2026-12-23): its whole list is redone from the prices at every read, so its page says "Updated" on the
+//     day they were read.
 //
 // ADDING A GUIDE: an entry here, a module beside this file (export `outline` and `Body`, see kit.tsx), its line in modules.ts and its
 // reads in data.ts (READS). The page, the index, the sitemap and the tests pick it up from here.
-import type { Region } from "../../lib/regions";
+import type { Region, RegionInfo } from "../../lib/regions";
 import { REGION_LIST } from "../../lib/regions";
+import { titleIn as regionalTitle } from "../../lib/regional-copy";
 
 export type GuideSlug =
   | "play-booster-vs-collector-booster-vs-bundle"
@@ -64,7 +67,8 @@ export type GuideSlug =
   | "mtg-draft-booster-box-prices"
   | "mtg-jumpstart-box-prices"
   | "magic-bundle-vs-gift-bundle"
-  | "magic-draft-night-vs-play-booster-box";
+  | "magic-draft-night-vs-play-booster-box"
+  | "best-mtg-booster-boxes-to-buy";
 
 export interface Guide {
   slug: GuideSlug;
@@ -85,6 +89,9 @@ export interface Guide {
   updated: string;
   /** Where the guide is offered: every region, or a list (the MSRP guide is US-only: Wizards sets US list prices). */
   regions: "all" | readonly Region[];
+  /** A list ranked anew from every read of the prices (ranked.ts): its page's title names the country and the month of that read
+   *  (guidePageTitle), and that day is its "Updated". */
+  ranked?: true;
   /** The product type keys (lib/sealed-title.ts) its Related block links to; a key the type table does not have is skipped. */
   topic: { types?: readonly string[] };
   /**
@@ -123,6 +130,18 @@ const D15 = "2026-12-22";
 const SEALED_EBAY = { heading: "Sealed Magic on eBay", query: "Magic the Gathering sealed" };
 
 export const GUIDES: readonly Guide[] = [
+  {
+    slug: "best-mtg-booster-boxes-to-buy",
+    title: "Best MTG Booster Boxes to Buy Right Now",
+    description: "Magic booster boxes ranked by today's price per pack, among boxes plenty of stores have in stock: Play and Collector Boosters, and the next set.",
+    kicker: "Ranked today",
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    regions: "all",
+    ranked: true,
+    topic: { types: ["play-booster-box", "collector-booster-box", "draft-booster-box"] },
+    ebay: { heading: "Magic booster boxes on eBay", query: "MTG play booster box sealed" },
+  },
   {
     slug: "magic-bundle-vs-gift-bundle",
     title: "Magic Bundle vs Gift Bundle: which one to buy",
@@ -744,3 +763,23 @@ export function guideMetaTitle(title: string): string | { absolute: string } {
 export function guideTitleIn(g: Pick<Guide, "title" | "titleIn">, r: { inName: string }): string {
   return g.titleIn ? g.titleIn.replace("{in}", r.inName) : g.title;
 }
+
+/** "December 2026": the month a day falls in, in UTC. */
+const monthOf = (iso: string, month: "long" | "short" = "long"): string => new Date(iso).toLocaleDateString("en-US", { month, year: "numeric", timeZone: "UTC" });
+
+/**
+ * A guide's <title> in one country. A ranked guide's carries the country and the month its prices were read: "Best MTG Booster Boxes to
+ * Buy Right Now (December 2026)", "… to Buy in the UK (December 2026)". People and assistants look for this year's list, and this one is
+ * redone at every read, so the month is the data's, never the clock's, and never in the address. It is that page's h1 and headline too;
+ * everywhere else (cards, breadcrumb, links) a guide keeps its plain title.
+ */
+export function guidePageTitle(g: Pick<Guide, "title" | "titleIn" | "ranked">, r: Pick<RegionInfo, "region" | "name" | "inName" | "short" | "adjective">, checked: string | null): string {
+  const title = guideTitleIn(g, r);
+  if (!g.ranked || !checked) return regionalTitle(title, r);
+  const here = r.region === "us" ? title : title.replace(/ Right Now$/, ` in ${r.inName}`);
+  const whole = `${here} (${monthOf(checked)})`;
+  return whole.length <= 65 ? whole : `${here} (${monthOf(checked, "short")})`;
+}
+
+/** The ranked guide about a product type in a region, or null: the type's own page links it. */
+export const rankedGuideFor = (type: string, region: Region): Guide | null => guidesFor(region).find((g) => g.ranked && g.topic.types?.includes(type)) ?? null;

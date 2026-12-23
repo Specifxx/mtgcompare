@@ -7,10 +7,10 @@ import { useState, type ReactNode } from "react";
  * HTML (one cached copy for everyone, crawlers included; no query parameter, no cookie): the in-stock list shows, and the sold-out
  * one is `hidden` until the visitor turns the filter off. A plain toggle button with aria-pressed; nothing moves above it.
  */
-export function StockFilter({ soldCount, soldLabel = "sold out", children, soldOut }: { soldCount: number; soldLabel?: string; children: ReactNode; soldOut: ReactNode }) {
+export function StockFilter({ soldCount, soldLabel = "sold out", className, children, soldOut }: { soldCount: number; soldLabel?: string; className?: string; children: ReactNode; soldOut: ReactNode }) {
   const [only, setOnly] = useState(true);
   return (
-    <div data-stock-filter="">
+    <div data-stock-filter="" className={className}>
       {soldCount > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <button

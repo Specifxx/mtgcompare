@@ -179,6 +179,38 @@ export function packsAnswer(r: R, best: { card: AnswerCard; packs: number; perPa
   return [`Cheapest per pack in stock in ${r.inName}`, ...onDay(checked), `: ${best.card.name}, `, { price: money(best.perPack, r.market) }, ` a pack (${whole}${openAt(best.card)}).`];
 }
 
+/** One box of the ranked guide (content/guides/ranked.ts), named by its set: the lowest price here today and whose it is. */
+export interface BestFact {
+  name: string;
+  cents: number;
+  perPack: number;
+  /** Stores that have it in stock. */
+  stores: number;
+  /** The cheapest of them, when we know which; `tcgplayer`: TCGplayer asks less than every store, and `cents` is its price. */
+  store: { name: string; cents: number } | null;
+  tcgplayer: boolean;
+}
+
+/**
+ * /<region>/guides/best-mtg-booster-boxes-to-buy: the Play Booster box at the top of today's ranking, where it is cheapest and what a
+ * pack comes to, the two after it, and the first of the Collector Booster boxes, which are ranked apart.
+ */
+export function bestAnswer(r: R, play: readonly BestFact[], collector: BestFact | null, checked: Day): Part[] {
+  const [a, ...next] = play;
+  if (!a) return [];
+  const where: Part[] = [{ price: money(a.cents, r.market) }, a.tcgplayer ? " on TCGplayer" : a.store ? ` at ${a.store.name}` : ""];
+  if (a.tcgplayer && a.store) where.push(", ", { price: money(a.store.cents, r.market) }, ` at ${a.store.name}`);
+  return [
+    `Best Play Booster box in ${r.inName}`,
+    ...onDay(checked),
+    `: ${a.name}, `,
+    ...where,
+    ` (${money(a.perPack, r.market)} a pack, ${plural(a.stores, "store")}).`,
+    ...(next.length ? [" Next: ", ...list(next.map((x) => [`${x.name} `, { price: money(x.cents, r.market) }])), "."] : []),
+    ...(collector ? [` Best Collector Booster box: ${collector.name}, `, { price: money(collector.cents, r.market) }, "."] : []),
+  ];
+}
+
 /** /<region>/releases: the next set, its day, and the cheapest open pre-orders of what people ask for first. */
 export function nextSetAnswer(r: R, next: { name: string; releaseDate: string } | null, products: readonly AnswerCard[], checked: Day): Part[] {
   if (!next) return [];

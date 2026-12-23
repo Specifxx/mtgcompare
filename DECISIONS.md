@@ -5492,3 +5492,37 @@ prices" was 23,000 px long and its own text stopped at 8,100. Nobody had chosen 
   or an assistant finds each guide from every other as before (`tests/more-guides.test.ts` counts them).
 - The same page is now 11,200 px long on a phone, 419 KB of HTML instead of 584. The home page's shelf looks as it did. The same change is
   in DexCompare. Undo: draw `guidesFor(r.region)` as `GuideCard`s again in the guide page.
+
+## 2026-12-23: a ranked guide, "best MTG booster boxes to buy right now", redone from the prices at every read
+
+The owner, 23 Dec: "the more new strategies we adopt and the more things we fix … we can bounce back … extensive research, A/B
+testing, and learning from others as well". ChatGPT's links have moved to "best of" lists: 66% of them in the first ten days of
+November 2026 against 38% a year before, and it favours pages with the year in the title (iPullRank, 416 prompts a day:
+ppc.land/best-of-lists-climb-to-65-of-ai-black-friday-toy-links-ipullrank-finds). We had price lists and no page that says which box
+to buy. DexCompare got the same kind of page the same day.
+
+`/<region>/guides/best-mtg-booster-boxes-to-buy`, in all seven regions. Rules: `content/guides/ranked.ts`, pinned by
+`tests/ranked-guide.test.ts`.
+
+- **"Best" is a rule a reader can check:** price per pack today, among released boxes that 5 or more of the country's stores have in
+  stock (3 where fewer than eight boxes of that kind reach it). A tie goes to the one more stores have. No opinion, no paid place.
+- **Play and Collector Booster boxes are two lists,** never one: a Collector Booster costs several times a Play Booster and is another
+  pack. The Aftermath and Assassin's Creed are left out, because their boosters hold fewer cards (`SMALL_PACKS`).
+- **Then a pick for each reason to buy one:** Magic's own worlds or Universes Beyond (whichever the best one is not), the newest set, the
+  best Collector box, an older set's Draft box, one well under its typical price, the next set on pre-order. Never the same box twice. A
+  pick 10% or more over its own 30-day typical price says that it has been cheaper lately.
+- **One odd listing can't win:** a price more than a third below what the middle store asks counts only when a second seller asks within
+  10% of it (`SOUND`, `BACKED`). DexCompare simply leaves such boxes out; here that would have dropped Europe's three real best buys
+  (€94.95, with €99.99 at the next shop, against €149.95 at the middle one), while Australia's A$135 at one shop, A$174.95 at the next, is
+  rightly out.
+- **The month in the title and "Updated" come from the prices' own date, never the clock,** and never go in the address. This is the one
+  exception to "`published` and `updated` are set by hand" (`ranked: true`, `guidePageTitle`). The sitemap gives it the import's day.
+- **The answer is the first line under the h1** (`bestAnswer`, `lib/answer-lines.ts`): the box, its price and store, the two after it, the
+  best Collector box.
+- **Europe, New Zealand and Singapore are held back from Google alone** (`noindex: "google"`), as product pages there are: each
+  country's list is its own, so other engines and assistants may show it.
+- **Its neighbours keep their jobs and their titles:** "MTG booster box prices" is every set's price, "The best Magic sets to buy" helps to
+  choose a set. Both link it, and so do the lists of Play, Collector and Draft Booster boxes and their product pages.
+- **Read about 21 January 2027:** its visitors over 28 days against "MTG booster box prices" (figures in the data loop log). Under it, no
+  more of them. Undo: take the entry out of `index.ts`, `modules.ts`, `photos.ts` and `data.ts`, and redirect the address to
+  `mtg-booster-box-prices`.

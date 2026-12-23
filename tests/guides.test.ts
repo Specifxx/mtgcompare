@@ -290,6 +290,7 @@ const NEW_GUIDES: GuideSlug[] = [
   "mtg-bundle-prices",
   "mtg-prerelease-pack-prices",
   "best-magic-product-for-beginners",
+  "best-mtg-booster-boxes-to-buy",
 ];
 
 const typed = (name: string, productType: string, cents: number, setCode: string | null): ProductCardData => ({ ...card(name, cents, 4, false, setCode), productType });

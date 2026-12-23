@@ -201,6 +201,6 @@ test("detail pages are indexed in the US, AU, UK and CA only (2026-11-08): NZ, S
   // Guides: the same, and a copy on GUIDE_NOINDEX_IN (page scorecard, 2026-11-23) is noindex too.
   const guide = src("app/[region]/guides/[slug]/page.tsx");
   assert.match(guide, /const indexable = detailIndexed\(r\.region\) && guideCopyIndexable\(g, r\.region\)/);
-  assert.match(guide, /noindex: !indexable/);
+  assert.match(guide, /noindex: !indexable && \(g\.ranked \? "google" : true\)/, "a ranked guide is each country's own list: held back from Google alone (2026-12-23)");
   assert.match(src("app/sitemap.ts"), /detailIndexed\(r\.region\) \? strongSlugs\(r\.market\)/);
 });
