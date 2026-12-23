@@ -5417,3 +5417,9 @@ product and shop pages in the wrong market, and those ended with #595. What was 
 `next.config.js` now sends each to our page in one hop: pre-orders to the release dates, `product`/`products` to `/p/`, `set` to `/sets/`, a
 kind of product without `/type/` to its page, "booster boxes" to Play Booster boxes, `/search` to the product list in the US and NZ too.
 A new kind of product in `lib/sealed-title.ts` needs its slug in that rule; `tests/short-addresses.test.ts` fails until it has it.
+
+## 2026-12-23: The quick view follows a product to its new page
+
+A product card is drawn once and tapped later: in a tab left open, or on a page the CDN still holds. When its page has joined another product's in between
+(`lib/focus.ts` mergedPages), the product page redirects, but `/api/quick` answered 404 and the panel had no prices. On 22 December a visitor with an older tab open got five empty panels in a row, all Final Fantasy decks. The route now answers with the product the page joined, by the product page's own rule (`mergedTarget`). A product that
+was culled, or that nothing lists here, still gets the 404 and the panel's link to the full page.

@@ -15,3 +15,9 @@ test("the quick view carries the product page's price alert, from the quick rout
   // alert-feed.ts reads files (node:fs): a client component must never import it.
   assert.doesNotMatch(qv, /alert-feed/);
 });
+
+test("a card drawn before its page joined another product's opens that product's prices, not an empty panel (2026-12-23)", () => {
+  const api = read("src/app/api/quick/[region]/[slug]/route.ts");
+  assert.match(api, /const joined = mergedTarget\(params\.slug\);\n  const p = \(await productPage\(params\.slug, r\.market\)\) \?\? \(joined \? await productPage\(joined, r\.market\) : null\);/);
+  assert.match(api, /slug: p\.slug,/, "what the panel's buttons use is the product they lead to");
+});

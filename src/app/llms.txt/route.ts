@@ -33,7 +33,7 @@ export function GET() {
     `- [Deals](${u(SECTION_PATHS.deals)})`,
     `- [Compare Magic sealed prices](${u(SECTION_PATHS.compareSealed)})`,
     `- [Price moves](${u(SECTION_PATHS.priceMoves)})`,
-    `- [Sets](${u(SECTION_PATHS.sets)}) and [release dates](${u(SECTION_PATHS.releases)})`,
+    `- [Sets](${u(SECTION_PATHS.sets)}) and [release dates and pre-orders](${u(SECTION_PATHS.releases)})`,
     `- [About and methodology](${SITE_URL}/about)`,
     "",
     "## Sets (sealed prices per set)",
