@@ -5452,3 +5452,28 @@ convert to any money as none will be buying at this time", "We want to leverage 
 - Copy says only what is true: Boxing Day sales, our own prices today, TCGplayer's standing offer. No invented discount.
 - Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
   26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
+
+## 2026-12-23: The best-price box says one price from the start, and has no hole in it
+
+Every product page on a computer opens with the best-price box (`BestPriceCard.tsx`, drawn from `lg` up; phones have `#best-phone`,
+which was never affected). Two faults, measured at 1366px on four pages of a local build:
+
+- **An empty band of 50 to 164px under the button** on all four. Both rankings' tops ("Price", "Price + shipping") were stacked in one
+  place and the unpicked one was only `invisible`, so the taller one's height stayed.
+- **The first price and shop a visitor read changed about half a second after the page loaded.** The server drew "Price", the browser
+  switched to the default, "Price + shipping": Bloomburrow's box went from $180 to $186.59, the UK Star Trek box from £119 at a shop to
+  £119.89 on eBay.
+
+Now the unpicked top is `hidden` and the server draws the default: `useShipMode("total")` takes what the server should say. The price
+table keeps `"price"` on the server; it sits below the first screen. After the change all four pages have no band and no layout shift,
+and the price and shop stay, unless eBay's live listing is cheaper delivered: that one is asked for by the browser, so it can still take
+the shop's place, line for line. Someone who has picked "Price" sees the box change once (shift 0.006 to 0.014, well under the 0.1 that
+counts as good).
+
+- **Every top has the same lines** (label, price, per pack, shipping, shop and time), so eBay's listing can take the place of a shop's
+  without moving the page. Under "Price + shipping" eBay's top speaks in delivered figures only: the cheapest shop delivered, per pack
+  with shipping, the saving against the median delivered price.
+- "Prices exclude shipping" is now "before shipping" beside the price itself; as a longer label it pushed the button onto its own row.
+- A reader without scripts (a search engine, an AI assistant) now finds the delivered price as the box's headline. The answer line above
+  it and the table still give the item price.
+- Pinned by two tests in `tests/ebay-offer-row.test.ts`. The same change is in DexCompare.

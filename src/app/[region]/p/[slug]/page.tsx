@@ -267,8 +267,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const deliveredMedian = medianDelivered(shipRows.filter((x) => !x.o.marketplace));
   const totalBest = byTotal?.ship ? byTotal : null;
   const totalLink = totalBest ? offerLink(totalBest.o.store, totalBest.o.url, r.region, "product-best") : null;
-  // The cheapest store's measured shipping, for the best-price card's own shipping line (BUG-06: the stacked tops must
-  // carry the same lines, or the cell keeps the taller one's height as blank space under the shorter one's button).
+  // The cheapest store's measured shipping, the best-price card's own shipping line.
   const bestShip = best && !best.marketplace ? shippingCell(best.store, r.market, best.priceCents, (c) => money(c, r.market)) : null;
   const stores = p.offers.filter((o) => !o.marketplace);
   // When the newest listing on this page was read (the page's "Prices checked" line).
