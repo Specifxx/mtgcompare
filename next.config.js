@@ -56,6 +56,10 @@ const nextConfig = {
         // Fetch TCG listings of Magic singles in AU and NZ this build fetched (lib/fetchtcg.ts; never committed).
         "./data/fetch-live/*.json",
       ],
+      // What the link pictures open while they are drawn. The build does not find a file that shared code opens, and a picture without
+      // its typeface answers with an error (DECISIONS.md, 2026-12-23; tests/picture-files.test.ts).
+      "/og/**": ["./src/app/fonts/*.ttf"],
+      "/**/opengraph-image": ["./src/app/fonts/*.ttf"],
     },
   },
   poweredByHeader: false,
