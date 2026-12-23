@@ -178,6 +178,8 @@ const ALIASES: Record<string, string[]> = {
     "\\bnauctis\\s*:?\\s*(?:-\\s*)?(?:(?:das\\s*)?versunkene\\s*reich|(?:le\\s*)?royaume\\s*des\\s*profondeurs|(?:the\\s*)?sunken\\s*realms)\\b",
     "\\bnauctis\\s*:?\\s*(?:the\\s*)?sunken\\b(?!\\s*realm)",
   ],
+  // carddynasty (CA) misspells three of its Darkhold Destiny pre-orders and calls two more "Darkhold Fantasy" (2026-12-24).
+  mdd: ["\\b(?:marvel(?:\\s*['’]?s)?\\s*:?\\s*(?:-\\s*)?)?(?:dark\\s*hold|drakhold)\\s*(?:destiny|fantasy)\\b"],
   // A name the shop misspells or lengthens is matched whole, or what is left of it becomes the product's own words: "Tarknir Dragonstorm
   // Commander Deck", "House of Horrors", "Dungeons & Dragons: Adventures in the Forgotten Realms" each had pages of their own (2026-12-22).
   tdm: ["\\btark\\w*\\s*:?\\s*(?:-\\s*)?dragonstorm\\b", "\\bdragonstorm\\b", "\\b(?:la\\s*)?dracotempesta\\b"],
@@ -231,6 +233,9 @@ const ALIASES: Record<string, string[]> = {
   iko: ["\\bikoria\\b", "\\bcommander\\s*2020\\b"],
   m20: ["\\bm20\\b", "\\bcore\\s*(?:set\\s*)?2020\\b"],
   mh1: ["\\bmh1\\b"],
+  // "Modern Horizons II Collector Booster Box (pre-order)" (boardsandswords) named no set, so its four products had no price here (2026-12-24).
+  mh2: ["\\bmodern\\s*horizons\\s*ii\\b"],
+  mh3: ["\\bmodern\\s*horizons\\s*iii\\b"],
   m19: ["\\bm19\\b", "\\bcore\\s*(?:set\\s*)?2019\\b"],
   a25: ["\\ba25\\b"],
   uma: ["\\buma\\b"],

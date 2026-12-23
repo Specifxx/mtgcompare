@@ -290,6 +290,10 @@ const SET_BY_PRODUCT: readonly { named: readonly (string | undefined)[]; set: st
     set: "sos",
     is: /\bprismari\s*artistry\b|\bquandrix\s*unlimited\b|\bsilverquill\s*influence\b|\blorehold\s*spirit\b|\bwitherbloom\s*pestilence\b|\bcodex\b.*\bbundle\b|\bbundle\b.*\bcodex\b/,
   },
+  // Draft Night is newer than the 2021 set, which never had one: "Strixhaven - Draft Night" (tokenmtg, US$100, its photo named mtgsos) had a
+  // page of its own under School of Mages. Whatever else the title says, so that the old page's own name leads to the right one (mergedPages in
+  // lib/focus.ts). 24 December 2026.
+  { named: ["stx"], set: "sos", is: /\bdraft\s*night\b/ },
   {
     named: [undefined, "fra"],
     set: "fdn",
@@ -377,6 +381,8 @@ export const giftIsNamedBundle = (set: string | undefined): boolean => !!(set &&
 function namedBundle(t: string, set: string): string[] | "several" | null {
   const line = NAMED_BUNDLES[set];
   if (!line || DROP_BUNDLE.test(t)) return null;
+  // "Nauctis: The Sunken Realm Destiny Bundle" (speldorado, 43.99 euros): half of it is Darkhold Destiny's name, so it names neither set's bundle.
+  if (set === "nau" && /\bdestiny\b/.test(t)) return "several";
   const hits = line.named.filter(([, is]) => is.test(t));
   if (hits.length > 1) return "several";
   if (hits.length) return hits[0][0].split("-");

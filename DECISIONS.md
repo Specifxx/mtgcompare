@@ -5672,3 +5672,16 @@ scene box at US$20.95, where 66 shops ask US$34.99 in the middle, was a deal at 
 - Under half the median is still no deal: the two Marvel scene boxes in the US (US$15.99 against US$34.99) come back when the shops in the
   middle follow.
 - `tests/deals.test.ts`, `tests/alert-feed.test.ts`. Undo: revert this change. No address, title or text changed.
+
+## 2026-12-24: five shop spellings that hid or misfiled a product
+
+Read from the pages only one shop fills and from `data/sets/unknown-preorders.json` (pre-orders that name no set we know).
+
+- "Modern Horizons II" (and III) is the set; the plain "Modern Horizons" pattern refused it and nothing took it up. Four Boards & Swords boxes.
+- "Drakhold Destiny", "Dark Hold Destiny" and "Darkhold Fantasy" are Marvel: Darkhold Destiny. Five Card Dynasty (CA) pre-orders.
+- A "Strixhaven" Draft Night is Secrets of Strixhaven's: the 2021 set never had one, and the photo of the one filed there (tokenmtg) is named
+  `mtgsos`. Its old address leads to the right page. An option of a listing is read the same way (`isOther`, `lib/listing-options.ts`).
+- "Nauctis: The Sunken Realm Destiny Bundle" mixes two sets' names, so it is refused as vague; it had a page of its own.
+
+Replayed on every title we hold (58,488 with eBay's): 12 change, each read. Still unfiled on purpose: Kamigawa Titanbreach, Zhalfir and Star
+Wars, which Scryfall does not list yet; set discovery takes them when it does.
