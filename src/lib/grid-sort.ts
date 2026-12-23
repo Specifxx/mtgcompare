@@ -26,6 +26,10 @@ export function ownSort(prices: readonly (number | null)[]): GridSort {
   return prices.some((p) => p != null) && prices.every((_, i) => i === 0 || at(i) >= at(i - 1)) ? "price" : "listed";
 }
 
+/** The floors a Premium member can set on "% under the median" (components/premium/PremiumChips.tsx). */
+export const FLOORS = [10, 20] as const;
+export const isFloor = (n: unknown): n is number => FLOORS.some((f) => f === n);
+
 export interface GridItem {
   i: number; // the server order
   price: number | null;

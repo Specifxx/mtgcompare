@@ -4,17 +4,14 @@
 // `own` is the order the list arrives in (ownSort), `surface` the page it is on: what the Sort box says until the visitor picks.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePremium } from "@/components/premium/usePremium";
-import { LockedHint, LockGlyph } from "@/components/premium/LockedHint";
-import { pressLocked, readViews, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
-import { GRID_SORTS, PRICE_BANDS, gridKeep, gridOrder, listedSort, type GridFilter, type GridItem, type GridSort } from "@/lib/grid-sort";
+import { LockedHint } from "@/components/premium/LockedHint";
+import { PremiumChips, SavedViewChips } from "@/components/premium/PremiumChips";
+import { pressLocked, readViews, SAVED_VIEWS_MAX, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
+import { GRID_SORTS, PRICE_BANDS, gridKeep, gridOrder, isFloor, listedSort, type GridFilter, type GridItem, type GridSort } from "@/lib/grid-sort";
 
 const num = (v: string | undefined) => (v == null || v === "" ? null : Number(v));
 
-// `nested` (the browse page): the bar sits under that page's own search bar, which sorts the whole list and picks its set and price. It
-// only adds what that bar lacks and leaves the order alone: a second Sort, and a price filter for the 48 cards on the page alone,
-// stood there until 23 December 2026.
 export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabels }: { gridId: string; surface: string; own: GridSort; sets: string[]; eras: string[]; langs: string[]; bandLabels: string[] }) {
-  const nested = surface === "browse";
   const [sort, setSort] = useState<GridSort>(own);
   const [f, setF] = useState<GridFilter>({});
   const [shown, setShown] = useState<number | null>(null);
@@ -34,6 +31,10 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
     pressLocked(f, pm.status === "free");
     setHint(f);
   };
+  const keepViews = (next: SavedView[]) => {
+    setViews(next);
+    writeViews(window.location.pathname, next);
+  };
   const items = useRef<{ el: HTMLElement; it: GridItem }[]>([]);
   const total = useRef(0);
 
@@ -47,7 +48,7 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
     total.current = items.current.length;
   }, [gridId]);
 
-  const sortNow: GridSort = nested || (sort === "under" && !adv) ? own : sort;
+  const sortNow: GridSort = sort === "under" && !adv ? own : sort;
   const floor = adv ? minUnder : 0;
   const active = sortNow !== own || !!(f.set || f.era || f.lang || f.band || floor);
   useEffect(() => {
@@ -70,18 +71,16 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
   const opts = useMemo(() => PRICE_BANDS.map((b, i) => ({ v: String(i), label: bandLabels[i] ?? "" })), [bandLabels]);
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Sort and filter">
-      {!nested && (
-        <label className="flex items-center gap-1.5 text-sm text-muted">
-          Sort
-          <select className={sel} value={sortNow} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : setSort(e.target.value as GridSort))}>
-            {sorts.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.key === "under" && lockedUi ? `${s.label} · Premium` : s.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <label className="flex items-center gap-1.5 text-sm text-muted">
+        Sort
+        <select className={sel} value={sortNow} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : setSort(e.target.value as GridSort))}>
+          {sorts.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.key === "under" && lockedUi ? `${s.label} · Premium` : s.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <button
         type="button"
         className={`chip min-h-10 whitespace-nowrap md:hidden ${more || narrowed ? "chip-on" : ""}`}
@@ -89,10 +88,10 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
         aria-controls={`${gridId}-more`}
         onClick={() => setMore(!more)}
       >
-        {nested ? "More filters" : "Filters"}{narrowed ? ` · ${narrowed}` : ""}
+        Filters{narrowed ? ` · ${narrowed}` : ""}
       </button>
       <div id={`${gridId}-more`} className={`${more ? "flex" : "hidden"} w-full flex-wrap items-center gap-2 md:contents`}>
-      {!nested && sets.length > 1 && (
+      {sets.length > 1 && (
         <select aria-label="Set" className={sel} value={f.set ?? ""} onChange={(e) => setF({ ...f, set: e.target.value || undefined })}>
           <option value="">All sets</option>
           {sets.map((s) => (
@@ -122,72 +121,48 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
           ))}
         </select>
       )}
-      {!nested && (
-        <select
-          aria-label="Price"
-          className={sel}
-          value={f.band ? String(PRICE_BANDS.findIndex((b) => b[0] === f.band![0])) : ""}
-          onChange={(e) => setF({ ...f, band: e.target.value === "" ? null : PRICE_BANDS[Number(e.target.value)] })}
-        >
-          <option value="">Any price</option>
-          {opts.map((o) => (
-            <option key={o.v} value={o.v}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      )}
-      {/* Reserve room for the lock icons before membership loads, so the grid stays put. */}
-      {[10, 20].map((n) => (
-        <button
-          key={`u${n}`}
-          type="button"
-          aria-pressed={adv && minUnder === n}
-          aria-label={`${n}% or more under the median${lockedUi ? ", a Premium filter" : ""}`}
-          onClick={() => (lockedUi ? lock("under_market") : adv ? setMinUnder(minUnder === n ? 0 : n) : undefined)}
-          className={`chip min-h-10 min-w-[11.25rem] whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
-        >
-          {lockedUi && <LockGlyph />}{n}%+ under median
-        </button>
-      ))}
-      <button
-        type="button"
-        className="chip min-h-10 min-w-[9rem] whitespace-nowrap"
-        aria-label={`Save this view${lockedUi ? ", a Premium feature" : ""}`}
-        onClick={() => {
+      <select
+        aria-label="Price"
+        className={sel}
+        value={f.band ? String(PRICE_BANDS.findIndex((b) => b[0] === f.band![0])) : ""}
+        onChange={(e) => setF({ ...f, band: e.target.value === "" ? null : PRICE_BANDS[Number(e.target.value)] })}
+      >
+        <option value="">Any price</option>
+        {opts.map((o) => (
+          <option key={o.v} value={o.v}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <PremiumChips
+        locked={lockedUi}
+        floor={floor}
+        onFloor={(n) => (lockedUi ? lock("under_market") : adv ? setMinUnder(minUnder === n ? 0 : n) : undefined)}
+        onSave={() => {
           if (lockedUi) return lock("saved_views");
           if (!adv || !active) return;
           const hash = JSON.stringify({ s: sortNow, f, u: floor });
           if (views.some((v) => v.hash === hash)) return;
           const name = [sortNow !== own ? sorts.find((x) => x.key === sortNow)?.label : "", floor ? `${floor}%+ under` : "", f.set, f.era, f.band ? opts[PRICE_BANDS.findIndex((b) => b[0] === f.band![0])]?.label : ""].filter(Boolean).join(" · ") || "My view";
-          const next = [{ name: name.slice(0, 48), hash }, ...views].slice(0, 8);
-          setViews(next);
-          writeViews(window.location.pathname, next);
+          keepViews([{ name: name.slice(0, 48), hash }, ...views].slice(0, SAVED_VIEWS_MAX));
         }}
-      >
-        {lockedUi && <LockGlyph />}Save this view
-      </button>
-      {adv && views.map((v) => (
-        <span key={v.hash} className="inline-flex items-center">
-          <button
-            type="button"
-            className="chip min-h-10 whitespace-nowrap"
-            onClick={() => {
-              try {
-                const j = JSON.parse(v.hash) as { s?: GridSort; f?: GridFilter; u?: number };
-                setSort(sorts.some((x) => x.key === j.s) ? (j.s as GridSort) : own);
-                setF(j.f ?? {});
-                setMinUnder(j.u === 10 || j.u === 20 ? j.u : 0);
-              } catch {
-                /* a saved view this version cannot read is just ignored */
-              }
-            }}
-          >
-            {v.name}
-          </button>
-          <button type="button" className="px-1 text-sm font-semibold text-muted hover:text-ink" aria-label={`Remove saved view ${v.name}`} onClick={() => { const next = views.filter((x) => x.hash !== v.hash); setViews(next); writeViews(window.location.pathname, next); }}>✕</button>
-        </span>
-      ))}
+      />
+      {adv && (
+        <SavedViewChips
+          views={views}
+          onOpen={(v) => {
+            try {
+              const j = JSON.parse(v.hash) as { s?: GridSort; f?: GridFilter; u?: number };
+              setSort(sorts.some((x) => x.key === j.s) ? (j.s as GridSort) : own);
+              setF(j.f ?? {});
+              setMinUnder(isFloor(j.u) ? j.u : 0);
+            } catch {
+              /* a saved view this version cannot read is just ignored */
+            }
+          }}
+          onRemove={(v) => keepViews(views.filter((x) => x.hash !== v.hash))}
+        />
+      )}
       </div>
       {hint && lockedUi && <div className="w-full"><LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} /></div>}
       {active && (

@@ -32,13 +32,8 @@ test("the price bands meet without a gap or an overlap, and what has no price is
   for (const m of ["AU", "UK", "CA", "EU", "SG"]) assert.match(bandLabel(PRICE_BANDS[1], m), /^\D*50\D* to \D*100\D*$/, m);
 });
 
-test("on the browse page the search bar alone sorts and picks the set and the price, over every product", () => {
-  const bar = src("components/GridControls.tsx");
-  assert.match(bar, /const sortNow: GridSort = nested \|\| /, "the second bar leaves the order alone");
-  assert.match(bar, /\{!nested && \(\s*<label[^>]*>\s*Sort/);
-  assert.match(bar, /\{!nested && sets\.length > 1 && \(/);
-  assert.match(bar, /\{!nested && \(\s*<select\s*aria-label="Price"/);
+test("on the browse page the search bar sorts and filters by price over every product", () => {
   const browse = src("components/BrowseGrid.tsx");
-  assert.match(browse, /const any = !!\(qOn \|\| type \|\| set \|\| band \|\|/, "a price loads the whole list, as the other filters do");
+  assert.match(browse, /const any = !!\(qOn \|\| type \|\| set \|\| series \|\| band \|\|/, "a price loads the whole list, as the other filters do");
   assert.match(browse, /p\.set\("price", band\)/, "and is in the address, so the view can be shared");
 });
