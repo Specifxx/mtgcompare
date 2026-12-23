@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AnswerLead, AnswerLine } from "../src/components/AnswerLine";
 import {
   askedFirst,
+  bestAnswer,
   boxValueAnswer,
   dealsAnswer,
   movesAnswer,
@@ -21,6 +22,7 @@ import {
   setAnswer,
   wantedAnswer,
   type AnswerCard,
+  type BestFact,
 } from "../src/lib/answer-lines";
 import { REGIONS } from "../src/lib/regions";
 
@@ -211,6 +213,22 @@ test("the pages ChatGPT opens most open with a price and a day too: both homes, 
     assert.ok(line > 0, `${p}: no answer`);
     assert.doesNotMatch(rest.slice(rest.indexOf("<p "), line), /<\/(p|h2|li)>/, `${p}: something is said before the answer`);
   }
+});
+
+test("the ranked guide opens with the box at the top, where it is cheapest and what a pack comes to, the two after it, and the Collector box apart", () => {
+  const fact = (name: string, cents: number, store: string | null, more: Partial<BestFact> = {}): BestFact => ({ name, cents, perPack: Math.round(cents / 30), stores: 113, store: store ? { name: store, cents } : null, tcgplayer: false, ...more });
+  const play = [fact("Marvel Super Heroes", 9500, "4GS Games"), fact("Aetherdrift", 9900, null), fact("Lorwyn Eclipsed", 10000, null)];
+  const collector = fact("Innistrad: Midnight Hunt", 24500, "Castle Game Shoppe", { perPack: 2042, stores: 5 });
+  assert.equal(
+    partsText(bestAnswer(REGIONS.us, play, collector, DAY)),
+    "Best Play Booster box in the US on 22 Dec 2026: Marvel Super Heroes, $95.00 at 4GS Games ($3.17 a pack, 113 stores). Next: Aetherdrift $99.00, Lorwyn Eclipsed $100. Best Collector Booster box: Innistrad: Midnight Hunt, $245.",
+  );
+  // TCGplayer asks less than every store: its price is named as its own, with the cheapest store's beside it.
+  const tcg = fact("Aetherdrift", 9900, null, { stores: 76, store: { name: "Geekery Games", cents: 9995 }, tcgplayer: true });
+  assert.equal(partsText(bestAnswer(REGIONS.us, [tcg], null, DAY)), "Best Play Booster box in the US on 22 Dec 2026: Aetherdrift, $99.00 on TCGplayer, $99.95 at Geekery Games ($3.30 a pack, 76 stores).");
+  // No store known for the price: the price alone. Nothing to rank: no line, and no Collector box in its place.
+  assert.equal(partsText(bestAnswer(REGIONS.uk, [fact("Aetherdrift", 10995, null, { stores: 1 })], null, null)), "Best Play Booster box in the UK today: Aetherdrift, £109.95 (£3.67 a pack, 1 store).");
+  assert.deepEqual(bestAnswer(REGIONS.uk, [], collector, DAY), []);
 });
 
 test("the landing page's line is a real store's price in every region, and none is made up where no store has a box", async () => {

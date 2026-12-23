@@ -50,6 +50,7 @@ import * as identifyRare from "./how-to-identify-rare-magic-cards";
 import * as fdnPrices from "./foundations-mtg-sealed-prices";
 import * as timeline from "./magic-the-gathering-set-timeline";
 import * as bestSets from "./best-magic-sets-to-buy";
+import * as bestBoxes from "./best-mtg-booster-boxes-to-buy";
 
 export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "play-booster-vs-collector-booster-vs-bundle": compare,
@@ -100,4 +101,5 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "foundations-mtg-sealed-prices": fdnPrices,
   "magic-the-gathering-set-timeline": timeline,
   "best-magic-sets-to-buy": bestSets,
+  "best-mtg-booster-boxes-to-buy": bestBoxes,
 };

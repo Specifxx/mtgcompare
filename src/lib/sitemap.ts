@@ -163,7 +163,10 @@ export function staticSitemap(
   // Every guide, in each region it is offered in (the registry is pure: no database read). No lastmod: a guide's live blocks
   // change with each import, but its text only when it is edited.
   // lastmod is the guide's own editorial `updated` date (its text), never the import time.
-  for (const r of REGION_LIST) for (const g of detailIndexed(r.region) ? guidesFor(r.region).filter((g) => guideCopyIndexable(g, r.region)) : []) out.push(url(`/${r.region}/guides/${g.slug}`, new Date(`${g.updated}T00:00:00Z`), "weekly", 0.6));
+  // A ranked guide (its `ranked`) is redone at each import, so that is its lastmod; the others change when they are edited.
+  for (const r of REGION_LIST)
+    for (const g of detailIndexed(r.region) ? guidesFor(r.region).filter((g) => guideCopyIndexable(g, r.region)) : [])
+      out.push(url(`/${r.region}/guides/${g.slug}`, g.ranked ? lastmod[r.market] : new Date(`${g.updated}T00:00:00Z`), g.ranked ? "daily" : "weekly", g.ranked ? 0.7 : 0.6));
   // The tools (src/content/tools): the index and every tool, in every region it is offered in. No lastmod: copy changes only when edited.
   for (const r of REGION_LIST) {
     out.push(url(`/${r.region}/tools`, null, "monthly", 0.5));

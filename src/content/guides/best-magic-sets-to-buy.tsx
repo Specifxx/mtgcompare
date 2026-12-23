@@ -109,17 +109,20 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
         id: "cheapest",
         title: "Recent sets by Play Booster box price today",
         body: (
-          <LiveBlock r={r} checked={data.checked}>
-            {cheapest.length ? (
-              <StackTable
-                caption={`Recent Magic sets by the cheapest Play Booster box open in ${r.inName} today`}
-                head={["Set", "Kind", "Play Booster box"]}
-                rows={cheapest.map(({ s, p }) => ({ key: s.code, th: <SetLink r={r} slug={s.slug}>{s.name}</SetLink>, cells: [s.series, cell(p, "Play Booster box", s.name)] }))}
-              />
-            ) : (
-              <NoneYet />
-            )}
-          </LiveBlock>
+          <>
+            <LiveBlock r={r} checked={data.checked}>
+              {cheapest.length ? (
+                <StackTable
+                  caption={`Recent Magic sets by the cheapest Play Booster box open in ${r.inName} today`}
+                  head={["Set", "Kind", "Play Booster box"]}
+                  rows={cheapest.map(({ s, p }) => ({ key: s.code, th: <SetLink r={r} slug={s.slug}>{s.name}</SetLink>, cells: [s.series, cell(p, "Play Booster box", s.name)] }))}
+                />
+              ) : (
+                <NoneYet />
+              )}
+            </LiveBlock>
+            <NextLinks links={[{ href: guideHref(r, "best-mtg-booster-boxes-to-buy"), label: "The best booster boxes, by price per pack", icon: "arrow-right" }]} />
+          </>
         ),
       },
       {

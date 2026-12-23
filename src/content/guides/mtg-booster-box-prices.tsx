@@ -51,7 +51,12 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
             <LiveBlock r={r} checked={data.checked}>
               <CardTable r={r} caption={`The cheapest Magic Play Booster boxes in ${r.inName} today`} products={play.slice(0, 8)} />
             </LiveBlock>
-            {playHref && <NextLinks links={[{ href: playHref, label: `Every Play Booster box in ${r.inName}, cheapest first`, icon: "arrow-right" }]} />}
+            <NextLinks
+              links={[
+                ...(playHref ? [{ href: playHref, label: `Every Play Booster box in ${r.inName}, cheapest first`, icon: "arrow-right" as const }] : []),
+                { href: guideHref(r, "best-mtg-booster-boxes-to-buy"), label: "The best boxes to buy, by price per pack", icon: "arrow-right" as const },
+              ]}
+            />
           </>
         ),
       },

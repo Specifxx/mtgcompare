@@ -16,6 +16,7 @@ import { Icon } from "@/components/Icon";
 import { OutboundLink } from "@/components/OutboundLink";
 import { ADSENSE_CLIENT, ADSENSE_GUIDE_SLOT } from "@/lib/adsense";
 import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerSearchUrl } from "@/lib/affiliate";
+import type { Part } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
 import { money, plural, timeAgo } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
@@ -40,6 +41,10 @@ export interface GuideSection {
 }
 
 export interface GuideOutline {
+  /** Today's answer as the first line under the page's heading (lib/answer-lines.ts), for a guide whose answer is a price. */
+  answer?: readonly Part[];
+  /** The list the guide ranks, best first: the page's ItemList. */
+  ranking?: readonly ProductCardData[];
   /** What comes before the first H2: the answer in a sentence or two. */
   intro: ReactNode;
   sections: GuideSection[];

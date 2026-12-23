@@ -2,12 +2,17 @@
 // (the page is force-dynamic and kept by the CDN for a day). Every read is one market, selects only what a card shows and is capped:
 // a guide reads at most about 60 small rows per render. The reads themselves are src/content/live.ts's, shared with the blog.
 import { prisma } from "@/lib/db";
-import { cardSelect, OPEN, toCard, type ProductCardData } from "@/lib/data";
+import { cardSelect, OPEN, productPage, toCard, type ProductCardData } from "@/lib/data";
 import type { Market, RegionInfo } from "@/lib/regions";
 import { familyIn, lastCheckedIn, topStores, type FamilyKey, type StoreRow } from "../live";
 import type { GuideSlug } from "./index";
 import { BOX_LABELS, GIFT_CAP, GIFT_TYPES, PER_PACK_TYPES, cardsFor, openCount, openOfSets, openOfType, setCountsOf, wrapFor, type Wrap } from "./more-data";
+import { readTop } from "@/lib/cards";
+import { cheapestStoreOffer } from "@/lib/preorder-copy";
+import { readPriceHistory, typicalPrice } from "@/lib/price-history";
+import { offerStock } from "@/lib/sealed-offers";
 import { SETS } from "@/lib/sets";
+import { lowSlugs, namedSlugs, RANKED_TYPES, rankedPlan, secondPrice, type TopCard } from "./ranked";
 
 export type { StoreRow };
 
@@ -39,6 +44,14 @@ export interface GuideData {
   /** The weekly wrap's real week-over-week moves (from the price-history file), and the cards they name. */
   wrap?: Wrap;
   cards?: ProductCardData[];
+  /** The ranked guide only (ranked.ts). Per product slug: the cheapest store that has it, for the boxes the page names a store for. */
+  cheapestAt?: Record<string, { store: string; cents: number }>;
+  /** Per product slug: its own 30-day typical price here (lib/price-history.ts), where enough days have one. */
+  typical?: Record<string, number>;
+  /** Per product slug, for the boxes far under what their middle store asks: the second-cheapest seller's price. */
+  second?: Record<string, number>;
+  /** Per set code: its dearest cards at TCGplayer's market price in US cents (lib/cards.ts), dearest first. */
+  topCards?: Record<string, readonly TopCard[]>;
 }
 
 export const emptyGuideData = (today: string, checked: string | null = null): GuideData => ({ checked, today, rows: {}, types: [], stores: [] });
@@ -110,6 +123,7 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "foundations-mtg-sealed-prices": [],
   "magic-the-gathering-set-timeline": [],
   "best-magic-sets-to-buy": [],
+  "best-mtg-booster-boxes-to-buy": [],
   "magic-black-friday-2026": [["play-box", 4], ["collector-box", 3], ["bundle", 3], ["commander", 3]],
 };
 
@@ -118,6 +132,39 @@ const UB_CODES = SETS.filter((x) => x.series === "Universes Beyond").map((x) => 
 export function calendarSets(today: string) {
   const back = new Date(Date.parse(`${today}T00:00:00Z`) - 365 * 86_400_000).toISOString().slice(0, 10);
   return SETS.filter((x) => x.releaseDate >= back);
+}
+
+/**
+ * The ranked guide's read (ranked.ts): the market's open Play, Collector and Draft Booster boxes (≤ 360 small rows, about 40 to 120),
+ * each one's typical price and each set's dearest cards from the two committed files, and the store rows of the boxes far under their
+ * middle store's price (≤ 12) and of those the page names a store for (≤ 12).
+ */
+async function rankedData(market: Market, today: string): Promise<Partial<GuideData>> {
+  const cards = (await Promise.all(RANKED_TYPES.map((t) => openOfType(market, t, 120)))).flat();
+  const history = readPriceHistory();
+  const typical: Record<string, number> = {};
+  for (const p of history ? cards : []) {
+    const t = typicalPrice(history!, market, p.slug);
+    if (t) typical[p.slug] = t;
+  }
+  const pages = new Map<string, Promise<Awaited<ReturnType<typeof productPage>>>>();
+  const page = (slug: string) => pages.get(slug) ?? pages.set(slug, productPage(slug, market)).get(slug)!;
+  const second: Record<string, number> = {};
+  await Promise.all(
+    lowSlugs({ cards, today }).map(async (slug) => {
+      const cents = secondPrice((await page(slug))?.offers.filter((o) => offerStock(o) === "open") ?? []);
+      if (cents) second[slug] = cents;
+    }),
+  );
+  const cheapestAt: Record<string, { store: string; cents: number }> = {};
+  await Promise.all(
+    namedSlugs(rankedPlan({ cards, today, typical, second })).map(async (slug) => {
+      const o = cheapestStoreOffer((await page(slug))?.offers ?? []);
+      if (o) cheapestAt[slug] = { store: o.storeName, cents: o.priceCents };
+    }),
+  );
+  const topCards = Object.fromEntries(Object.entries(readTop().bySealed).map(([code, list]) => [code, list.map(({ n, v }) => ({ n, v }))]));
+  return { cards, typical, second, topCards, cheapestAt };
 }
 
 /** The new guides' own reads (more-data.ts), by slug: what fills byType, openByType, sets and wrap. */
@@ -213,6 +260,8 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return { byType: await types(["Draft Night", "Play Booster Box", "Play Booster Pack"], 80) };
     case "best-magic-sets-to-buy":
       return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200) };
+    case "best-mtg-booster-boxes-to-buy":
+      return rankedData(market, today);
     default:
       return {};
   }

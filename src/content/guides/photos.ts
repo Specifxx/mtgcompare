@@ -39,6 +39,7 @@ export const GUIDE_PHOTOS: Record<string, number[]> = {
   "universes-beyond-sealed-price-guide": set(706142, 675606, 618893),
   "best-magic-product-for-beginners": set(656340, 619675, 693140),
   "best-magic-sets-to-buy": CBB,
+  "best-mtg-booster-boxes-to-buy": set(675603, 706142, 656312),
   "magic-black-friday-2026": CBB,
   "cheapest-way-to-buy-magic-packs": set(656312, 619674, 604250),
   "where-to-buy-mtg-booster-boxes-australia": set(656312, 723266, 619674),

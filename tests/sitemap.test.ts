@@ -108,6 +108,10 @@ test("static sitemap: every guide in each indexed region it is offered in, and n
   const at = entries.find((e) => e.url === `${SITE_URL}/uk/guides/how-many-packs-in-magic-products`)!;
   // lastmod is the guide's editorial `updated` date, never the import time.
   assert.deepEqual([at.changeFrequency, at.priority, at.lastModified], ["weekly", 0.6, new Date(`${GUIDE_BY_SLUG.get("how-many-packs-in-magic-products")!.updated}T00:00:00Z`)], "editorial lastmod");
+  // The exception is a ranked guide: its list is redone at each import, so it carries that day (2026-12-23).
+  const read = new Date("2026-12-23T01:36:00Z");
+  const dated = staticSitemap({ US: read, UK: read }).filter((e) => e.url.includes("/guides/") && (e.lastModified as Date | undefined)?.getTime() === read.getTime());
+  assert.deepEqual(dated.map((e) => [e.url.replace(SITE_URL, ""), e.changeFrequency]).sort(), [["/uk/guides/best-mtg-booster-boxes-to-buy", "daily"], ["/us/guides/best-mtg-booster-boxes-to-buy", "daily"]]);
   for (const r of REGION_LIST) for (const p of ["/deals", "/cheapest-packs", "/black-friday", "/tools"]) assert.ok(urls.has(`${SITE_URL}/${r.region}${p}`), `${r.region}${p}`);
   assert.equal(urls.size, entries.length, "no duplicate URLs");
 });
