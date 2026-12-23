@@ -17,8 +17,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { Icon } from "@/components/Icon";
 import { loadGuideData } from "@/content/guides/data";
-import { GUIDE_BY_SLUG, guideCopyIndexable, guideFor, guideMetaTitle, guideRegions, guidesFor, guideTitleIn } from "@/content/guides";
-import { GuideCard, Toc, TocDisclosure, typeHref } from "@/content/guides/kit";
+import { GUIDE_BY_SLUG, guideCopyIndexable, guideFor, guideMetaTitle, guideRegions, guideTitleIn } from "@/content/guides";
+import { MoreGuides, Toc, TocDisclosure, typeHref } from "@/content/guides/kit";
 import { GUIDE_MODULES } from "@/content/guides/modules";
 import { timeAgo } from "@/lib/format";
 import { regionOrNotFound } from "@/lib/regions";
@@ -71,7 +71,6 @@ export default async function GuidePage({ params }: { params: { region: string; 
   const boxLinkable = boxSet && boxTiles.length ? await setSlugsWithPage(r.market, boxSet.code).catch(() => null) : null;
   const toc = mod.outline(r, data).sections.map(({ id, title }) => ({ id, title }));
   const path = `/${r.region}/guides/${g.slug}`;
-  const more = guidesFor(r.region).filter((x) => x.slug !== g.slug);
   const related = [
     { href: `/${r.region}/deals`, label: "Today’s deals", sub: `Prices in ${r.inName} today`, icon: "tag" as const },
     { href: `/${r.region}/cheapest-packs`, label: "Cheapest per pack", sub: "Every set, by price per pack", icon: "check" as const },
@@ -163,18 +162,7 @@ export default async function GuidePage({ params }: { params: { region: string; 
         )}
         {/* The weekly price-drops email on a page that brings in new visitors (retention, 2026-11-18; components/WeeklyDropsBox.tsx). */}
         {weeklyBoxLive() && <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="guide" className="mt-10 max-w-2xl" buttonClassName="btn-primary min-h-11" />}
-        {more.length > 0 && (
-          <>
-            <h2 className="mt-12 font-display text-xl font-bold tracking-tight">More guides</h2>
-            <ul role="list" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {more.map((x) => (
-                <li key={x.slug}>
-                  <GuideCard r={r} guide={x} headingLevel={3} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <MoreGuides r={r} guide={g} />
       </section>
       <script
         type="application/ld+json"

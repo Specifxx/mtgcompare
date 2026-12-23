@@ -92,6 +92,8 @@ export interface Guide {
    * picture. Absent: the title card at /og/guides/<slug>.
    */
   thumb?: { src: string; alt: string };
+  /** About one moment (a sale, a holiday, a piece of news): not offered as the next thing to read (nearGuides). */
+  dated?: true;
   /** The guide's one eBay strip: its heading, and the words of its eBay search. */
   ebay: { heading: string; query: string };
 }
@@ -250,6 +252,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "magic-black-friday-2026",
+    dated: true,
     title: "Magic Black Friday 2026: the prices to beat",
     description: "Magic: The Gathering Black Friday and Cyber Monday 2026: the dates, today's cheapest boxes, Bundles and Commander decks, and five checks before you pay.",
     kicker: "Black Friday",
@@ -717,6 +720,13 @@ export function guideCopyIndexable(g: Guide, region: Region): boolean {
 /** The guides offered in a region, in registry order. */
 export function guidesFor(region: Region): Guide[] {
   return GUIDES.filter((g) => guideRegions(g).includes(region));
+}
+
+/** The guides offered in a region, newest first (by `published`; a later registry entry first on the same day). */
+export function latestGuides(region: Region): Guide[] {
+  const list = guidesFor(region);
+  const at = new Map(list.map((g, i) => [g.slug, i]));
+  return [...list].sort((a, b) => b.published.localeCompare(a.published) || at.get(b.slug)! - at.get(a.slug)!);
 }
 
 /** The guide at /<region>/guides/<slug>, or null: an unknown slug, or a guide not offered in that region. */
