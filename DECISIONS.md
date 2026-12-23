@@ -5408,3 +5408,12 @@ biggest saving first. Its price filter also covered only the 48 cards on the pag
 - The bar reads its cards again whenever the list changes. Its mark was the first product and the length, so a search that kept both left the old cards filtered.
 
 `tests/grid-sort.test.ts`. The server's HTML keeps the same products in the same order.
+
+## 2026-12-23: the short addresses people and assistants guess lead to the page they mean
+
+Read from Vercel's own request log (22 Dec 00:52 to 23 Dec 00:52 UTC). Nearly all of the 8,535 not-found answers were one crawler asking for
+product and shop pages in the wrong market, and those ended with #595. What was left was mostly guesses made for a person: ChatGPT opened
+`/us/preorders` and `/uk/preorders` twice in an hour and got a 404 each time, others `/us/products/<product>` and `/us/type/booster-boxes`.
+`next.config.js` now sends each to our page in one hop: pre-orders to the release dates, `product`/`products` to `/p/`, `set` to `/sets/`, a
+kind of product without `/type/` to its page, "booster boxes" to Play Booster boxes, `/search` to the product list in the US and NZ too.
+A new kind of product in `lib/sealed-title.ts` needs its slug in that rule; `tests/short-addresses.test.ts` fails until it has it.
