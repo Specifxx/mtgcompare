@@ -73,7 +73,7 @@ export default function GuidesIndex({ params }: { params: { region: string } }) 
         </dl>
       </section>
 
-      <ul role="list" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul role="list" className="mt-10 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {list.map((g) => (
           <li key={g.slug}>
             <GuideCard r={r} guide={g} />
@@ -81,11 +81,11 @@ export default function GuidesIndex({ params }: { params: { region: string } }) 
         ))}
         {/* The one guide that compares every market: the same page from every region's index. */}
         <li>
-          <Link href={COUNTRY_GUIDE.path} prefetch={false} className="card lift group flex h-full flex-col p-5 sm:p-6">
+          <Link href={COUNTRY_GUIDE.path} prefetch={false} className="card lift group flex h-full flex-col p-4 sm:p-6">
             <span className="eyebrow">{COUNTRY_GUIDE.kicker}</span>
-            <h2 className="mt-2 font-display text-xl font-bold leading-snug tracking-tight group-hover:text-brand">{COUNTRY_GUIDE.h1}</h2>
-            <p className="mt-2 flex-1 text-[15px] leading-6 text-muted">{COUNTRY_GUIDE.description}</p>
-            <span className="mt-4 flex items-center justify-end gap-1 text-xs font-semibold text-brand">Compare all seven markets →</span>
+            <h2 className="mt-1 font-display text-lg font-bold leading-snug tracking-tight group-hover:text-brand sm:mt-2 sm:text-xl">{COUNTRY_GUIDE.h1}</h2>
+            <p className="mt-2 hidden flex-1 text-[15px] leading-6 text-muted sm:block">{COUNTRY_GUIDE.description}</p>
+            <span className="mt-4 hidden items-center justify-end gap-1 text-xs font-semibold text-brand sm:flex">Compare all seven markets →</span>
           </Link>
         </li>
       </ul>

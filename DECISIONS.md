@@ -5526,3 +5526,10 @@ to buy. DexCompare got the same kind of page the same day.
 - **Read about 21 January 2027:** its visitors over 28 days against "MTG booster box prices" (figures in the data loop log). Under it, no
   more of them. Undo: take the entry out of `index.ts`, `modules.ts`, `photos.ts` and `data.ts`, and redirect the address to
   `mtg-booster-box-prices`.
+
+## 2026-12-23: the guides index on a phone is one row a guide, with its photo
+
+The covers had been hidden on phones to keep the index short, so a phone saw a list of words, against the owner's rule of 18 December (every
+guide shows a real product photo). A guide is one row there now: its kind and title, and its first product photo at 80 pixels beside them. The
+description and the date show from tablet size up. 45 guides take 13 phone screens instead of 21. DexCompare's index, 37 screens of full
+cards, has the same rows. The tiles and plates ask TCGplayer for the 400-pixel photo, not the 1,000-pixel one: they show it at 110 to 250.

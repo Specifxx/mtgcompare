@@ -4,6 +4,7 @@
 import { REALITY_FRACTURE_MYTHICS, scryfallNormal, STAR_TREK_MYTHICS, type ScryfallCard } from "@/content/set-reveals";
 import type { Post } from "./index";
 import { postPhotoUrls } from "@/content/guides/photos";
+import { thumb } from "@/lib/images";
 
 /** Three cards per set post, a different three per post so no two thumbnails are the same. */
 export function coverCards(p: Pick<Post, "slug">, index: number): ScryfallCard[] | null {
@@ -23,7 +24,7 @@ export function PostCover({ post, index, eager = false }: { post: Post; index: n
       <div aria-hidden="true" className="flex aspect-[1200/630] w-full items-center justify-center gap-2 bg-raised p-3">
         {photos.map((src) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={src} src={src} alt={`${post.title}: product photo`} loading={loading} decoding="async" className="h-full min-w-0 flex-1 object-contain" />
+          <img key={src} src={thumb(src, eager ? 1000 : 400)!} alt={`${post.title}: product photo`} loading={loading} decoding="async" className="h-full min-w-0 flex-1 object-contain" />
         ))}
       </div>
     );

@@ -19,6 +19,7 @@ import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerSearc
 import type { Part } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
 import { money, plural, timeAgo } from "@/lib/format";
+import { thumb } from "@/lib/images";
 import type { RegionInfo } from "@/lib/regions";
 import { formatRelease } from "@/lib/release";
 import { TYPE_BY_KEY } from "@/lib/sealed-title";
@@ -506,51 +507,60 @@ export function TocDisclosure({ sections }: { sections: readonly Pick<GuideSecti
   );
 }
 
-/** A guide as a card (the index, and "More guides"). */
-export function GuideCard({ r, guide, headingLevel = 2, thumbnail = true }: { r: RegionInfo; guide: Guide; headingLevel?: 2 | 3; thumbnail?: boolean }) {
-  const H = headingLevel === 2 ? "h2" : "h3";
+/**
+ * A guide as a card, on the index. On a phone it is one row, the words and the first product photo small beside them: a screen holds
+ * five guides, not two, and each still shows its product.
+ */
+export function GuideCard({ r, guide }: { r: RegionInfo; guide: Guide }) {
   const photos = guidePhotoUrls(guide.slug);
+  const title = guideTitleIn(guide, r);
   return (
-    <Link href={guideHref(r, guide.slug)} prefetch={false} className="card lift group flex h-full flex-col overflow-hidden">
-      {thumbnail && (photos.length > 0 ? (
+    <Link href={guideHref(r, guide.slug)} prefetch={false} className="card lift group flex h-full items-center gap-4 overflow-hidden p-4 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
+      {photos.length > 0 ? (
         // Real product photos (TCGplayer's own, hotlinked) on a plate: the guide's boxes, bundles and decks (photos.ts).
         <div aria-hidden className="hidden aspect-[1200/630] w-full items-center justify-center gap-2 border-b border-line bg-raised p-3 sm:flex">
           {photos.map((src) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt={`${guideTitleIn(guide, r)}: product photo`} loading="lazy" decoding="async" className="h-full min-w-0 flex-1 object-contain" />
+            <img key={src} src={thumb(src, 400)!} alt={`${title}: product photo`} loading="lazy" decoding="async" className="h-full min-w-0 flex-1 object-contain" />
           ))}
         </div>
       ) : (
         <img
           src={guide.thumb?.src ?? `/og/guides/${guide.slug}`}
-          alt={guide.thumb?.alt ?? `${guideTitleIn(guide, r)}: guide cover`}
+          alt={guide.thumb?.alt ?? `${title}: guide cover`}
           width={1200}
           height={630}
           loading="lazy"
           decoding="async"
           className="hidden aspect-[1200/630] w-full border-b border-line bg-raised object-cover sm:block"
         />
-      ))}
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-      <span className="eyebrow">{guide.kicker}</span>
-      <H className="mt-2 font-display text-xl font-bold leading-snug tracking-tight group-hover:text-brand">{guideTitleIn(guide, r)}</H>
-      <p className="mt-2 flex-1 text-[15px] leading-6 text-muted">{guide.description}</p>
-      <span className="mt-4 flex items-center justify-between gap-3 text-xs text-muted">
-        <span>
-          Updated <time dateTime={guide.updated}>{formatRelease(guide.updated)}</time>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col sm:p-6">
+        <span className="eyebrow">{guide.kicker}</span>
+        <h2 className="mt-1 font-display text-lg font-bold leading-snug tracking-tight group-hover:text-brand sm:mt-2 sm:text-xl">{title}</h2>
+        <p className="mt-2 hidden flex-1 text-[15px] leading-6 text-muted sm:block">{guide.description}</p>
+        <span className="mt-4 hidden items-center justify-between gap-3 text-xs text-muted sm:flex">
+          <span>
+            Updated <time dateTime={guide.updated}>{formatRelease(guide.updated)}</time>
+          </span>
+          <span className="flex items-center gap-1 font-semibold text-brand">
+            Read <Icon name="arrow-right" size={14} />
+          </span>
         </span>
-        <span className="flex items-center gap-1 font-semibold text-brand">
-          Read <Icon name="arrow-right" size={14} />
-        </span>
-      </span>
       </div>
+      {photos.length > 0 && (
+        <span aria-hidden="true" className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-raised p-1.5 sm:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumb(photos[0], 200)!} alt={`${title}: product photo`} width={200} height={200} loading="lazy" decoding="async" className="h-full w-full object-contain" />
+        </span>
+      )}
     </Link>
   );
 }
 
 /** A guide as a small tile with its first product photo: the home page's shelf and the end of a guide. */
 export function GuideTile({ r, guide: g }: { r: RegionInfo; guide: Guide }) {
-  const photo = guidePhotoUrls(g.slug)[0] ?? null;
+  const photo = thumb(guidePhotoUrls(g.slug)[0], 400);
   const title = guideTitleIn(g, r);
   return (
     <Link href={guideHref(r, g.slug)} prefetch={false} className="card lift group flex w-full flex-col overflow-hidden">
