@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, nextPhoto, offerRef, photoOwner, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead } from "../src/lib/importer";
+import { boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, floorReport, isBorrowedPhoto, nextPhoto, offerRef, photoOwner, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead, type UnderFloor } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
@@ -58,6 +58,36 @@ test("price: a damaged box is never the product's price, even when the shop sell
   assert.deepEqual(priceOf(p, 0, bundle), { priceCents: 4995, inStock: true });
   p.variants = [{ priceCents: 3995, available: true, title: "Minor box damage" }, { priceCents: 4295, available: true, title: "Dented" }];
   assert.equal(priceOf(p, 0, bundle), null);
+});
+
+test("the run's log says which prices the type floors kept off the pages, product by product", () => {
+  // The cheapest Marvel scene boxes sold for US$19.85 on 23 December 2026, under the US$25 floor of a scene box.
+  const scene = "Magic: The Gathering - Marvel Super Heroes Scene Box - Villains Unleashed";
+  const shop = (key: string, products: FeedProduct[]): StoreRead => {
+    const us = { ...store, key, market: "US" as const };
+    const underFloor: UnderFloor[] = [];
+    return { store: us, ok: true, error: null, rows: rowsFromReads(us, [{ handle: "magic-the-gathering", ok: true, products }], {}, [], underFloor), underFloor, products: products.length, rediscovered: false, ms: 0 };
+  };
+  const box = prod("blb", "Magic: The Gathering - Bloomburrow Play Booster Box", [[16999, true]]);
+  const reads = [
+    shop("a", [prod("v", scene, [[1999, true]])]),
+    shop("b", [prod("v", scene, [[2199, true]])]),
+    // Two prices: the page keeps the one over the floor, and the log still says the cheaper one.
+    shop("c", [prod("v", scene, [[2099, true], [2799, true]])]),
+    shop("d", [prod("v", scene, [[1899, false]]), box]),
+  ];
+  assert.deepEqual(reads.map((r) => r.rows.map((x) => x.priceCents)), [[], [], [2799], [16999]]);
+  assert.deepEqual(floorReport(reads), [
+    "priced under their type's floor, so not shown at that price: 4 listings of 1 products, 3 of them in stock",
+    "  scene-box|msh|unleashed-villains: 4 listings, 3 in stock",
+    "::group::every listing under its floor",
+    `  scene-box|msh|unleashed-villains | US a | 1999 | ${scene}`,
+    `  scene-box|msh|unleashed-villains | US b | 2199 | ${scene}`,
+    `  scene-box|msh|unleashed-villains | US c | 2099 | ${scene}`,
+    `  scene-box|msh|unleashed-villains | US d | 1899 sold out | ${scene}`,
+    "::endgroup::",
+  ]);
+  assert.deepEqual(floorReport([shop("e", [box])]), [], "nothing under a floor: nothing to say");
 });
 
 test("a listing that sells the box and the pack is a row on both pages, each opening its own option", () => {

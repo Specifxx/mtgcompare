@@ -85,12 +85,21 @@ export interface StoreRead {
   // TCGplayer only: catalogue photos of products no seller lists at a real price (photosFromCatalogue) or whose only ask was refused
   // (dropPlaceholderAsks). A photo, never a row.
   photos?: ImportPhoto[];
+  underFloor?: UnderFloor[]; // listings their type's floor left out (floorReport)
 }
 
 /** A TCGplayer catalogue photo of one product identity, from a product with no buyable listing or a refused one. */
 export interface ImportPhoto {
   identity: SealedIdentity;
   imageUrl: string;
+}
+
+/** A listing left out, or priced at a dearer option of its own, only because its price is under its type's floor (sealed-title.ts floorCents). */
+export interface UnderFloor {
+  identity: SealedIdentity;
+  title: string;
+  priceCents: number;
+  inStock: boolean;
 }
 
 // The photo HEAD sweep (sweepImages) runs 4 at a time for at most this long.
@@ -229,11 +238,14 @@ function noteUnknownPreorder(store: StoreConfig, title: string): void {
  * A store's rows, one per product: the cheapest listing it has of each. A listing prices the product its title names, and each other
  * product its options sell (listing-options.ts otherProducts): the pack beside the box, a Secret Lair drop's foil beside its non-foil.
  */
-export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut: OptionTally = {}, packs: ImportRow[] = []): ImportRow[] {
+export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftOut: OptionTally = {}, packs: ImportRow[] = [], underFloor: UnderFloor[] = []): ImportRow[] {
   const best = new Map<string, ImportRow>();
   const seen = new Set<string>();
   const add = (p: FeedProduct, identity: SealedIdentity, tally?: OptionTally): boolean => {
-    const price = priceOf(p, floorCents(identity.type, store.market), identity, tally);
+    const floor = floorCents(identity.type, store.market);
+    const price = priceOf(p, floor, identity, tally);
+    const cheapest = priceOf(p, 0, identity);
+    if (cheapest && cheapest.priceCents < floor) underFloor.push({ identity, title: p.title, priceCents: cheapest.priceCents, inStock: cheapest.inStock });
     if (!price) return false;
     // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the
     // store's checkout with exactly this item in the cart (lib/checkout-link.ts).
@@ -389,8 +401,9 @@ export async function readStore(store: StoreConfig): Promise<StoreRead> {
     const partial = cut ? `${CUT_OFF_ERROR} at page ${cut.truncatedAtPage} of ${cut.handle}` : undefined;
     const optionsLeftOut: OptionTally = {};
     const packs: ImportRow[] = [];
-    const rows = rowsFromReads(store, reads, optionsLeftOut, packs);
-    const read: StoreRead = { store, ok: true, error: null, partial, rows, packs, products, rediscovered, ms: Date.now() - t0, optionsLeftOut };
+    const underFloor: UnderFloor[] = [];
+    const rows = rowsFromReads(store, reads, optionsLeftOut, packs, underFloor);
+    const read: StoreRead = { store, ok: true, error: null, partial, rows, packs, products, rediscovered, ms: Date.now() - t0, optionsLeftOut, underFloor };
     if (photos?.length) read.photos = photosFromCatalogue(rows, photos);
     return read;
   } catch (e) {
@@ -455,6 +468,33 @@ export function boxesTitledAsPacks(reads: StoreRead[]): number {
     moved += boxes.size;
   }
   return moved;
+}
+
+const FLOOR_REPORT_LINES = 2_000;
+
+/**
+ * What the type floors (sealed-title.ts floorCents) kept off the pages in this run: one line per product, most listings in stock first, then the
+ * listings themselves in a folded group. A floor is one guess for every product of a kind. A product that many shops have in stock under it
+ * is one the guess is wrong for, and nothing else in a run says so: on 23 December 2026 the cheapest Marvel scene boxes on TCGplayer were
+ * US$19.85 and US$22.65, under a floor of US$25 that kept them and every shop as cheap off their pages. Pure (tests/importer.test.ts).
+ */
+export function floorReport(reads: StoreRead[]): string[] {
+  const byProduct = new Map<string, { store: StoreConfig; listing: UnderFloor }[]>();
+  for (const r of reads)
+    for (const listing of r.underFloor ?? []) {
+      const key = listing.identity.groupKey;
+      (byProduct.get(key) ?? byProduct.set(key, []).get(key)!).push({ store: r.store, listing });
+    }
+  if (!byProduct.size) return [];
+  const inStock = (l: { listing: UnderFloor }[]) => l.filter((x) => x.listing.inStock).length;
+  const products = [...byProduct].sort((a, b) => inStock(b[1]) - inStock(a[1]) || b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const all = products.flatMap(([, l]) => l);
+  const lines = [`priced under their type's floor, so not shown at that price: ${all.length} listings of ${products.length} products, ${inStock(all)} of them in stock`];
+  for (const [key, l] of products) if (inStock(l) >= 3) lines.push(`  ${key}: ${l.length} listings, ${inStock(l)} in stock`);
+  lines.push("::group::every listing under its floor");
+  for (const [key, l] of products)
+    for (const { store, listing } of l) lines.push(`  ${key} | ${store.market} ${store.key} | ${listing.priceCents}${listing.inStock ? "" : " sold out"} | ${listing.title}`);
+  return [...lines.slice(0, FLOOR_REPORT_LINES), "::endgroup::"];
 }
 
 /**
@@ -1573,6 +1613,8 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
   const placed = leftOut.get("placed") ?? 0;
   leftOut.delete("placed");
   if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}; ${placed} of them priced as the product they are`);
+
+  for (const line of floorReport(reads)) console.log(line);
 
   refuseOtherCurrency(reads);
   const asBoxes = boxesTitledAsPacks(reads);
