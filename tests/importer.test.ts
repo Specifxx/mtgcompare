@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, floorReport, isBorrowedPhoto, nextPhoto, offerRef, photoOwner, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead, type UnderFloor } from "../src/lib/importer";
+import { admitUnderFloor, believableFloor, boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, floorReport, isBorrowedPhoto, marketByProduct, nextPhoto, offerRef, photoOwner, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead, type UnderFloor } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
@@ -88,6 +88,61 @@ test("the run's log says which prices the type floors kept off the pages, produc
     "::endgroup::",
   ]);
   assert.deepEqual(floorReport([shop("e", [box])]), [], "nothing under a floor: nothing to say");
+});
+
+test("a product that TCGplayer sells near its type's floor or under it has a floor of its own; no product's floor ever rises", () => {
+  assert.equal(believableFloor("scene-box", "US", 1934), 1160, "Villains Unleashed sold for US$19.34 lately, and every scene box had to ask US$25.00");
+  assert.equal(believableFloor("scene-box", "AU", 1934), 1741, "in the market's own currency, as roughly as the floors themselves");
+  assert.equal(believableFloor("commander-deck-set", "US", 7843), 6274, "a pair of decks keeps four fifths: one of the two alone costs up to three quarters of it");
+  assert.equal(believableFloor("commander-deck-set", "US", 26000), 10000, "a dear product keeps its type's floor");
+  assert.equal(believableFloor("scene-box", "US", undefined), 2500, "nothing known of its price: the type's floor");
+  assert.equal(believableFloor("secret-lair", "US", 623), 2000, "single promo cards are titled as drops: that floor stays for all of them");
+});
+
+test("a market price speaks for a product only when one catalogue product alone is read as it", () => {
+  const market = marketByProduct([
+    { title: "Magic: The Gathering Marvel Super Heroes Scene Box - Villains Unleashed", marketCents: 1934 },
+    { title: "Magic: The Gathering Lorwyn Eclipsed Commander Decks [Set of 2]", marketCents: 7843 },
+    { title: "Magic: The Gathering Star Trek Scene Box - Divergent Timelines", marketCents: null },
+    { title: "Magic: The Gathering Foundations Commander Deck - Keen Engineering", marketCents: 2224 },
+    { title: "Magic: The Gathering Foundations Commander Deck: Keen Engineering", marketCents: 9999 },
+    { title: "Magic: The Gathering Card Sleeves", marketCents: 500 },
+  ]);
+  assert.deepEqual([...market], [["scene-box|msh|unleashed-villains", 1934], ["ecl|commander-deck-set", 7843]]);
+});
+
+test("a product that sells under its type's floor is shown at its own price, and a part of it still is not", () => {
+  const read = (key: string, products: FeedProduct[]): StoreRead => {
+    const underFloor: UnderFloor[] = [];
+    const s: StoreConfig = { ...store, key, market: "US" };
+    return { store: s, ok: true, error: null, rows: rowsFromReads(s, [{ handle: "magic", ok: true, products }], {}, [], underFloor), underFloor, products: products.length, rediscovered: false, ms: 0 };
+  };
+  const scene = "Magic: The Gathering Marvel Super Heroes Scene Box - Villains Unleashed";
+  const pair = "Magic: The Gathering Lorwyn Eclipsed Commander Decks [Set of 2]";
+  const market = new Map([["scene-box|msh|unleashed-villains", 1934], ["ecl|commander-deck-set", 7843]]);
+  const reads = [
+    read("a", [prod("a1", scene, [[1999, true]]), prod("a2", pair, [[7946, true]])]),
+    // Its only price is one deck's.
+    read("b", [prod("b1", pair, [[4495, true]]), prod("b2", scene, [[200, true]])]),
+    // It showed the dearer option while the box's own price was thrown away.
+    read("c", [prod("c1", scene, [[2099, true], [2799, true]])]),
+    // In stock at a price that was always shown, sold out at a lower one: the one people can buy stays.
+    read("d", [prod("d1", scene, [[2699, true]]), prod("d2", scene, [[1899, false]])]),
+    { ...read("e", [prod("e1", scene, [[1999, true]])]), ok: false },
+  ];
+  const seen = () => reads.map((r) => r.rows.map((x) => [x.identity.groupKey, x.priceCents, x.inStock]));
+  assert.deepEqual(seen(), [[], [], [["scene-box|msh|unleashed-villains", 2799, true]], [["scene-box|msh|unleashed-villains", 2699, true]], []]);
+  const shown = admitUnderFloor(reads, market);
+  assert.deepEqual(shown.map((x) => [x.store.key, x.row.priceCents]), [["a", 1999], ["a", 7946], ["c", 2099], ["d", 1899]]);
+  assert.deepEqual(seen(), [
+    [["scene-box|msh|unleashed-villains", 1999, true], ["ecl|commander-deck-set", 7946, true]],
+    [],
+    [["scene-box|msh|unleashed-villains", 2099, true]],
+    [["scene-box|msh|unleashed-villains", 2699, true]],
+    [],
+  ]);
+  assert.deepEqual(reads.map((r) => r.underFloor!.map((u) => u.priceCents)), [[], [4495, 200], [], [], [1999]], "what stays out is still reported");
+  assert.deepEqual(admitUnderFloor([read("f", [prod("f1", scene, [[1999, true]])])], new Map()), [], "no market price known: the type's floor holds");
 });
 
 test("a listing that sells the box and the pack is a row on both pages, each opening its own option", () => {

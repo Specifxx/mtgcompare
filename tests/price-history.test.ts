@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { findBannedCopy } from "../src/lib/copy-rules";
-import { dailySeries, dayOf, daysOfHistory, isPriceHistory, KEEP_DAYS, MIN_DAYS, readPriceHistory, typicalPrice, underOwnTypical, updatePriceHistory, type PriceHistory } from "../src/lib/price-history";
+import { dailySeries, dayOf, daysOfHistory, FLOORS_FIXED, forgetFloorDays, isPriceHistory, KEEP_DAYS, MIN_DAYS, readPriceHistory, typicalPrice, underOwnTypical, updatePriceHistory, type PriceHistory } from "../src/lib/price-history";
 import { PriceHistoryChart } from "../src/components/PriceHistoryChart";
 
 (globalThis as unknown as { React: typeof React }).React = React;
@@ -49,6 +49,26 @@ test("the window keeps KEEP_DAYS and the opening value before it", () => {
   let h = fold([[0, 5000, 3], [10, 6000, 3]]);
   h = updatePriceHistory(h, [{ market: "AU", slug: "x-etb", cents: 6000, stores: 3 }], D0 + 10 + KEEP_DAYS + 5);
   assert.deepEqual(h.series.AU["x-etb"], [[D0 + 10, 6000, 3]]);
+});
+
+test("a price the type floors had kept away is no fall and no comeback: the series starts where the real price does", () => {
+  const floorOf = (_market: string, slug: string) => (slug === "scene-box" ? 2500 : slug === "deck-pair" ? 10000 : 0);
+  const at = (points: [number, number | null, number][], slug: string): PriceHistory => ({ v: 1, since: FLOORS_FIXED - 60, through: FLOORS_FIXED + 9, series: { US: { [slug]: points } } });
+  const points = (h: [number, number | null, number][], slug = "scene-box") => forgetFloorDays(at(h, slug), floorOf).series.US[slug];
+  // Shops sold it at US$19.99 all along; the page said US$25.00 for weeks.
+  assert.deepEqual(points([[FLOORS_FIXED - 60, 2999, 4], [FLOORS_FIXED - 30, 2500, 6], [FLOORS_FIXED - 1, 1999, 9], [FLOORS_FIXED + 3, 1899, 9]]), [[FLOORS_FIXED - 1, 1999, 9], [FLOORS_FIXED + 3, 1899, 9]]);
+  // A pair of decks whose page said that nobody had it.
+  assert.deepEqual(points([[FLOORS_FIXED - 60, null, 0], [FLOORS_FIXED, 7946, 1]], "deck-pair"), [[FLOORS_FIXED, 7946, 1]]);
+  // The floor was in nobody's way until the price fell under it: that fall is real, measured from the first day without the floor.
+  assert.deepEqual(points([[FLOORS_FIXED - 60, 2999, 4], [FLOORS_FIXED + 5, 2199, 4]]), [[FLOORS_FIXED, 2999, 4], [FLOORS_FIXED + 5, 2199, 4]]);
+  // Up over the floor again: still the same series.
+  assert.deepEqual(points([[FLOORS_FIXED - 30, 2500, 6], [FLOORS_FIXED, 1999, 9], [FLOORS_FIXED + 6, 2699, 2]]), [[FLOORS_FIXED, 1999, 9], [FLOORS_FIXED + 6, 2699, 2]]);
+  // Never under its floor, or a type with none: untouched.
+  assert.deepEqual(points([[FLOORS_FIXED - 60, 2999, 4], [FLOORS_FIXED + 2, 2500, 4]]), [[FLOORS_FIXED - 60, 2999, 4], [FLOORS_FIXED + 2, 2500, 4]]);
+  assert.deepEqual(points([[FLOORS_FIXED - 60, 299, 4], [FLOORS_FIXED + 2, 199, 4]], "sleeves"), [[FLOORS_FIXED - 60, 299, 4], [FLOORS_FIXED + 2, 199, 4]]);
+  // Run over the result again, as every export does: nothing more goes.
+  const once = forgetFloorDays(at([[FLOORS_FIXED - 60, 2999, 4], [FLOORS_FIXED + 5, 2199, 4]], "scene-box"), floorOf);
+  assert.deepEqual(forgetFloorDays(once, floorOf), once);
 });
 
 test("daily series, days of history and the typical (median) price; nothing under MIN_DAYS", () => {

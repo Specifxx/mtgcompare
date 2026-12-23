@@ -320,6 +320,11 @@ export function tcgFeedProducts(products: TcgProduct[]): FeedProduct[] {
   return out;
 }
 
+/** Every catalogue product as the title identify() reads, with TCGplayer's market price in US cents (importer.ts marketByProduct). */
+export function tcgMarketProducts(products: TcgProduct[]): { title: string; marketCents: number | null }[] {
+  return products.filter((p) => p?.productId && p.productName).map((p) => ({ title: tcgTitle(p), marketCents: p.marketPrice && p.marketPrice > 0 ? Math.round(p.marketPrice * 100) : null }));
+}
+
 /**
  * The catalogue's products with NO buyable listing: a pre-order TCGplayer catalogues before anybody sells it (nine Secret Lair x Star
  * Trek drops on 23 December), one nobody sells today, or one whose cheapest sellers put the price in the postage. Title and photo only,

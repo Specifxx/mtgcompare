@@ -47,15 +47,15 @@ import { pageStockVerdict, policyPostsNothing, shopRefusal } from "./page-stock-
 import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAPE_HEADERS, sleep } from "./scrape-http";
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
-import { boxOfPack, canonicalName, cleanName, floorCents, foreignByHandle, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { boxOfPack, canonicalName, cleanName, floorCents, foreignByHandle, fromRoughUsdCents, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
 import { optionFaults, otherProducts, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { closedHosts } from "./closed-shops";
 import { hostOf, loadDenylist } from "./denylist";
-import { feedCountry, SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, type StoreConfig } from "./stores";
-import { isTcgImage, readTcgplayerCatalogue, tcgFeedProducts, tcgImageExists, tcgPhotoProducts } from "./tcgplayer";
+import { feedCountry, SOURCES, STORE_BY_KEY, isMarketplace, storeCurrency, TCGPLAYER, type StoreConfig } from "./stores";
+import { isTcgImage, readTcgplayerCatalogue, tcgFeedProducts, tcgImageExists, tcgMarketProducts, tcgPhotoProducts } from "./tcgplayer";
 import { SHIPPING } from "./shipping";
-import { writeTcgMarket } from "./tcg-market";
+import { readTcgMarket, tcgIdOfUrl, writeTcgMarket } from "./tcg-market";
 import { PREORDER_WORDS, type PreorderTitle } from "./set-discovery";
 
 export interface ImportRow {
@@ -85,7 +85,8 @@ export interface StoreRead {
   // TCGplayer only: catalogue photos of products no seller lists at a real price (photosFromCatalogue) or whose only ask was refused
   // (dropPlaceholderAsks). A photo, never a row.
   photos?: ImportPhoto[];
-  underFloor?: UnderFloor[]; // listings their type's floor left out (floorReport)
+  underFloor?: UnderFloor[]; // listings their type's floor left out (admitUnderFloor, floorReport)
+  market?: Map<string, number>; // TCGplayer only: its market price in US cents per product identity (marketByProduct)
 }
 
 /** A TCGplayer catalogue photo of one product identity, from a product with no buyable listing or a refused one. */
@@ -96,8 +97,8 @@ export interface ImportPhoto {
 
 /** A listing left out, or priced at a dearer option of its own, only because its price is under its type's floor (sealed-title.ts floorCents). */
 export interface UnderFloor {
+  product: FeedProduct;
   identity: SealedIdentity;
-  title: string;
   priceCents: number;
   inStock: boolean;
 }
@@ -234,6 +235,17 @@ function noteUnknownPreorder(store: StoreConfig, title: string): void {
   UNKNOWN_PREORDERS.push({ store: store.key, market: store.market, title: title.slice(0, 200) });
 }
 
+/** One listing of one product at the price priceOf gave it. */
+function rowOf(store: StoreConfig, p: FeedProduct, identity: SealedIdentity, price: NonNullable<ReturnType<typeof priceOf>>): ImportRow {
+  // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the
+  // store's checkout with exactly this item in the cart (lib/checkout-link.ts).
+  const { variantId, ...priced } = price;
+  const url = priced.inStock && store.platform === "shopify" ? withShopifyVariant(p.url, variantId) : p.url;
+  const row: ImportRow = { identity, title: p.title, url, imageUrl: p.imageUrl, ...priced };
+  if (p.imageUrl && p.imageWidth && p.imageHeight) row.imageArea = p.imageWidth * p.imageHeight;
+  return row;
+}
+
 /**
  * A store's rows, one per product: the cheapest listing it has of each. A listing prices the product its title names, and each other
  * product its options sell (listing-options.ts otherProducts): the pack beside the box, a Secret Lair drop's foil beside its non-foil.
@@ -245,14 +257,9 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
     const floor = floorCents(identity.type, store.market);
     const price = priceOf(p, floor, identity, tally);
     const cheapest = priceOf(p, 0, identity);
-    if (cheapest && cheapest.priceCents < floor) underFloor.push({ identity, title: p.title, priceCents: cheapest.priceCents, inStock: cheapest.inStock });
+    if (cheapest && cheapest.priceCents < floor) underFloor.push({ product: p, identity, priceCents: cheapest.priceCents, inStock: cheapest.inStock });
     if (!price) return false;
-    // The priced variant on the URL, in-stock Shopify rows only: the buy link opens the
-    // store's checkout with exactly this item in the cart (lib/checkout-link.ts).
-    const { variantId, ...priced } = price;
-    const url = priced.inStock && store.platform === "shopify" ? withShopifyVariant(p.url, variantId) : p.url;
-    const row: ImportRow = { identity, title: p.title, url, imageUrl: p.imageUrl, ...priced };
-    if (p.imageUrl && p.imageWidth && p.imageHeight) row.imageArea = p.imageWidth * p.imageHeight;
+    const row = rowOf(store, p, identity, price);
     if (boxOfPack(identity)) packs.push(row);
     const prev = best.get(identity.groupKey);
     if (!prev || better(row, prev)) best.set(identity.groupKey, row);
@@ -348,14 +355,14 @@ async function readHtmlStore(store: StoreConfig, platform: HtmlPlatform): Promis
   return { reads, rediscovered: false, error: null };
 }
 
-async function readTcgplayer(): Promise<{ reads: CollectionRead[]; rediscovered: boolean; error: string | null; photos: { id: string; title: string; imageUrl: string }[] }> {
+async function readTcgplayer(): Promise<{ reads: CollectionRead[]; rediscovered: boolean; error: string | null; photos: { id: string; title: string; imageUrl: string }[]; market: Map<string, number> }> {
   // The catalogue is TCGplayer's Pokémon product line, so its titles are read
   // like a store's Pokémon collection: they needn't say "Pokémon".
   const catalogue = await readTcgplayerCatalogue();
   // TCGplayer's market prices from the same read, for the price history chart's TCGplayer line (lib/tcg-market.ts): no extra request.
   await writeTcgMarket(catalogue);
   const products = tcgFeedProducts(catalogue);
-  return { reads: [{ handle: "magic", ok: true, products }], rediscovered: false, error: null, photos: tcgPhotoProducts(catalogue) };
+  return { reads: [{ handle: "magic", ok: true, products }], rediscovered: false, error: null, photos: tcgPhotoProducts(catalogue), market: marketByProduct(tcgMarketProducts(catalogue)) };
 }
 
 /**
@@ -378,7 +385,7 @@ export function photosFromCatalogue(rows: ImportRow[], photos: { id: string; tit
 export async function readStore(store: StoreConfig): Promise<StoreRead> {
   const t0 = Date.now();
   try {
-    const { reads, rediscovered, error, photos }: Awaited<ReturnType<typeof readShopifyStore>> & { photos?: { id: string; title: string; imageUrl: string }[] } =
+    const { reads, rediscovered, error, photos, market }: Awaited<ReturnType<typeof readShopifyStore>> & Partial<Pick<Awaited<ReturnType<typeof readTcgplayer>>, "photos" | "market">> =
       store.platform === "tcgplayer"
         ? await readTcgplayer()
         : store.platform === "woocommerce"
@@ -405,6 +412,7 @@ export async function readStore(store: StoreConfig): Promise<StoreRead> {
     const rows = rowsFromReads(store, reads, optionsLeftOut, packs, underFloor);
     const read: StoreRead = { store, ok: true, error: null, partial, rows, packs, products, rediscovered, ms: Date.now() - t0, optionsLeftOut, underFloor };
     if (photos?.length) read.photos = photosFromCatalogue(rows, photos);
+    if (market?.size) read.market = market;
     return read;
   } catch (e) {
     const error = e instanceof RateLimitedError ? `rate limited: ${e.message}` : (e as Error).message || String(e);
@@ -470,6 +478,85 @@ export function boxesTitledAsPacks(reads: StoreRead[]): number {
   return moved;
 }
 
+// How much of TCGplayer's market price a listing must ask to be believed, for the kinds a single card or a part is not titled as. A pair of
+// Commander decks keeps more: one of the two alone costs up to three quarters of the pair.
+const MARKET_FLOOR_SHARE: Partial<Record<TypeKey, number>> = {
+  "scene-box": 0.6,
+  "commander-deck": 0.6,
+  deck: 0.6,
+  bundle: 0.6,
+  "prerelease-pack": 0.6,
+  starter: 0.6,
+  "commander-deck-set": 0.8,
+};
+
+/**
+ * The lowest price believed for one product: its type's floor (sealed-title.ts floorCents), or less where TCGplayer's market price (US
+ * cents, what the product sold for lately) says that this product sells near it or under it. Never more: an old box at its first price
+ * beside others that ask a collector's is real, and the deal people want.
+ */
+export function believableFloor(type: TypeKey, market: string, marketUsCents: number | undefined): number {
+  const floor = floorCents(type, market);
+  const share = MARKET_FLOOR_SHARE[type];
+  return share && marketUsCents ? Math.min(floor, Math.round(fromRoughUsdCents(marketUsCents * share, market))) : floor;
+}
+
+/**
+ * TCGplayer's market price in US cents per product identity. Only an identity on which exactly one catalogue product lands has one: two
+ * products read as one ("Marvel Super Heroes - Assemble & Play Box" and the set's Play Booster Display) speak for neither.
+ */
+export function marketByProduct(products: { title: string; marketCents: number | null }[]): Map<string, number> {
+  const market = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const p of products) {
+    const identity = identify(p.title, { strict: false, market: "US" });
+    if (!isIdentity(identity)) continue;
+    if (seen.has(identity.groupKey)) market.delete(identity.groupKey);
+    else if (p.marketCents) market.set(identity.groupKey, p.marketCents);
+    seen.add(identity.groupKey);
+  }
+  return market;
+}
+
+/** The market prices of the last TCGplayer read (lib/tcg-market.ts), per product identity: for a run that did not read TCGplayer. */
+async function lastMarketPrices(): Promise<Map<string, number>> {
+  const prices = readTcgMarket()?.prices ?? {};
+  const offers = await prisma.offer.findMany({ where: { store: TCGPLAYER.key }, select: { url: true, product: { select: { groupKey: true } } } });
+  const market = new Map<string, number>();
+  for (const o of offers) {
+    const cents = prices[tcgIdOfUrl(o.url) ?? ""];
+    if (cents) market.set(o.product.groupKey, cents);
+  }
+  return market;
+}
+
+/**
+ * Show the listings of products that really sell under their type's floor. A floor is one guess per KIND of product (a scene box US$25);
+ * TCGplayer's market price is what this very product sells for, so where it says the guess is too high, the listing is priced again with the
+ * product's own floor (believableFloor). It joins the store's rows as any listing does: in stock first, then the cheapest. Runs when every
+ * source is read, before the price checks, which judge these rows like all others. What it lets in leaves `underFloor`. Pure
+ * (tests/importer.test.ts).
+ */
+export function admitUnderFloor(reads: StoreRead[], market: ReadonlyMap<string, number>): { store: StoreConfig; row: ImportRow }[] {
+  const admitted: { store: StoreConfig; row: ImportRow }[] = [];
+  for (const r of reads) {
+    if (!r.ok || !r.underFloor?.length) continue;
+    const best = new Map(r.rows.map((row) => [row.identity.groupKey, row]));
+    r.underFloor = r.underFloor.filter(({ product, identity }) => {
+      const floor = believableFloor(identity.type, r.store.market, market.get(identity.groupKey));
+      const price = priceOf(product, floor, identity);
+      if (!price || price.priceCents >= floorCents(identity.type, r.store.market)) return true;
+      const row = rowOf(r.store, product, identity, price);
+      const prev = best.get(identity.groupKey);
+      if (!prev || better(row, prev)) best.set(identity.groupKey, row);
+      admitted.push({ store: r.store, row });
+      return false;
+    });
+    r.rows = [...best.values()];
+  }
+  return admitted;
+}
+
 const FLOOR_REPORT_LINES = 2_000;
 
 /**
@@ -493,7 +580,7 @@ export function floorReport(reads: StoreRead[]): string[] {
   for (const [key, l] of products) if (inStock(l) >= 3) lines.push(`  ${key}: ${l.length} listings, ${inStock(l)} in stock`);
   lines.push("::group::every listing under its floor");
   for (const [key, l] of products)
-    for (const { store, listing } of l) lines.push(`  ${key} | ${store.market} ${store.key} | ${listing.priceCents}${listing.inStock ? "" : " sold out"} | ${listing.title}`);
+    for (const { store, listing } of l) lines.push(`  ${key} | ${store.market} ${store.key} | ${listing.priceCents}${listing.inStock ? "" : " sold out"} | ${listing.product.title}`);
   return [...lines.slice(0, FLOOR_REPORT_LINES), "::endgroup::"];
 }
 
@@ -1614,6 +1701,13 @@ export async function runImport(opts: { only?: string[]; concurrency?: number } 
   leftOut.delete("placed");
   if (leftOut.size) console.log(`options left out of the prices: ${[...leftOut].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} ${why}`).join(", ")}; ${placed} of them priced as the product they are`);
 
+  const cheap = admitUnderFloor(reads, reads.find((r) => r.market)?.market ?? (await lastMarketPrices()));
+  if (cheap.length) {
+    console.log(`${cheap.length} listings of ${new Set(cheap.map((c) => c.row.identity.groupKey)).size} products that sell under their type's floor are shown at their own price`);
+    console.log("::group::each of them");
+    for (const { store, row } of cheap) console.log(`  ${row.identity.groupKey} | ${store.market} ${store.key} | ${row.priceCents}${row.inStock ? "" : " sold out"} | ${row.title}`);
+    console.log("::endgroup::");
+  }
   for (const line of floorReport(reads)) console.log(line);
 
   refuseOtherCurrency(reads);
