@@ -97,6 +97,17 @@ const nextConfig = {
       // 301s it to that card (lib/cards.ts oldCardNameTarget; page scorecard 2026-11-30). Everything else under /cards goes to sealed.
       { source: "/cards/:rest((?!name/[^/]+$).+)", destination: "/us/sealed", permanent: true },
       { source: "/:region(au|uk|ca|eu|sg)/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks)/:rest*", destination: "/:region/sealed", permanent: true },
+      // The short addresses people and assistants try first, each to the page that has the answer (2026-12-23: ChatGPT opened
+      // /us/preorders and /uk/preorders for a shopper and got a 404 twice in an hour). tests/short-addresses.test.ts.
+      { source: "/:region(au|us|uk|ca|nz|eu|sg)/:word(preorders|pre-orders|preorder|pre-order)", destination: "/:region/releases", permanent: true },
+      { source: "/:region(au|us|uk|ca|nz|eu|sg)/:word(product|products)/:slug", destination: "/:region/p/:slug", permanent: true },
+      { source: "/:word(product|products)/:slug", destination: "/us/p/:slug", permanent: true },
+      { source: "/:region(au|us|uk|ca|nz|eu|sg)/set/:slug", destination: "/:region/sets/:slug", permanent: true },
+      { source: "/:region(us|nz)/search", destination: "/:region/sealed", permanent: true },
+      // A kind of product without its /type/ part. "Booster boxes" alone are Play Booster boxes, the ones on sale since 2024.
+      { source: "/:region(au|us|uk|ca|nz|eu|sg)/booster-boxes", destination: "/:region/type/play-booster-boxes", permanent: true },
+      { source: "/:region(au|us|uk|ca|nz|eu|sg)/type/booster-boxes", destination: "/:region/type/play-booster-boxes", permanent: true },
+      { source: "/:region(au|us|uk|ca|nz|eu|sg)/:type(play-booster-boxes|collector-booster-boxes|draft-booster-boxes|set-booster-boxes|jumpstart-booster-boxes|bundles|gift-bundles|special-bundles|commander-decks|commander-deck-sets|prerelease-packs|draft-night|scene-boxes|starter-kits|secret-lair|play-booster-packs|collector-booster-packs|draft-booster-packs|set-booster-packs|jumpstart-booster-packs|decks|collections|play-booster-box-cases|collector-booster-box-cases|bundle-cases)", destination: "/:region/type/:type", permanent: true },
       // The old singles site's tools, but never today's /<region>/tools pages (src/content/tools): until 2026-11-08 this rule also
       // sent /au/tools and every tool page outside the US and NZ to the sealed list.
       { source: "/:region(au|uk|ca|eu|sg)/tools/:rest((?!value-checker$|selling-fee-calculator$|is-this-a-good-price$).+)", destination: "/:region/sealed", permanent: true },
