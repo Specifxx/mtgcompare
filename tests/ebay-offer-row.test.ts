@@ -9,10 +9,11 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EBAY_CAMPAIGN_ID, PLACEMENTS, REL_SPONSORED } from "../src/lib/affiliate";
 import type { OfferView } from "../src/lib/data";
+import type { AcceptedItem } from "../src/lib/ebay-context";
 import { displayPacksFromCards, EBAY_CAN_BE_BEST, FULL_ROWS, deliveredTotalCents, ebayFloorFor, ebayMayBeBest, ebayRowNote, listingCents, listingDeliveredCents, pickListing, rowPacks, statedPacks, wrongPackCount } from "../src/lib/ebay-offer-row";
 import { OfferTable, offerRowsData } from "../src/components/OfferTable";
 import { PIN_OUTLINE, StoreRow } from "../src/components/OfferRows";
-import { BestPriceCard, type BestPriceCardProps } from "../src/components/BestPriceCard";
+import { BestPriceCard, EbayTotalTop, TotalStoreTop, type BestPriceCardProps } from "../src/components/BestPriceCard";
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -236,6 +237,48 @@ test("the best-price card's server HTML is the store's: eBay's top only an invis
   const plain = render(React.createElement(BestPriceCard, cardProps(null)));
   assert.doesNotMatch(plain, /aria-label="eBay"|invisible/);
   assert.match(plain, /\$129\.90/);
+});
+
+const totalProps = {
+  store: { cents: 13499, where: "at Card Shop", marketplace: false, href: "https://cardshop.example/p", rel: "nofollow noopener", sponsored: false, retailer: "Card Shop (US)", button: "Go to Card Shop", checked: "2026-12-23T01:00:00.000Z" },
+  shipCents: 0,
+  shipText: "Free shipping",
+  shipTitle: "Free shipping to three addresses",
+  median: 16000,
+  medianStores: 7,
+};
+/** The lines of a top as a reader sees them: one per block of text, "Ad" and the button's own words left out. */
+const topLines = (html: string) => (html.match(/<div class="(?:truncate |tabular |mt-)[^"]*"[^>]*>/g) ?? []).length;
+
+// 23 December 2026: on a computer the "Price" top, stacked under "Price + shipping" and only invisible, left an empty band of 50 to
+// 164px under the button (all four pages measured), and the price and the shop a visitor read first changed once the page ran.
+test("the best-price card draws the default ranking from the server on, and the other one takes no room", () => {
+  const html = render(React.createElement(BestPriceCard, { ...cardProps({ slug: "reality-fracture-bundle", floor: null, packs: 9 }), total: totalProps }));
+  const at = (k: string) => html.slice(html.indexOf(`data-best-top="${k}"`));
+  const [price, total] = [at("price"), at("total")];
+  assert.match(price, /^data-best-top="price" class="hidden" aria-hidden="true">/, "in the HTML, not drawn, no room kept");
+  assert.match(price, /Lowest among 9 tracked shops/);
+  assert.match(price, /\$129\.90 <span[^>]*>before shipping</, "an item price says so beside the figure");
+  assert.match(total, /^data-best-top="total">/, "shown from the first paint");
+  assert.match(total, /\$134\.99/);
+  assert.match(total, /href="https:\/\/cardshop\.example\/p"/);
+  assert.match(total, /16% below the median delivered price of 7 stores/);
+  assert.match(total, /data-median-basis="delivered"/, "the median under it is on the same basis from the start");
+  assert.doesNotMatch(html.slice(html.indexOf('data-best-top="total"')), /invisible/, "nothing invisible holds height in the shown ranking");
+});
+
+test("under 'Price + shipping' eBay's top is line for line the store's it replaces, on delivered figures", () => {
+  const item = { id: "1", title: "Sealed box", href: "https://www.ebay.com/itm/1", price: { value: "118.00", currency: "USD" }, ship: { value: "10.00", currency: "USD" }, condition: "NEW" } as unknown as AcceptedItem;
+  const props = cardProps({ slug: "reality-fracture-bundle", floor: null, packs: 9 });
+  const store = render(React.createElement(TotalStoreTop, { ...props, total: totalProps }));
+  const ebay = render(React.createElement(EbayTotalTop, { ...props, total: totalProps, item, cents: 11800, deliveredCents: 12800, age: "2 h ago" }));
+  assert.match(store, /at Card Shop/);
+  assert.match(ebay, /\$128</, "the listing with its postage");
+  assert.match(ebay, /≈ \$14\.22 per pack incl\. shipping/);
+  assert.match(ebay, /· vs \$134\.99 at Card Shop/, "beside the cheapest store's delivered total");
+  assert.match(ebay, /20% below the median delivered price of 7 stores/);
+  assert.match(ebay, /136% over MSRP/, "an MSRP is an item price: against the listing without its postage");
+  assert.equal(topLines(ebay), topLines(store), "the same lines, so what is under it does not move");
 });
 
 test("the product page gives the best-price card the same eBay pick as the table (same floor and pack count), and none where prices are not comparable", () => {

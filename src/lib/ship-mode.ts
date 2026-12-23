@@ -1,6 +1,6 @@
 // The price table's "Price" / "Price + shipping" choice, shared by the table and the best-price card, remembered in localStorage (a
-// per-visitor convenience: nothing on the server reads it, so pages stay cacheable). The server renders "price"; the browser switches
-// after hydration when the visitor chose "total" before.
+// per-visitor convenience: nothing on the server reads it, so pages stay cacheable). "total" is the default; the visitor's own pick wins
+// once the browser has read it.
 import { useSyncExternalStore } from "react";
 import type { ShipMode } from "./shipping-rank";
 
@@ -37,6 +37,11 @@ export function setShipMode(mode: ShipMode): void {
 
 let memo: ShipMode | null = null;
 
-export function useShipMode(): ShipMode {
-  return useSyncExternalStore(subscribe, () => memo ?? read(), () => "price");
+/**
+ * `server` is the ranking the server's HTML draws, before the browser has read the visitor's own: "price" for the price table (every
+ * row's item price is in the HTML), "total", the default, for what sits in the first screen (the best-price card), so its price and
+ * its shop don't change in front of the visitor once the page runs.
+ */
+export function useShipMode(server: ShipMode = "price"): ShipMode {
+  return useSyncExternalStore(subscribe, () => memo ?? read(), () => server);
 }
