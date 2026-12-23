@@ -5393,3 +5393,18 @@ first results are the same or better.
   12 December still show and still check out. If the save button comes back, `tests/shortlist-empty.test.ts` says so and the old words can too.
 - A region's home page gave two store counts: 313 US stores in its title and opening, 294 in the market report further down, which counted the stores with a listing
   that day. The report uses the stores we check too (`storesInMarket`, `lib/home-report.ts`).
+
+## 2026-12-23: One Sort box over a list, and it says the order the list is in
+
+The browse page had two Sort boxes on a computer: its own ("Recommended") and a second one a row lower that said "Price: low to high". The second bar took every list
+to be cheapest first, so that was its default everywhere and picking it did nothing. Only the type pages are: a set's page goes by kind of product and /deals puts the
+biggest saving first. Its price filter also covered only the 48 cards on the page, so "Under $50" showed a few of the 568 there are in the US.
+
+- **The browse page's own bar alone sorts and picks the set and the price** (`BrowseGrid.tsx`). A price band works over every product, is in the address
+  (`?price=0-50`, `bandKey` in `lib/grid-sort.ts`) and in the phone's Filters sheet. The second bar (`GridControls.tsx`) keeps what the first lacks: era, language where
+  there is more than one, and the Premium filters, padlocked as before.
+- **Elsewhere the box names the order the list is really in** (`ownSort`): "Price: low to high" only when every price is in order, else "Recommended", on /deals
+  "Biggest saving". Picking the price then sorts by it.
+- The bar reads its cards again whenever the list changes. Its mark was the first product and the length, so a search that kept both left the old cards filtered.
+
+`tests/grid-sort.test.ts`. The server's HTML keeps the same products in the same order.

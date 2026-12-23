@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import type { ProductCardData } from "@/lib/data";
 import { cardOpen, expandCard, type CompactCard } from "@/lib/compact";
 import { pctOf } from "@/lib/format";
+import { PRICE_BANDS, bandKey, bandLabel, inBand } from "@/lib/grid-sort";
 import { cardSearchHref, loadIndex, peekIndex } from "@/lib/index-client";
 import { packsForLabel, perPackCents } from "@/lib/packs";
 import { REGIONS, type Region } from "@/lib/regions";
@@ -89,7 +90,7 @@ function SlidersIcon() {
   );
 }
 
-// Filters live in the URL (?q=&type=&set=&stock=&sort=) so a filtered view can be shared, and type and set pages can link to one
+// Filters live in the URL (?q=&type=&set=&price=&stock=&sort=) so a filtered view can be shared, and type and set pages can link to one
 // (/us/sealed?type=play-booster-boxes&stock=in). They're read AFTER hydration, not through useSearchParams: the cached HTML then always
 // holds the unfiltered page for crawlers, instead of a loading fallback.
 //
@@ -107,6 +108,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
   const [set, setSet] = useState("");
+  const [band, setBand] = useState(""); // a price band, by its key in the URL (lib/grid-sort.ts bandKey)
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<Sort>("relevance");
   const [limit, setLimit] = useState(PAGE);
@@ -120,8 +122,8 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const ids = useId();
 
   const qOn = queryWords(q).length > 0;
-  const any = !!(qOn || type || set || inStock || sort !== "relevance");
-  const activeFilters = Number(!!type) + Number(!!set) + Number(inStock) + Number(sort !== "relevance");
+  const any = !!(qOn || type || set || band || inStock || sort !== "relevance");
+  const activeFilters = Number(!!type) + Number(!!set) + Number(!!band) + Number(inStock) + Number(sort !== "relevance");
 
   const ensureIndex = useCallback(() => {
     if (loading.current) return;
@@ -163,6 +165,8 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     if (t && TYPE_BY_SLUG.has(t)) setType(t);
     const s = p.get("set");
     if (s && SET_BY_SLUG.has(s)) setSet(s);
+    const b = p.get("price");
+    if (b && PRICE_BANDS.some((x) => bandKey(x) === b)) setBand(b);
     setInStock(p.get("stock") === "in");
     const so = p.get("sort");
     if (isSort(so)) setSort(so);
@@ -193,6 +197,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     if (q.trim()) p.set("q", q.trim());
     if (type) p.set("type", type);
     if (set) p.set("set", set);
+    if (band) p.set("price", band);
     if (inStock) p.set("stock", "in");
     if (sort !== "relevance") p.set("sort", sort);
     const qs = p.toString();
@@ -200,7 +205,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     const next = qs ? `${base}?${qs}` : pageHref(base, page);
     if (`${window.location.pathname}${window.location.search}` !== next) window.history.replaceState(window.history.state, "", next);
     setLimit(PAGE);
-  }, [q, type, set, inStock, sort, base, page, touched]);
+  }, [q, type, set, band, inStock, sort, base, page, touched]);
 
   useEffect(() => {
     if (any) ensureIndex();
@@ -210,6 +215,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const pool = ready ?? pageCards;
   const typeLabel = TYPE_BY_SLUG.get(type)?.label;
   const setInfo = SET_BY_SLUG.get(set);
+  const bandInfo = useMemo(() => PRICE_BANDS.find((b) => bandKey(b) === band), [band]);
 
   // What the words find, a typo put right (owner, 2026-11-23 UX review, P0 5: `fixed` says so), or with no match the closest products.
   const search = useMemo(() => (qOn ? findProducts(pool, q) : null), [qOn, pool, q]);
@@ -221,12 +227,12 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const filtered = useMemo(() => {
     if (!any) return pageCards;
     let list = search ? (closest ? search.closest : search.products) : pool;
-    list = list.filter((p) => (!typeLabel || p.productType === typeLabel) && (!setInfo || p.setCode === setInfo.code) && (!inStock || cardOpen(p)));
+    list = list.filter((p) => (!typeLabel || p.productType === typeLabel) && (!setInfo || p.setCode === setInfo.code) && (!bandInfo || inBand(cardOpen(p) ? p.lowestPriceCents : null, bandInfo)) && (!inStock || cardOpen(p)));
     // "Recommended" with a search keeps the search's own order (lib/search-index.ts findProducts); without one, the browse order.
     if (sort !== "relevance") list.sort(sorter(sort));
     else if (!search) list.sort(relevanceCompare);
     return list;
-  }, [any, pageCards, pool, search, closest, typeLabel, setInfo, inStock, sort]);
+  }, [any, pageCards, pool, search, closest, typeLabel, setInfo, bandInfo, inStock, sort]);
 
   // The sets and types the region has, once the index says so; until then every set (no option list ever shrinks under a
   // visitor who has it open) and every type (a type the region lacks is shown disabled, not removed, so the chips never move).
@@ -253,6 +259,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     setQ("");
     setType("");
     setSet("");
+    setBand("");
     setInStock(false);
     setSort("relevance");
     reveal();
@@ -316,6 +323,16 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
       ))}
     </select>
   );
+  const bandSelect = (id: string, className: string, label?: string) => (
+    <select id={id} value={band} onChange={(e) => change(setBand)(e.target.value)} aria-label={label} className={className}>
+      <option value="">Any price</option>
+      {PRICE_BANDS.map((b) => (
+        <option key={bandKey(b)} value={bandKey(b)}>
+          {bandLabel(b, REGIONS[region].market)}
+        </option>
+      ))}
+    </select>
+  );
   const sortSelect = (id: string, className: string, label?: string) => (
     <select id={id} value={sort} onChange={(e) => change(setSort)(e.target.value as Sort)} aria-label={label} className={className}>
       {SORTS.map((s) => (
@@ -371,8 +388,9 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             )}
           </button>
           <div className="hidden gap-3 md:flex">
-            {setSelect(`${ids}-set-d`, `${selectClass} md:w-48`, "Set")}
-            {sortSelect(`${ids}-sort-d`, `${selectClass} md:w-56`, "Sort")}
+            {setSelect(`${ids}-set-d`, `${selectClass} md:w-40 lg:w-48`, "Set")}
+            {bandSelect(`${ids}-price-d`, `${selectClass} md:w-36 lg:w-44`, "Price")}
+            {sortSelect(`${ids}-sort-d`, `${selectClass} md:w-40 lg:w-56`, "Sort")}
           </div>
         </div>
         <div className="scroller hidden gap-2 md:flex" role="group" aria-label="Product type and stock">
@@ -404,9 +422,13 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             </div>
             <div className="flex flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-5">
               <div className="grid gap-4 min-[360px]:grid-cols-2">
-                <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor={`${ids}-set-m`}>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold min-[360px]:col-span-2" htmlFor={`${ids}-set-m`}>
                   Set
                   {setSelect(`${ids}-set-m`, `${selectClass} w-full font-normal`)}
+                </label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor={`${ids}-price-m`}>
+                  Price
+                  {bandSelect(`${ids}-price-m`, `${selectClass} w-full font-normal`)}
                 </label>
                 <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor={`${ids}-sort-m`}>
                   Sort by
@@ -530,7 +552,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
               {qOn ? <>No sealed product matches &ldquo;{q.trim()}&rdquo;.</> : "Nothing matches those filters."}
             </p>
             <p className="mx-auto mt-1 max-w-sm text-pretty text-sm">
-              {qOn ? "Check the spelling, or try just the set’s name or the product type, such as “bundle”." : "Try another set, every type, or include sold-out products."}
+              {qOn ? "Check the spelling, or try just the set’s name or the product type, such as “bundle”." : "Try another set or price, every type, or include sold-out products."}
             </p>
             <button type="button" onClick={clearAll} className="chip mt-4 min-h-10">
               {qOn ? "See every product" : <>Clear filters <Icon name="close" size={14} /></>}

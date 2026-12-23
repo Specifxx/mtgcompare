@@ -20,7 +20,7 @@ test("the bar shows the locks, counts the press, and ignores the Premium control
   const bar = src("components/GridControls.tsx");
   assert.match(bar, /LockGlyph/, "free visitors see a padlock");
   assert.match(bar, /pressLocked\(f, pm\.status === "free"\)/, "a press is counted");
-  assert.match(bar, /sort === "under" && !adv \? "price" : sort/, "the under-median sort is enforced, not just hidden");
+  assert.match(bar, /sort === "under" && !adv\) \? own : sort/, "the under-median sort is enforced, not just hidden");
   assert.match(bar, /const floor = adv \? minUnder : 0/, "the under-median floor is enforced");
   assert.doesNotMatch(bar, /lock\("(price|set|era|lang|band)/, "the basic sorts and filters stay free");
 });

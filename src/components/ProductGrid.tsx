@@ -5,13 +5,20 @@ import type { Region } from "@/lib/regions";
 import { EbayFeedTile } from "./EbayStrip";
 import { ProductCard } from "./ProductCard";
 import { GridControls } from "./GridControls";
-import { PRICE_BANDS } from "@/lib/grid-sort";
-import { money } from "@/lib/format";
+import { cardOpen } from "@/lib/compact";
+import { PRICE_BANDS, bandLabel, ownSort } from "@/lib/grid-sort";
 import { REGIONS } from "@/lib/regions";
 import { SET_BY_CODE } from "@/lib/sets";
 
 /** Listings this long or longer get the sort and filter bar (owner, 2026-11-23 UX review, P0 3). */
 export const CONTROLS_MIN = 8;
+
+/** A short mark of which products a list holds, in order: the bar reads its cards again when it changes (a search, a filter). */
+const mark = (products: readonly ProductCardData[]): string => {
+  let h = 0;
+  for (const p of products) for (let i = 0; i < p.slug.length; i++) h = (h * 31 + p.slug.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+};
 
 /**
  * A product grid. With `tiles` (the surface the grid is on: browse, set, type or deals), real eBay listings sit among the products as
@@ -46,15 +53,16 @@ export function ProductGrid({
   const controls = !!tiles && products.length >= CONTROLS_MIN;
   if (controls) {
     const market = REGIONS[region].market;
-    const id = `grid-${tiles}-${products[0]?.slug ?? "x"}-${products.length}`;
+    const id = `grid-${tiles}-${mark(products)}`;
     const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))];
     const sets = uniq(products.map((p) => p.setCode ? SET_BY_CODE.get(p.setCode)?.name : null)).sort();
     const eras = uniq(products.map((p) => p.setCode ? SET_BY_CODE.get(p.setCode)?.series : null));
     const langs: string[] = []; // English only: MTG Compare lists no other language
-    const bandLabels = PRICE_BANDS.map(([lo, hi]) => (lo === 0 ? `Under ${money(hi!, market)}` : hi == null ? `${money(lo, market)} and up` : `${money(lo, market)} to ${money(hi, market)}`));
+    const bandLabels = PRICE_BANDS.map((b) => bandLabel(b, market));
+    const own = tiles === "browse" ? "listed" : ownSort(products.map((p) => (cardOpen(p) ? p.lowestPriceCents : null)));
     return (
       <>
-        <GridControls gridId={id} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} nested={tiles === "browse"} />
+        <GridControls gridId={id} surface={tiles} own={own} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} />
         <div id={id} className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p, i) => (
             <ProductCard key={p.slug} p={p} region={region} priority={i < eager} />
