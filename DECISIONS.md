@@ -5620,3 +5620,21 @@ than the page.
   boxes and Bundles have one. Sentences that gave one count for every set are corrected.
 - `tests/guide-boxes.test.ts` reads every kind of box in every market against the whole catalogue. Undo: revert this change; no address,
   title or heading changed.
+
+## 2026-12-23: a page's shop photo follows its shop, and TCGplayer's catalogue gives its photo before anybody sells there
+
+A page kept the first photo it got until TCGplayer had one. Shops open a pre-order with a stand-in and put the real picture up later: the page
+never noticed. Of the 109 products that show a shop's photo, Nauctis' two booster box cases (on pre-order) showed a blank white box with the
+set's name on it, and Darkhold Destiny's case a photo that no longer loads. The same as DexCompare's, where it was 22 pages.
+
+- **When the shop whose photo it is shows another one of this product now, and no shop shows the old one, the page takes the new one**
+  (`nextPhoto`, `photoOwner` in `lib/importer.ts`; full runs only). On the day's data those three pages change, each looked at beside the
+  photo it replaces. Never the largest photo of any shop: on DexCompare that would have put a shop's banner on a page that was right.
+- **A shop that stops listing a product leaves its photo**, which is fine while it loads. Those (nine a run) are asked for with a HEAD, and only
+  one the server says is gone makes way for the best on offer.
+- **TCGplayer's photo without a TCGplayer price.** A product TCGplayer catalogues before anybody sells it there (nine Secret Lair x Star Trek
+  drops today), one nobody sells, or one whose ask was refused as a placeholder gives its photo to the page we already have of it, never a price
+  or a new page (`tcgPhotoProducts`, `photosFromCatalogue`, `dropPlaceholderAsks`). Two catalogue products read as one give neither. With the
+  photo goes the product's number, by which TCG Prices reads our shop prices. Read against TCGplayer's whole catalogue of the day (2,998
+  products): 80 photos, four of them of products that have a page here, all four the right product.
+- `tests/importer.test.ts`, `tests/tcgplayer.test.ts`. Undo: revert this change. No address, title, text or price changed.

@@ -3,13 +3,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { thumb } from "../src/lib/images";
-import { coverageDropped, dropPlaceholderAsks, productStat, readStore, rowsFromReads, type StoreRead } from "../src/lib/importer";
+import { coverageDropped, dropPlaceholderAsks, photosFromCatalogue, productStat, readStore, rowsFromReads, tcgPhotoKeys, type StoreRead } from "../src/lib/importer";
 import { TCGPLAYER, type StoreConfig } from "../src/lib/stores";
 import {
   readTcgplayerCatalogue,
   shippingLoaded,
   tcgFeedProducts,
   tcgImageUrl,
+  tcgPhotoProducts,
   tcgProductUrl,
   tcgTitle,
   type TcgListing,
@@ -352,6 +353,50 @@ test("placeholder asks: a pre-release TCGplayer ask over 3x US MSRP is dropped; 
   // Released: whatever it asks is the market.
   const after = read(TCGPLAYER, [product(706140, "Star Trek - Play Booster Pack", "Star Trek", [listing(29.99, 0)])]);
   assert.equal(dropPlaceholderAsks([after], new Date("2026-12-01T00:00:00Z")), 0);
+});
+
+test("placeholder asks: the price is refused, not TCGplayer's photo of the product", () => {
+  // Star Trek's Play Booster in October, three weeks before its release: the only seller asked $29.99 for a $6.99 pack.
+  const tcg = read(TCGPLAYER, [
+    product(706140, "Star Trek - Play Booster Pack", "Star Trek", [listing(29.99, 0)]),
+    product(706138, "Star Trek - Play Booster Display", "Star Trek", [listing(149.99, 0)]),
+  ]);
+  assert.equal(dropPlaceholderAsks([tcg], new Date("2026-10-21T00:00:00Z")), 1);
+  assert.deepEqual(tcg.rows.map((r) => r.identity.groupKey), ["trk|play-booster-box"]);
+  assert.deepEqual(tcg.photos?.map((p) => [p.identity.groupKey, p.imageUrl]), [["trk|play-booster", tcgImageUrl(706140)]]);
+});
+
+test("tcgplayer: a catalogue product no seller lists at a real price gives its photo, never a row", () => {
+  const products = [
+    ...FIXTURE,
+    // 23 December: the three cheapest sellers of this pack ask for it in the postage, so it has no TCGplayer row here.
+    product(265343, "Streets of New Capenna - Prerelease Pack [Riveteers]", "Streets of New Capenna", [listing(31.91, 10.99), listing(29.99, 14.99), listing(33.76, 12.99)]),
+    // Nobody sells this case that day.
+    product(516616, "The Lost Caverns of Ixalan - Collector Booster Display Case", "The Lost Caverns of Ixalan", []),
+    // Two products read as one box, neither listed (constructed): two photos of one key, so neither.
+    product(900001, "Bloomburrow - Play Booster Display [Art A]", "Bloomburrow", []),
+    product(900002, "Bloomburrow - Play Booster Display [Art B]", "Bloomburrow", []),
+    // Not listed itself, but its key has a listed row (constructed): the row's photo stands.
+    product(900003, "Reality Fracture - Play Booster Display [Other Art]", "Reality Fracture", []),
+  ];
+  const photos = tcgPhotoProducts(products);
+  // Only products without a buyable listing, each once.
+  assert.ok(!photos.some((p) => p.id === "692980"));
+  assert.equal(photos.filter((p) => p.id === "516616").length, 1);
+  const listedRows = rowsFromReads(TCGPLAYER, [{ handle: "magic", ok: true, products: tcgFeedProducts(products) }]);
+  const kept = photosFromCatalogue(listedRows, photos);
+  const of = (id: number) => kept.find((p) => p.imageUrl === tcgImageUrl(id))?.identity.groupKey;
+  assert.equal(of(265343), "prerelease-pack|snc|riveteers");
+  assert.equal(of(516616), "lci|collector-booster-box-case");
+  assert.equal(of(706138), "trk|play-booster-box"); // Star Trek's box, no seller in the fixture
+  assert.equal(of(900001) ?? of(900002), undefined, "two products on one key: no photo");
+  assert.equal(of(900003), undefined, "a listed row already has the key");
+  assert.equal(of(637653), undefined, "refused by identify(): no page, so no photo");
+  // No price ever comes from a photo, and tcgPhotoKeys knows whose each photo is.
+  assert.ok(!listedRows.some((r) => r.imageUrl === tcgImageUrl(265343)));
+  const keys = tcgPhotoKeys([{ store: TCGPLAYER, ok: true, error: null, rows: listedRows, products: 0, rediscovered: false, ms: 0, photos: kept }]);
+  assert.equal(keys.get(tcgImageUrl(265343)), "prerelease-pack|snc|riveteers");
+  assert.equal(keys.get(tcgImageUrl(692980)), "fra|play-booster-box");
 });
 
 test("tcgplayer: a name with no set of its own borrows the catalogue's set only when that is all it lacks", () => {

@@ -319,3 +319,23 @@ export function tcgFeedProducts(products: TcgProduct[]): FeedProduct[] {
   }
   return out;
 }
+
+/**
+ * The catalogue's products with NO buyable listing: a pre-order TCGplayer catalogues before anybody sells it (nine Secret Lair x Star
+ * Trek drops on 23 December), one nobody sells today, or one whose cheapest sellers put the price in the postage. Title and photo only,
+ * never a price or an offer row. The importer gives an EXISTING product this photo in place of a store's (photosFromCatalogue): a
+ * product whose photo is TCGplayer's carries TCGplayer's product id, by which TCG Prices takes this site's store rows for it (never by
+ * title). Pure, tested with the fixture.
+ */
+export function tcgPhotoProducts(products: TcgProduct[]): { id: string; title: string; imageUrl: string }[] {
+  const listed = new Set(tcgFeedProducts(products).map((p) => p.id));
+  const out: { id: string; title: string; imageUrl: string }[] = [];
+  const seen = new Set<string>();
+  for (const p of products) {
+    const id = Number(p?.productId);
+    if (!id || !p.productName || listed.has(String(id)) || seen.has(String(id))) continue;
+    seen.add(String(id));
+    out.push({ id: String(id), title: tcgTitle(p), imageUrl: tcgImageUrl(id) });
+  }
+  return out;
+}
