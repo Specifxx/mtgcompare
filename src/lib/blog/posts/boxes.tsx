@@ -25,7 +25,7 @@ const KINDS = () => (
       <li>
         <strong>Draft Booster box</strong> ({FAMILY["draft-box"].packs} packs)
         and <strong>Set Booster box</strong> ({FAMILY["set-box"].packs} packs):
-        the boxes of the sets before Play Boosters.
+        the boxes of most sets before Play Boosters.
       </li>
     </ul>
   </Prose>
@@ -38,8 +38,7 @@ export const cheapest = {
         <Lede>
           The cheapest Magic: The Gathering booster boxes in stock today, market
           by market, from the stores we compare. A box’s price per pack shows
-          where its pack count is certain: a Collector Booster box always holds{" "}
-          {FAMILY["collector-box"].packs}.
+          where its pack count is certain.
         </Lede>
       ),
       sections: [

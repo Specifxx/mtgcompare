@@ -1,9 +1,7 @@
-// The by-country page's one loader: every market's open Play and Collector Booster boxes (one capped read per family across all
-// markets, at most about 560 small rows), and "prices checked".
-import { cardSelect, OPEN, toCard } from "@/lib/data";
-import { prisma } from "@/lib/db";
-import type { Market } from "@/lib/regions";
-import { FAMILY, familyOf, lastCheckedAnywhere } from "../live";
+// The by-country page's one loader: every market's Play and Collector Booster boxes in stock (one read per market and family,
+// live.ts: sets that are out), and "prices checked".
+import { REGION_LIST } from "@/lib/regions";
+import { familyIn, lastCheckedAnywhere } from "../live";
 import { COUNTRY_FAMILIES, shownSets, type MarketCard } from "./country-prices";
 
 export interface CountryData {
@@ -14,24 +12,20 @@ export interface CountryData {
   cards: MarketCard[];
 }
 
+/** Boxes of one family read in a market: well above what one lists (53 Collector boxes in the US on 23 Dec 2026). */
+const BOXES = 300;
+
 export async function loadCountryData(now: Date = new Date()): Promise<CountryData> {
   const today = now.toISOString().slice(0, 10);
   const [lists, checked] = await Promise.all([
     Promise.all(
-      COUNTRY_FAMILIES.map((k) =>
-        prisma.productStat.findMany({
-          where: { ...OPEN, lowestPriceCents: { gt: 0 }, product: { name: { contains: FAMILY[k].query, mode: "insensitive" }, setCode: { not: null } } },
-          take: 280,
-          select: { market: true, ...cardSelect },
-        }),
+      REGION_LIST.flatMap(({ market }) =>
+        COUNTRY_FAMILIES.map(async (k) => (await familyIn(market, k, BOXES, "asc", today)).map((p): MarketCard => ({ ...p, market }))),
       ),
     ),
     lastCheckedAnywhere(),
   ]);
-  const cards: MarketCard[] = lists
-    .flat()
-    .map((row) => ({ ...toCard(row), market: row.market as Market }))
-    .filter((c) => COUNTRY_FAMILIES.includes(familyOf(c.name)?.key as never));
+  const cards = lists.flat();
   const sets = shownSets(cards);
   return { today, checked, sets, cards: cards.filter((c) => c.setCode && sets.includes(c.setCode)) };
 }

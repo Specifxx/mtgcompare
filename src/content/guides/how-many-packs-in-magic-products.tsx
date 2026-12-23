@@ -1,5 +1,5 @@
-// Guide: how many packs are in each Magic sealed product. Only the counts that hold for every product of a kind (src/content/live.ts
-// FAMILIES: Collector, Draft and Set Booster boxes), the Star Trek contents Wizards lists (src/content/star-trek.ts), the box sizes set by set (lib/packs.ts, the figures the price tables divide by), and today's
+// Guide: how many packs are in each Magic sealed product. The usual count of each kind of box (src/content/families.ts: Collector,
+// Draft and Set Booster boxes), the Star Trek contents Wizards lists (src/content/star-trek.ts), the box sizes set by set (lib/packs.ts, the figures the price tables divide by), and today's
 // cheapest box of each kind in the region with its price per pack where the count is known.
 import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
@@ -16,9 +16,9 @@ const GUIDE = GUIDE_BY_SLUG.get("how-many-packs-in-magic-products")!;
 
 export const PACK_ROWS: { product: string; packs: string; note: string }[] = [
   { product: "Play Booster box", packs: "30 or 36", note: "30 from Aetherdrift (February 2025) on, 36 in the sets before it. Play Boosters replaced Draft and Set Boosters in 2024." },
-  { product: "Collector Booster box", packs: String(FAMILY["collector-box"].packs), note: "Twelve Collector Boosters." },
-  { product: "Draft Booster box", packs: String(FAMILY["draft-box"].packs), note: "Sets before Play Boosters." },
-  { product: "Set Booster box", packs: String(FAMILY["set-box"].packs), note: "Sets before Play Boosters." },
+  { product: "Collector Booster box", packs: String(FAMILY["collector-box"].packs), note: "Double Masters 2022 and Commander Masters came in smaller boxes." },
+  { product: "Draft Booster box", packs: String(FAMILY["draft-box"].packs), note: "Most sets before Play Boosters; a few special sets had smaller boxes." },
+  { product: "Set Booster box", packs: String(FAMILY["set-box"].packs), note: "Most sets before Play Boosters; 24 in March of the Machine: The Aftermath." },
   { product: "Bundle (Star Trek)", packs: "9", note: "Play Boosters, with basic lands, a promo and a storage box." },
   { product: "Prerelease Pack (Star Trek)", packs: "6", note: "Play Boosters, with a foil rare or mythic rare promo." },
 ];

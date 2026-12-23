@@ -50,7 +50,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           <Prose>
             <p>
               The cheapest boxes, Bundles and loose packs in stock at {storesPhrase(r)} right now, of any set. A Collector Booster box holds {FAMILY["collector-box"].packs}{" "}
-              packs; a Play Booster box’s count depends on the set, so its per-pack price shows only where the listing states it.
+              packs; a Play Booster box holds 30, or 36 in the sets before Aetherdrift (February 2025).
             </p>
           </Prose>
           <LiveBlock r={r} checked={data.checked}>

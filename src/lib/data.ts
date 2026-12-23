@@ -148,7 +148,7 @@ export async function cheapestInStock(market: Market, typeLabels: string[], take
 export const HEADLINE_TYPES = ["Play Booster Box", "Collector Booster Box", "Bundle"];
 
 /** The sets not out yet: a pre-order is never "in stock". */
-const upcomingCodes = (today: string) => SETS.filter((s) => s.releaseDate > today).map((s) => s.code);
+export const upcomingCodes = (today: string) => SETS.filter((s) => s.releaseDate > today).map((s) => s.code);
 
 /** The market's in-stock products of one type, the most wanted eight: a rail of the region home, and the box its first line prices (home-line.ts). */
 export async function wantedOfType(market: Market, type: string, today = new Date().toISOString().slice(0, 10), take = 150): Promise<ProductCardData[]> {
