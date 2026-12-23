@@ -9,6 +9,7 @@
 // rendition just big enough for the plate, and only kept as PNG or JPEG (satori draws nothing else). A photo that fails leaves the
 // route to the cards without a photo, never a broken card.
 import { ImageResponse } from "next/og";
+import { asJpeg } from "@/lib/og/jpeg";
 import { BRAND, BrandHeader, INK, LINE, MUTED, OG_SIZE, ogFonts } from "@/lib/og-card";
 
 const PLATE = 534;
@@ -57,12 +58,12 @@ export interface PhotoCard {
   chips: string[];
 }
 
-/** The card as a PNG response. */
-export function photoCard({ photo, name, best, compared, chips }: PhotoCard): ImageResponse {
+/** The card as a JPEG (lib/og/jpeg.ts says why). It rejects when the photo cannot be drawn. */
+export function photoCard({ photo, name, best, compared, chips }: PhotoCard): Promise<Response> {
   const title = cut(name, 78);
   const live = (i: number) => i === 0 && !!best;
   const size = title.length <= 30 ? 50 : title.length <= 52 ? 44 : 38;
-  return new ImageResponse(
+  return asJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -140,5 +141,5 @@ export function photoCard({ photo, name, best, compared, chips }: PhotoCard): Im
       </div>
     ),
     { ...OG_SIZE, fonts: [...ogFonts()] },
-  );
+  ));
 }

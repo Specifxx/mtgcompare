@@ -2,6 +2,7 @@
 // white plate, a green "FREE GIVEAWAY" badge, the prize, the closing date and "no purchase needed". It is the og:image of /giveaway
 // (app/og/giveaway). Real facts only: the prize and date come from the current round (lib/giveaway.ts), nothing invented.
 import { ImageResponse } from "next/og";
+import { asJpeg } from "@/lib/og/jpeg";
 import { BRAND, BrandHeader, INK, LINE, MUTED, OG_SIZE, ogFonts } from "@/lib/og-card";
 
 const PLATE = 534;
@@ -17,9 +18,10 @@ export interface GiveawayCard {
   closes: string;
 }
 
-export function giveawayCard({ photo, prize, closes }: GiveawayCard): ImageResponse {
+/** The card as a JPEG (lib/og/jpeg.ts says why). It rejects when the photo cannot be drawn. */
+export function giveawayCard({ photo, prize, closes }: GiveawayCard): Promise<Response> {
   const size = prize.length <= 28 ? 58 : prize.length <= 44 ? 48 : 40;
-  return new ImageResponse(
+  return asJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -75,5 +77,5 @@ export function giveawayCard({ photo, prize, closes }: GiveawayCard): ImageRespo
       </div>
     ),
     { ...OG_SIZE, fonts: [...ogFonts()] },
-  );
+  ));
 }
