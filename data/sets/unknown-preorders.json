@@ -1,25 +1,5 @@
 [
   {
-    "store": "boardsandswords",
-    "market": "UK",
-    "title": "Modern Horizons II Collector Booster Box (pre-order)"
-  },
-  {
-    "store": "boardsandswords",
-    "market": "UK",
-    "title": "Modern Horizons II Collector Booster pack (pre-order)"
-  },
-  {
-    "store": "boardsandswords",
-    "market": "UK",
-    "title": "Modern Horizons II Draft Booster Box (pre-order)"
-  },
-  {
-    "store": "boardsandswords",
-    "market": "UK",
-    "title": "Modern Horizons II Set Booster Box (pre-order)"
-  },
-  {
     "store": "carddynasty",
     "market": "CA",
     "title": "MTG Magic The Gathering Kamigawa Titanbreach Play Booster Box (Ships June 2027)"
@@ -57,11 +37,6 @@
   {
     "store": "carddynasty",
     "market": "CA",
-    "title": "MTG Magic The Gathering Darkhold Fantasy Strange Academy Commander Deck (Ships April 2027)"
-  },
-  {
-    "store": "carddynasty",
-    "market": "CA",
     "title": "MTG Magic The Gathering Zhalfir A Land Of Suns And Spirits Bundle (Ships Oct 2027)"
   },
   {
@@ -77,22 +52,7 @@
   {
     "store": "carddynasty",
     "market": "CA",
-    "title": "MTG Magic The Gathering Darkhold Fantasy Gods Of Asgard Commander Deck (Ship April 2027)"
-  },
-  {
-    "store": "carddynasty",
-    "market": "CA",
     "title": "MTG Magic The Gathering Kamigawa Titanbreach 6x Collector Booster Box Sealed Case (Ships June 2027)"
-  },
-  {
-    "store": "carddynasty",
-    "market": "CA",
-    "title": "MTG Magic The Gathering Drakhold Destiny Bundle (Ships April 2027)"
-  },
-  {
-    "store": "carddynasty",
-    "market": "CA",
-    "title": "MTG Magic The Gathering Star Wars Bundle (Ships August 2027)"
   },
   {
     "store": "carddynasty",
@@ -102,12 +62,7 @@
   {
     "store": "carddynasty",
     "market": "CA",
-    "title": "MTG Magic The Gathering Drakhold Destiny Lords Of Hel Commander Deck (Ships April 2027)"
-  },
-  {
-    "store": "carddynasty",
-    "market": "CA",
-    "title": "MTG Magic The Gathering Dark Hold Destiny x6 Collector Booster Box Sealed Case (Ships April 2027)"
+    "title": "MTG Magic The Gathering Star Wars Bundle (Ships August 2027)"
   },
   {
     "store": "carddynasty",
