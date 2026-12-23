@@ -86,7 +86,7 @@ test("the pre-order page says PreOrder, never InStock, and uses its own placemen
   const page = src("src/app/[region]/preorders/[set]/page.tsx");
   assert.match(page, /schema\.org\/PreOrder/);
   assert.doesNotMatch(page, /schema\.org\/InStock/);
-  assert.match(page, /placement="preorders"/);
+  assert.match(src("src/components/SetPriceList.tsx"), /placement="preorders"/);
   assert.match(page, /regionOrNotFound\(params\.region\)/);
   assert.match(page, /export const dynamic = "force-dynamic"/); // CDN-cached, not ISR (tests/cache-ttl.test.ts)
   assert.match(page, /noindex: !pre/);
@@ -310,6 +310,15 @@ test("marketplace rows: eBay first (the region's search, eBay blue, Ad, not a pr
   }
 });
 
+test("on a phone a marketplace is one line, its button beside its words: the first store is on the same screen", () => {
+  const html = quiet(React.createElement(PreorderMarketplaces, { region: "us", productName: "Delta Reign Booster Box", tcgplayer: tcgOffer(19990) }));
+  const rows = [...html.matchAll(/<li class="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(rows.length >= 2);
+  for (const c of rows) assert.doesNotMatch(c, /flex-wrap/, "the button never drops under the words");
+  // What a phone leaves out of a button, a screen reader still hears.
+  for (const a of anchors(html).slice(1)) assert.match(a.text, /^View on TCGplayer /);
+});
+
 test("a pre-order price list: marketplaces pinned on top, then the stores numbered 1, 2, 3 by price, 'Cheapest store' on #1, closed rows unnumbered", () => {
   const stores = storeOffers(BOX_OFFERS, NOW);
   const html = quiet(
@@ -351,12 +360,13 @@ test("a pre-order price list: marketplaces pinned on top, then the stores number
 
 test("the page: marketplaces on top of every product, the stores numbered under placement 'preorders', the summary strip, PreOrder kept", () => {
   const page = src("src/app/[region]/preorders/[set]/page.tsx");
-  assert.match(page, /<PreorderMarketplaces region=\{r\.region\}/);
-  assert.match(page, /offers=\{stores\}/);
-  assert.match(page, /const stores = storeOffers\(g\.offers, now\)/);
-  assert.match(page, /numbered\s/);
-  assert.match(page, /bestLabel=\{\{ short: "Cheapest", full: "Cheapest store" \}\}/);
-  assert.match(page, /placement="preorders"/);
+  const list = src("src/components/SetPriceList.tsx");
+  assert.match(list, /<PreorderMarketplaces region=\{r\.region\}/);
+  assert.match(list, /offers=\{stores\}/);
+  assert.match(list, /const stores = storeOffers\(g\.offers, now\)/);
+  assert.match(list, /numbered\s/);
+  assert.match(list, /bestLabel=\{\{ short: "Cheapest", full: "Cheapest store" \}\}/);
+  assert.match(list, /placement="preorders"/);
   assert.match(page, /<SummaryStrip /);
   assert.match(page, /storesInMarket\(r\.market\)\.length/);
   assert.match(page, /setStoreReach\(set\.code\)/);

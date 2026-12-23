@@ -5544,3 +5544,25 @@ by itself only when it can follow the read in that function's own code. Our pict
 - `outputFileTracingIncludes` now names the typefaces for `/og/**` and every `opengraph-image`. A trial build holds them for all nine
   pictures.
 - `tests/picture-files.test.ts` follows each picture's code and fails when it opens a file that is not named there.
+
+## 2026-12-23: a set's pre-order page is a price list, and after release it is the launch board
+
+What a link post, a search or an assistant sends to `/<region>/preorders/<set>` comes for prices. The page drew every product's whole table
+one after another, under a sign-up box, four tiles and a release card, with a second table of the same prices above them: 64 phone screens
+for Nauctis' 20 products, the first price list on the third. After release the tables went, and the launch board that replaced them hid its
+prices on a phone.
+
+- **One list** (`components/SetPriceList.tsx`), right under the answer line: a row a product, with its photo, its name without the set's,
+  its cheapest store and price before shipping, a pack's price, and how many stores have it. The same page is 16 phone screens now.
+- **A tap opens every store's price in place:** the same table as before, eBay and TCGplayer first, then the stores in order. The tables are
+  in the page's HTML from the server, so find-in-page, search engines and assistants read every price without a tap. An opened product's row
+  stays under the header while its stores scroll by; closed from there, the page goes back to the row (`RowSummary.tsx`).
+- **The order is what can be bought, then what no store has.** The sign-up boxes come after the first four products, never above the prices.
+- **After release the same list is the launch board:** in stock instead of on pre-order. The launch alert is offered only while what it
+  promises is not already on the list (`launchAlertMet`).
+- **At the same price the store with the lower measured postage is named** (`cheaperDeliveryFirst`), on every page that names a cheapest
+  store. The list said Galactic Toys for a box that Over the Brick, first in the opened table, sells at the same $119.95 with free shipping.
+- **eBay and TCGplayer are one line each on a phone,** the button beside the words (`PreorderMarketplaces`): with their buttons on rows of
+  their own, no store was on the screen an opened product starts with, against the owner's rule of 20 December for the quick views.
+- No "pre-order at <store>" button on a row: the owner had such buttons taken out of the quick views, and an opened row has every store's.
+- `tests/set-price-list.test.ts`. DexCompare's page is the same. Undo: revert this change; no address, title or structured data changed.

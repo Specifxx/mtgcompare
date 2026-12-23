@@ -18,6 +18,8 @@ import {
 } from "../src/lib/shipping-probe";
 import { quoteAt, shipCell } from "../src/lib/shipping-quote";
 import { rankRows } from "../src/lib/shipping-rank";
+import { rankOffers } from "../src/lib/sealed-offers";
+import { cheaperDeliveryFirst, SHIPPING, shippingQuote } from "../src/lib/shipping";
 
 test("parseShippingRates reads Shopify's rates, its empty answer and its validation errors", () => {
   const ok = parseShippingRates(
@@ -159,4 +161,17 @@ test("the price table: the tax line, the switch at Price, and 'Shipping at check
   assert.match(us, />Price \+ shipping<\/button>/);
   assert.match(us, /Shipping at checkout/);
   assert.match(us, /import duties/);
+});
+
+test("at the same price the store that ships it for less is named first; a cheaper price still wins", () => {
+  const seen = new Date().toISOString();
+  const row = (store: string, priceCents = 11995) => ({ store, priceCents, inStock: true, lastSeen: seen });
+  const min = (store: string) => shippingQuote(store, "US", 11995)?.minCents;
+  const measured = Object.keys(SHIPPING.stores).filter((k) => min(k) != null);
+  assert.ok(new Set(measured.map(min)).size > 1, "the snapshot has US stores with different postage");
+  const ranked = rankOffers(cheaperDeliveryFirst([row("not-measured"), ...measured.map((k) => row(k)), row("cheapest", 11900)], "US"));
+  assert.equal(ranked[0].store, "cheapest");
+  assert.equal(ranked.at(-1)!.store, "not-measured", "unknown postage is never assumed to be the lower one");
+  const postage = ranked.slice(1, -1).map((o) => min(o.store)!);
+  assert.deepEqual(postage, [...postage].sort((a, b) => a - b));
 });
