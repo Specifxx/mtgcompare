@@ -1,6 +1,6 @@
 // The live numbers in the guides: small, scoped reads of the region's current ProductStat and StoreStat rows, made once per render
-// (the page is force-dynamic and kept by the CDN for a day). Every read is one market, selects only what a card shows and is capped:
-// a guide reads at most about 60 small rows per render. The reads themselves are src/content/live.ts's, shared with the blog.
+// (the page is force-dynamic and kept by the CDN for a day). Every read is one market, selects only what a card shows and is capped
+// after the filter that decides, never before it. The reads themselves are src/content/live.ts's, shared with the blog.
 import { prisma } from "@/lib/db";
 import { cardSelect, OPEN, productPage, toCard, type ProductCardData } from "@/lib/data";
 import type { Market, RegionInfo } from "@/lib/regions";
@@ -277,7 +277,7 @@ const NAMED: Partial<Record<GuideSlug, string>> = {
 export async function loadGuideData(slug: GuideSlug, r: RegionInfo, now: Date = new Date()): Promise<GuideData> {
   const today = now.toISOString().slice(0, 10);
   const checked = lastCheckedIn(r.market);
-  const reads = READS[slug].map(async ([k, n]) => [k, await familyIn(r.market, k, n)] as const);
+  const reads = READS[slug].map(async ([k, n]) => [k, await familyIn(r.market, k, n, "asc", today)] as const);
   const named = NAMED[slug];
   const [lists, namedRows, stores, types] = await Promise.all([
     Promise.all(reads),

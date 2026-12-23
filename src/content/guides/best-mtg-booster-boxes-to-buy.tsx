@@ -564,7 +564,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       : []),
     {
       q: "How many packs are in a Magic booster box?",
-      a: "A Play Booster box holds 30 packs since Aetherdrift (February 2025) and 36 before that. A Collector Booster box holds 12. The older Draft Booster boxes hold 36.",
+      a: "A Play Booster box holds 30 packs since Aetherdrift (February 2025) and 36 before that. A Collector Booster box holds 12. The older Draft Booster boxes usually hold 36.",
     },
     {
       q: "Should I buy a Play Booster box or a Collector Booster box?",

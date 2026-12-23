@@ -1,6 +1,6 @@
 // Guide: Collector Booster box prices in a region. The cheapest and dearest open Collector Booster boxes today, the cheapest box of
-// each recent set (newest first) and its price per pack: every Collector Booster box holds 12 packs (families.ts, lib/packs.ts), the
-// one count this guide states. No value claim: what a Collector Booster holds differs by set, and the page says to check the set.
+// each recent set (newest first) and its price per pack: a Collector Booster box holds 12 packs in all but a few sets (lib/packs.ts),
+// the one count this guide states. No value claim: what a Collector Booster holds differs by set, and the page says to check the set.
 import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
@@ -138,7 +138,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           q: `How much is a Collector Booster box in ${r.inName}?`,
           a: low && spread ? `From ${m(low.lowestPriceCents!)} today (${low.name}) at the stores MTG Compare checks; the middle of ${spread.n} open boxes is ${m(spread.median)}.` : "No Collector Booster box is in stock at the stores we compare right now.",
         },
-        { q: "How many packs are in a Collector Booster box?", a: "12 Collector Boosters, in every set that has one." },
+        { q: "How many packs are in a Collector Booster box?", a: "12 Collector Boosters in nearly every set. Double Masters 2022 and Commander Masters came in smaller boxes: check the listing." },
         { q: "Is a Collector Booster box worth it?", a: "It depends on the set and on what you want from it. Our guide on the question compares a box with loose packs at today's prices." },
       ]),
       whereToBuy(r, {

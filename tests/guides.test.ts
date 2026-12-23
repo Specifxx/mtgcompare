@@ -32,7 +32,7 @@ const CHECKED = "2026-10-21T08:00:00.000Z";
 const card = (name: string, cents: number, stores = 3, marketplace = false, setCode: string | null = "fra"): ProductCardData => ({
   slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
   name,
-  productType: "x",
+  productType: /(?:Play|Collector|Draft|Set) Booster Box/.exec(name)?.[0] ?? "x",
   setCode,
   imageUrl: null,
   lowestPriceCents: cents,
@@ -92,11 +92,13 @@ test("families: a name lands in one family; per-pack only where the count is cer
   assert.equal(familyOf("Reality Fracture Collector Booster Box Case")?.key, undefined, "a case is not a box");
   assert.equal(familyOf("Wilds of Eldraine Draft Booster Box")?.key, "draft-box");
   assert.equal(familyOf("Star Trek Commander Deck - We Are the Borg")?.key, "commander");
-  assert.equal(packsOf({ name: "Reality Fracture Collector Booster Box" }), 12);
-  assert.equal(packsOf({ name: "Reality Fracture Play Booster Box" }), null, "a Play Booster box's count depends on the set");
-  assert.equal(packsOf({ name: "The Hobbit Play Booster Box (30 Packs)" }), 30, "read from the name when it says");
-  assert.equal(perPackOf({ name: "Reality Fracture Collector Booster Box", lowestPriceCents: 28800 }), 2400);
-  assert.equal(perPackOf({ name: "Reality Fracture Bundle", lowestPriceCents: 5499 }), null);
+  const box = (name: string, productType: string, setCode: string) => ({ name, productType, setCode, lowestPriceCents: 28800 });
+  assert.equal(perPackOf(box("Reality Fracture Collector Booster Box", "Collector Booster Box", "fra")), 2400);
+  assert.equal(packsOf(box("Reality Fracture Play Booster Box", "Play Booster Box", "fra")), 30, "a Play Booster box's count is its set's");
+  assert.equal(packsOf(box("Bloomburrow Play Booster Box", "Play Booster Box", "blb")), 36);
+  assert.equal(packsOf(box("Commander Masters Draft Booster Box", "Draft Booster Box", "cmm")), null, "a smaller display than the usual 36: no number");
+  assert.equal(packsOf(box("March of the Machine: The Aftermath Set Booster Box", "Set Booster Box", "mat")), 24, "Epilogue Boosters, not the usual 30");
+  assert.equal(packsOf(box("Reality Fracture Commander Deck", "Commander Deck", "fra")), null);
   assert.equal(starTrekLine("Star Trek Play Booster Box"), null, "a box is never priced as one booster");
   assert.equal(starTrekLine("Star Trek Play Booster")?.name, "Play Booster");
   assert.equal(starTrekLine("Star Trek Beam Me Up Bundle")?.name, "Beam Me Up Bundle");
@@ -159,7 +161,8 @@ test("a guide's per-pack column is filled only where the count is certain", () =
   const html = renderGuide("how-many-packs-in-magic-products", "au");
   const row = (type: string) => text(new RegExp(`<tr[^>]*data-type="${type}"[^>]*>([\\s\\S]*?)</tr>`).exec(html)?.[1] ?? "");
   assert.match(row("collector-box"), /A\$279\.99 Per pack A\$23\.33/, "12 packs: 27999 / 12");
-  assert.match(row("play-box"), /Per pack — /, "no count for a Play Booster box that doesn't state one");
+  assert.match(row("play-box"), /A\$149\.99 Per pack A\$5\.00/, "30 packs, by its set: 14999 / 30");
+  assert.match(row("bundle"), /Per pack — /, "no count for a product of no known type");
 });
 
 test("the pack-count guide states the box size of every Play Booster set that is out", async () => {
@@ -344,6 +347,15 @@ test("the cost-per-pack guides use lib/packs.ts counts only: a 36-pack early Pla
   assert.match(text(html), /\$4(?:\.00)? a pack for Bloomburrow Play Booster Box \(\$144(?:\.00)? for 36 packs\)/);
   const pairs = playVsCollector(newFixture().byType!["Play Booster Box"]!, newFixture().byType!["Collector Booster Box"]!);
   assert.deepEqual(pairs.map((p) => [p.code, p.play!.perPack, p.collector!.perPack]), [["blb", 400, 2500]], "only sets with both boxes");
+});
+
+test("the Draft Booster box guide divides each price by the packs that box holds, and gives no figure for the few smaller boxes", () => {
+  const box = (set: string, code: string, cents: number) => typed(`${set} Draft Booster Box`, "Draft Booster Box", cents, code);
+  const data = { ...newFixture(), byType: { "Draft Booster Box": [box("Dominaria", "dom", 22000), box("Ultimate Masters", "uma", 50500)] } };
+  const shown = text(renderGuide("mtg-draft-booster-box-prices", "us", data));
+  assert.match(shown, /for the Dominaria Draft Booster box Per pack \$6\.11 /);
+  assert.match(shown, /for the Ultimate Masters Draft Booster box Per pack — /, "24 packs, not 36");
+  assert.match(shown, /2 Draft Booster boxes\b/);
 });
 
 test("the gift guide's cap is a round figure in each region's own currency, never a conversion", () => {

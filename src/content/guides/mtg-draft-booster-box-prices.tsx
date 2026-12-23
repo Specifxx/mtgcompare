@@ -1,18 +1,19 @@
 // Guide: old Magic Draft Booster boxes (blog batch, 2026-12-17, owner: "a couple more guides and blog posts on all of our websites").
 // Guilds of Ravnica, War of the Spark and other Draft Booster boxes sit in this week's most-clicked products (data/demand.json), and
 // the question behind those clicks is "which out-of-print box is still a fair buy?". The page answers it with each set's cheapest
-// open Draft Booster box and its price per pack (a Draft Booster box always holds 36 packs, live.ts FAMILIES). No value claims.
+// open Draft Booster box and its price per pack (lib/packs.ts: 36 in most sets, and no number for the few smaller boxes). No value claims.
 import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
+import { perPackCents } from "@/lib/packs";
+import { whereText } from "../families";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
 import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
-import { CardTable, faqSection, SetLink } from "./kit-more";
+import { CardTable, faqSection, packsOfCard, SetLink } from "./kit-more";
 import { cheapestBySet, priceSpread } from "./more-data";
 
 const GUIDE = GUIDE_BY_SLUG.get("mtg-draft-booster-box-prices")!;
-const PACKS = 36;
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const boxes = data.byType?.["Draft Booster Box"] ?? [];
@@ -23,7 +24,10 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const bySet = cheapestBySet(boxes, 40);
   const playLow = play[0] ?? null;
   const m = (c: number) => money(c, r.market);
-  const per = (c: number) => m(Math.round(c / PACKS));
+  const per = (p: (typeof boxes)[number]) => {
+    const pp = perPackCents(p.lowestPriceCents, packsOfCard(p));
+    return pp == null ? null : m(pp);
+  };
   const href = typeHref(r, "draft-booster-box");
   return {
     intro: (
@@ -31,11 +35,12 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         {low && spread ? (
           <>
             Before 2024, a Magic set&rsquo;s main booster box was a Draft Booster box of 36 packs. Those sets are out of print now, yet {storesPhrase(r)} still have{" "}
-            <strong>{plural(n, "Draft Booster box")}</strong> open today. The cheapest is{" "}
+            <strong>{plural(n, "Draft Booster box", "Draft Booster boxes")}</strong> open today. The cheapest is{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
             </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>, or {per(low.lowestPriceCents!)} a pack; the middle of the {spread.n} we read is {m(spread.median)}.
+            at <strong>{m(low.lowestPriceCents!)}</strong>
+            {per(low) ? `, or ${per(low)} a pack` : ""}; the middle of the {spread.n} we read is {m(spread.median)}.
           </>
         ) : (
           <>Before 2024, a Magic set&rsquo;s main booster box was a Draft Booster box of 36 packs. None is open at {storesPhrase(r)} right now.</>
@@ -71,7 +76,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
               {bySet.length ? (
                 <StackTable
                   caption={`The cheapest Draft Booster box of each set in ${r.inName} today, and its price per pack`}
-                  head={["Set", "Cheapest box", "Per pack (36)", "Stores in stock"]}
+                  head={["Set", "Cheapest box", "Per pack", "In stock at"]}
                   rows={bySet.map((x) => ({
                     key: x.code,
                     th: <SetLink r={r} slug={x.slug}>{x.name}</SetLink>,
@@ -79,8 +84,8 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                       <Link key="p" href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
                         {m(x.p.lowestPriceCents!)} <span className="sr-only">for the {x.name} Draft Booster box</span>
                       </Link>,
-                      <span key="pp">{per(x.p.lowestPriceCents!)}</span>,
-                      <span key="s">{x.p.inStockStores > 0 ? plural(x.p.inStockStores, "store") : "pre-order or few left"}</span>,
+                      <span key="pp">{per(x.p) ?? "—"}</span>,
+                      <span key="s">{whereText(x.p)}</span>,
                     ],
                   }))}
                 />
@@ -140,7 +145,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           q: `How much is an old Magic Draft Booster box in ${r.inName}?`,
           a: low && spread ? `From ${m(low.lowestPriceCents!)} today (${low.name}) at the stores MTG Compare checks; the middle of ${spread.n} open boxes is ${m(spread.median)}.` : "No Draft Booster box is in stock at the stores we compare right now.",
         },
-        { q: "How many packs are in a Draft Booster box?", a: "36 packs, each of 15 cards with one rare or mythic rare." },
+        { q: "How many packs are in a Draft Booster box?", a: "36 packs in most sets, each of 15 cards with one rare or mythic rare. A few special sets, such as Commander Legends and Ultimate Masters, came in smaller boxes: check the listing." },
         { q: "Does Wizards still print Draft Boosters?", a: "No. Play Boosters replaced Draft and Set Boosters from Murders at Karlov Manor in 2024, so every Draft Booster box a store lists is old stock." },
         { q: "Is an old Draft Booster box cheaper per pack than a new box?", a: "Some are: compare the per-pack price in the table with a current Play Booster box. The oldest and most wanted sets cost much more." },
       ]),

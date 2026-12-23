@@ -62,18 +62,18 @@ export async function loadPostData(
   const d = emptyPostData(today);
   switch (slug) {
     case "cheapest-magic-booster-boxes":
-      d.boxes = await perMarket((m) => boxesIn(m, 8, "asc"));
+      d.boxes = await perMarket((m) => boxesIn(m, 8, "asc", today));
       break;
     case "magic-booster-box-prices":
-      d.boxes = await perMarket((m) => boxesIn(m, 8, "desc"));
+      d.boxes = await perMarket((m) => boxesIn(m, 8, "desc", today));
       break;
     case "universes-beyond-took-over-magic-sealed":
-      [d.boxes, d.named] = await Promise.all([perMarket((m) => boxesIn(m, 6, "desc")), namedAcross(STAR_TREK_WORDS, 40)]);
+      [d.boxes, d.named] = await Promise.all([perMarket((m) => boxesIn(m, 6, "desc", today)), namedAcross(STAR_TREK_WORDS, 40)]);
       break;
     case "are-magic-cards-cheaper-abroad":
       d.boxes = await perMarket(async (m) => [
-        ...(await familyIn(m, "play-box", 30)),
-        ...(await familyIn(m, "collector-box", 30)),
+        ...(await familyIn(m, "play-box", 30, "asc", today)),
+        ...(await familyIn(m, "collector-box", 30, "asc", today)),
       ]);
       break;
     case "where-to-buy-magic-cards": {

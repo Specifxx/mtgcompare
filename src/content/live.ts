@@ -3,11 +3,9 @@
 // public data files). Nothing here is history: every figure is "today", with when the stores were last read.
 //
 // Products are grouped into FAMILIES by their own name ("… Play Booster Box", "… Collector Booster Display"), not by the product
-// type table, so a guide reads the same whichever type key the importer files a product under. A family states a pack count only
-// where every product of it has the same one (a Collector Booster box: 12 packs; a Draft Booster box: 36; a Set Booster box: 30).
-// A Play Booster box held 36 packs in the first sets and 30 in later ones, so its count is read from the product's own name when the
-// name says it ("30 packs"), and is otherwise left out: no per-pack price is ever guessed.
-import { cardSelect, lastCheckedAt, OPEN, toCard, type ProductCardData } from "@/lib/data";
+// type table, so a guide reads the same whichever type key the importer files a product under. Packs per product are the site's one
+// count, set by set (lib/packs.ts): where it is not certain no per-pack price is shown.
+import { cardSelect, lastCheckedAt, OPEN, toCard, upcomingCodes, type ProductCardData } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import { REGION_LIST, type Market } from "@/lib/regions";
 import { STORE_BY_KEY, TCGPLAYER } from "@/lib/stores";
@@ -18,20 +16,30 @@ export * from "./families";
 const cheapestFirst = (a: ProductCardData, b: ProductCardData) => (a.lowestPriceCents ?? 0) - (b.lowestPriceCents ?? 0);
 
 /**
- * One market's open products of a family: one capped read (the name filter), then the family's own test. `order` "asc" is cheapest
- * first; "desc" dearest first. At most `take` rows come back; the read is capped at four times that.
+ * The most rows one name filter may bring back in a market. The filter is wider than the family: "Play Booster" also brings the
+ * packs, the blisters and the cases, and those are a market's cheapest and dearest rows. So the cap stands far above what a market
+ * lists (230 rows on 23 Dec 2026), never near what a page shows: at four times that, the boxes were cut off behind the packs.
  */
-export async function familyIn(market: Market, key: FamilyKey, take: number, order: "asc" | "desc" = "asc", extra?: string): Promise<ProductCardData[]> {
-  const fam = FAMILY[key];
+const NAME_ROWS = 2000;
+
+/** Today (YYYY-MM-DD, UTC): what tells a set that is out from one on pre-order. */
+const dayNow = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * One market's products of a family a buyer can have today: one read by the name filter, then the family's own test, then the first
+ * `take`. `order` "asc" is cheapest first; "desc" dearest first. A set not out yet is left out: every page that reads this says "in
+ * stock", and a pre-order never is.
+ */
+export async function familyIn(market: Market, key: FamilyKey, take: number, order: "asc" | "desc" = "asc", today = dayNow()): Promise<ProductCardData[]> {
   const rows = await prisma.productStat.findMany({
     where: {
       market,
       ...OPEN,
       lowestPriceCents: { gt: 0 },
-      product: { name: { contains: fam.query, mode: "insensitive" }, ...(extra ? { AND: [{ name: { contains: extra, mode: "insensitive" } }] } : {}) },
+      product: { name: { contains: FAMILY[key].query, mode: "insensitive" }, OR: [{ setCode: null }, { setCode: { notIn: upcomingCodes(today) } }] },
     },
     orderBy: { lowestPriceCents: order },
-    take: take * 4,
+    take: NAME_ROWS,
     select: cardSelect,
   });
   return rows
@@ -40,9 +48,9 @@ export async function familyIn(market: Market, key: FamilyKey, take: number, ord
     .slice(0, take);
 }
 
-/** The open booster boxes of every box family in a market, cheapest (or dearest) first: up to `take` of each, merged. */
-export async function boxesIn(market: Market, take: number, order: "asc" | "desc" = "asc"): Promise<ProductCardData[]> {
-  const lists = await Promise.all(BOX_FAMILIES.map((k) => familyIn(market, k, take, order)));
+/** The booster boxes of every box family in stock in a market, cheapest (or dearest) first: up to `take` of each, merged. */
+export async function boxesIn(market: Market, take: number, order: "asc" | "desc" = "asc", today = dayNow()): Promise<ProductCardData[]> {
+  const lists = await Promise.all(BOX_FAMILIES.map((k) => familyIn(market, k, take, order, today)));
   const all = lists.flat().sort(cheapestFirst);
   return (order === "asc" ? all : all.reverse()).slice(0, take);
 }

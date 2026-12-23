@@ -2,11 +2,11 @@
 // the registries, the share-card routes and the tests import it freely.
 //
 // Products are grouped by their own name ("… Play Booster Box", "… Collector Booster Display"), not by the product type table, so a
-// page reads the same whichever type key the importer files a product under. A family states a pack count only where every product
-// of it has the same one (a Collector Booster box: 12 packs; a Draft Booster box: 36; a Set Booster box: 30). A Play Booster box
-// held 36 packs in the first sets and 30 in later ones, so its count is read from the product's own name when the name says it
-// ("30 packs"), and is otherwise left out: no per-pack price is ever guessed.
+// page reads the same whichever type key the importer files a product under. `packs` is the family's usual count, for the words of a
+// page ("a Collector Booster box holds 12 packs"). What ONE product holds is packsOf: the site's count, set by set (lib/packs.ts).
 import type { ProductCardData } from "../lib/data";
+import { packsForLabel, perPackCents } from "../lib/packs";
+import { isPreorderSet } from "../lib/release";
 import type { Market } from "../lib/regions";
 import { REGION_LIST } from "../lib/regions";
 
@@ -21,7 +21,7 @@ export interface Family {
   query: string;
   /** The whole test on the product name. */
   match: RegExp;
-  /** Packs in every product of the family, or null when it differs (or is not a pack product). */
+  /** Packs the family's products usually hold, or null when it differs by set (or is not a pack product). */
   packs: number | null;
 }
 
@@ -51,27 +51,23 @@ export function familyOf(name: string): Family | null {
   return FAMILIES.find((f) => f.match.test(name)) ?? null;
 }
 
-/** Packs in a product: the family's fixed count, else the count its own name states ("30 Packs", "36-pack"), else null. */
-export function packsOf(p: Pick<ProductCardData, "name">, fam: Family | null = familyOf(p.name)): number | null {
-  if (fam?.packs != null) return fam.packs;
-  const m = /\b(\d{1,2})[-\s]*(?:booster\s+)?packs?\b/i.exec(p.name);
-  const n = m ? Number(m[1]) : null;
-  return n && n >= 2 && n <= 48 ? n : null;
-}
+/**
+ * Packs in a product, by its type and set (lib/packs.ts), or null where the count is not certain. Never the family's usual count: a
+ * Commander Masters or Double Masters box holds fewer packs than other Draft Booster boxes do.
+ */
+export const packsOf = (p: Pick<ProductCardData, "name" | "productType" | "setCode">): number | null => packsForLabel(p.productType, p.setCode, p.name);
 
 /** Price per pack in the product's own currency (cents), or null where the pack count is not known. */
-export function perPackOf(p: Pick<ProductCardData, "name" | "lowestPriceCents">): number | null {
-  const packs = packsOf(p);
-  return packs && p.lowestPriceCents != null && p.lowestPriceCents > 0 ? Math.round(p.lowestPriceCents / packs) : null;
-}
+export const perPackOf = (p: Pick<ProductCardData, "name" | "productType" | "setCode" | "lowestPriceCents">): number | null => perPackCents(p.lowestPriceCents, packsOf(p));
 
 /** Buyable now: a store has it in stock, or TCGplayer does. */
 export const isOpenCard = (p: Pick<ProductCardData, "inStockStores" | "marketplaceOpen">) => p.inStockStores > 0 || p.marketplaceOpen;
 
-/** "12 stores", "4 stores + TCGplayer", "TCGplayer" or "—". */
-export function whereText(p: Pick<ProductCardData, "inStockStores" | "marketplaceOpen">): string {
-  if (p.inStockStores > 0) return `${p.inStockStores} store${p.inStockStores === 1 ? "" : "s"}${p.marketplaceOpen ? " + TCGplayer" : ""}`;
-  return p.marketplaceOpen ? "TCGplayer" : "—";
+/** "12 stores", "4 stores + TCGplayer", "TCGplayer" or "—"; of a set not out yet "Pre-order · 12 stores", as the deals pages say it. */
+export function whereText(p: Pick<ProductCardData, "inStockStores" | "marketplaceOpen" | "setCode">): string {
+  if (!isOpenCard(p)) return "—";
+  const where = p.inStockStores > 0 ? `${p.inStockStores} store${p.inStockStores === 1 ? "" : "s"}${p.marketplaceOpen ? " + TCGplayer" : ""}` : "TCGplayer";
+  return isPreorderSet(p.setCode) ? `Pre-order · ${where}` : where;
 }
 
 const cheapestFirst = (a: ProductCardData, b: ProductCardData) => (a.lowestPriceCents ?? 0) - (b.lowestPriceCents ?? 0);

@@ -22,7 +22,7 @@ const card = (market: Market, setCode: string, name: string, cents: number, stor
   market,
   slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
   name,
-  productType: "x",
+  productType: /(?:Play|Collector) Booster Box$/.exec(name)?.[0] ?? "x",
   setCode,
   imageUrl: null,
   lowestPriceCents: cents,
@@ -52,7 +52,7 @@ test("selection: sets open in two or more markets, newest first; lines in REGION
   const lines = marketLines(CARDS, "fra", "collector-box");
   assert.deepEqual(lines.map((l) => l.r.market), REGION_LIST.map((r) => r.market));
   assert.equal(lines[0].perPack, 2500, "30000 / 12");
-  assert.equal(marketLines(CARDS, "fra", "play-box")[0].perPack, null);
+  assert.equal(marketLines(CARDS, "fra", "play-box")[0].perPack, 500, "15000 / 30");
   assert.equal(whereOpen({ inStockStores: 0, marketplaceOpen: true }), "TCGplayer");
 });
 

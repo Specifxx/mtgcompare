@@ -5599,3 +5599,24 @@ A shared link shows its picture before anybody reads a word of the page.
   to 185 KB. As PNGs, 25 products asked on 23 December had weighed up to 608 KB and the giveaway 467.
   `tests/og-jpeg.test.ts`, `tests/preorder-og.test.ts`. DexCompare's are the same. Undo: revert this change. No address, title or text on a
   page changed.
+
+## 2026-12-23: the guides list the booster boxes that are in stock
+
+Six guides said "None in stock right now" of Play and Collector Booster boxes that up to 123 US stores had, the by-country guide said it of the
+United States, and two posts on the dearest boxes had no Collector box in them. AI assistants quote these pages, so the answer went further
+than the page.
+
+- **Why.** `familyIn` (`src/content/live.ts`) reads a market's products by a word of their name ("Play Booster") and then picks out the boxes.
+  The read was cut to four times the rows a page shows before the boxes were picked out, and a market's cheapest "Play Booster" rows are all
+  loose packs. It worked while the catalogue was small. **A read's cap goes after the filter that decides, or stands far above what a market
+  lists** (`NAME_ROWS`, 2,000; the widest name brings 230 rows today).
+- **By country:** one read for each market and kind of box, instead of 280 rows for all seven markets together.
+- **A pre-order is not in stock.** The same read leaves out sets that are not out yet, and a table that does list one says "Pre-order · 8
+  stores" (`whereText`), as the deals pages do.
+- **One pack count.** These guides divided by one count per kind of box (36 for every Draft Booster box), the rest of the site by
+  `src/lib/packs.ts`, set by set. Sixteen older boxes were divided by a count that is wrong or not confirmed: Double Masters 2022's Collector
+  box by 12 (it holds four packs: Wizards' Collecting article, read 2026-12-23), and The Aftermath's Set box stood at $3.30 a pack in a table
+  under a tile that said $4.12. The guides use `packs.ts` now: a box whose count is not certain shows no price per pack, and Play Booster
+  boxes and Bundles have one. Sentences that gave one count for every set are corrected.
+- `tests/guide-boxes.test.ts` reads every kind of box in every market against the whole catalogue. Undo: revert this change; no address,
+  title or heading changed.
