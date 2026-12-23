@@ -1,18 +1,26 @@
 // Guide: how to avoid resealed or fake Magic sealed product. General checks (listing, price, wrap), and today's cheapest boxes in the
 // region from the stores we compare, as a reference for what a box typically costs.
+import { money } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, GuideBody, Lede, linesOf, LiveBlock, Note, PriceTable, Prose, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, GuideBody, Lede, linesOf, LiveBlock, Note, OnDay, PriceTable, Prose, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 
 const GUIDE = GUIDE_BY_SLUG.get("how-to-avoid-resealed-magic-products")!;
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
+  const box = data.rows["play-box"]?.[0] ?? null;
   return {
     intro: (
       <Lede>
-        A resealed box has been opened, searched for its best cards and wrapped again. The safest way to avoid one is to buy from an established store; failing that, check the
-        listing, the price and the wrap.
+        The safest way to avoid a resealed Magic box is to buy from an established store, and to doubt a price far below what stores ask
+        {box ? (
+          <>
+            : a Play Booster box costs from <strong>{money(box.lowestPriceCents, r.market)}</strong> in {r.inName}
+            <OnDay iso={data.checked} />
+          </>
+        ) : null}
+        . A resealed box has been opened, searched for its best cards and wrapped again. If you buy elsewhere, check the listing, the price and the wrap.
       </Lede>
     ),
     sections: [

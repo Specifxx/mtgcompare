@@ -1,13 +1,14 @@
 // Guide: Magic sealed products explained. What each kind is (general facts, Star Trek's contents as Wizards lists them for the
 // detail), today's from-price of each in the region (the cheapest open product of each family), and how many products of each type
 // are open here today (typeSummary).
+import { Fragment } from "react";
 import Link from "@/components/Link";
 import { money } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
 import { FAMILY, type FamilyKey } from "../families";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NoneYet, PriceTable, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { AndList, GuideBody, guideHref, Lede, LiveBlock, NoneYet, OnDay, PriceTable, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 
 const GUIDE = GUIDE_BY_SLUG.get("magic-sealed-products-explained")!;
 
@@ -23,12 +24,36 @@ export const KINDS: { key: FamilyKey; what: string }[] = [
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const lines = KINDS.map(({ key }) => ({ label: FAMILY[key].label, p: data.rows[key]?.[0] ?? null }));
+  // The opening's price list: the five kinds that are not a loose pack, those in stock today.
+  const told = KINDS.flatMap(({ key }) => {
+    const p = data.rows[key]?.[0];
+    return p && FAMILY[key].packs !== 1 ? [{ key, p, one: FAMILY[key].label.replace(/ Box$/, " box").replace(/ Deck$/, " deck") }] : [];
+  });
   return {
     intro: (
       <Lede>
-        Magic: The Gathering sealed product comes in a handful of kinds: boxes of <strong>Play Boosters</strong> and <strong>Collector Boosters</strong>,{" "}
-        <strong>Bundles</strong>, <strong>Commander decks</strong> and <strong>Prerelease Packs</strong>, plus loose packs. Here’s what each one is, and what it costs at{" "}
-        {storesPhrase(r)} today.
+        {told.length ? (
+          <>
+            Magic sealed product in {r.inName}
+            <OnDay iso={data.checked} />:{" "}
+            <AndList
+              items={told.map((x) => (
+                <Fragment key={x.key}>
+                  <Link href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                    {x.one}
+                  </Link>{" "}
+                  from <strong>{money(x.p.lowestPriceCents, r.market)}</strong>
+                </Fragment>
+              ))}
+            />
+            . The boxes and Bundles are packs to open, a Commander deck is ready to play, and a Prerelease Pack is what you play with at an event.
+          </>
+        ) : (
+          <>
+            Magic: The Gathering sealed product comes in a handful of kinds: boxes of Play Boosters and Collector Boosters, Bundles, Commander decks and Prerelease Packs, plus loose
+            packs. Below: what each one is, and what it costs at {storesPhrase(r)} today.
+          </>
+        )}
       </Lede>
     ),
     sections: [

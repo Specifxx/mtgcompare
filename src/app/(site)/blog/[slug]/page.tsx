@@ -45,6 +45,10 @@ export default async function PostPage({ params }: Params) {
           <header>
             <div className="eyebrow">{p.kicker}</div>
             <h1 className="mt-2 page-title">{p.title}</h1>
+            {/* The answer comes before the byline and the contents: they were all an assistant's index kept of a post (2026-12-26). */}
+            <div className="mt-4" data-answer="">
+              {o.intro}
+            </div>
             <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
               <span className="font-medium text-ink">By MTG Compare</span>
               <span aria-hidden="true">·</span>
@@ -62,7 +66,7 @@ export default async function PostPage({ params }: Params) {
             </p>
           </header>
           <TocDisclosure sections={toc} />
-          <div className="mt-8">{o.intro}</div>
+          {o.lead}
           {o.sections.map((s) => (
             <section key={s.id} aria-labelledby={s.id} className="mt-12">
               <h2 id={s.id} className="mb-4 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">

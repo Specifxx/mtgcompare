@@ -19,6 +19,9 @@ export function money(cents: number | null | undefined, market: string): string 
   return prefix[currency] && s.startsWith("$") ? `${prefix[currency]}${s}` : s;
 }
 
+/** The same on a page that is one for every country, where a bare "$" could be anyone's: "US$54.95". */
+export const moneyAnywhere = (cents: number | null | undefined, market: string): string => `${market === "US" && cents != null ? "US" : ""}${money(cents, market)}`;
+
 export function timeAgo(date: Date | string | null | undefined, now: number = Date.now()): string {
   if (!date) return "never";
   const ms = now - (date instanceof Date ? date.getTime() : Date.parse(date));

@@ -1,4 +1,5 @@
 // The four Star Trek posts. Every fact is src/content/star-trek.ts's, with its source; every price is a store's live listing.
+import { Fragment } from "react";
 import Link from "@/components/Link";
 import {
   cheapestPerMarket,
@@ -21,17 +22,22 @@ import {
   WIZARDS_COLLECTING_STAR_TREK,
   WIZARDS_STAR_TREK,
 } from "@/content/star-trek";
-import { money } from "@/lib/format";
+import { money, moneyAnywhere } from "@/lib/format";
 import { regionOfMarket } from "@/lib/regions";
 import type { PostData } from "../data";
 import {
+  AndList,
   ByMarket,
   Lede,
   MarketsBlock,
   NoFx,
   Note,
+  OnDay,
   Prose,
   StackTable,
+  UsLink,
+  usLowest,
+  usPrices,
   type PostOutline,
   type PostSection,
 } from "../kit";
@@ -105,15 +111,35 @@ const msrpTable = () => (
 
 export const releaseDate = {
   outline(d: PostData): PostOutline {
+    const box = usLowest(d.named, "play-box");
+    const bundle = usLowest(d.named, "bundle");
     return {
       intro: (
         <Lede>
-          Magic: The Gathering | Star Trek {out(d) ? "came out" : "comes out"}{" "}
-          on <strong>{longDate(STAR_TREK_DATES.release)}</strong>. Prerelease
-          events run from {longDate(STAR_TREK_DATES.prerelease.from)} to{" "}
-          {longDate(STAR_TREK_DATES.prerelease.to)}, and it reaches MTG Arena on{" "}
-          {longDate(STAR_TREK_DATES.arena)}. Here is every sealed product, what
-          it holds, and what stores ask for it today.
+          Star Trek {out(d) ? "came out" : "comes out"} on{" "}
+          <strong>{longDate(STAR_TREK_DATES.release)}</strong> (prerelease from{" "}
+          {longDate(STAR_TREK_DATES.prerelease.from)}).{" "}
+          {box && (
+            <>
+              A <UsLink p={box}>Play Booster box</UsLink> costs from{" "}
+              <strong>{moneyAnywhere(box.lowestPriceCents, "US")}</strong> in
+              the US
+              <OnDay iso={d.checked} />
+              {out(d) ? "" : ", on pre-order"}
+              {bundle && (
+                <>
+                  , and a <UsLink p={bundle}>Bundle</UsLink> from{" "}
+                  <strong>
+                    {moneyAnywhere(bundle.lowestPriceCents, "US")}
+                  </strong>
+                </>
+              )}
+              .{" "}
+            </>
+          )}
+          It {out(d) ? "reached" : "reaches"} MTG Arena on{" "}
+          {longDate(STAR_TREK_DATES.arena)}. Below: every sealed product, what
+          it holds, and its price in seven markets.
         </Lede>
       ),
       sections: [
@@ -185,13 +211,39 @@ export const releaseDate = {
 
 export const commanderDecks = {
   outline(d: PostData): PostOutline {
+    // The standard edition of each deck: a Collector's Edition or a set of all four carries the same names.
+    const decks = STAR_TREK_PRECONS.flatMap(({ name }) => {
+      const p = cheapestPerMarket(
+        d.named,
+        "commander",
+        (c) => c.name.includes(name) && !/collector/i.test(c.name),
+      ).find((x) => x.market === "US")?.p;
+      return p ? [{ name, p }] : [];
+    }).sort(
+      (a, b) => (a.p.lowestPriceCents ?? 0) - (b.p.lowestPriceCents ?? 0),
+    );
     return {
       intro: (
         <Lede>
-          Commander: Star Trek is four ready-to-play 100-card decks, each also
-          sold as a Collector’s Edition in surge foil. Here is what each deck
-          holds, what has been reported of their colours and themes, and what
-          stores ask for them today.
+          {decks.length > 0 && (
+            <>
+              Star Trek’s Commander decks in the US
+              <OnDay iso={d.checked} />
+              {out(d) ? "" : ", on pre-order"}:{" "}
+              <AndList
+                items={decks.map(({ name, p }) => (
+                  <Fragment key={name}>
+                    <UsLink p={p}>{name}</UsLink>{" "}
+                    <strong>{moneyAnywhere(p.lowestPriceCents, "US")}</strong>
+                  </Fragment>
+                ))}
+              />
+              .{" "}
+            </>
+          )}
+          Each of the four is a ready-to-play 100-card deck, also sold as a
+          Collector’s Edition in surge foil. Below: what each deck holds, and
+          what has been reported of its colours and theme.
         </Lede>
       ),
       sections: [
@@ -251,10 +303,12 @@ export const mechanics = {
     return {
       intro: (
         <Lede>
-          Star Trek brings three new mechanics, assimilate, face a dilemma and
-          federation, and the return of Spacecraft and station from Edge of
-          Eternities. Here is how Wizards of the Coast describes each, the set’s
-          special card treatments, and where its boosters are in stock.
+          Assimilate gives you control of a creature, or puts one onto the
+          battlefield under your control, with a +1/+1 counter, as a Borg
+          artifact creature. You face a dilemma whenever you choose one or more
+          modes for a spell or ability. Federation counts the creature types
+          among your non-Borg creatures. Spacecraft and station return from Edge
+          of Eternities.
         </Lede>
       ),
       sections: [
@@ -356,21 +410,24 @@ function usCheapest(d: PostData) {
 
 export const whereToBuyStarTrek = {
   outline(d: PostData): PostOutline {
+    const today = usPrices(d.named, BUY_FIRST.slice(0, 4));
     return {
       intro: (
-        <>
-          <Lede>
-            {out(d)
-              ? "Star Trek is out"
-              : `Star Trek releases on ${longDate(STAR_TREK_DATES.release)}`}
-            , and stores in all seven markets we compare list it. Here is the
-            cheapest of each product in the US today, then what each
-            market’s stores ask, in their own currency, with the US MSRP
-            Wizards set.
-          </Lede>
-          {usCheapest(d)}
-        </>
+        <Lede>
+          {today.length > 0 && (
+            <>
+              Cheapest Star Trek in the US
+              <OnDay iso={d.checked} />
+              {out(d) ? "" : ", on pre-order"}: <AndList items={today} />.{" "}
+            </>
+          )}
+          {!out(d) &&
+            `The set comes out on ${longDate(STAR_TREK_DATES.release)}. `}
+          Below: the cheapest of each product in all seven markets, in their own
+          currency, and the US MSRP Wizards set.
+        </Lede>
       ),
+      lead: usCheapest(d),
       sections: [
         prices(
           d,

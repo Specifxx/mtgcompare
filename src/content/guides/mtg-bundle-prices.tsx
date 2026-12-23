@@ -5,7 +5,7 @@ import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, GuideBody, guideHref, leadOf, Lede, LiveBlock, NextLinks, NoneYet, OnDay, openText, productHref, Prose, StackTable, storesPhrase, theSet, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, SetLink } from "./kit-more";
 import { cheapestBySet, priceSpread } from "./more-data";
 
@@ -15,7 +15,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const bundles = data.byType?.Bundle ?? [];
   const boxes = data.byType?.["Play Booster Box"] ?? [];
   const n = data.openByType?.Bundle ?? bundles.length;
-  const low = bundles[0] ?? null;
+  const { low, now, pre } = leadOf(bundles, data.today);
   const spread = priceSpread(bundles);
   const box = new Map(cheapestBySet(boxes, 40).map((x) => [x.code, x.p]));
   const bySet = cheapestBySet(bundles, 12);
@@ -33,26 +33,26 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {low && spread ? (
           <>
-            A Magic Bundle is a set’s gift box: booster packs, basic lands and accessories in one box. {storesPhrase(r)} have <strong>{plural(n, "Bundle")}</strong> open today,
-            from{" "}
+            Magic Bundles{now} start at <strong>{m(low.lowestPriceCents!)}</strong> in {r.inName}
+            <OnDay iso={data.checked} />, for{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
-            </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>; the middle of the {spread.n} we read is {m(spread.median)}.
-            {newest && (
+            </Link>
+            {pre}; the middle of the {spread.n} we read is {m(spread.median)}. A Bundle is a set’s gift box: booster packs, basic lands and accessories in one box.
+            {newest && newest.code !== low.setCode && (
               <>
                 {" "}
-                The newest set’s Bundle,{" "}
+                The newest set’s, for {newest.name}, is{" "}
                 <Link href={productHref(r, newest.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-                  {newest.name}
+                  {m(newest.p.lowestPriceCents!)}
                 </Link>
-                , is <strong>{m(newest.p.lowestPriceCents!)}</strong> today
-                {newest.p.inStockStores > 0 ? <> and in stock at {plural(newest.p.inStockStores, "store")}</> : null}.
+                , {openText(newest.p, data.today)}.
               </>
-            )}
+            )}{" "}
+            {storesPhrase(r)} have {plural(n, "Bundle")} open.
           </>
         ) : (
-          <>A Magic Bundle is a set’s gift box: booster packs, basic lands and accessories in one box. None is in stock at {storesPhrase(r)} right now.</>
+          <>A Magic Bundle is a set’s gift box: booster packs, basic lands and accessories in one box. None is in stock at {storesPhrase(r)}<OnDay iso={data.checked} />.</>
         )}
       </Lede>
     ),
@@ -94,11 +94,11 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                       th: <SetLink r={r} slug={x.slug}>{x.name}</SetLink>,
                       cells: [
                         <Link key="p" href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-                          {m(x.p.lowestPriceCents!)} <span className="sr-only">for the {x.name} Bundle</span>
+                          {m(x.p.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Bundle</span>
                         </Link>,
                         b ? (
                           <Link key="b" href={productHref(r, b)} prefetch={false} className="text-brand underline-offset-2 hover:underline">
-                            {m(b.lowestPriceCents!)} <span className="sr-only">for the {x.name} Play Booster box</span>
+                            {m(b.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Play Booster box</span>
                           </Link>
                         ) : (
                           <span key="b" className="text-muted">none open</span>
@@ -150,7 +150,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       faqSection([
         {
           q: `How much is a Magic Bundle in ${r.inName}?`,
-          a: low && spread ? `From ${m(low.lowestPriceCents!)} today (${low.name}) at the stores MTG Compare checks; the middle of ${spread.n} open Bundles is ${m(spread.median)}.` : "No Bundle is in stock at the stores we compare right now.",
+          a: low && spread ? `From ${m(low.lowestPriceCents!)}${now} today (${low.name}${pre}) at the stores MTG Compare checks; the middle of ${spread.n} open Bundles is ${m(spread.median)}.` : "No Bundle is in stock at the stores we compare right now.",
         },
         { q: "What is in a Magic Bundle?", a: "Booster packs of one set, basic lands, a storage box and accessories. The exact contents differ by set: check the product listing." },
         { q: "Is a Bundle cheaper than a booster box?", a: "Yes, by the box: a Bundle costs a fraction of a booster box, but it also holds far fewer packs." },

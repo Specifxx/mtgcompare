@@ -2,10 +2,11 @@
 // src/content/star-trek.ts), what each costs in the region today (the cheapest open boxes, Bundles and loose packs), and which suits
 // whom (general guidance, no value claims).
 import Link from "@/components/Link";
+import { money } from "@/lib/format";
 import { FAMILY } from "../families";
 import { STAR_TREK_PRODUCTS, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
 import { GUIDE_BY_SLUG } from "./index";
-import { Decisions, FactRows, GuideBody, guideHref, Lede, linesOf, LiveBlock, Note, PriceTable, Prose, storesPhrase, whereToBuy, type BodyProps, type GuideOutline, type GuideSection } from "./kit";
+import { Decisions, FactRows, GuideBody, guideHref, Lede, linesOf, LiveBlock, Note, OnDay, PriceTable, Prose, storesPhrase, whereToBuy, type BodyProps, type GuideOutline, type GuideSection } from "./kit";
 import type { GuideData } from "./data";
 import type { RegionInfo } from "@/lib/regions";
 
@@ -13,6 +14,11 @@ const GUIDE = GUIDE_BY_SLUG.get("play-booster-vs-collector-booster-vs-bundle")!;
 const holds = (name: string) => STAR_TREK_PRODUCTS.find((p) => p.name === name)!.holds;
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
+  const from = (key: "play-box" | "collector-box" | "bundle") => {
+    const p = data.rows[key]?.[0];
+    return p ? <strong>{money(p.lowestPriceCents, r.market)}</strong> : null;
+  };
+  const [play, collector, bundle] = [from("play-box"), from("collector-box"), from("bundle")];
   const sections: GuideSection[] = [
     {
       id: "whats-inside",
@@ -98,8 +104,16 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        A <strong>Play Booster</strong> is the everyday pack you draft and play with, a <strong>Collector Booster</strong> is a premium pack made of foils and special
-        versions of cards, and a <strong>Bundle</strong> is a gift box of Play Boosters with extras. Here’s how they compare, with today’s prices from {storesPhrase(r)}.
+        Play Boosters are the packs to draft and play with
+        {play ? (
+          <>
+            {" "}
+            (a box from {play} in {r.inName}
+            <OnDay iso={data.checked} />)
+          </>
+        ) : null}
+        , Collector Boosters are all foils and special versions of cards{collector ? <> (a box from {collector})</> : null}, and a Bundle is a gift box of Play Boosters with extras
+        {bundle ? <> (from {bundle})</> : null}. Below: what is inside each, today&rsquo;s prices from {storesPhrase(r)}, and which to buy.
       </Lede>
     ),
     sections,

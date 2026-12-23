@@ -5,7 +5,7 @@ import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, GuideBody, guideHref, leadOf, Lede, LiveBlock, NextLinks, NoneYet, OnDay, productHref, Prose, StackTable, storesPhrase, theSet, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, SetLink } from "./kit-more";
 import { cheapestBySet, priceSpread } from "./more-data";
 
@@ -15,7 +15,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const bundles = data.byType?.["Prerelease Pack"] ?? [];
   const boxes = data.byType?.Bundle ?? [];
   const n = data.openByType?.["Prerelease Pack"] ?? bundles.length;
-  const low = bundles[0] ?? null;
+  const { low, now, pre } = leadOf(bundles, data.today);
   const spread = priceSpread(bundles);
   const box = new Map(cheapestBySet(boxes, 40).map((x) => [x.code, x.p]));
   const bySet = cheapestBySet(bundles, 12);
@@ -26,15 +26,16 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {low && spread ? (
           <>
-            A Prerelease pack is the kit stores sell around a set’s Prerelease weekend: Play Boosters and a promo card, in one box. {storesPhrase(r)} have <strong>{plural(n, "Prerelease pack")}</strong> open today,
-            from{" "}
+            Magic Prerelease packs{now} start at <strong>{m(low.lowestPriceCents!)}</strong> in {r.inName}
+            <OnDay iso={data.checked} />, for{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
-            </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>; the middle of the {spread.n} we read is {m(spread.median)}. Prices are before delivery.
+            </Link>
+            {pre}; the middle of the {spread.n} we read is {m(spread.median)}. It is the kit stores sell around a set’s Prerelease weekend: Play Boosters and a promo card, in one box. {storesPhrase(r)}{" "}
+            have {plural(n, "Prerelease pack")} open; prices are before delivery.
           </>
         ) : (
-          <>A Prerelease pack is the kit stores sell around a set’s Prerelease weekend: Play Boosters and a promo card, in one box. None is in stock at {storesPhrase(r)} right now.</>
+          <>A Prerelease pack is the kit stores sell around a set’s Prerelease weekend: Play Boosters and a promo card, in one box. None is in stock at {storesPhrase(r)}<OnDay iso={data.checked} />.</>
         )}
       </Lede>
     ),
@@ -75,11 +76,11 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                       th: <SetLink r={r} slug={x.slug}>{x.name}</SetLink>,
                       cells: [
                         <Link key="p" href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-                          {m(x.p.lowestPriceCents!)} <span className="sr-only">for the {x.name} Prerelease pack</span>
+                          {m(x.p.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Prerelease pack</span>
                         </Link>,
                         b ? (
                           <Link key="b" href={productHref(r, b)} prefetch={false} className="text-brand underline-offset-2 hover:underline">
-                            {m(b.lowestPriceCents!)} <span className="sr-only">for the {x.name} Bundle</span>
+                            {m(b.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Bundle</span>
                           </Link>
                         ) : (
                           <span key="b" className="text-muted">none open</span>
@@ -121,7 +122,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       faqSection([
         {
           q: `How much is a Magic Prerelease pack in ${r.inName}?`,
-          a: low && spread ? `From ${m(low.lowestPriceCents!)} today (${low.name}) at the stores MTG Compare checks; the middle of ${spread.n} open Prerelease packs is ${m(spread.median)}.` : "No Prerelease pack is in stock at the stores we compare right now.",
+          a: low && spread ? `From ${m(low.lowestPriceCents!)}${now} today (${low.name}${pre}) at the stores MTG Compare checks; the middle of ${spread.n} open Prerelease packs is ${m(spread.median)}.` : "No Prerelease pack is in stock at the stores we compare right now.",
         },
         { q: "What is in a Magic Prerelease pack?", a: "Play Boosters of one set and a stamped promo card, in a box. The exact contents differ by set: check the product listing." },
         { q: "Is a Prerelease pack the same as a Bundle?", a: "No. A Bundle is a gift box with packs, lands and accessories; a Prerelease pack is the kit sold for the set’s Prerelease weekend, built around its promo card." },

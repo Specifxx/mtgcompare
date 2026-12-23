@@ -1,21 +1,35 @@
 // The pieces the blog posts are built from: the guides' prose and table pieces (src/content/guides/kit.tsx), plus the cross-market
 // blocks a region-less post needs. No JSX runs when this module loads.
 import Link from "@/components/Link";
-import type { ReactNode } from "react";
-import { Checked, Lede, Note, Prose, StackTable } from "@/content/guides/kit";
+import { Fragment, type ReactNode } from "react";
 import {
+  AndList,
+  atText,
+  Checked,
+  Lede,
+  Note,
+  OnDay,
+  Prose,
+  StackTable,
+} from "@/content/guides/kit";
+import { cardName } from "@/content/guides/ranked";
+import {
+  cheapestPerMarket,
+  FAMILY,
   familyOf,
   perPackOf,
   whereText,
+  type FamilyKey,
   type MarketCard,
 } from "@/content/families";
 import { ProductCard } from "@/components/ProductCard";
+import { cardPath, usd, type CardLite } from "@/lib/cards";
 import { cardOpen } from "@/lib/compact";
-import { money } from "@/lib/format";
+import { money, moneyAnywhere, plural } from "@/lib/format";
 import { REGION_LIST, regionOfMarket, type Market } from "@/lib/regions";
 import type { PostData } from "./data";
 
-export { Checked, Lede, Note, Prose, StackTable };
+export { AndList, atText, Checked, Lede, Note, OnDay, Prose, StackTable };
 
 export interface PostSection {
   id: string;
@@ -24,13 +38,64 @@ export interface PostSection {
 }
 
 export interface PostOutline {
+  /** Today's answer, drawn straight under the h1 (kit.tsx GuideOutline.intro): the price or the fact, and its day, in the first sentence. */
   intro: ReactNode;
+  /** A block of prices the page shows right after its contents, before the first section. */
+  lead?: ReactNode;
   sections: PostSection[];
 }
 
 export interface PostModule {
   outline: (data: PostData) => PostOutline;
 }
+
+const LINK = "font-semibold text-brand underline-offset-2 hover:underline";
+
+/** A product named in an opening, linked to its US page. */
+export function UsLink({ p, children }: { p: MarketCard; children: ReactNode }) {
+  return (
+    <Link href={`/us/p/${p.slug}`} prefetch={false} className={LINK}>
+      {children}
+    </Link>
+  );
+}
+
+/** The US's cheapest product of a kind among a post's own; null when none is open. */
+export const usLowest = (
+  cards: readonly MarketCard[],
+  key: FamilyKey,
+): MarketCard | null =>
+  cheapestPerMarket(cards, key).find((x) => x.market === "US")?.p ?? null;
+
+/** An opening's US price list, for AndList: "Play Booster box US$104.95 (123 stores)", each kind linked to its cheapest product. */
+export function usPrices(
+  cards: readonly MarketCard[],
+  keys: readonly FamilyKey[],
+): ReactNode[] {
+  return keys.flatMap((key) => {
+    const p = usLowest(cards, key);
+    if (!p) return [];
+    const kind = FAMILY[key].label.replace(/ (Box|Deck)$/, (w) => w.toLowerCase());
+    return [
+      <Fragment key={key}>
+        <UsLink p={p}>{kind}</UsLink>{" "}
+        <strong>{moneyAnywhere(p.lowestPriceCents, "US")}</strong> (
+        {p.inStockStores > 0 ? plural(p.inStockStores, "store") : "TCGplayer"})
+      </Fragment>,
+    ];
+  });
+}
+
+/** A set's dearest cards, for AndList: "US$157.76 for Captain Jean-Luc Picard (Showcase, Surge Foil)", TCGplayer's market price. */
+export const cardPrices = (cards: readonly CardLite[], n = 3): ReactNode[] =>
+  cards.slice(0, n).map((c) => (
+    <Fragment key={c.id}>
+      <strong>{usd(c.v)}</strong> for{" "}
+      <Link href={cardPath(c.set, c.s)} prefetch={false} className={LINK}>
+        {cardName(c.n)}
+      </Link>
+    </Fragment>
+  ));
 
 /** A block of live prices from every market: when they were checked, then the content. */
 export function MarketsBlock({

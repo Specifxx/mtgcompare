@@ -1,10 +1,10 @@
 // The by-country guide's body: per set, each market's cheapest Play and Collector Booster box in its own currency, then the FAQ.
-import type { ReactNode } from "react";
-import { money } from "@/lib/format";
+import { Fragment, type ReactNode } from "react";
+import { money, moneyAnywhere } from "@/lib/format";
 import { FAMILY } from "../families";
 import { COUNTRY_FAMILIES, countryFaqs, marketLines, setByCode, whereOpen } from "./country-prices";
 import type { CountryData } from "./country-prices-data";
-import { Lede, NoneYet, Prose, StackTable, type GuideSection } from "./kit";
+import { AndList, Lede, NoneYet, OnDay, Prose, StackTable, type GuideSection } from "./kit";
 
 export function countryOutline(data: CountryData): { intro: ReactNode; sections: GuideSection[] } {
   const sections: GuideSection[] = data.sets.map((code) => {
@@ -43,7 +43,11 @@ export function countryOutline(data: CountryData): { intro: ReactNode; sections:
     };
   });
   const lead = data.sets[0];
-  const faqs = countryFaqs(lead ? { name: setByCode(lead)?.name ?? lead, lines: marketLines(data.cards, lead, "play-box") } : null);
+  const leadName = lead ? (setByCode(lead)?.name ?? lead) : "";
+  const leadLines = lead ? marketLines(data.cards, lead, "play-box") : [];
+  const faqs = countryFaqs(lead ? { name: leadName, lines: leadLines } : null);
+  /** The opening: the newest set's Play Booster box in each market, in that market's own currency ("US$": the page is one for all countries). */
+  const told = leadLines.flatMap((l) => (l.p ? [{ region: l.r.region, inName: l.r.inName, price: moneyAnywhere(l.p.lowestPriceCents, l.r.market) }] : []));
   sections.push({
     id: "faq",
     title: "Questions",
@@ -61,19 +65,32 @@ export function countryOutline(data: CountryData): { intro: ReactNode; sections:
   return {
     intro: (
       <Lede>
-        What the cheapest Play Booster box and Collector Booster box of the newest sets cost today in each of the seven markets we compare. Every price is a store’s own, in
-        its own currency, excluding shipping: we don’t convert currencies, so convert at your own card’s rate before comparing.
+        {told.length ? (
+          <>
+            {leadName} Play Booster boxes
+            <OnDay iso={data.checked} /> cost from{" "}
+            <AndList
+              items={told.map((x) => (
+                <Fragment key={x.region}>
+                  <strong>{x.price}</strong> in {x.inName}
+                </Fragment>
+              ))}
+            />
+            . Each is the cheapest store’s own price, before shipping.{" "}
+          </>
+        ) : null}
+        Below: Play and Collector Booster boxes of the newest sets in each of the seven markets we compare. We don’t convert currencies, so convert at your own card’s rate before comparing.
       </Lede>
     ),
     sections,
   };
 }
 
+/** The sections. The page draws the intro itself, straight under its h1 (kit.tsx GuideOutline.intro). */
 export function CountryBody({ data }: { data: CountryData }) {
   const o = countryOutline(data);
   return (
     <>
-      <div className="mt-8">{o.intro}</div>
       {data.sets.length === 0 && (
         <div className="mt-8">
           <NoneYet>No booster box is open in two or more markets right now.</NoneYet>

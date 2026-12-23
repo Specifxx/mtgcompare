@@ -5,7 +5,7 @@ import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, Decisions, GuideBody, guideHref, Lede, LiveBlock, NextLinks, Prose, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, Decisions, GuideBody, guideHref, leadOf, Lede, LiveBlock, NextLinks, OnDay, Prose, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection } from "./kit-more";
 
 const GUIDE = GUIDE_BY_SLUG.get("best-magic-product-for-beginners")!;
@@ -17,22 +17,35 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const kits = by["Starter Kit"] ?? [];
   const decks = by["Commander Deck"] ?? [];
   const packs = by["Play Booster Pack"] ?? [];
+  const [kit, deck] = [kits, decks].map((list) => leadOf(list, data.today).low);
   const nKits = data.openByType?.["Starter Kit"] ?? kits.length;
   const nDecks = data.openByType?.["Commander Deck"] ?? decks.length;
   const link = (key: string, label: string) => (typeHref(r, key) ? [{ href: typeHref(r, key)!, label, icon: "arrow-right" as const }] : []);
   return {
     intro: (
       <Lede>
-        New to Magic: The Gathering, or buying for someone who is? Skip the booster boxes. The best first purchase is a product made to be played straight out of the box: a{" "}
-        <strong>Starter Kit</strong> for two people learning together, or a <strong>Commander deck</strong> for someone joining friends who already play. {storesPhrase(r)} have{" "}
-        {plural(nKits, "Starter Kit")} and {plural(nDecks, "Commander deck")} open today.
-        {kits[0] || decks[0] ? (
+        The best first Magic product is a <strong>Starter Kit</strong> for two people learning together
+        {kit ? (
           <>
-            {" "}Cheapest today:{kits[0] ? <> {kits[0].name} at <strong>{money(kits[0].lowestPriceCents, r.market)}</strong></> : null}
-            {kits[0] && decks[0] ? <>, </> : null}
-            {decks[0] ? <> {decks[0].name} at <strong>{money(decks[0].lowestPriceCents, r.market)}</strong></> : null}.
+            , from <strong>{money(kit.lowestPriceCents, r.market)}</strong> in {r.inName}
+            <OnDay iso={data.checked} /> ({kit.name})
           </>
         ) : null}
+        , or a <strong>Commander deck</strong> for someone joining friends who already play
+        {deck ? (
+          <>
+            , from <strong>{money(deck.lowestPriceCents, r.market)}</strong>
+            {kit ? null : (
+              <>
+                {" "}
+                in {r.inName}
+                <OnDay iso={data.checked} />
+              </>
+            )}{" "}
+            ({deck.name})
+          </>
+        ) : null}
+        . Both are ready to play straight out of the box; skip the booster boxes.
       </Lede>
     ),
     sections: [
@@ -120,7 +133,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         },
         {
           q: `How much is a Magic Starter Kit in ${r.inName}?`,
-          a: kits[0] ? `From ${money(kits[0].lowestPriceCents, r.market)} today (${kits[0].name}) at the stores MTG Compare checks.` : "None is in stock at the stores we compare right now.",
+          a: kit ? `From ${money(kit.lowestPriceCents, r.market)} today (${kit.name}) at the stores MTG Compare checks.` : "None is in stock at the stores we compare right now.",
         },
         { q: "Should a beginner buy a booster box?", a: "Usually not first. A box is a lot of random packs; a ready-to-play deck teaches the game for much less." },
       ]),

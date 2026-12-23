@@ -11,7 +11,7 @@ import { formatRelease, isPreorderSet } from "@/lib/release";
 import { SETS, type MtgSet } from "@/lib/sets";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline, type GuideSection } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, OnDay, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline, type GuideSection } from "./kit";
 import { faqSection, SetLink } from "./kit-more";
 import { cheapestBySet } from "./more-data";
 
@@ -67,6 +67,7 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
     .filter((x): x is { s: MtgSet; p: ProductCardData } => !!x.p?.lowestPriceCents)
     .sort((a, b) => a.p.lowestPriceCents! - b.p.lowestPriceCents!);
   const newestStd = groups.find((g) => g.series === "Standard")?.sets[0] ?? null;
+  const stdBox = newestStd ? box.get(newestStd.code) ?? null : null;
   const groupSections: GuideSection[] = groups.map((g, i) => ({
     id: g.series.toLowerCase().replace(/[^a-z]+/g, "-"),
     title: g.title,
@@ -89,18 +90,23 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
   return {
     intro: (
       <Lede>
-        There is no single best Magic set to buy: it depends on whether you want to play at a store, collect a franchise or open cards for older formats. Here are the{" "}
-        newest sets of each kind side by side ({recent.length} in all), with each one’s cheapest Play Booster box, Collector Booster box and Bundle at {storesPhrase(r)} today.
         {cheapest[0] ? (
           <>
-            {" "}
-            The cheapest Play Booster box among them right now is{" "}
+            Among the newest Magic sets, the cheapest Play Booster box in {r.inName}
+            <OnDay iso={data.checked} /> is{" "}
             <Link href={productHref(r, cheapest[0].p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {cheapest[0].s.name}
             </Link>{" "}
-            at <strong>{m(cheapest[0].p.lowestPriceCents!)}</strong>.
+            at <strong>{m(cheapest[0].p.lowestPriceCents!)}</strong>
+            {newestStd && stdBox?.lowestPriceCents && newestStd.code !== cheapest[0].s.code ? (
+              <>
+                ; the newest Standard set, {newestStd.name}, is {m(stdBox.lowestPriceCents)}
+              </>
+            ) : null}
+            .{" "}
           </>
         ) : null}
+        There is no single best Magic set to buy: it depends on whether you want to play at a store, collect a franchise or open cards for older formats.
       </Lede>
     ),
     sections: [

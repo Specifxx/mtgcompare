@@ -1,11 +1,12 @@
 // Guide: the cheapest way to buy Magic packs. Per product type, the region's cheapest open product per pack today (more-data.ts
 // cheapestPackByType), with pack counts from lib/packs.ts only: a product it has no certain count for is left out of the ranking.
+import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import { TYPE_BY_LABEL } from "@/lib/sealed-title";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { CheapestBadge, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, ProductTh, Prose, StackTable, storesPhrase, typeHref, whereText, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { CheapestBadge, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, OnDay, productHref, ProductTh, Prose, StackTable, storesPhrase, typeHref, whereText, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { faqSection } from "./kit-more";
 import { cheapestPackByType, PER_PACK_TYPES, perPackRows } from "./more-data";
 
@@ -16,7 +17,12 @@ const keyOf = (label: string) => TYPE_BY_LABEL.get(label)?.key ?? "";
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const by = data.byType ?? {};
   const best = cheapestPackByType(by);
-  const lead = [...best].sort((a, b) => a.row.perPack - b.row.perPack)[0] ?? null;
+  // The cheapest pack a store can send today: a set that is not out yet may lead its own row of the table, never the opening.
+  const out = Object.fromEntries(Object.entries(by).map(([t, list]) => [t, (list ?? []).filter((p) => !p.releaseDate || p.releaseDate <= data.today)]));
+  const lead = cheapestPackByType(out).sort((a, b) => a.row.perPack - b.row.perPack)[0] ?? null;
+  // A lone pack can be the cheapest; then the opening gives the best box, Bundle or deck beside it.
+  const many = lead?.row.packs === 1 ? perPackRows(Object.values(out).flat()).find((x) => x.packs > 1) ?? null : null;
+  const leads = (x: { type: string; row: { p: { slug: string } } }) => x.type === lead?.type && x.row.p.slug === lead.row.p.slug;
   const top = perPackRows(PER_PACK_TYPES.flatMap((t) => by[t] ?? [])).slice(0, 10);
   const m = (c: number) => money(c, r.market);
   return {
@@ -24,11 +30,25 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {lead ? (
           <>
-            Right now the cheapest way to buy Magic packs in {r.inName} is a <strong>{lead.type}</strong>: <strong>{m(lead.row.perPack)} a pack</strong> for{" "}
-            {lead.row.p.name} ({m(lead.row.p.lowestPriceCents ?? 0)} for {lead.row.packs} packs). Here is the cheapest per pack of each kind of product at {storesPhrase(r)} today.
+            The cheapest way to buy Magic packs in {r.inName}
+            <OnDay iso={data.checked} /> is a <strong>{lead.row.packs === 1 ? "single pack" : lead.type}</strong>: <strong>{m(lead.row.perPack)}{lead.row.packs === 1 ? "" : " a pack"}</strong> for{" "}
+            <Link href={productHref(r, lead.row.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+              {lead.row.p.name}
+            </Link>
+            {lead.row.packs === 1 ? ", before shipping" : ` (${m(lead.row.p.lowestPriceCents ?? 0)} for ${lead.row.packs} packs)`}.{" "}
+            {many ? (
+              <>
+                With more packs in it, the cheapest is{" "}
+                <Link href={productHref(r, many.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                  {many.p.name}
+                </Link>{" "}
+                at {m(many.perPack)} a pack ({m(many.p.lowestPriceCents ?? 0)} for {many.packs}).{" "}
+              </>
+            ) : null}
+            Below is the cheapest per pack of each kind of product at {storesPhrase(r)}.
           </>
         ) : (
-          <>What a pack costs depends on how you buy it: in a box, in a Bundle or loose. Here is the cheapest per pack of each kind at {storesPhrase(r)} today.</>
+          <>What a pack costs depends on how you buy it: in a box, in a Bundle or loose. Below is the cheapest per pack of each kind at {storesPhrase(r)} today.</>
         )}
       </Lede>
     ),
@@ -47,8 +67,8 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                   rows={best.map(({ type, row }) => ({
                     key: type,
                     type: keyOf(type),
-                    highlight: lead?.type === type,
-                    th: <ProductTh r={r} label={type} p={row.p} badge={lead?.type === type ? <CheapestBadge /> : undefined} />,
+                    highlight: leads({ type, row }),
+                    th: <ProductTh r={r} label={type} p={row.p} badge={leads({ type, row }) ? <CheapestBadge /> : undefined} />,
                     cells: [
                       <span key="pp" className="font-semibold">{m(row.perPack)}</span>,
                       <span key="p">

@@ -5,7 +5,7 @@
 // the day); nothing here says what a price will do next.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { money } from "@/lib/format";
+import { dayMonthYear, money } from "@/lib/format";
 import { isoOfDay } from "@/lib/price-history-days";
 import type { Region, RegionInfo } from "@/lib/regions";
 import { formatRelease } from "@/lib/release";
@@ -83,7 +83,10 @@ function saleOutline(slug: SaleSlug, r: RegionInfo, data: GuideData): GuideOutli
     answer:
       c && head
         ? [
-            `${c.same} of ${c.rows.length} Magic products at ${r.adjective} stores cost no more than on Black Friday weekend: the ${head.p.name} is `,
+            `${c.same} of ${c.rows.length} Magic products at ${r.adjective} stores cost no more on `,
+            { date: dayMonthYear(isoOfDay(c.through)) },
+            // A sentence of its own: the most stocked product may be one that costs more now.
+            ` than on Black Friday weekend. ${/^The /.test(head.p.name) ? "" : "The "}${head.p.name} is `,
             { price: money(head.p.lowestPriceCents!, r.market) },
             " now and stood at ",
             { price: money(head.bf.then, r.market) },

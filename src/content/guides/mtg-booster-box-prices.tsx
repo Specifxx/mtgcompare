@@ -7,7 +7,7 @@ import { money, plural } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, leadOf, Lede, LiveBlock, NextLinks, NoneYet, OnDay, openText, productHref, Prose, StackTable, storesPhrase, theSet, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, SetLink } from "./kit-more";
 import { cheapestBySet, priceSpread } from "./more-data";
 import { whereText } from "../families";
@@ -20,9 +20,11 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const setBox = data.byType?.["Set Booster Box"] ?? [];
   const n = data.openByType?.["Play Booster Box"] ?? play.length;
   const older = (data.openByType?.["Draft Booster Box"] ?? draft.length) + (data.openByType?.["Set Booster Box"] ?? setBox.length);
-  const low = play[0] ?? null;
+  const { low, now, pre } = leadOf(play, data.today);
   const spread = priceSpread(play);
   const bySet = cheapestBySet(play, 12);
+  // The newest set that is out: one on pre-order has a price too, but nobody can open that box yet.
+  const newest = bySet.find((x) => x.releaseDate <= data.today) ?? null;
   const m = (c: number) => money(c, r.market);
   const playHref = typeHref(r, "play-booster-box");
   return {
@@ -30,14 +32,26 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {low && spread ? (
           <>
-            {storesPhrase(r)} have <strong>{plural(n, "Magic Play Booster box", "Magic Play Booster boxes")}</strong> in stock or on pre-order today. The cheapest is{" "}
+            A Magic Play Booster box{now} costs from <strong>{m(low.lowestPriceCents!)}</strong> in {r.inName}
+            <OnDay iso={data.checked} />, for{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
-            </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>, and the middle of the {spread.n} we read is {m(spread.median)}. Prices are in {r.currency}, before shipping.
+            </Link>
+            {pre}; the middle of the {spread.n} we read is {m(spread.median)}.
+            {newest && newest.code !== low.setCode ? (
+              <>
+                {" "}
+                The newest set out, {newest.name}, is{" "}
+                <Link href={productHref(r, newest.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                  {m(newest.p.lowestPriceCents!)}
+                </Link>
+                , {openText(newest.p, data.today)}.
+              </>
+            ) : null}{" "}
+            {storesPhrase(r)} have {plural(n, "Play Booster box", "Play Booster boxes")} in stock or on pre-order; prices are before shipping.
           </>
         ) : (
-          <>A Magic booster box is a sealed display of booster packs from one set. No Play Booster box is in stock at {storesPhrase(r)} right now; the tables below fill in as soon as one is.</>
+          <>A Magic booster box is a sealed display of booster packs from one set. No Play Booster box is in stock at {storesPhrase(r)}<OnDay iso={data.checked} />; the tables below fill in as soon as one is.</>
         )}
       </Lede>
     ),
@@ -83,7 +97,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                     cells: [
                       <span key="d">{formatRelease(x.releaseDate)}</span>,
                       <Link key="p" href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-                        {m(x.p.lowestPriceCents!)} <span className="sr-only">for the {x.name} Play Booster box</span>
+                        {m(x.p.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Play Booster box</span>
                       </Link>,
                       <span key="w" className="text-muted">{whereText(x.p)}</span>,
                     ],
@@ -137,7 +151,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       faqSection([
         {
           q: `How much is a Magic booster box in ${r.inName}?`,
-          a: low && spread ? `From ${m(low.lowestPriceCents!)} today (${low.name}) at the stores MTG Compare checks; the middle of ${spread.n} open Play Booster boxes is ${m(spread.median)}.` : "No Play Booster box is in stock at the stores we compare right now.",
+          a: low && spread ? `From ${m(low.lowestPriceCents!)}${now} today (${low.name}${pre}) at the stores MTG Compare checks; the middle of ${spread.n} open Play Booster boxes is ${m(spread.median)}.` : "No Play Booster box is in stock at the stores we compare right now.",
         },
         { q: "How many packs are in a Play Booster box?", a: "36 in the first Play Booster sets and 30 in later ones: the product's own name says which, and MTG Compare gives a per-pack price only when it does." },
         { q: "Are the prices with shipping?", a: `No. Each price is the store's own listed price in ${r.currency}, before shipping. Add delivery before you compare two stores.` },

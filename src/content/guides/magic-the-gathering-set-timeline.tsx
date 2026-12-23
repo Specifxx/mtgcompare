@@ -75,20 +75,19 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
   return {
     intro: (
       <Lede>
-        Here is every Magic: The Gathering set with its own sealed product since {oldest.name} ({formatRelease(oldest.releaseDate)}): <strong>{SETS.length} sets</strong>, newest
-        first, with the booster lines each was sold in and what {storesPhrase(r)} have open of each today.
         {newestOut ? (
           <>
-            {" "}
-            The newest set out is <strong>{newestOut.name}</strong> ({formatRelease(newestOut.releaseDate)})
+            The newest Magic set is <strong>{newestOut.name}</strong>, out since {formatRelease(newestOut.releaseDate)}
             {upcoming[0] ? (
               <>
                 , and the next is <strong>{upcoming[0].name}</strong> on {formatRelease(upcoming[0].releaseDate)}
               </>
             ) : null}
-            .
+            .{" "}
           </>
         ) : null}
+        Below are all <strong>{SETS.length} sets</strong> with their own sealed product since {oldest.name} ({formatRelease(oldest.releaseDate)}), newest first, with the booster lines each
+        was sold in and what {storesPhrase(r)} have open of each today.
       </Lede>
     ),
     sections: [

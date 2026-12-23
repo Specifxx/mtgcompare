@@ -5983,3 +5983,26 @@ Owner: "Premium is still super glitchy on mobile phones and also I don't want tw
 - `PremiumMenu` is now ONE link for everyone, the same width before and after the account answers (this browser remembers the last
   plan). For a visitor a tap opens the list; a member goes to the dashboard. A tap before the scripts arrive still leads there. The
   list hangs from `<body>` and on a phone is a sheet under the header with its own scroll. `tests/premium-menu-phone.test.ts`.
+
+## 2026-12-26: a guide opens with its answer, right under its title
+
+ChatGPT's own index keeps a page's address, its title and about 200 characters counted from the h1. On 23 December that was, for 101 of
+the 105 guides and posts here and on DexCompare, "By MTG Compare · Updated … · prices checked 5 hours ago · On this page 6 sections": the
+byline and the contents, not a word of the answer. It reads the guides and posts of this site about 270 times a day.
+
+- **The opening comes first.** The guide pages (`guides/[slug]` in both `[region]` and `(site)`) and the blog page draw `outline.intro`
+  between the h1 and the byline. The ranked guide keeps its own answer line there and its opening in the body. Titles, descriptions,
+  headings and the order of the sections are as they were.
+- **Its first sentence is the answer**: a price, the country and the day (`OnDay`, "on 23 Dec 2026", never "today": the text is kept for
+  weeks). On the data of 23 December 42 of the 47 US guides have a price and the day inside those 200 characters (14 and 1 before), and 12
+  of the 13 posts (1 before). A post is one page for every country, so its dollars say whose they are (`moneyAnywhere`).
+  `tests/guides.test.ts` holds every guide in every region and every post to it, except the ones whose answer is words
+  (`ANSWER_IN_WORDS`, and the Star Trek mechanics).
+- **What it may name.** What a store can send today; a pre-order only when nothing else is open, and then called one (`leadOf`).
+- **The chase card posts give card prices.** They, the About page and the note on the guides index (`SinglesNote`) said that this site has
+  no prices for single cards. Every card has had one since 17 November (`data/cards`, TCGplayer's market price). The two posts now open with
+  the set's three dearest cards, with the day those prices were read, and show the five dearest as tiles; the note leads to the price list.
+- **Found on the way.** The Black Friday guide still told readers to get ready for it (`LAST_DAY`: it now says that it is over and leads to
+  the sale in season). "How Universes Beyond took over" wrote of Star Trek as still to come; its text follows the date now.
+- **Read about 9 January:** how often ChatGPT's index reads the guides and posts and ChatGPT opens them, against 273 and 13 on 22 December.
+  Undo: draw `outline.intro` at the head of `GuideBody` and of the blog article again instead of under the h1.

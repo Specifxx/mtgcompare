@@ -1,9 +1,10 @@
 // Set-reveal posts: the newest and the next Magic set's mythic rares, special treatments and what each sealed product holds, tied to
 // the boxes that carry them. Card facts are Scryfall's and Wizards' (src/content/set-reveals.ts, src/content/star-trek.ts); every
-// price is a store's live listing. No card prices: the site has none, so a "chase card" here is a mythic rare or a rare treatment
-// by Wizards' own numbers, never a value claim.
+// box price is a store's live listing. A "chase card" here is a mythic rare or a rare treatment by Wizards' own numbers; what the
+// dearest cards sell for is TCGplayer's market price (lib/cards.ts), always with its day.
 import Link from "@/components/Link";
 import type { ReactNode } from "react";
+import { CardTiles } from "@/components/CardTiles";
 import type { MarketCard } from "@/content/families";
 import {
   CARDS_CHECKED,
@@ -31,15 +32,22 @@ import {
   WIZARDS_COLLECTING_STAR_TREK,
   WIZARDS_STAR_TREK,
 } from "@/content/star-trek";
-import { money } from "@/lib/format";
+import { money, moneyAnywhere } from "@/lib/format";
 import type { PostData } from "../data";
 import {
+  AndList,
+  atText,
   ByMarket,
+  cardPrices,
   Lede,
   MarketsBlock,
   NoFx,
+  OnDay,
   Prose,
   StackTable,
+  UsLink,
+  usLowest,
+  usPrices,
   type PostOutline,
   type PostSection,
 } from "../kit";
@@ -101,6 +109,53 @@ function prices(
     ),
   };
 }
+
+/** The first line of a chase-card post: what the set's dearest cards sell for. */
+const dearestLine = (d: PostData, set: string) =>
+  d.cards.length > 0 && (
+    <>
+      The dearest {set} cards
+      <OnDay iso={d.cardsAt} /> (TCGplayer market price):{" "}
+      <AndList items={cardPrices(d.cards)} />.{" "}
+    </>
+  );
+
+/** Those cards as tiles, with every other card's price one tap away; no section when the card file has none. */
+function dearestCards(d: PostData, set: string, href: string): PostSection[] {
+  if (!d.cards.length) return [];
+  return [
+    {
+      id: "dearest",
+      title: `The dearest ${set} cards today`,
+      body: (
+        <>
+          <CardTiles cards={d.cards} />
+          <p className="mt-3 text-sm leading-6 text-muted">
+            TCGplayer’s market price, from recent sales, in US dollars, read
+            <OnDay iso={d.cardsAt} />. It changes daily:{" "}
+            <Link href={href} className="font-medium text-brand hover:underline">
+              every {set} card’s price
+            </Link>
+            .
+          </p>
+        </>
+      ),
+    },
+  ];
+}
+
+/** "How much are they worth?": the same prices, or where to find them. */
+const worth = (d: PostData, set: string, href: string): ReactNode => (
+  <>
+    {d.cards.length > 0 && (
+      <>
+        TCGplayer’s market price
+        <OnDay iso={d.cardsAt} /> is <AndList items={cardPrices(d.cards)} />.{" "}
+      </>
+    )}
+    <Link href={href}>Every {set} card’s price</Link> is on our card price list.
+  </>
+);
 
 function faq(items: { q: string; a: ReactNode }[]): PostSection {
   return {
@@ -186,6 +241,14 @@ const isSt = (names: string[]) => (p: MarketCard) =>
 const ST_PREORDER = "/us/preorders/star-trek";
 const ST_SET = "/us/sets/star-trek";
 const FRA_SET = "/us/sets/reality-fracture";
+const ST_CARDS = "/card-prices/star-trek";
+const FRA_CARDS = "/card-prices/reality-fracture";
+/** The set's page once it is out; until then its pre-order page. */
+const StPage = ({ d }: { d: PostData }) => (
+  <Link href={stOut(d) ? ST_SET : ST_PREORDER}>
+    Star Trek {stOut(d) ? "set" : "pre-order"} page
+  </Link>
+);
 const stCollector = STAR_TREK_PRODUCTS.find(
   (p) => p.name === "Collector Booster",
 )!;
@@ -196,13 +259,11 @@ export const starTrekChase = {
     return {
       intro: (
         <Lede>
-          Magic: The Gathering | Star Trek {stOut(d) ? "came out" : "comes out"}{" "}
-          on <strong>{longDate(STAR_TREK_DATES.release)}</strong>. Its chase
-          cards are its {STAR_TREK_MYTHICS.length} main-set mythic rares, from
-          Captain Jean-Luc Picard to the Borg Cube, and its rarest treatments: 7
-          Signed Headliner cards, about 250 copies of each. Here is every
-          mythic, which boxes carry them, and what stores ask for those boxes
-          today.
+          {dearestLine(d, "Star Trek")}
+          The rarest are the 7 Signed Headliner cards, about 250 copies of each.
+          Below: all {STAR_TREK_MYTHICS.length} main-set mythic rares, which
+          boxes carry them, and what stores ask for those boxes.{" "}
+          {!stOut(d) && `The set comes out on ${longDate(STAR_TREK_DATES.release)}.`}
         </Lede>
       ),
       sections: [
@@ -215,14 +276,15 @@ export const starTrekChase = {
                 <p>
                   The mythic rares Scryfall lists in Star Trek’s main-set
                   numbering, read {longDate(CARDS_CHECKED)}. Each links to its
-                  Scryfall page. We show no card prices: MTG Compare compares
-                  sealed product only.
+                  Scryfall page; what each sells for is on our{" "}
+                  <Link href={ST_CARDS}>Star Trek card prices</Link> page.
                 </p>
               </Prose>
               <CardGrid cards={STAR_TREK_MYTHICS} />
             </>
           ),
         },
+        ...dearestCards(d, "Star Trek", ST_CARDS),
         {
           id: "treatments",
           title: "The rarest versions: Signed Headliners and Booster Fun",
@@ -263,9 +325,7 @@ export const starTrekChase = {
                 </li>
               </ul>
               <p>
-                Compare them on the{" "}
-                <Link href={ST_PREORDER}>Star Trek pre-order page</Link> or the{" "}
-                <Link href={ST_SET}>Star Trek set page</Link>.
+                Compare them on the <StPage d={d} />.
               </p>
             </Prose>
           ),
@@ -296,7 +356,7 @@ export const starTrekChase = {
           },
           {
             q: "How much are Star Trek chase cards worth?",
-            a: "We don’t say: MTG Compare tracks sealed product only, and we never guess a card’s price.",
+            a: worth(d, "Star Trek", ST_CARDS),
           },
         ]),
         sources(
@@ -311,14 +371,31 @@ export const starTrekChase = {
 
 export const starTrekCollector = {
   outline(d: PostData): PostOutline {
+    const pack = usLowest(d.named, "collector-pack");
+    const box = usLowest(d.named, "collector-box");
     return {
       intro: (
         <Lede>
           A Star Trek Collector Booster holds 15 cards, five of them rare or
-          mythic rare, and is the only booster with the Signed Headliner cards
-          and surge foils. Here is what is in each pack, slot by slot, how it
-          compares with a Play Booster, and what stores ask for a Collector
-          Booster box today.
+          mythic rare.{" "}
+          {pack && (
+            <>
+              One costs from{" "}
+              <strong>{moneyAnywhere(pack.lowestPriceCents, "US")}</strong> in
+              the US
+              <OnDay iso={d.checked} />, {atText(pack)}
+              {box && (
+                <>
+                  , and a <UsLink p={box}>box of 12</UsLink> from{" "}
+                  <strong>{moneyAnywhere(box.lowestPriceCents, "US")}</strong>,{" "}
+                  {atText(box)}
+                </>
+              )}
+              {!stOut(d) && ", on pre-order"}.{" "}
+            </>
+          )}
+          It is the only booster with the Signed Headliner cards and surge
+          foils.
         </Lede>
       ),
       sections: [
@@ -370,8 +447,7 @@ export const starTrekCollector = {
                   ))}
                 </ul>
                 <p>
-                  Every product is on the{" "}
-                  <Link href={ST_PREORDER}>Star Trek pre-order page</Link>.
+                  Every product is on the <StPage d={d} />.
                 </p>
               </Prose>
               {msrpTable(
@@ -425,13 +501,11 @@ export const fracturesChase = {
     return {
       intro: (
         <Lede>
-          Reality Fracture {fraOut(d) ? "came out" : "comes out"} on{" "}
-          <strong>{longDate(FRA_DATES.release)}</strong> with{" "}
-          {FRA_MAKEUP.mythics} mythic rares, including Emrakul, the Exigent
-          Doom, Tarmogoyf and The Theorist, Jace Beleren. Its rarest card is the
-          serialized Bloodline Recollector: 500 copies, in under 1% of Collector
-          Boosters. Here is every mythic, the rare treatments, and which boxes
-          carry them.
+          {dearestLine(d, "Reality Fracture")}
+          The rarest is the serialized Bloodline Recollector: 500 copies, in
+          under 1% of Collector Boosters. Below: all {FRA_MAKEUP.mythics} mythic
+          rares, the rare treatments, and which boxes carry them.{" "}
+          {!fraOut(d) && `The set comes out on ${longDate(FRA_DATES.release)}.`}
         </Lede>
       ),
       sections: [
@@ -446,14 +520,16 @@ export const fracturesChase = {
                   numbering, read {longDate(CARDS_CHECKED)}; Wizards counts{" "}
                   {FRA_MAKEUP.mythics} in the main set, with {FRA_MAKEUP.rares}{" "}
                   rares, {FRA_MAKEUP.uncommons} uncommons and{" "}
-                  {FRA_MAKEUP.commons} commons. We show no card prices: MTG
-                  Compare compares sealed product only.
+                  {FRA_MAKEUP.commons} commons. What each sells for is on our{" "}
+                  <Link href={FRA_CARDS}>Reality Fracture card prices</Link>{" "}
+                  page.
                 </p>
               </Prose>
               <CardGrid cards={REALITY_FRACTURE_MYTHICS} />
             </>
           ),
         },
+        ...dearestCards(d, "Reality Fracture", FRA_CARDS),
         {
           id: "treatments",
           title: "Serialized, shattered mirror and the other treatments",
@@ -506,7 +582,7 @@ export const fracturesChase = {
           },
           {
             q: "How much are Reality Fracture chase cards worth?",
-            a: "We don’t say: MTG Compare tracks sealed product only, and we never guess a card’s price.",
+            a: worth(d, "Reality Fracture", FRA_CARDS),
           },
         ]),
         sources(
@@ -520,13 +596,24 @@ export const fracturesChase = {
 
 export const fracturesProducts = {
   outline(d: PostData): PostOutline {
+    const today = usPrices(d.named, [
+      "play-box",
+      "collector-box",
+      "bundle",
+      "commander",
+    ]);
     return {
       intro: (
         <Lede>
-          Reality Fracture is sold in Play and Collector Boosters, a Bundle, a
-          Secret Lair Bundle, Draft Night, a Prerelease Pack and six Commander
-          decks. Here is what each holds, slot by slot for the Collector
-          Booster, the US MSRP Wizards set, and what stores ask today.
+          {today.length > 0 && (
+            <>
+              Cheapest Reality Fracture in the US
+              <OnDay iso={d.checked} />
+              {fraOut(d) ? "" : ", on pre-order"}: <AndList items={today} />.{" "}
+            </>
+          )}
+          Below: what each product holds, slot by slot for the Collector
+          Booster, the US MSRP Wizards set, and today’s prices in seven markets.
         </Lede>
       ),
       sections: [

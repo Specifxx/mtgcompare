@@ -70,9 +70,9 @@ test("market report: empty data renders nothing rather than invented numbers", (
   assert.equal(renderToStaticMarkup(React.createElement(MarketReport, { report: emptyHomeReport() })), "");
 });
 
-test("singles note: says the site is sealed only and links the sealed guides of its region", () => {
+test("singles note: leads to the card price list, then to the sealed guides of its region (2026-12-26)", () => {
   const html = renderToStaticMarkup(React.createElement(SinglesNote, { r: REGIONS.ca }));
-  assert.match(html, /Looking for MTG card prices\?/);
+  assert.match(html, /Looking for MTG card prices\?<\/h2><p[^>]*>Our <a [^>]*href="\/card-prices"/);
   for (const g of ["mtg-booster-box-prices", "collector-booster-box-prices", "commander-precon-price-guide"]) assert.match(html, new RegExp(`href="/ca/guides/${g}"`));
 });
 

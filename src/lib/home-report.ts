@@ -9,7 +9,7 @@ import type { ProductCardData } from "./data";
 import { allRegionOverviews } from "./data";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION, type Region } from "./regions";
 import { storesInMarket } from "./stores";
-import { openOfType, priceSpread, wrapFor, cardsFor, type Wrap } from "../content/guides/more-data";
+import { openOfType, priceSpread, wrapFor, cardsFor, NO_WRAP, type Wrap } from "../content/guides/more-data";
 
 /** The four product types the report prices, in the order it writes them. */
 export const REPORT_TYPES = ["Play Booster Box", "Collector Booster Box", "Bundle", "Commander Deck"] as const;
@@ -84,6 +84,6 @@ export const emptyHomeReport = (region: Region = X_DEFAULT_REGION): HomeReport =
   region,
   regions: [],
   ranges: [],
-  wrap: { through: null, from: null, days: 0, lower: [], higher: [], compared: 0 },
+  wrap: NO_WRAP,
   wrapCards: [],
 });

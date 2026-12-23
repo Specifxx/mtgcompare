@@ -38,7 +38,7 @@ export async function familyIn(market: Market, key: FamilyKey, take: number, ord
       lowestPriceCents: { gt: 0 },
       product: { name: { contains: FAMILY[key].query, mode: "insensitive" }, OR: [{ setCode: null }, { setCode: { notIn: upcomingCodes(today) } }] },
     },
-    orderBy: { lowestPriceCents: order },
+    orderBy: [{ lowestPriceCents: order }, { inStockStores: "desc" }],
     take: NAME_ROWS,
     select: cardSelect,
   });

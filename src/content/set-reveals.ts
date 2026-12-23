@@ -2,7 +2,7 @@
 // type lines, Scryfall pages and images are Scryfall's (api.scryfall.com, `set:trk r:mythic` and `set:fra r:mythic`, read
 // 24 October 2026), main-set collector numbers only (300 and under). Images are Scryfall's own, hotlinked unmodified.
 // Reality Fracture's products, MSRPs and treatments are Wizards of the Coast's Collecting Reality Fracture article (published
-// 8 September 2026, read 24 October 2026), copied, never guessed. No card prices: the site has no singles data.
+// 8 September 2026, read 24 October 2026), copied, never guessed. What a card sells for is in data/cards (lib/cards.ts), not here.
 
 export interface ScryfallCard {
   name: string;
