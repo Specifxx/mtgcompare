@@ -3,7 +3,7 @@
 // expensive failure, so many of these assert that two different products do NOT share a groupKey.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { boxOfPack, canonicalName, classify, cleanName, detectSet, floorCents, foreignByHandle, identify, isIdentity, PRODUCT_TYPES, titleCase, TYPE_BY_SLUG, type SealedIdentity } from "../src/lib/sealed-title";
+import { boxOfPack, CANCELLED, canonicalName, classify, cleanName, detectSet, floorCents, foreignByHandle, identify, isIdentity, PRODUCT_TYPES, titleCase, TYPE_BY_SLUG, type SealedIdentity } from "../src/lib/sealed-title";
 import { SETS, SET_BY_CODE } from "../src/lib/sets";
 
 function key(title: string, strict = false): string {
@@ -187,6 +187,27 @@ test("Prerelease Packs: one per set, or one per faction when the set has several
   assert.equal(key("Magic Star Trek - Prerelease Ticket - 6 November"), "REJECT:not-sealed");
   assert.equal(key("Magic: The Gathering Murders at Karlov Manor Pre Release Playmat"), "REJECT:accessory");
   assert.equal(key("Magic the Gathering The Brothers War Prerelease Packs (Pair)"), "REJECT:multiple");
+});
+
+test("a product its maker cancelled is no product, however a store still lists it; the other Beginner Boxes and the set's own products stay", () => {
+  // Wizards of the Coast, 21 September 2026: the Star Trek Beginner Box is cancelled in all regions.
+  for (const t of [
+    "Magic: The Gathering - Star Trek Beginner Box",
+    "Star Trek - Beginner Box [TRK]",
+    "MTG - Star Trek - Beginners Box",
+    "MTG Star Trek\u2122 Beginner Box (EN)",
+    "Magic The Gathering - Star Trek - Beginner Box",
+    "Magic the Gathering Star Trek Beginner Box (Approx 20th Nov 2026)",
+  ])
+    assert.equal(identify(t), "cancelled", t);
+  for (const [t, k] of [
+    ["Foundations - Beginner Box", "starter|fdn|beginner"],
+    ["Magic: The Gathering \u2013 Star Trek Bundle (VVK - 06.11.2026)", "trk|bundle"],
+  ]) {
+    const id = identify(t);
+    assert.equal(isIdentity(id) ? id.groupKey : id, k, t);
+  }
+  for (const k of CANCELLED) assert.match(k, /^[a-z-]+\|[a-z0-9]+\|[a-z0-9-]+$/, "a product's own key");
 });
 
 test("Scene Boxes, Starter Kits and Beginner Boxes", () => {
@@ -439,7 +460,6 @@ test("Star Trek cleanup (2026-10-26): one product per real product; picked, even
   assert.equal(key("Magic: The Gathering: Star Trek ' BEAM ME UP' Special Bundle"), beam);
   assert.equal(key("Magic: The Gathering – Star Trek Bundle (VVK - 06.11.2026)"), "trk|bundle");
   assert.equal(key("Magic Star Trek Bundle (Delays Expected) (Preorder)"), "trk|bundle");
-  assert.equal(key("Magic the Gathering Star Trek Beginner Box (Approx 20th Nov 2026)"), key("Star Trek Beginner Box"));
   assert.equal(key("(Preorder) Star Trek Scene Box - Divergent Timelines [TRK]"), key("Star Trek Divergent Timeline Scene Box"));
   // Prerelease events are entries, not the pack; "1 per event" is a purchase limit.
   assert.equal(key("Magic the Gathering Star Trek Pre Release - Friday November 6th 6:30pm"), "not-sealed");
@@ -501,7 +521,7 @@ test("pre-order and language words in other languages, 'CCG' and store SKUs are 
   // The Premium deck stays apart from the deck, and the Collector Commander deck from both.
   assert.notEqual(key("Vorbestellung: MTG - Nauctis: The Sunken Realm - Premium Commander Deck - Seal the Deal (EN)"), key("Nauctis: The Sunken Realm - Commander Deck - Seal the Deal"));
   assert.notEqual(key("Vorbestellung: MTG - Marvel: Darkhold Destiny - Collector Commander Deck - Midnight Sons (EN)"), key("Marvel: Darkhold Destiny - Commander Deck - Midnight Sons"));
-  // A trailing ITA is the Italian print; a display of three Beginner Boxes is a store's lot, not one box. A case's own "(6 Boxes)" stays.
+  // A trailing ITA is the Italian print; a display of three Beginner Boxes is a store's lot (and that box was cancelled). A case's own "(6 Boxes)" stays.
   assert.equal(key("Magic The Gathering Star Trek Prerelease Pack ITA"), "REJECT:foreign");
   assert.equal(key("Magic: The Gathering: Star Trek Beginner Box Display (3 Boxes) - Englisch - ab 13.11.2026"), "REJECT:multiple");
   assert.equal(key("Bloomburrow Play Booster Case (6 Boxes)"), "blb|play-booster-box-case");

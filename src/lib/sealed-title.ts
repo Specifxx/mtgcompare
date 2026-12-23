@@ -853,7 +853,16 @@ export type Rejection =
   | "not-magic"
   | "unclassified"
   | "no-set"
-  | "vague";
+  | "vague"
+  | "cancelled";
+
+/**
+ * Products their maker cancelled for good, by key: a store that still lists one cannot ship it, so no title is one, and the exporter
+ * (lib/focus.ts) sends the page it had to its type's. Only on the maker's own word, never a store's; none is ever guessed.
+ * - Star Trek Beginner Box: "This product has been canceled in all regions" (Wizards of the Coast, 21 September 2026,
+ *   magic.wizards.com/en/news/announcements/statement-on-the-cancellation-of-the-star-trek-beginner-box).
+ */
+export const CANCELLED: ReadonlySet<string> = new Set(["starter|trk|beginner"]);
 
 /** Never produced since the Magic port; kept so code that names the Pokémon-era rejection keeps compiling. */
 export type LegacyRejection = "not-pokemon";
@@ -1117,9 +1126,11 @@ export function identify(
   if (!set && type === "deck" && tokens.join() === "theme") return "vague";
   // A Starter Kit with no set is a yearly one ("Starter Kit 2023", "2021 Arena Starter Kit"): without its year it is any of them.
   if (!set && type === "starter" && !tokens.some((w) => /^(?:19|20)\d\d$/.test(w))) return "vague";
+  const groupKey = sameProduct(`${type}|${set?.code ?? "-"}|${tokens.join("-")}`);
+  if (CANCELLED.has(groupKey)) return "cancelled";
   const name = cleanName(title);
   return {
-    groupKey: sameProduct(`${type}|${set?.code ?? "-"}|${tokens.join("-")}`),
+    groupKey,
     type,
     typeLabel: info.label,
     set,
