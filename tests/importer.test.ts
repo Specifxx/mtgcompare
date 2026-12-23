@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, offerRef, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead } from "../src/lib/importer";
+import { boxesTitledAsPacks, demotePlaceholderPrices, offerRowsForRead, productStat, demoteSuspectStores, distrustRead, dormantStores, dropHighOutliers, dropLowOutliers, isBorrowedPhoto, nextPhoto, offerRef, photoOwner, pickName, planMoves, priceOf, rankImages, refuseOtherCurrency, rowsFromReads, sourcesFor, tcgPhotoKeys, type ImportRow, type StoreRead } from "../src/lib/importer";
 import { readShopifyCollection } from "../src/lib/feeds";
 import { headlineOffer, offerStock, openStoreCount, rankOffers, OFFER_STALE_MS } from "../src/lib/sealed-offers";
 import type { FeedProduct } from "../src/lib/feeds";
@@ -301,6 +301,46 @@ test("images: a page doesn't keep TCGplayer's photo of a product that stands on 
   assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: photo(1) }, keys), false);
   assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: "https://cdn.shopify.com/s/files/1/ff_deck_limit_break.webp" }, keys), false);
   assert.equal(isBorrowedPhoto({ groupKey: deck.groupKey, imageUrl: null }, keys), false);
+});
+
+// Real addresses of 23 December: a Canadian shop's stand-in for Nauctis' play booster case (a white box with the set's name on it), the
+// real picture it put up later, and another shop's.
+const CDN = "https://cdn.shopify.com/s/files/1";
+const BLANK = `${CDN}/0936/4737/2569/files/31_039bc92c-3545-456e-9261-910b67a525bf.png?v=1786603428`;
+const REAL = `${CDN}/0936/4737/2569/files/MTGSealed_3_2_d8637f70-7777-4c3a-9fc2-934e331cb910.png?v=1794599658`;
+const OTHER = `${CDN}/0486/6254/4544/files/MTGNauctisTheSunkenRealmBoosterDisplay_30Packs_0831cdfa-bbfb-408e-8b56-320f757f1729.jpg?v=1794608253`;
+const shot = (url: string, more: { marketplace?: boolean; area?: number; words?: string[] } = {}) => ({ url, marketplace: false, area: 1500 * 1500, words: ["nauctis", "sunken", "realm"], ...more });
+
+test("images: whose photo it is, by the shop's folder on its CDN", () => {
+  assert.equal(photoOwner(BLANK), "1/0936/4737/2569");
+  assert.equal(photoOwner(REAL), photoOwner(BLANK));
+  assert.notEqual(photoOwner(OTHER), photoOwner(BLANK));
+  // BigCommerce's shops share a host and WordPress's image proxy names the shop first; a shop's own host is its own.
+  assert.equal(photoOwner("https://cdn11.bigcommerce.com/s-ab12/images/stencil/1280x1280/products/9/17/box.jpg?c=2"), "cdn11.bigcommerce.com/s-ab12");
+  assert.notEqual(photoOwner("https://i0.wp.com/one.example/wp-content/uploads/box.jpg"), photoOwner("https://i0.wp.com/two.example/wp-content/uploads/box.jpg"));
+  assert.equal(photoOwner("https://www.shop.example/wp-content/uploads/2026/11/box.jpg"), photoOwner("https://shop.example/wp-content/uploads/2026/12/box-2.jpg"));
+  assert.doesNotThrow(() => photoOwner("not an address"));
+});
+
+test("images: a shop's photo follows its shop, and only a dead one makes way for another shop's", async () => {
+  const there = async () => true;
+  const gone = async () => false;
+  const tcg = "https://tcgplayer-cdn.tcgplayer.com/product/733552_in_1000x1000.jpg";
+  // The shop has put the real picture up: its page takes it, though another shop's names the set in its file.
+  assert.equal(await nextPhoto(BLANK, [shot(OTHER), shot(REAL)], there), REAL);
+  // The same file uploaded again is the same photo; and one the shop still shows (in its other country's list) is not old.
+  assert.equal(await nextPhoto(BLANK, [shot(BLANK.replace("1786603428", "1794599658")), shot(OTHER)], there), null);
+  assert.equal(await nextPhoto(BLANK, [shot(REAL), shot(BLANK)], there), null);
+  // The shop no longer lists the product: the photo stays while it loads, and makes way for the best there is once it is gone.
+  assert.equal(await nextPhoto(BLANK, [shot(OTHER)], there), null);
+  assert.equal(await nextPhoto(BLANK, [shot(OTHER)], gone), OTHER);
+  // TCGplayer's takes a shop's place when its CDN has it (it has none of this case), and stays for good.
+  assert.equal(await nextPhoto(BLANK, [shot(REAL), shot(tcg, { marketplace: true, area: 0 })], there), tcg);
+  assert.equal(await nextPhoto(BLANK, [shot(REAL), shot(tcg, { marketplace: true, area: 0 })], gone), REAL);
+  assert.equal(await nextPhoto(tcg, [shot(REAL), shot(OTHER)], gone), null);
+  // A page with no photo takes the best on offer, as before.
+  assert.equal(await nextPhoto(null, [shot(REAL), shot(OTHER)], there), OTHER);
+  assert.equal(await nextPhoto(null, [], there), null);
 });
 
 test("stock states: stale rows are unknown and never the headline", () => {
