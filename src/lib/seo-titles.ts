@@ -1,7 +1,8 @@
-import { SET_BY_CODE } from "./sets";
+import { SET_BY_CODE, type MtgSet } from "./sets";
 // The <title>s and meta descriptions of the price pages, as search results show them. Every page's generateMetadata builds its
 // words here, so one rule holds site-wide (tests/seo-titles.test.ts):
-//   • A rendered title (with the layout's " | MTG Compare" when it fits) is at most 60 characters; a description at most 160.
+//   • A rendered title (with the layout's " | MTG Compare" when it fits) is at most 60 characters, a product's at most 70 (so its set is
+//     named, never written as its code); a description at most 160.
 //   • A title leads with the query people type ("MTG Play Booster Box prices in the US", "MTG Bloomburrow Collector Booster Box
 //     price", "Where to buy Magic sealed product in Australia"), then the live extras (the from-price) while they fit.
 //   • It is written as candidates, most specific first: the first that fits goes out (fitFirst). Long names and long region names
@@ -18,6 +19,11 @@ const SEARCH_PLACE: Partial<Record<string, string>> = { NZ: "NZ", UK: "UK", AU: 
 
 export const SEO_TITLE_SUFFIX = ` | ${SITE_NAME}`;
 export const SEO_TITLE_MAX = 60;
+/**
+ * A product's title may run to 70, like DexCompare's. A results page may cut its last word or two ("price, US"); a set code in place of
+ * the set's name ("MTG LTR Collector Booster Box price, US") left out the words people search, "Lord of the Rings".
+ */
+export const PRODUCT_TITLE_MAX = 70;
 export const SEO_DESCRIPTION_MAX = 160;
 
 export type SeoTitle = string | { absolute: string };
@@ -73,19 +79,33 @@ export function shortName(name: string, max: number): string {
   return n;
 }
 
-/** The name with its set's name (or one of its aliases) replaced by the set code in capitals, or null when the name does not carry it. */
-export function withSetCode(name: string, setCode?: string | null): string | null {
-  const set = setCode ? SET_BY_CODE.get(setCode) : undefined;
-  if (!set) return null;
-  const code = set.code.toUpperCase();
-  const fold = (t: string) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+/**
+ * What players call a set whose whole name is too long for some titles: words of its own name. No other set's name holds them, but for
+ * "Strixhaven": the titles of "Secrets of Strixhaven" always write that set's name out.
+ */
+const SPOKEN_NAME: Readonly<Record<string, string>> = {
+  tmt: "Ninja Turtles", tla: "Avatar", spm: "Spider-Man", tdm: "Dragonstorm", dsk: "Duskmourn", otj: "Thunder Junction", mkm: "Karlov Manor",
+  lci: "Lost Caverns of Ixalan", ltr: "Lord of the Rings", mat: "The Aftermath", one: "All Will Be One", bro: "Brothers' War", "40k": "Warhammer 40K",
+  clb: "Baldur's Gate", snc: "New Capenna", neo: "Neon Dynasty", vow: "Crimson Vow", mid: "Midnight Hunt", afr: "Forgotten Realms",
+  stx: "Strixhaven", iko: "Ikoria",
+};
+/** A set found by the import brings its own ("Nauctis" for "Nauctis: The Sunken Realm", lib/set-discovery.ts). */
+const spokenName = (set: MtgSet) => SPOKEN_NAME[set.code] ?? set.shortNames?.[0] ?? set.name;
+
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const fold = (t: string) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+/** Every way a product's name says its set. */
+const setSources = (set: MtgSet) => [escapeRe(set.name), ...(set.aliases ?? []), ...(set.shortNames ?? []).map(escapeRe)];
+
+/** The name with its set's name (the longest of the ways it is said there) written as `as`; null when the name does not carry it. */
+export function withSetAs(name: string, set: MtgSet, as: string): string | null {
   const plain = fold(name);
-  for (const src of [set.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), ...(set.aliases ?? [])]) {
-    const re = new RegExp(`\\b${src}\\b`, "i");
-    const m = re.exec(plain);
-    if (m) return `${plain.slice(0, m.index)}${code}${plain.slice(m.index + m[0].length)}`.replace(/^\s*[-:–—]\s*/, "").replace(/\s*([-:–—])\s*/, " $1 ").replace(/\s{2,}/g, " ").replace(/^(\w+) [-:–—] /, "$1 ").trim();
-  }
-  return null;
+  const said = setSources(set).map((src) => new RegExp(`\\b${src}\\b`, "i").exec(plain)).filter((m) => m !== null);
+  if (!said.length) return null;
+  const m = said.reduce((a, b) => (b[0].length > a[0].length ? b : a));
+  const before = plain.slice(0, m.index).replace(/^[\s:–—-]+/, "");
+  const after = plain.slice(m.index + m[0].length).replace(/^\s*[:–—-]\s+/, " ").replace(/\s+:/g, ":");
+  return `${before}${as}${after}`.replace(/\s{2,}/g, " ").trim();
 }
 
 /**
@@ -252,8 +272,7 @@ export const seoCopy = {
   /**
    * /<region>/p/<slug>: "MTG Bloomburrow Collector Booster Box price in the US: from $245". `siblings` are the products the region
    * lists in the same set, `catalogue` every product of the set (titleSiblings): when this product's short title is a sibling's too,
-   * the words that tell it apart from the set's other products are kept instead (distinctTitle, 2026-11-14). Every other title is as
-   * before.
+   * the words that tell it apart from the set's other products are kept instead (distinctTitle, 2026-11-14).
    */
   productTitle: (o: ProductTitleInput, siblings: readonly TitleSibling[] = [], catalogue: readonly TitleSibling[] = siblings): SeoTitle => {
     const base = baseProductTitle(o);
@@ -278,88 +297,127 @@ export const seoCopy = {
 export interface ProductTitleInput { name: string; market: string; inName: string; cheapestCents: number | null; productType?: string; setCode?: string | null }
 export interface TitleSibling { name: string; productType?: string; setCode?: string | null }
 
+/** Words that say what kind of product or print it is, never which one: a title may not be cut down to these alone. */
+const KIND_WORDS = /^(?:play|draft|set|collector'?s?|jumpstart|booster|boosters|box|case|pack|bundle|commander|deck|decks|scene|prerelease|premium|gift|edition|foil|non-foil|normal|regular|english|[-:–—])$/i;
+
+/**
+ * A product's own name, what follows the last dash or colon that has more than kind words after it: "Creative Energy (Collector's
+ * Edition)" in "Modern Horizons 3 Commander Deck - Creative Energy (Collector's Edition)". `kind` is what stands before it, after the
+ * set's name ("Commander Deck"); a print named there ("Collector's Edition Commander Deck - Scions & Spellcraft") goes with the name.
+ */
+function ownName(said: string, setName: string): { own: string; kind: string } | null {
+  const breaks = [...said.matchAll(/\s[-–—]\s+|:\s+/g)].reverse();
+  for (const b of breaks) {
+    const own = said.slice(b.index + b[0].length).trim();
+    if (own.split(/\s+/).filter((w) => !KIND_WORDS.test(w.replace(/[()[\]]/g, ""))).length < 2) continue;
+    const kind = said.slice(0, b.index).replace(setName, "").trim();
+    const print = /\b(?:Collector's|Premium|Game) Edition\b/i.exec(kind);
+    return { own: print ? `${own} (${print[0]})` : own, kind };
+  }
+  return null;
+}
+
+/** The same words made shorter, a step at a time: without "Edition", without the dash, "Commander Deck" as "Deck". */
+function shorterWords(words: string): string[] {
+  const plain = words.replace(/\s+Edition\b/gi, "");
+  const deck = plain.replace(/\bCommander Deck\b/gi, "Deck");
+  const noDash = (t: string) => t.replace(/\s+[-–—]\s+/g, " ");
+  return [words, plain, noDash(plain), deck, noDash(deck)];
+}
+
 function baseProductTitle(o: ProductTitleInput): SeoTitle {
   // Every title names its region and keeps the product's TYPE (2026-10-26 audit: long names were cut from the end, so a
   // Collector Booster Box and a Collector Booster Pack of the same set shared "MTG Commander Legends: … price", and the same
   // product had one title in all seven regions). The region falls back to its code ("AU", "UK") when the name is long.
-  const code = o.market;
-  const full = withMtg(o.name);
   const from = fromText(o.cheapestCents, o.market);
-  const tail = ` price, ${code}`;
+  const tail = ` price, ${o.market}`;
+  /** These words as a title: with the region's name and the from-price while 60 characters hold them, with its code up to `max`. */
+  const titled = (words: string, max = PRODUCT_TITLE_MAX): SeoTitle | null => {
+    const spelled = [...(from ? [`${words} price in ${o.inName}: from ${from}`] : []), `${words} price in ${o.inName}`].find((t) => t.length <= SEO_TITLE_MAX);
+    if (spelled) return seoTitle(spelled);
+    return `${words}${tail}`.length <= max ? seoTitle(`${words}${tail}`) : null;
+  };
+  const lair = o.productType === "Secret Lair Drop";
+  // Nothing is cut or left out while 70 characters hold the whole name (a Secret Lair's says "Drop" and "Edition" too: 60, then below).
+  const whole = titled(withMtg(o.name), lair ? SEO_TITLE_MAX : PRODUCT_TITLE_MAX);
+  if (whole) return whole;
   // A Secret Lair drop: its own words in the middle of store noise ("Avatar … Secret Lair A Lot to Learn Rainbow Foil Edition"):
   // "Secret Lair <its words> Foil|Non-Foil", the edition kept as one word.
-  if (o.productType === "Secret Lair Drop") {
+  if (lair) {
     const finish = /\bnon[\s-]*foil\b|\bregular\b/i.test(o.name) ? " Non-Foil" : /\bfoil\b/i.test(o.name) ? " Foil" : "";
     // "<brand> Secret Lair <drop>": the drop's own words first, the brand after (cut first when long).
     const at = o.name.search(/\bsecret\s*lair\b/i);
-    const pre = at > 0 ? o.name.slice(0, at).replace(/[\s,:;–—-]+$/, "") : "";
+    const pre = at > 0 ? o.name.slice(0, at).replace(/[\s,:;–—-]+$/, "").replace(/^magic$/i, "") : "";
     const post = at > 0 ? o.name.slice(at) : o.name;
     const words = `${post} ${pre}`
       .replace(/[[\]()]/g, " ")
-      .replace(/\b(?:secret\s*lair(?:\s*drop)?(?:\s*series)?|superdrop|drop|edition|traditional|rainbow|galaxy|etched|textured|non[\s-]*foil|foil|regular|english|mtg|magic(?::?\s*the\s*gathering)?)\b/gi, " ")
+      .replace(/\b(?:secret\s*lair(?:\s*drop)?(?:\s*series)?|superdrop|drop|edition|traditional|rainbow|galaxy|etched|textured|non[\s-]*foil|foil|regular|english|mtg|magic:?\s*the\s*gathering)\b/gi, " ")
       .replace(/\s*[-:–—]\s*(?=[-:–—]|$)/g, " ")
       .replace(/^\s*[-:–—x×]\s*/i, "")
+      .replace(/\s+:/g, ":")
       .replace(/\s{2,}/g, " ")
       .trim();
-    const room = SEO_TITLE_MAX - tail.length - "MTG Secret Lair ".length - finish.length;
-    const lastTwo = words.split(" ").slice(-2).join(" ");
-    for (let max = room; max > 10; max -= 3) {
-      // Too long: the start AND the last two words ("Dungeons & Dragons®: Death … Beholder II"), so siblings stay apart.
-      const own = words.length <= room ? words : `${shortName(words, max - lastTwo.length - 3)} … ${lastTwo}`;
-      const t = `MTG Secret Lair ${own}${finish}${tail}`;
-      if (t.length <= SEO_TITLE_MAX && own) return fitFirst(...(from ? [`${full} price in ${o.inName}: from ${from}`] : []), `${full} price in ${o.inName}`, `${full}${tail}`, t);
+    const room = PRODUCT_TITLE_MAX - tail.length - "MTG Secret Lair ".length - finish.length;
+    if (words && words.length <= room) return seoTitle(`MTG Secret Lair ${words}${finish}${tail}`);
+    // Too long: its first words AND its last two ("Dungeons & Dragons: Death … Beholder II"), so siblings stay apart.
+    const all = words.split(" ");
+    const lastTwo = all.slice(-2).join(" ");
+    for (let n = all.length - 3; n > 0; n--) {
+      const own = `${all.slice(0, n).join(" ").replace(/[\s,:;–—&-]+$/, "")} … ${lastTwo}`;
+      if (own.length <= room) return seoTitle(`MTG Secret Lair ${own}${finish}${tail}`);
     }
   }
-  // Before cutting words, shorten the SET name to its code: the words that tell a set's products apart (a Commander deck's name, a
-  // Secret Lair's title) are usually after it, and cutting from the end loses them ("AFR Aura of Courage Commander Deck").
-  const coded = withSetCode(o.name, o.setCode);
-  const short = coded ? withMtg(coded) : null;
-  if (short && `${short}${tail}`.length <= SEO_TITLE_MAX) return fitFirst(...(from ? [`${full} price in ${o.inName}: from ${from}`] : []), `${full} price in ${o.inName}`, `${full}${tail}`, `${short}${tail}`);
-  // Still too long: "MTG <SET CODE> … <the name's last words>" (the words that tell a set's products apart come last: a Commander
-  // deck's or a Secret Lair's own name), as many as fit.
   const set = o.setCode ? SET_BY_CODE.get(o.setCode) : undefined;
+  const setName = set ? spokenName(set) : "";
+  // Before cutting words, say the SET the way players do: the words that tell a set's products apart (a Commander deck's name, a scene
+  // box's) are usually after it, and cutting from the end loses them. Then shorter words, then the product's own name after "…".
+  const said = set ? withSetAs(o.name, set, setName) : null;
+  if (set && said) {
+    const { own, kind } = ownName(said, setName) ?? { own: "", kind: "" };
+    // "Final Fantasy Commander Deck - FINAL FANTASY VII Limit Break": the own name says the set already.
+    const twice = own && setSources(set).some((src) => new RegExp(`^${src}\\b`, "i").test(own));
+    const tries = twice ? [said, ...shorterWords(`${own} ${kind}`), ...shorterWords(own)] : [...shorterWords(said), ...(own ? shorterWords(`${setName} … ${own}`) : [])];
+    for (const words of tries) {
+      const t = titled(withMtg(words));
+      if (t) return t;
+    }
+  }
+  // Still too long: the set (or, without one, the name's start) and as many of the name's last words as fit.
   {
-    const lead = set ? `MTG ${set.code.toUpperCase()} … ` : "MTG … ";
-    const words = (coded ?? o.name).split(/\s+/);
+    const lead = set ? `MTG ${setName} … ` : "MTG … ";
+    const words = (said ?? o.name).split(/\s+/);
     let end = "";
     for (let i = words.length - 1; i >= 0; i--) {
       const next = `${words[i]} ${end}`.trim();
-      if (`${lead}${next}${tail}`.length > SEO_TITLE_MAX) break;
+      if (`${lead}${next}${tail}`.length > PRODUCT_TITLE_MAX) break;
       end = next;
     }
     end = end.replace(/^[-:–—,]\s*/, "");
-    // Without a set code, the start names the product ("Secret Lair x Hatsune Miku"): keep the start AND the last words.
+    // Without a set, the start names the product ("Secret Lair x Hatsune Miku"): keep the start AND the last words.
     if (!set) {
-      const last = (coded ?? o.name).split(/\s+/).slice(-2).join(" ");
-      const head = withMtg(shortName(o.name, SEO_TITLE_MAX - tail.length - last.length - 3));
+      const last = o.name.split(/\s+/).slice(-2).join(" ");
+      const head = withMtg(shortName(o.name, PRODUCT_TITLE_MAX - tail.length - last.length - 3));
       const both = `${head} … ${last}`;
-      if (!head.endsWith(last) && `${both}${tail}`.length <= SEO_TITLE_MAX) return fitFirst(...(from ? [`${full} price in ${o.inName}: from ${from}`] : []), `${full} price in ${o.inName}`, `${full}${tail}`, `${both}${tail}`);
-    } else if (end.split(" ").length >= 2) return fitFirst(...(from ? [`${full} price in ${o.inName}: from ${from}`] : []), `${full} price in ${o.inName}`, `${full}${tail}`, `${lead}${end}${tail}`);
+      if (!head.endsWith(last) && `${both}${tail}`.length <= PRODUCT_TITLE_MAX) return seoTitle(`${both}${tail}`);
+    } else if (end.split(" ").length >= 2) return seoTitle(`${lead}${end}${tail}`);
   }
-  let fitted = withMtg(keepTypeName(coded ?? o.name, SEO_TITLE_MAX - tail.length, o.productType));
+  let fitted = withMtg(keepTypeName(said ?? o.name, PRODUCT_TITLE_MAX - tail.length, o.productType));
   // shortName counts the "MTG " it will need from the full name; a name whose only "MTG" is cut away still gets one: shrink until it fits.
-  for (let max = SEO_TITLE_MAX - tail.length - 4; `${fitted}${tail}`.length > SEO_TITLE_MAX && max > 12; max -= 4) fitted = withMtg(keepTypeName(coded ?? o.name, max, o.productType));
-  return fitFirst(
-    ...(from ? [`${full} price in ${o.inName}: from ${from}`, `${full} price in ${o.inName}`] : [`${full} price in ${o.inName}`]),
-    `${full}${tail}`,
-    `${fitted}${tail}`,
-  );
+  for (let max = PRODUCT_TITLE_MAX - tail.length - 4; `${fitted}${tail}`.length > PRODUCT_TITLE_MAX && max > 12; max -= 4) fitted = withMtg(keepTypeName(said ?? o.name, max, o.productType));
+  return seoTitle(`${fitted}${tail}`);
 }
 
 // ─── Telling siblings apart ────────────────────────────────────────────────────
 
-const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const fold = (t: string) => t.normalize("NFKD").replace(/[̀-ͯ]/g, "");
-
 /**
- * A name as the distinct title reads it, after its lead ("MTG <SET CODE> ", or "MTG Secret Lair " for a drop): the set's name and
- * "Secret Lair" taken out wherever they stand (the lead says them), then the shortName noise ("English", "MTG", "Edition").
+ * A name as the distinct title reads it, after its lead ("MTG <the set as players say it> ", or "MTG Secret Lair " for a drop): the
+ * set's name and "Secret Lair" taken out wherever they stand (the lead says them), then the shortName noise ("English", "MTG", "Edition").
  */
 function titleWords(name: string, setCode?: string | null, productType?: string): { lead: string; units: string[] } {
   const set = setCode ? SET_BY_CODE.get(setCode) : undefined;
   const lair = !set && productType === "Secret Lair Drop";
   let text = fold(name);
-  for (const src of set ? [escapeRe(set.name), ...(set.aliases ?? [])] : []) text = text.replace(new RegExp(`\\b${src}\\b`, "gi"), " ");
+  for (const src of set ? setSources(set) : []) text = text.replace(new RegExp(`\\b${src}\\b`, "gi"), " ");
   if (lair) text = text.replace(/\bSecret\s*Lair(?:\s*Drop)?(?:\s*Series)?\s*:?(?:\s+x\b)?/gi, " ");
   text = text
     .replace(/\bUniverses Beyond\b/gi, " ")
@@ -376,7 +434,7 @@ function titleWords(name: string, setCode?: string | null, productType?: string)
     if (units.length && /^(?:\d+|[IVX]+)[):,]?$/.test(w)) units[units.length - 1] += ` ${w}`;
     else units.push(w);
   }
-  return { lead: set ? `MTG ${set.code.toUpperCase()} ` : lair ? "MTG Secret Lair " : "MTG ", units };
+  return { lead: set ? `MTG ${spokenName(set)} ` : lair ? "MTG Secret Lair " : "MTG ", units };
 }
 
 const wordKey = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}']+/gu, "");
@@ -393,7 +451,7 @@ function tidyRun(units: readonly string[]): string {
 /**
  * The title of a product whose short title another product of the region shares (2026-11-14: the US's four Warhammer 40,000
  * Collector's Edition Commander decks were all "MTG 40K … Commander Deck (Collector's Edition) price, US": the short title keeps the
- * name's LAST words, and a deck's own name is in the middle). Within the same 60 characters it keeps the name's own words, in order,
+ * name's LAST words, and a deck's own name is in the middle). Within the same 70 characters it keeps the name's own words, in order,
  * in one to three runs joined by "…", choosing the words that are rarest among the set's other products (a deck's name, "Collector",
  * "Vol. 1"; never only "Commander Deck"), and only a choice whose words are not all in another product's name, so the title cannot
  * describe a sibling. Every word is the name's own. Null when no such choice fits.
@@ -403,7 +461,7 @@ const GAP_COST = 2;
 function distinctTitle(o: ProductTitleInput, siblings: readonly TitleSibling[], taken: ReadonlySet<string>): SeoTitle | null {
   const { lead, units } = titleWords(o.name, o.setCode, o.productType);
   const tail = ` price, ${o.market}`;
-  const room = SEO_TITLE_MAX - lead.length - tail.length;
+  const room = PRODUCT_TITLE_MAX - lead.length - tail.length;
   const theirs = siblings.map((x) => keysOf(titleWords(x.name, x.setCode, x.productType).units));
   const unitKeys = units.map((u) => u.split(" ").map(wordKey).filter(Boolean));
   // How much a word tells this product apart: rarer among the set's products is more.
