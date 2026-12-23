@@ -51,7 +51,7 @@ test("the form posts only to the shared service and parses prices strictly", () 
 });
 
 test("the feed's deal bar is deals.ts isDeal", () => {
-  for (const [lo, med, n, type, market] of [[100_00, 140_00, 4, "Play Booster Box", "US"], [100_00, 105_00, 4, "Play Booster Box", "US"], [100_00, 300_00, 4, "Bundle", "AU"], [500, 800, 5, "Bundle", "UK"], [100_00, 140_00, 2, "Bundle", "US"]] as const) {
+  for (const [lo, med, n, type, market] of [[100_00, 140_00, 4, "Play Booster Box", "US"], [100_00, 105_00, 4, "Play Booster Box", "US"], [100_00, 300_00, 4, "Bundle", "AU"], [500, 800, 5, "Bundle", "UK"], [100_00, 140_00, 2, "Bundle", "US"], [20_95, 34_99, 66, "Scene Box", "US"], [18_00, 30_00, 4, "Secret Lair Drop", "US"]] as const) {
     const card = { slug: "x", name: "x", productType: type, setCode: null, imageUrl: null, lowestPriceCents: lo, inStockStores: n, listedStores: n, marketplaceOpen: false, medianOpenCents: med, releaseDate: null };
     assert.equal(feedIsDeal({ lowestPriceCents: lo, medianOpenCents: med, inStockStores: n, market }, type), isDeal(card, market), `${lo}/${med}/${n}/${type}`);
   }

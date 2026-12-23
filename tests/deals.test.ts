@@ -78,6 +78,18 @@ test("pickDeals: the type's price floor still applies (a $69 'play booster box' 
   assert.equal(pickDeals([card({ productType: "Mystery", lowestPriceCents: 50, medianOpenCents: 60 })], "US").length, 1);
 });
 
+test("a price the import let in under its type's floor is a deal like any other (2026-12-23)", () => {
+  // Star Trek's scene box at US$20.95 where 66 shops ask US$34.99 in the middle: checked against its own market price by the import
+  // (believableFloor), then dropped here by the US$25 guess for every scene box.
+  assert.equal(pickDeals([card({ productType: "Scene Box", lowestPriceCents: 2095, medianOpenCents: 3499, inStockStores: 66 })], "US").length, 1);
+  assert.equal(pickDeals([card({ productType: "Commander Deck", lowestPriceCents: 2499, medianOpenCents: 3999, inStockStores: 44 })], "CA").length, 1);
+  assert.equal(pickDeals([card({ productType: "Commander Deck Set", lowestPriceCents: 5499, medianOpenCents: 7560, inStockStores: 9 })], "US").length, 1);
+  // Half the median stays the limit, whatever the kind.
+  assert.equal(pickDeals([card({ productType: "Scene Box", lowestPriceCents: 1599, medianOpenCents: 3499, inStockStores: 62 })], "US").length, 0);
+  // A kind single promo cards are titled as keeps its floor.
+  assert.equal(pickDeals([card({ productType: "Secret Lair Drop", lowestPriceCents: 1800, medianOpenCents: 3000 })], "US").length, 0);
+});
+
 test("pickDeals: biggest saving first, then the cheaper, each product once", () => {
   const a = card({ slug: "a", lowestPriceCents: 8000, medianOpenCents: 10000 }); // 0.80
   const b = card({ slug: "b", lowestPriceCents: 3500, medianOpenCents: 5000 }); // 0.70

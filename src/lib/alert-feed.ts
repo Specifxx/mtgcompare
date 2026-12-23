@@ -15,7 +15,7 @@
 // (tests/vercel-ignore-build.test.ts); tests/alert-feed.test.ts pins the two equal.
 import fs from "node:fs";
 import path from "node:path";
-import { floorCents, TYPE_BY_LABEL } from "./sealed-title";
+import { listFloorCents } from "./sealed-title";
 import { SETS, type MtgSet } from "./sets";
 import { CASE_OF } from "./case-link";
 import { movedIds } from "./culled";
@@ -43,8 +43,7 @@ export function feedIsDeal(s: Pick<StatRow, "lowestPriceCents" | "medianOpenCent
   const med = s.medianOpenCents;
   if (!lo || !med || s.inStockStores < 3) return false;
   if (lo > med * 0.9 || lo < med * 0.5) return false;
-  const t = TYPE_BY_LABEL.get(productType);
-  return lo >= (t ? floorCents(t.key, s.market) : 0);
+  return lo >= listFloorCents(productType, s.market);
 }
 
 const read = <T,>(dir: string, file: string): T => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as T;
