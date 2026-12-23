@@ -98,6 +98,8 @@ test("a table under FOLD_FROM stores is drawn whole, with no tools (as before)",
   assert.equal([...html.matchAll(/<li data-offer-row=""/g)].length, 13);
   assert.doesNotMatch(html, /data-row-tools|Show all/);
   for (const o of offers) assert.ok(links(html).some((l) => l.href === o.url));
+  // the pill is a flex row: the words and the time are one child, or its gap opens a hole in "In stock as of 1 hour ago"
+  assert.equal([...html.matchAll(/class="sp sp-open"><span>In stock as of <time[^>]*>1 hour ago<\/time><\/span><\/span>/g)].length, 9);
 });
 
 test("the split comes after ranking (mechanics, with an explicit small `visible`): the eBay row keeps its place; by default nothing is hidden", () => {
