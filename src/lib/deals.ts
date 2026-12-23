@@ -20,7 +20,7 @@ import { packsForLabel, perPackCents } from "./packs";
 import { PACK_TYPES } from "./per-pack";
 import type { Market, Region, RegionInfo } from "./regions";
 import { usMsrpForCard } from "./rrp";
-import { floorCents, PRODUCT_TYPES, TYPE_BY_LABEL } from "./sealed-title";
+import { listFloorCents, PRODUCT_TYPES } from "./sealed-title";
 import { SETS } from "./sets";
 import { SITE_NAME } from "./site";
 import type { Row } from "./public-data/engine";
@@ -40,19 +40,13 @@ export const DEAL_MAX_RATIO = 0.9;
  */
 export const DEAL_MIN_RATIO = 0.5;
 
-/** The floor a believable price of this product type clears in this market (sealed-title.ts floorCents), or 0 for an unknown type. */
-function floorFor(typeLabel: string, market: string): number {
-  const t = TYPE_BY_LABEL.get(typeLabel);
-  return t ? floorCents(t.key, market) : 0;
-}
-
-/** Is this card a deal today: 3+ stores in stock, cheapest between 50% and 90% of their median, and above its type's price floor? */
+/** Is this card a deal today: 3+ stores in stock, cheapest between 50% and 90% of their median, and above its type's price floor (listFloorCents)? */
 export function isDeal(p: ProductCardData, market: string): boolean {
   const lo = p.lowestPriceCents;
   const med = p.medianOpenCents;
   if (!lo || !med || p.inStockStores < DEAL_MIN_STORES) return false;
   if (lo > med * DEAL_MAX_RATIO || lo < med * DEAL_MIN_RATIO) return false;
-  return lo >= floorFor(p.productType, market);
+  return lo >= listFloorCents(p.productType, market);
 }
 
 /** The deals among `rows`: isDeal only, biggest saving (lowest ÷ median) first, then the cheaper; each product once. */
@@ -144,7 +138,7 @@ export function rankPerPack(cards: readonly ProductCardData[], market: string): 
     if (seen.has(p.slug) || !cardOpen(p) || !PACK_TYPES.includes(p.productType)) continue;
     const packs = packsForLabel(p.productType, p.setCode, p.name);
     const perPack = perPackCents(p.lowestPriceCents, packs);
-    if (!packs || perPack == null || p.lowestPriceCents! < floorFor(p.productType, market)) continue;
+    if (!packs || perPack == null || p.lowestPriceCents! < listFloorCents(p.productType, market)) continue;
     seen.add(p.slug);
     const msrp = usMsrpForCard(market, p.productType, p.setCode);
     out.push({ p, packs, perPack, msrpPerPack: msrp != null ? Math.round(msrp / packs) : null });

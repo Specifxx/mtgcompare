@@ -5656,5 +5656,19 @@ Aetherdrift's (US$62.23) showed one shop at US$104.99.
 - A run that does not read TCGplayer uses the market prices of the last one that did, or those rows would come and go.
 - **The price history starts again for such a product** (`forgetFloorDays`): the floor had recorded US$25.00, or nobody in stock, and the
   first real price would have read as a fall or a comeback that no shop made. On today's files it changes nothing: no price is under a floor.
-- Deals and price alerts' deals keep the type's floor: a deal is left out, never a wrong one.
+- Deals and price alerts' deals keep the type's floor: a deal is left out, never a wrong one. (Changed the same day: the next
+  entry.)
 - `tests/importer.test.ts`, `tests/price-history.test.ts`. Undo: revert this change. No address, title or text changed.
+
+## 2026-12-23: the deals lists believe a price the import has checked
+
+The first import with real prices under the type floors (the entry before) let in 148 listings of 12 products, read by eye: each the right
+product. Then 15 of those prices were missing from the deals: the lists asked the type's floor a second time. Star Trek's Divergent Timeline
+scene box at US$20.95, where 66 shops ask US$34.99 in the middle, was a deal at US$25.00 the day before and none at its real price.
+
+- `listFloorCents` (`lib/sealed-title.ts`) is the floor of the lists: deals, price per pack, the sale pages and the alert feed's deals. It is none
+  for the kinds the import judges product by product (`MARKET_FLOOR_SHARE`), and the type's floor for the rest. Until this day no price on the
+  site was under its type's floor (0 of 3,911), so the second check had never left out anything.
+- Under half the median is still no deal: the two Marvel scene boxes in the US (US$15.99 against US$34.99) come back when the shops in the
+  middle follow.
+- `tests/deals.test.ts`, `tests/alert-feed.test.ts`. Undo: revert this change. No address, title or text changed.

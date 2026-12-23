@@ -113,6 +113,28 @@ export function floorCents(type: TypeKey, market: string): number {
   return Math.round(t.floorUsdCents * (FLOOR_FX[market] ?? 1));
 }
 
+// How much of TCGplayer's market price a listing must ask to be believed (importer.ts believableFloor), for the kinds a single card or a part
+// is not titled as. A pair of Commander decks keeps more: one of the two alone costs up to three quarters of the pair.
+export const MARKET_FLOOR_SHARE: Partial<Record<TypeKey, number>> = {
+  "scene-box": 0.6,
+  "commander-deck": 0.6,
+  deck: 0.6,
+  bundle: 0.6,
+  "prerelease-pack": 0.6,
+  starter: 0.6,
+  "commander-deck-set": 0.8,
+};
+
+/**
+ * The floor for a list of prices the import has let in (deals, price per pack, the alert feed's deals), by the type's label. None for the
+ * kinds the import judges product by product (MARKET_FLOOR_SHARE): a price under the type's guess is one it checked there, and to ask the guess
+ * again would drop the cheapest products of all. 0 for a type we don't know.
+ */
+export function listFloorCents(typeLabel: string, market: string): number {
+  const t = TYPE_BY_LABEL.get(typeLabel);
+  return t && !MARKET_FLOOR_SHARE[t.key] ? floorCents(t.key, market) : 0;
+}
+
 /** A price in a market's currency, very roughly in US cents. For comparisons only, never for display. */
 export function roughUsdCents(cents: number, market: string): number {
   return cents / (FLOOR_FX[market] ?? 1);

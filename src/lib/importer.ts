@@ -47,7 +47,7 @@ import { pageStockVerdict, policyPostsNothing, shopRefusal } from "./page-stock-
 import { get as getPage, RateLimitedError, REQUEST_DELAY_MS, robotsAllows, SCRAPE_HEADERS, sleep } from "./scrape-http";
 import { readHtmlCategory, type HtmlPlatform } from "./storefront-html";
 import { usMsrpCents } from "./rrp";
-import { boxOfPack, canonicalName, cleanName, floorCents, foreignByHandle, fromRoughUsdCents, identify, isIdentity, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
+import { boxOfPack, canonicalName, cleanName, floorCents, foreignByHandle, fromRoughUsdCents, identify, isIdentity, MARKET_FLOOR_SHARE, roughUsdCents, slugify, type SealedIdentity, type TypeKey } from "./sealed-title";
 import { optionFaults, otherProducts, type OptionFault, type OptionProduct } from "./listing-options";
 import { headlineOffer, offerStock } from "./sealed-offers";
 import { closedHosts } from "./closed-shops";
@@ -477,18 +477,6 @@ export function boxesTitledAsPacks(reads: StoreRead[]): number {
   }
   return moved;
 }
-
-// How much of TCGplayer's market price a listing must ask to be believed, for the kinds a single card or a part is not titled as. A pair of
-// Commander decks keeps more: one of the two alone costs up to three quarters of the pair.
-const MARKET_FLOOR_SHARE: Partial<Record<TypeKey, number>> = {
-  "scene-box": 0.6,
-  "commander-deck": 0.6,
-  deck: 0.6,
-  bundle: 0.6,
-  "prerelease-pack": 0.6,
-  starter: 0.6,
-  "commander-deck-set": 0.8,
-};
 
 /**
  * The lowest price believed for one product: its type's floor (sealed-title.ts floorCents), or less where TCGplayer's market price (US
