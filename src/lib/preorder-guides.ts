@@ -91,7 +91,7 @@ export const PREORDER_GUIDES: PreorderGuide[] = [
     },
     prerelease: null,
     notes: [
-      { text: "Wizards cancelled the Star Trek Beginner Box", source: "Wizards of the Coast, 14 July 2026" },
+      { text: "Wizards cancelled the Star Trek Beginner Box in every region", source: "Wizards of the Coast, 21 September 2026" },
       { text: "Headliner Signed cards, autographed by the actors, can be pulled from Collector Boosters of every language, and are always in English", source: "Wizards of the Coast, 14 July 2026" },
     ],
     products: [

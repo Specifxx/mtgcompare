@@ -5566,3 +5566,14 @@ prices on a phone.
   their own, no store was on the screen an opened product starts with, against the owner's rule of 20 December for the quick views.
 - No "pre-order at <store>" button on a row: the owner had such buttons taken out of the quick views, and an opened row has every store's.
 - `tests/set-price-list.test.ts`. DexCompare's page is the same. Undo: revert this change; no address, title or structured data changed.
+
+## 2026-12-23: the Star Trek Beginner Box is no product, and the week's falls come first on /price-moves
+
+- **Wizards cancelled the Star Trek Beginner Box "in all regions" on 21 September 2026**
+  (magic.wizards.com/en/news/announcements/statement-on-the-cancellation-of-the-star-trek-beginner-box), and one store still listed it in
+  stock, so we did. A buyer would have paid for a box nobody can ship. `CANCELLED` (`lib/sealed-title.ts`) holds such products by key, only on
+  their maker's own word: no store title is one, and the exporter gives them no page (`lib/focus.ts`), so the address goes to the Starter Kits
+  and Beginner Boxes. The set's page keeps its note that it was cancelled, now with the right date.
+- **`/<region>/price-moves` opens with its lists.** Two paragraphs on how a move is counted stood above them, and the rises above the falls. A
+  fall is what a shopper can act on, and `#down` is where the weekly price-drop posts lead: falls first, then rises, then the method. A week
+  with only rises opens with those. Titles, headings and addresses are unchanged. DexCompare's page is the same.

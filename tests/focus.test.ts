@@ -35,6 +35,17 @@ test("search demand and new or upcoming sets override the rule", () => {
   assert.deepEqual([...keep].sort(), ["future-deck", "new-blister", "searched-tin"]);
 });
 
+test("a product its maker cancelled has no page, though its set is new, people search it and shops still list it", () => {
+  const products = [
+    { ...P("star-trek-beginner-box", "Starter Kit", RECENT), groupKey: "starter|trk|beginner" },
+    { ...P("another-kit", "Starter Kit", RECENT), groupKey: "starter|fdn|beginner" },
+  ];
+  const offers = products.flatMap((p) => [O(p.id, "a", "US"), O(p.id, "b", "US")]);
+  const { keep, culled } = focusCatalog(products, offers, new Set(["star-trek-beginner-box"]), now);
+  assert.deepEqual([...keep], ["another-kit"]);
+  assert.deepEqual(culled, { "star-trek-beginner-box": "starter-kits" }, "its address goes to the Starter Kits and Beginner Boxes");
+});
+
 test("demand is a click or ten impressions on a product page in any region", () => {
   const s = demandSlugs({ "/au/p/a": [1, 1, 5], "/us/p/b": [0, 10, 9], "/uk/p/c": [0, 9, 9], "/au/type/decks": [9, 99, 1] });
   assert.deepEqual([...s].sort(), ["a", "b"]);

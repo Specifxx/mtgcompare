@@ -12,11 +12,12 @@
  *   - two or more sources have it in stock in one market (it is a comparison);
  *   - it is a core product (booster boxes, bundles, booster packs, cases, starter kits…) with at least one listing anywhere,
  *     in stock or not (an out-of-print box is still what collectors look up).
+ * A product its maker cancelled (sealed-title.ts CANCELLED) is never listed, whatever a store still shows.
  * LOW_VALUE_TYPES (Secret Lairs, precon decks, prerelease packs, special bundles, scene boxes, collections: 4,200 of 4,798 products
  * on 2026-11-07, almost no search impressions) need the comparison: two in-stock sources in one market. Everything else is culled; its URL 301s to its type page (culled.json).
  */
 import { SET_BY_CODE } from "./sets";
-import { identify, isIdentity, TYPE_BY_LABEL } from "./sealed-title";
+import { CANCELLED, identify, isIdentity, TYPE_BY_LABEL } from "./sealed-title";
 
 export const LOW_VALUE_TYPES = new Set(["Secret Lair Drop", "Commander Deck", "Deck", "Prerelease Pack", "Special Bundle", "Scene Box", "Collection"]);
 export const DEMAND_MIN_IMPRESSIONS = 10;
@@ -27,6 +28,7 @@ export interface FocusProduct {
   slug: string;
   productType: string;
   setCode: string | null;
+  groupKey?: string;
 }
 export interface FocusOffer {
   productId: string;
@@ -69,10 +71,11 @@ export function focusCatalog(products: readonly FocusProduct[], offers: readonly
   for (const p of products) {
     const most = Math.max(0, ...[...(inStock.get(p.id)?.values() ?? [])].map((s) => s.size));
     const ok =
-      demand.has(p.slug) ||
-      freshSet(p.setCode, now) ||
-      most >= 2 ||
-      (!LOW_VALUE_TYPES.has(p.productType) && (listed.get(p.id) ?? 0) > 0);
+      !CANCELLED.has(p.groupKey ?? "") &&
+      (demand.has(p.slug) ||
+        freshSet(p.setCode, now) ||
+        most >= 2 ||
+        (!LOW_VALUE_TYPES.has(p.productType) && (listed.get(p.id) ?? 0) > 0));
     if (ok) keep.add(p.id);
     else culled[p.slug] = TYPE_BY_LABEL.get(p.productType)?.slug ?? "";
   }

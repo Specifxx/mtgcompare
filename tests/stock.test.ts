@@ -185,6 +185,11 @@ test("the stock pages render from data/public: force-dynamic, breadcrumbs JSON-L
     if (route === "price-moves" && days < MIN_DAYS_MOVES) assert.match(t, /Not enough history yet: a week-over-week move needs 8 daily snapshots, and MTG Compare has \d+/);
     if (route === "back-in-stock" && days < 2) assert.match(t, /Not enough history yet/);
     if (route === "out-of-print") assert.match(t, /The Lord of the Rings: Tales of Middle-earth/, "LTR is stocked in the US today");
+    if (route === "price-moves" && days >= MIN_DAYS_MOVES) {
+      const [down, up, how] = [html.indexOf('id="down"'), html.indexOf('id="up"'), html.indexOf("A move counts from")];
+      assert.ok(down > 0 && up > 0 && how > Math.max(down, up), "the lists come before how a move is counted");
+      if (/<li/.test(html.slice(down, Math.max(up, down)))) assert.ok(down < up, "the week's falls come first");
+    }
   }
 });
 

@@ -51,7 +51,9 @@ export default async function PriceMovesPage({ params }: { params: { region: str
   const r = regionOrNotFound(params.region);
   const data = await getMoves(r.market);
   const path = `/${r.region}/price-moves`;
-  const all = [...data.up, ...data.down];
+  // Falls first: what a shopper can use, and where the weekly price-drop posts lead (#down). A week with only rises opens with those.
+  const order = !data.down.length && data.up.length ? (["up", "down"] as const) : (["down", "up"] as const);
+  const all = order.flatMap((dir) => data[dir]);
   const ld = all.length ? itemListJsonLd({ name: `Magic sealed price moves in ${r.inName}`, path, items: all.map(({ card }) => ({ path: `/${r.region}/p/${card.slug}`, name: card.name, image: card.imageUrl })) }) : null;
   const setNames = data.sets.map((c) => SET_BY_CODE.get(c)?.name).filter(Boolean) as string[];
   const latest = data.through != null ? formatRelease(isoOfDay(data.through)) : null;
@@ -71,14 +73,6 @@ export default async function PriceMovesPage({ params }: { params: { region: str
           stores={storesInMarket(r.market).length}
           adjective={r.adjective}
         />
-        <p className="mt-2 text-sm text-muted">
-          The cheapest in-stock price at {r.adjective} stores{r.market === "US" ? " and TCGplayer" : ""} today against {MOVE_DAYS} days ago, for popular sets&rsquo; booster boxes, bundles and Commander decks.
-          A move counts from {MOVE_MIN_PCT}% and {money(MOVE_MIN_CENTS, r.market)}. It is what the shelves did, not where they are going.
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}
-          {setNames.length > 0 && <> Sets watched: {setNames.join(", ")}.</>}
-        </p>
       </header>
 
       {!data.enough ? (
@@ -89,27 +83,42 @@ export default async function PriceMovesPage({ params }: { params: { region: str
         </div>
       ) : (
         <>
-          <Section id="up" title="Up this week" kicker="Biggest rise first">
-            {data.up.length ? <MoveList items={data.up} r={r} /> : empty("up")}
-          </Section>
-          <Section id="down" title="Down this week" kicker="Biggest fall first">
-            {data.down.length ? <MoveList items={data.down} r={r} /> : empty("down")}
-          </Section>
+          {order.map((dir, i) => (
+            <Section
+              key={dir}
+              id={dir}
+              title={dir === "down" ? "Down this week" : "Up this week"}
+              kicker={`Biggest ${dir === "down" ? "fall" : "rise"} first, prices before shipping`}
+              className={i ? "mt-12 sm:mt-16" : "mt-8 sm:mt-12"}
+            >
+              {data[dir].length ? <MoveList items={data[dir]} r={r} /> : empty(dir)}
+            </Section>
+          ))}
         </>
       )}
       {/* The weekly price-drops email, one field (components/WeeklyDropsBox.tsx, 2026-11-12). */}
       {weeklyBoxLive() && <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="price-moves" className="mt-10 max-w-2xl" buttonClassName="btn-primary min-h-11" />}
-      <p className="mt-10 max-w-3xl text-sm text-muted">
-        Prices exclude shipping. A week of snapshots is a short window: one store listing or selling out moves the cheapest price. See also{" "}
-        <Link href={`/${r.region}/guides`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
-          the buying guides
-        </Link>{" "}
-        and{" "}
-        <Link href={`/${r.region}/insights`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
-          Market Insights
-        </Link>
-        .
-      </p>
+      <div className="mt-10 max-w-3xl space-y-3 text-sm text-muted">
+        <p>
+          The cheapest in-stock price at {r.adjective} stores{r.market === "US" ? " and TCGplayer" : ""} today against {MOVE_DAYS} days ago, for popular sets&rsquo; booster boxes, bundles and Commander decks.
+          A move counts from {MOVE_MIN_PCT}% and {money(MOVE_MIN_CENTS, r.market)}. It is what the shelves did, not where they are going.
+        </p>
+        <p>
+          {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}
+          {setNames.length > 0 && <> Sets watched: {setNames.join(", ")}.</>}
+        </p>
+        <p>
+          Prices exclude shipping. A week of snapshots is a short window: one store listing or selling out moves the cheapest price. See also{" "}
+          <Link href={`/${r.region}/guides`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+            the buying guides
+          </Link>{" "}
+          and{" "}
+          <Link href={`/${r.region}/insights`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+            Market Insights
+          </Link>
+          .
+        </p>
+      </div>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
     </div>
   );
