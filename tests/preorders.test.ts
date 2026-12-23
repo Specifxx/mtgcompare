@@ -86,7 +86,7 @@ test("the pre-order page says PreOrder, never InStock, and uses its own placemen
   const page = src("src/app/[region]/preorders/[set]/page.tsx");
   assert.match(page, /schema\.org\/PreOrder/);
   assert.doesNotMatch(page, /schema\.org\/InStock/);
-  assert.match(page, /placement="preorders"/);
+  assert.match(src("src/components/SetPriceList.tsx"), /placement="preorders"/);
   assert.match(page, /regionOrNotFound\(params\.region\)/);
   assert.match(page, /export const dynamic = "force-dynamic"/); // CDN-cached, not ISR (tests/cache-ttl.test.ts)
   assert.match(page, /noindex: !pre/);
@@ -351,12 +351,13 @@ test("a pre-order price list: marketplaces pinned on top, then the stores number
 
 test("the page: marketplaces on top of every product, the stores numbered under placement 'preorders', the summary strip, PreOrder kept", () => {
   const page = src("src/app/[region]/preorders/[set]/page.tsx");
-  assert.match(page, /<PreorderMarketplaces region=\{r\.region\}/);
-  assert.match(page, /offers=\{stores\}/);
-  assert.match(page, /const stores = storeOffers\(g\.offers, now\)/);
-  assert.match(page, /numbered\s/);
-  assert.match(page, /bestLabel=\{\{ short: "Cheapest", full: "Cheapest store" \}\}/);
-  assert.match(page, /placement="preorders"/);
+  const list = src("src/components/SetPriceList.tsx");
+  assert.match(list, /<PreorderMarketplaces region=\{r\.region\}/);
+  assert.match(list, /offers=\{stores\}/);
+  assert.match(list, /const stores = storeOffers\(g\.offers, now\)/);
+  assert.match(list, /numbered\s/);
+  assert.match(list, /bestLabel=\{\{ short: "Cheapest", full: "Cheapest store" \}\}/);
+  assert.match(list, /placement="preorders"/);
   assert.match(page, /<SummaryStrip /);
   assert.match(page, /storesInMarket\(r\.market\)\.length/);
   assert.match(page, /setStoreReach\(set\.code\)/);

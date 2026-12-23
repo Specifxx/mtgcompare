@@ -6,6 +6,7 @@ import { orderSealed } from "./sealed-rank";
 import { SET_BY_CODE, SETS } from "./sets";
 import { typeRank } from "./sealed-title";
 import { rankOffers } from "./sealed-offers";
+import { cheaperDeliveryFirst } from "./shipping";
 import { isMarketplace, STORE_BY_KEY, storeHost, TCGPLAYER } from "./stores";
 import { cardOpen } from "./compact";
 import type { Market } from "./regions";
@@ -355,7 +356,7 @@ export async function productPage(slug: string, market: Market): Promise<Product
     },
   });
   if (!p) return null;
-  const offers = rankOffers(p.offers.map(toOfferView));
+  const offers = rankOffers(cheaperDeliveryFirst(p.offers.map(toOfferView), market));
   // One row by its unique key, five columns: the cheapest read a page can make.
   const tcg =
     market === TCGPLAYER.market
@@ -462,7 +463,7 @@ export async function setOfferGroups(market: Market, setCode: string): Promise<S
     },
   });
   return rows
-    .map(({ product: { offers, ...product }, ...stat }) => ({ product: toCard({ ...stat, product }), offers: rankOffers(offers.map(toOfferView)) }))
+    .map(({ product: { offers, ...product }, ...stat }) => ({ product: toCard({ ...stat, product }), offers: rankOffers(cheaperDeliveryFirst(offers.map(toOfferView), market)) }))
     .sort((a, b) => typeRank(a.product.productType) - typeRank(b.product.productType) || a.product.name.localeCompare(b.product.name));
 }
 

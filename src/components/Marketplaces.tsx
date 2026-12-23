@@ -254,7 +254,7 @@ export function SoldOutCallout({
  *     (usMarketplace, labelled US$ and never compared with the region's prices) or, with none, a search.
  * Server-rendered links only: nothing here fetches.
  */
-export function PreorderMarketplaces({ region, productName, tcgplayer }: { region: Region; productName: string; tcgplayer: TcgplayerMatch | null }) {
+export function PreorderMarketplaces({ region, productName, tcgplayer, preorder = true }: { region: Region; productName: string; tcgplayer: TcgplayerMatch | null; /** false on the launch board, once the set is out. */ preorder?: boolean }) {
   const r = REGIONS[region];
   const us = r.market === "US";
   const tcg = tcgplayerLink(region, productName, tcgplayer, "preorders-tcgplayer");
@@ -293,8 +293,8 @@ export function PreorderMarketplaces({ region, productName, tcgplayer }: { regio
               <span className="text-muted">{tcgplayer ? (state === "soldout" ? "sold out" : "not checked recently") : "search its sealed listings"}</span>
             )}
             {tcgplayer && state === "open" && (
-              <StockPill state="open" preorder>
-                Pre-order
+              <StockPill state="open" preorder={preorder}>
+                {preorder ? "Pre-order" : "In stock"}
               </StockPill>
             )}
             {!us && <span className="text-[11px] text-muted">US marketplace, prices in US$</span>}

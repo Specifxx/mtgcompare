@@ -26,6 +26,16 @@ export function shippingQuote(storeKey: string, market: string, priceCents: numb
   return quoteAt(s, ids, priceCents);
 }
 
+/**
+ * Offers at the same price in the order of what they cost delivered: ranked by price after this (rankOffers keeps ties as given), the
+ * "cheapest store" a page names is, of those that ask the same, the one that ships it for less. A store whose shipping is not measured
+ * comes after those whose is. Only the order: no price changes.
+ */
+export function cheaperDeliveryFirst<T extends { store: string; priceCents: number }>(offers: readonly T[], market: string): T[] {
+  const ship = new Map(offers.map((o) => [o, shippingQuote(o.store, market, o.priceCents)?.minCents ?? Number.MAX_SAFE_INTEGER]));
+  return [...offers].sort((a, b) => ship.get(a)! - ship.get(b)!);
+}
+
 export function shippingCell(storeKey: string, market: string, priceCents: number, fmt: (cents: number) => string): ShipCell | null {
   const r = regionOfMarket(market);
   return shipCell(shippingQuote(storeKey, market, priceCents), fmt, r?.inName ?? market, priceCents);

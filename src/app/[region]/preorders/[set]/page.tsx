@@ -7,20 +7,17 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { PreorderMarketplaces } from "@/components/Marketplaces";
-import { OfferTable } from "@/components/OfferTable";
 import { RevealHub } from "@/components/RevealHub";
 import { LaunchAlert } from "@/components/LaunchAlert";
 import { WebPushButton } from "@/components/WebPushButton";
-import { LaunchBoard, launchRows } from "@/components/LaunchBoard";
-import { inLaunchWindow, launchSignupOpen } from "@/lib/launch";
+import { priceListParts, SetPriceList } from "@/components/SetPriceList";
+import { inLaunchWindow, launchAlertMet, launchSignupOpen } from "@/lib/launch";
 import { revealsFor } from "@/lib/reveals";
 import { Empty, Section } from "@/components/Section";
-import { lastCheckedAt, setMarketplaceOffers, setOfferGroups, setStoreReach, type SetOfferGroup, type UsMarketplaceOffer } from "@/lib/data";
+import { lastCheckedAt, setMarketplaceOffers, setOfferGroups, setStoreReach, type UsMarketplaceOffer } from "@/lib/data";
 import { cardOpen } from "@/lib/compact";
 import { preorderAnswer } from "@/lib/answer-lines";
 import { money, plural, relativeDay, timeAgo } from "@/lib/format";
-import { packsForLabel, perPackCents } from "@/lib/packs";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
 import { SET_BUYING_GUIDES } from "@/content/guides";
 import { titleText } from "@/lib/hub-copy";
@@ -35,12 +32,11 @@ import {
   preorderSummary,
   preorderTitle,
   reachLine,
-  storeOffers,
   type GlanceFact,
   type PreorderSummary,
 } from "@/lib/preorder-copy";
 import { preorderOgPath } from "@/lib/preorder-og";
-import { guideShowsMsrp, preorderGuideBySlug, type PreorderGuide } from "@/lib/preorder-guides";
+import { preorderGuideBySlug } from "@/lib/preorder-guides";
 import { setPricedIn } from "@/lib/priced-sets";
 import { formatRelease, isPreorderSet } from "@/lib/release";
 import { REGION_LIST, regionOrNotFound, type RegionInfo } from "@/lib/regions";
@@ -48,7 +44,7 @@ import { RRP_NOTE, usMsrpCents, usMsrpForCard } from "@/lib/rrp";
 import { offerStock } from "@/lib/sealed-offers";
 import { storesInMarket } from "@/lib/stores";
 import { jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
-import { TYPE_BY_KEY, TYPE_BY_LABEL } from "@/lib/sealed-title";
+import { TYPE_BY_KEY } from "@/lib/sealed-title";
 import { SET_BY_SLUG, type MtgSet } from "@/lib/sets";
 import { SITE_URL } from "@/lib/site";
 
@@ -125,11 +121,13 @@ export default async function PreorderPage({ params }: Params) {
     pre && !us ? setMarketplaceOffers(set.code) : Promise.resolve(new Map<string, UsMarketplaceOffer>()),
     pre ? setStoreReach(set.code) : Promise.resolve(null),
   ]);
-  // Everything below reads the pre-order price lists only while the set is upcoming; after release only the launch board does.
-  const groups = pre ? fetched : [];
   const now = Date.now();
   const today = new Date(now).toISOString().slice(0, 10);
-  const listed = groups.filter((g) => g.offers.length > 0);
+  // The price list (components/SetPriceList.tsx): the pre-orders while the set is upcoming, then the launch board, who has it in stock.
+  const board = fetched.filter((g) => g.offers.length > 0);
+  const list = priceListParts(board);
+  // Everything else that speaks of prices reads the lists only while they are pre-orders.
+  const listed = pre ? board : [];
   const launchMsrp = usMsrpForCard(r.market, "Play Booster Box", set.code);
   const open = listed.filter((g) => cardOpen(g.product));
   // The FAQ's live answers and the summary strip: the cheapest open STORE pre-order of each type and who has it, from the price lists
@@ -184,6 +182,28 @@ export default async function PreorderPage({ params }: Params) {
     },
   ];
 
+  const priceList = { setName: set.name, region: r, guide, tcgOffers, preorder: pre, now };
+  // Asked for once the first prices have been seen, never above them. Launch fortnight (owner, 2026-12-21; lib/launch.ts): the launch
+  // alert until LAUNCH_WINDOW_DAYS after release, unless what it waits for is already on the list.
+  const alertOpen = launchSignupOpen(set.code) && (pre || !launchAlertMet(cheapestStoreByType(board, now)["play-booster-box"], launchMsrp));
+  const signUp = (
+    <>
+      {alertOpen && (
+        <LaunchAlert
+          setCode={set.code}
+          setName={set.name}
+          region={r.market}
+          regionName={r.name}
+          msrpCents={launchMsrp}
+          msrpLabel={launchMsrp != null ? money(launchMsrp, r.market) : null}
+          released={!pre}
+          className="mt-4"
+        />
+      )}
+      {us && <WebPushButton topic="preorders" className="mt-4" />}
+    </>
+  );
+
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { href: `/${r.region}/releases`, label: "Releases" }, { label: `${set.name} pre-orders` }]} />
@@ -192,7 +212,7 @@ export default async function PreorderPage({ params }: Params) {
         {pre ? `Pre-order · releases ${formatRelease(set.releaseDate)}` : `Released ${formatRelease(set.releaseDate)}`}
       </span>
       <h1 className="page-title mt-3">
-        MTG {set.name} pre-order prices in {r.name}
+        MTG {set.name} {pre ? "pre-order prices" : "prices"} in {r.name}
       </h1>
       {pre ? (
         <AnswerLine
@@ -213,9 +233,9 @@ export default async function PreorderPage({ params }: Params) {
         />
       ) : (
         <p className="mt-2 max-w-2xl text-muted">
-          {set.name} has released, so its products are priced alongside every other set:{" "}
+          {set.name} is out.{board.length > 0 ? " Below: the cheapest store that has each product in stock. " : " "}
           <Link href={`/${r.region}/sets/${set.slug}`} prefetch={false} className="font-semibold text-brand hover:underline">
-            see live {set.name} prices in {r.name}
+            All {set.name} prices in {r.name}
           </Link>
           .
         </p>
@@ -224,66 +244,62 @@ export default async function PreorderPage({ params }: Params) {
       {reveals && (
         <p className="mt-3 text-sm">
           <a href="#spoilers" className="font-semibold text-brand hover:underline">
-            {plural(reveals.cards.length, `${set.name} card`)} revealed so far{reveals.fresh ? `, ${reveals.fresh} new this week` : ""} ↓
+            {plural(reveals.cards.length, "card")} revealed so far{reveals.fresh ? `, ${reveals.fresh} new this week` : ""} ↓
           </a>
         </p>
       )}
 
-      {/* Launch fortnight (owner, 2026-12-21; lib/launch.ts): the launch alert until LAUNCH_WINDOW_DAYS after release, and the
-          launch board once the set is out. */}
-      {launchSignupOpen(set.code) && (
-        <LaunchAlert
-          setCode={set.code}
-          setName={set.name}
-          region={r.market}
-          regionName={r.name}
-          msrpCents={launchMsrp}
-          msrpLabel={launchMsrp != null ? money(launchMsrp, r.market) : null}
-          released={!pre}
-        />
-      )}
-      {!pre && inLaunchWindow(set) && (
-        <LaunchBoard
-          setName={set.name}
-          rows={launchRows(fetched, (type) => usMsrpForCard(r.market, type, set.code))}
-          region={r.region}
-          regionName={r.name}
-          market={r.market}
-          checked={checked ? timeAgo(checked) : null}
-        />
-      )}
-
       {pre && <SummaryStrip r={r} s={summary} reach={reachText} />}
-      {us && <WebPushButton topic="preorders" className="mt-6" />}
 
-      <ReleaseGlance set={set} facts={glanceFacts(set, guide)} today={today} />
-
-      {pre && open.length > 0 && <AtAGlance r={r} groups={open} now={now} />}
-
-      {pre &&
-        (listed.length ? (
-          <Section title={`${set.name} pre-orders by product`} kicker={`${plural(listed.length, "product")} listed in ${r.name}`}>
-            <div className="grid gap-8">
-              {listed.map((g) => (
-                <ProductPrices key={g.product.slug} g={g} r={r} guide={guide} tcgplayer={us ? null : tcgOffers.get(g.product.slug) ?? null} now={now} />
-              ))}
+      {board.length > 0 ? (
+        <Section
+          title={pre ? `${set.name} pre-orders by product` : `${set.name} launch board: who has stock in ${r.name}`}
+          kicker={pre ? `${plural(board.length, "product")} · ${summary.taking} of ${summary.storesChecked} ${r.adjective} stores take pre-orders` : checked ? `Checked ${timeAgo(checked)}` : undefined}
+          className="mt-8"
+        >
+          <p className="-mt-3 mb-4 max-w-3xl text-sm text-muted">
+            The cheapest store for each product, before shipping. Open one to see every store.
+            {!pre && " Stock moves fast at launch, so check the store before you pay."}
+          </p>
+          <SetPriceList {...priceList} groups={list.lead} head />
+          {signUp}
+          {list.rest.length > 0 && (
+            <div className="mt-8">
+              <p className="mb-2 text-sm font-semibold">More {set.name} products</p>
+              <SetPriceList {...priceList} groups={list.rest} />
             </div>
+          )}
+          {list.gone.length > 0 && (
+            <div className="mt-8">
+              <p className="mb-2 text-sm font-semibold">{pre ? "No pre-order open right now" : "Sold out right now"}</p>
+              <SetPriceList {...priceList} groups={list.gone} />
+            </div>
+          )}
+          {pre && (
             <p className="mt-4 max-w-3xl text-xs text-muted">
               Every price on this page is a pre-order: the product ships on or after {formatRelease(set.releaseDate)}. Sold-out rows are stores whose
               pre-order allocation has gone; they stay listed so you can see who had it.
             </p>
-          </Section>
-        ) : (
-          <Section title={`No ${set.name} pre-orders in ${r.name} yet`}>
-            <Empty>
-              We list pre-orders as soon as the stores we track publish them, and none have appeared in {r.name} yet. This page fills in on its own
-              — nothing here is ever an estimate or a placeholder price.{" "}
-              <Link href={`/${r.region}/sealed`} prefetch={false} className="font-semibold text-brand hover:underline">
-                Sealed you can buy today
-              </Link>
-            </Empty>
-          </Section>
-        ))}
+          )}
+        </Section>
+      ) : (
+        <>
+          {signUp}
+          {pre && (
+            <Section title={`No ${set.name} pre-orders in ${r.name} yet`}>
+              <Empty>
+                We list pre-orders as soon as the stores we track publish them, and none have appeared in {r.name} yet. This page fills in on its own
+                — nothing here is ever an estimate or a placeholder price.{" "}
+                <Link href={`/${r.region}/sealed`} prefetch={false} className="font-semibold text-brand hover:underline">
+                  Sealed you can buy today
+                </Link>
+              </Empty>
+            </Section>
+          )}
+        </>
+      )}
+
+      <ReleaseGlance set={set} facts={glanceFacts(set, guide)} today={today} />
 
       {reveals && <RevealHub setName={set.name} rv={reveals} today={today} />}
 
@@ -474,51 +490,11 @@ function ReleaseGlance({ set, facts, today }: { set: MtgSet; facts: GlanceFact[]
   );
 }
 
-/** One row per product: its cheapest pre-order, per pack where the pack count is fixed, and how many stores have it open. */
-/** One row per product: its cheapest open STORE pre-order (never TCGplayer: it sits above the stores), per pack, and how many stores have it open. */
-function AtAGlance({ r, groups, now }: { r: RegionInfo; groups: SetOfferGroup[]; now: number }) {
-  return (
-    <div className="card mt-6 overflow-hidden">
-      <table className="w-full text-sm">
-        <caption className="sr-only">Cheapest store pre-order per product</caption>
-        <thead className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-          <tr>
-            <th scope="col" className="px-4 py-2.5 font-semibold">Product</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-semibold">Cheapest store</th>
-            <th scope="col" className="hidden px-4 py-2.5 text-right font-semibold sm:table-cell">Per pack</th>
-            <th scope="col" className="hidden px-4 py-2.5 text-right font-semibold sm:table-cell">Stores</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {groups.map((g) => {
-            const best = cheapestStoreOffer(g.offers, now);
-            const packs = packsForLabel(g.product.productType, g.product.setCode, g.product.name);
-            const perPack = best ? perPackCents(best.priceCents, packs) : null;
-            return (
-              <tr key={g.product.slug}>
-                <th scope="row" className="px-4 py-2.5 text-left font-medium">
-                  <a href={`#${g.product.slug}`} className="hover:text-brand">
-                    {g.product.name}
-                  </a>
-                </th>
-                <td className="tabular px-4 py-2.5 text-right font-semibold">
-                  {best ? money(best.priceCents, r.market) : <span className="font-normal text-muted">{g.product.marketplaceOpen ? "TCGplayer only" : "—"}</span>}
-                </td>
-                <td className="tabular hidden px-4 py-2.5 text-right text-muted sm:table-cell">{perPack != null ? money(perPack, r.market) : "—"}</td>
-                <td className="tabular hidden px-4 py-2.5 text-right text-muted sm:table-cell">{g.product.inStockStores}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 /**
  * The strip under the intro: the comparison in four numbers (stores checked in the market, how many take pre-orders, the cheapest booster
  * box pre-order and who has it, days to release), then the set's reach across every market. Every number is the page's own data or the
- * store registry (lib/preorder-copy.ts preorderSummary): it is what a link post quotes.
+ * store registry (lib/preorder-copy.ts preorderSummary): it is what a link post quotes. Not on a phone, where it stood between a visitor
+ * and the prices and the answer line and the list's own heading say the same.
  */
 function SummaryStrip({ r, s, reach }: { r: RegionInfo; s: PreorderSummary; reach: string | null }) {
   const tiles: { key: string; value: string; label: string }[] = [
@@ -534,7 +510,7 @@ function SummaryStrip({ r, s, reach }: { r: RegionInfo; s: PreorderSummary; reac
     { key: "days", value: String(Math.max(0, s.days)), label: s.days === 1 ? "day to release" : "days to release" },
   ];
   return (
-    <section aria-label="Pre-orders at a glance" className="mt-6 max-w-4xl">
+    <section aria-label="Pre-orders at a glance" className="mt-6 hidden max-w-4xl sm:block">
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {tiles.map((t) => (
           <div key={t.key} data-summary={t.key} className="flex min-w-0 flex-col-reverse justify-end rounded-xl border border-line bg-surface px-3.5 py-3">
@@ -544,61 +520,6 @@ function SummaryStrip({ r, s, reach }: { r: RegionInfo; s: PreorderSummary; reac
         ))}
       </dl>
       {reach && <p className="mt-2 text-xs text-muted">{reach}</p>}
-    </section>
-  );
-}
-
-/**
- * One product's price list: the pinned marketplace rows at the top (eBay's search, then TCGplayer: labelled, unnumbered, never compared),
- * then the stores alone, numbered by price (open pre-orders cheapest first, the cheapest marked), sold out and not checked last.
- */
-function ProductPrices({ g, r, guide, tcgplayer, now }: { g: SetOfferGroup; r: RegionInfo; guide: PreorderGuide; tcgplayer: UsMarketplaceOffer | null; now: number }) {
-  const type = TYPE_BY_LABEL.get(g.product.productType);
-  const packs = packsForLabel(g.product.productType, g.product.setCode, g.product.name);
-  const msrp = r.market === "US" && type && guideShowsMsrp(guide, type.key) ? usMsrpCents(type.key, guide.setCode) : null;
-  const stores = storeOffers(g.offers, now);
-  // In the US TCGplayer is one of the market's offers; elsewhere its US$ offer comes from the set's TCGplayer read (or none: a search).
-  const tcg = r.market === "US" ? g.offers.find((o) => o.marketplace) ?? null : tcgplayer;
-  return (
-    <section id={g.product.slug} className="scroll-mt-24">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-display text-xl font-bold">
-          <Link href={`/${r.region}/p/${g.product.slug}`} prefetch={false} className="hover:text-brand">
-            {g.product.name}
-          </Link>
-        </h3>
-        <span className="text-sm text-muted">
-          {g.product.inStockStores
-            ? `Pre-order open at ${plural(g.product.inStockStores, "store")}`
-            : stores.length
-              ? "Sold out at every store we track"
-              : `No ${r.adjective} store we track lists it yet`}
-          {msrp != null && ` · US MSRP ${money(msrp, "US")}`}
-        </span>
-      </div>
-      <OfferTable
-        offers={stores}
-        region={r.region}
-        preorder
-        packs={packs}
-        placement="preorders"
-        numbered
-        bestLabel={{ short: "Cheapest", full: "Cheapest store" }}
-        ranked="Stores only: open pre-orders first, cheapest first."
-        notes={["eBay and TCGplayer sit above the stores and are not ranked with them."]}
-        top={
-          <>
-            <PreorderMarketplaces region={r.region} productName={g.product.name} tcgplayer={tcg} />
-            <div className="flex items-center justify-between gap-3 border-b border-line bg-raised px-4 py-2 sm:px-5">
-              <span className="eyebrow">Stores, cheapest first</span>
-              <span className="text-[11px] text-muted">
-                {plural(stores.length, "store")} {stores.length === 1 ? "lists" : "list"} it
-              </span>
-            </div>
-            {stores.length === 0 && <p className="border-b border-line px-4 py-3 text-sm text-muted sm:px-5">No {r.adjective} store we track lists it yet.</p>}
-          </>
-        }
-      />
     </section>
   );
 }

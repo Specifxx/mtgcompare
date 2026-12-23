@@ -212,6 +212,21 @@ export function cheapestStoreOffer<O extends PreorderOffer>(offers: readonly O[]
   return first && offerStock(first, now) === "open" ? first : null;
 }
 
+/**
+ * A product's name in a list whose heading already names its set: "Nauctis: The Sunken Realm Play Booster Box" is "Play Booster Box".
+ * The punctuation between the set's words may differ, as it does between sources ("Nauctis The Sunken Realm - Prerelease Pack"). The
+ * name as it is when the set's is not in it, or when nothing else is.
+ */
+export function nameInSet(name: string, setName: string): string {
+  const words = setName.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (!words.length) return name;
+  const rest = name
+    .replace(new RegExp(`(?<![\\p{L}\\p{N}])${words.join("[^\\p{L}\\p{N}]+")}(?![\\p{L}\\p{N}])`, "iu"), " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s:–—-]+|[\s:–—-]+$/g, "");
+  return rest || name;
+}
+
 /** Per product type, the cheapest open store pre-order on the page (cents): what the FAQ's live answers quote. */
 export function cheapestStoreByType(groups: readonly PreorderGroup[], now: number = Date.now()): CheapestByType {
   const out: CheapestByType = {};
