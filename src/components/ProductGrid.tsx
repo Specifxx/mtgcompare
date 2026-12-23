@@ -59,10 +59,11 @@ export function ProductGrid({
     const eras = uniq(products.map((p) => p.setCode ? SET_BY_CODE.get(p.setCode)?.series : null));
     const langs: string[] = []; // English only: MTG Compare lists no other language
     const bandLabels = PRICE_BANDS.map((b) => bandLabel(b, market));
-    const own = tiles === "browse" ? "listed" : ownSort(products.map((p) => (cardOpen(p) ? p.lowestPriceCents : null)));
+    const own = ownSort(products.map((p) => (cardOpen(p) ? p.lowestPriceCents : null)));
     return (
       <>
-        <GridControls gridId={id} surface={tiles} own={own} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} />
+        {/* The browse page's own bar does all of it, over every product (BrowseGrid). */}
+        {tiles !== "browse" && <GridControls gridId={id} surface={tiles} own={own} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} />}
         <div id={id} className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p, i) => (
             <ProductCard key={p.slug} p={p} region={region} priority={i < eager} />

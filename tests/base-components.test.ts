@@ -47,7 +47,8 @@ test("ProductGrid on a listing: one continuous list, the sort and filter bar, no
     const full = html(48, t);
     assert.equal(full.match(FEED_CELL), null, `${t}: no sponsored cell among the products`);
     assert.equal(full.match(/href="\/au\/p\/p-\d+"/g)?.length, 48, "every product, once");
-    assert.match(full, /aria-label="Sort and filter"/, `${t}: the sort and filter bar`);
+    // The browse page has one bar of its own, over every product (BrowseGrid; tests/browse-filters.test.ts).
+    assert.equal(/aria-label="Sort and filter"/.test(full), t !== "browse", `${t}: the sort and filter bar`);
     assert.match(full, /data-gp=/, "each card carries its facts for the bar");
   }
   assert.doesNotMatch(html(48), /aria-label="Sort and filter"/, "no surface (a shelf): no bar");

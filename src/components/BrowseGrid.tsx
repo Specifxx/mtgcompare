@@ -4,6 +4,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { flushSync } from "react-dom";
 import type { ProductCardData } from "@/lib/data";
 import { cardOpen, expandCard, type CompactCard } from "@/lib/compact";
+import { isSeries, openView, pctUnder, saveView, seriesIn, seriesOf } from "@/lib/browse-filters";
+import { pressLocked, readViews, SAVED_VIEWS_MAX, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
 import { pctOf } from "@/lib/format";
 import { PRICE_BANDS, bandKey, bandLabel, inBand } from "@/lib/grid-sort";
 import { cardSearchHref, loadIndex, peekIndex } from "@/lib/index-client";
@@ -20,6 +22,9 @@ import Link from "./Link";
 import { MarketplaceSearch } from "./Marketplaces";
 import { PageDirectory } from "./PageDirectory";
 import { pageHref, Pagination } from "./Pagination";
+import { LockedHint } from "./premium/LockedHint";
+import { PremiumChips, SavedViewChips } from "./premium/PremiumChips";
+import { usePremium } from "./premium/usePremium";
 import { ProductGrid } from "./ProductGrid";
 import { QueryEbayBox } from "./QueryEbayBox";
 import { FamilySearch } from "./FamilySearch";
@@ -90,7 +95,7 @@ function SlidersIcon() {
   );
 }
 
-// Filters live in the URL (?q=&type=&set=&price=&stock=&sort=) so a filtered view can be shared, and type and set pages can link to one
+// Filters live in the URL (?q=&type=&set=&series=&price=&stock=&sort=) so a filtered view can be shared, and type and set pages can link to one
 // (/us/sealed?type=play-booster-boxes&stock=in). They're read AFTER hydration, not through useSearchParams: the cached HTML then always
 // holds the unfiltered page for crawlers, instead of a loading fallback.
 //
@@ -108,9 +113,18 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
   const [set, setSet] = useState("");
+  const [series, setSeries] = useState(""); // a kind of set, by its key in the URL (lib/browse-filters.ts)
   const [band, setBand] = useState(""); // a price band, by its key in the URL (lib/grid-sort.ts bandKey)
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<Sort>("relevance");
+  // Premium (owner, 2026-12-03): a floor on "% under the median" and saved views, padlocked for everyone else and never in the URL.
+  const [minUnder, setMinUnder] = useState(0);
+  const [views, setViews] = useState<SavedView[]>([]);
+  const [hint, setHint] = useState<LockedFeature | null>(null);
+  const pm = usePremium();
+  const member = pm.status === "member";
+  const locked = pm.status === "out" || pm.status === "free";
+  const floor = member ? minUnder : 0;
   const [limit, setLimit] = useState(PAGE);
   const [touched, setTouched] = useState(false);
   const [index, setIndex] = useState<IndexState>({ status: "idle" });
@@ -122,8 +136,8 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const ids = useId();
 
   const qOn = queryWords(q).length > 0;
-  const any = !!(qOn || type || set || band || inStock || sort !== "relevance");
-  const activeFilters = Number(!!type) + Number(!!set) + Number(!!band) + Number(inStock) + Number(sort !== "relevance");
+  const any = !!(qOn || type || set || series || band || inStock || floor || sort !== "relevance");
+  const activeFilters = Number(!!type) + Number(!!set) + Number(!!series) + Number(!!band) + Number(inStock) + Number(!!floor) + Number(sort !== "relevance");
 
   const ensureIndex = useCallback(() => {
     if (loading.current) return;
@@ -158,18 +172,22 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     });
   }, []);
 
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
+  /** The filters as an address, or a saved view, names them; a word this page does not know is left out. */
+  const readQuery = useCallback((query: string) => {
+    const p = new URLSearchParams(query);
+    const [t, s, k, b, so] = ["type", "set", "series", "price", "sort"].map((name) => p.get(name));
     setQ(p.get("q") ?? "");
-    const t = p.get("type");
-    if (t && TYPE_BY_SLUG.has(t)) setType(t);
-    const s = p.get("set");
-    if (s && SET_BY_SLUG.has(s)) setSet(s);
-    const b = p.get("price");
-    if (b && PRICE_BANDS.some((x) => bandKey(x) === b)) setBand(b);
+    setType(t && TYPE_BY_SLUG.has(t) ? t : "");
+    setSet(s && SET_BY_SLUG.has(s) ? s : "");
+    setSeries(isSeries(k) ? k : "");
+    setBand(b && PRICE_BANDS.some((x) => bandKey(x) === b) ? b : "");
     setInStock(p.get("stock") === "in");
-    const so = p.get("sort");
-    if (isSort(so)) setSort(so);
+    setSort(isSort(so) ? so : "relevance");
+  }, []);
+
+  useEffect(() => {
+    readQuery(window.location.search);
+    setViews(readViews(window.location.pathname));
     setTouched(true);
     // A search box on this page (the header's) hands its query here instead of navigating to the page already open.
     const onQuery = (e: Event) => {
@@ -180,7 +198,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     };
     window.addEventListener(BROWSE_QUERY_EVENT, onQuery);
     return () => window.removeEventListener(BROWSE_QUERY_EVENT, onQuery);
-  }, [reveal]);
+  }, [readQuery, reveal]);
 
   // A search on a phone (mobile test report, 2026-12-02, BUG-04): with a query active, <html data-browse-search> hides the
   // browse page's intro (lede + checked line) and shrinks its title (globals.css), so the first products reach the first
@@ -191,21 +209,24 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     return () => document.documentElement.removeAttribute("data-browse-search");
   }, [qOn]);
 
-  useEffect(() => {
-    if (!touched) return;
+  const query = useMemo(() => {
     const p = new URLSearchParams();
     if (q.trim()) p.set("q", q.trim());
     if (type) p.set("type", type);
     if (set) p.set("set", set);
+    if (series) p.set("series", series);
     if (band) p.set("price", band);
     if (inStock) p.set("stock", "in");
     if (sort !== "relevance") p.set("sort", sort);
-    const qs = p.toString();
+    return p.toString();
+  }, [q, type, set, series, band, inStock, sort]);
+  useEffect(() => {
+    if (!touched) return;
     // A filtered view is the whole list, so it lives on the bare URL, not /page/N; cleared, the URL is this page's own again.
-    const next = qs ? `${base}?${qs}` : pageHref(base, page);
+    const next = query ? `${base}?${query}` : pageHref(base, page);
     if (`${window.location.pathname}${window.location.search}` !== next) window.history.replaceState(window.history.state, "", next);
     setLimit(PAGE);
-  }, [q, type, set, band, inStock, sort, base, page, touched]);
+  }, [query, floor, base, page, touched]);
 
   useEffect(() => {
     if (any) ensureIndex();
@@ -227,12 +248,12 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const filtered = useMemo(() => {
     if (!any) return pageCards;
     let list = search ? (closest ? search.closest : search.products) : pool;
-    list = list.filter((p) => (!typeLabel || p.productType === typeLabel) && (!setInfo || p.setCode === setInfo.code) && (!bandInfo || inBand(cardOpen(p) ? p.lowestPriceCents : null, bandInfo)) && (!inStock || cardOpen(p)));
+    list = list.filter((p) => (!typeLabel || p.productType === typeLabel) && (!setInfo || p.setCode === setInfo.code) && (!series || seriesOf(p) === series) && (!bandInfo || inBand(cardOpen(p) ? p.lowestPriceCents : null, bandInfo)) && (!inStock || cardOpen(p)) && (!floor || (pctUnder(p) ?? 0) >= floor));
     // "Recommended" with a search keeps the search's own order (lib/search-index.ts findProducts); without one, the browse order.
     if (sort !== "relevance") list.sort(sorter(sort));
     else if (!search) list.sort(relevanceCompare);
     return list;
-  }, [any, pageCards, pool, search, closest, typeLabel, setInfo, bandInfo, inStock, sort]);
+  }, [any, pageCards, pool, search, closest, typeLabel, setInfo, series, bandInfo, inStock, floor, sort]);
 
   // The sets and types the region has, once the index says so; until then every set (no option list ever shrinks under a
   // visitor who has it open) and every type (a type the region lacks is shown disabled, not removed, so the chips never move).
@@ -242,6 +263,7 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     const codes = new Set(ready.map((p) => p.setCode));
     return SETS.filter((s) => codes.has(s.code) || s.slug === set);
   }, [ready, set, touched]);
+  const seriesOptions = useMemo(() => seriesIn(ready ?? SETS.map((s) => ({ setCode: s.code }))), [ready]);
   const typesPresent = useMemo(() => (ready ? new Set(ready.map((p) => p.productType)) : null), [ready]);
 
   const pages = Math.max(1, Math.ceil(total / PAGE));
@@ -259,11 +281,48 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
     setQ("");
     setType("");
     setSet("");
+    setSeries("");
     setBand("");
     setInStock(false);
+    setMinUnder(0);
     setSort("relevance");
     reveal();
   };
+
+  // Premium's part. A press on a padlock says what it is and changes nothing.
+  const lock = (f: LockedFeature) => {
+    pressLocked(f, pm.status === "free");
+    setHint(f);
+  };
+  const keepViews = (next: SavedView[]) => {
+    setViews(next);
+    writeViews(window.location.pathname, next);
+  };
+  const keepView = () => {
+    if (locked) return lock("saved_views");
+    const hash = saveView(query, floor);
+    if (!member || !any || views.some((v) => v.hash === hash)) return;
+    const name = [q.trim(), typeLabel, setInfo?.name, seriesOptions.find((x) => x.key === series)?.label, bandInfo && bandLabel(bandInfo, REGIONS[region].market), inStock && "In stock", floor && `${floor}%+ under`, sort !== "relevance" && SORTS.find((x) => x.value === sort)?.label].filter(Boolean).join(" · ");
+    keepViews([{ name: name.slice(0, 48), hash }, ...views].slice(0, SAVED_VIEWS_MAX));
+  };
+  const premiumPart = () => (
+    <>
+      <PremiumChips locked={locked} floor={floor} onFloor={(n) => (locked ? lock("under_market") : member ? change(setMinUnder)(minUnder === n ? 0 : n) : undefined)} onSave={keepView} />
+      {member && (
+        <SavedViewChips
+          views={views}
+          onOpen={(v) => {
+            const view = openView(v.hash);
+            if (!view) return;
+            readQuery(view.query);
+            change(setMinUnder)(view.floor);
+          }}
+          onRemove={(v) => keepViews(views.filter((x) => x.hash !== v.hash))}
+        />
+      )}
+      {hint && locked && <LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} />}
+    </>
+  );
 
   // The strip slot after the first four results: the page's listing strip unfiltered (page 1), the query's marketplace box with a
   // search that has results, nothing otherwise (a filter by set or type is the site's own browsing, not a query to send out).
@@ -319,6 +378,16 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
       {setOptions.map((s) => (
         <option key={s.code} value={s.slug}>
           {s.name}
+        </option>
+      ))}
+    </select>
+  );
+  const seriesSelect = (id: string, className: string, label?: string) => (
+    <select id={id} value={series} onChange={(e) => change(setSeries)(e.target.value)} aria-label={label} className={className}>
+      <option value="">All kinds of sets</option>
+      {seriesOptions.map((s) => (
+        <option key={s.key} value={s.key}>
+          {s.label}
         </option>
       ))}
     </select>
@@ -426,11 +495,15 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
                   Set
                   {setSelect(`${ids}-set-m`, `${selectClass} w-full font-normal`)}
                 </label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor={`${ids}-series-m`}>
+                  Kind of set
+                  {seriesSelect(`${ids}-series-m`, `${selectClass} w-full font-normal`)}
+                </label>
                 <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor={`${ids}-price-m`}>
                   Price
                   {bandSelect(`${ids}-price-m`, `${selectClass} w-full font-normal`)}
                 </label>
-                <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor={`${ids}-sort-m`}>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold min-[360px]:col-span-2" htmlFor={`${ids}-sort-m`}>
                   Sort by
                   {sortSelect(`${ids}-sort-m`, `${selectClass} w-full font-normal`)}
                 </label>
@@ -447,6 +520,12 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
                 </div>
                 <div className="flex flex-wrap gap-2">{typeChips()}</div>
               </div>
+              <div role="group" aria-labelledby={`${ids}-premium`}>
+                <div id={`${ids}-premium`} className="mb-2 text-sm font-semibold">
+                  {locked ? "With Premium" : "Under the median, and your views"}
+                </div>
+                <div className="flex flex-wrap gap-2">{premiumPart()}</div>
+              </div>
             </div>
             <div className="flex gap-3 border-t border-line px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
               <button type="button" onClick={clearAll} disabled={!any} className="btn-ghost h-11 flex-1">
@@ -459,6 +538,12 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
           </>
         )}
       </dialog>
+
+      {/* From md: what the bar above has no room for. On a phone it is all in the Filters sheet, so the products start sooner. */}
+      <div className="mb-3 hidden flex-wrap items-center gap-2 md:flex" role="group" aria-label="More filters">
+        {seriesSelect(`${ids}-series-d`, `${selectClass} w-48`, "Kind of set")}
+        {premiumPart()}
+      </div>
 
       <div ref={statusRef} className="mb-3 flex min-h-11 items-center justify-between gap-3 text-sm text-muted">
         <p className="line-clamp-2 min-w-0" aria-live="polite">
