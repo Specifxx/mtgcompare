@@ -5533,3 +5533,14 @@ The covers had been hidden on phones to keep the index short, so a phone saw a l
 guide shows a real product photo). A guide is one row there now: its kind and title, and its first product photo at 80 pixels beside them. The
 description and the date show from tablet size up. 45 guides take 13 phone screens instead of 21. DexCompare's index, 37 screens of full
 cards, has the same rows. The tiles and plates ask TCGplayer for the 400-pixel photo, not the 1,000-pixel one: they show it at 110 to 250.
+
+## 2026-12-23: Every file a link picture opens is named in next.config.js
+
+As on DexCompare the same day. On 22 and 23 December Rift Compare's links to its posts, sets and lists showed no picture for 15 hours: a
+release had not packed the typeface with the functions that draw them, and each answered with an error. Next packs a file with a function
+by itself only when it can follow the read in that function's own code. Our pictures open their typeface in shared code
+(`lib/og-card.tsx`), so it is down to how a build happens to be divided.
+
+- `outputFileTracingIncludes` now names the typefaces for `/og/**` and every `opengraph-image`. A trial build holds them for all nine
+  pictures.
+- `tests/picture-files.test.ts` follows each picture's code and fails when it opens a file that is not named there.
