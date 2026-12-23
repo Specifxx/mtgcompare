@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-23T01:14:03.859Z",
+ "generatedAt": "2026-12-23T09:45:49.633Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -58,15 +58,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
-   "title": "Teenage Mutant Ninja Turtles - Prerelease Pack",
-   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-prerelease-pack",
-   "cents": 2995,
+   "title": "Lorwyn Eclipsed 60-Card Theme Deck",
+   "url": "https://mtgcompare.app/au/p/lorwyn-eclipsed-60-card-theme-deck",
+   "cents": 2500,
    "currency": "AUD",
-   "store": "Grand J Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657862_in_1000x1000.jpg",
-   "refCents": 5450,
+   "store": "Urban Empire Collectables",
+   "image": "https://cdn.shopify.com/s/files/1/0605/1722/0547/files/lorwynthemedecks.png?v=1766980862",
+   "refCents": 4495,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -78,21 +78,7 @@
    "currency": "AUD",
    "store": "Pro Gamers",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 24499,
-   "refLabel": "median store price",
-   "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "AU",
-   "title": "Lorwyn Eclipsed 60-Card Theme Deck",
-   "url": "https://mtgcompare.app/au/p/lorwyn-eclipsed-60-card-theme-deck",
-   "cents": 2500,
-   "currency": "AUD",
-   "store": "Urban Empire Collectables",
-   "image": "https://cdn.shopify.com/s/files/1/0605/1722/0547/files/lorwynthemedecks.png?v=1766980862",
-   "refCents": 4495,
+   "refCents": 24247,
    "refLabel": "median store price",
    "savingPct": 44
   },
@@ -109,6 +95,20 @@
    "refCents": 16900,
    "refLabel": "median store price",
    "savingPct": 41
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "AU",
+   "title": "Teenage Mutant Ninja Turtles - Prerelease Pack",
+   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-prerelease-pack",
+   "cents": 2995,
+   "currency": "AUD",
+   "store": "Grand J Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657862_in_1000x1000.jpg",
+   "refCents": 5000,
+   "refLabel": "median store price",
+   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -198,20 +198,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Secrets of Strixhaven 60-Card Theme Deck - Eerie",
-   "url": "https://mtgcompare.app/us/p/secrets-of-strixhaven-60-card-theme-deck-eerie",
-   "cents": 1000,
-   "currency": "USD",
-   "store": "Vegas Singles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675579_in_1000x1000.jpg",
-   "refCents": 2000,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3795,
@@ -226,6 +212,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Kaldheim Draft Booster Pack",
+   "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
+   "cents": 499,
+   "currency": "USD",
+   "store": "Funtime Toys and Gifts",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
+   "refCents": 900,
+   "refLabel": "median store price",
+   "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
    "cents": 2999,
@@ -233,6 +233,20 @@
    "store": "Level Up Games MD",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
    "refCents": 5499,
+   "refLabel": "median store price",
+   "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Nauctis: The Sunken Realm Secret Lair Bundle",
+   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-secret-lair-bundle",
+   "cents": 8999,
+   "currency": "USD",
+   "store": "Kollect Korner",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733602_in_1000x1000.jpg",
+   "refCents": 16247,
    "refLabel": "median store price",
    "savingPct": 45
   },
@@ -263,20 +277,6 @@
    "refCents": 16499,
    "refLabel": "median store price",
    "savingPct": 42
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Secret Lair Drop: Secret Lair x Masters of the Universe: Allies and Enemies of Eternia - Non-Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-masters-of-the-universe-allies-and-enemies-of-eternia-non-f",
-   "cents": 3966,
-   "currency": "USD",
-   "store": "Black Vault Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/715717_in_1000x1000.jpg",
-   "refCents": 6599,
-   "refLabel": "median store price",
-   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -440,7 +440,7 @@
    "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-prerelease-pack",
    "cents": 2995,
    "currency": "CAD",
-   "store": "Banana Games & Hobby",
+   "store": "Bootown's Games and Hobbies",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
    "refCents": 4995,
    "refLabel": "median store price",
@@ -468,25 +468,11 @@
    "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-bundle",
    "cents": 2999,
    "currency": "EUR",
-   "store": "The Dragoncard",
+   "store": "Play-Maniac",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657856_in_1000x1000.jpg",
    "refCents": 5990,
    "refLabel": "median store price",
    "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-klingon-fury",
-   "cents": 3099,
-   "currency": "EUR",
-   "store": "Mana Market EU",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 5999,
-   "refLabel": "median store price",
-   "savingPct": 48
   },
   {
    "kind": "deal",
@@ -529,6 +515,20 @@
    "refCents": 13743,
    "refLabel": "median store price",
    "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/eu/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 3000,
+   "currency": "EUR",
+   "store": "Vault of Delights",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 5490,
+   "refLabel": "median store price",
+   "savingPct": 45
   },
   {
    "kind": "deal",
