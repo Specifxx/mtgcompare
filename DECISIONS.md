@@ -5477,3 +5477,18 @@ counts as good).
 - A reader without scripts (a search engine, an AI assistant) now finds the delivered price as the box's headline. The answer line above
   it and the table still give the item price.
 - Pinned by two tests in `tests/ebay-offer-row.test.ts`. The same change is in DexCompare.
+
+## 2026-12-23: a guide ends soon after its last word: six near guides, the rest as a folded list
+
+Every guide page ended with "More guides", which drew all the others as cards: 45 of them, one under the other on a phone. "MTG booster box
+prices" was 23,000 px long and its own text stopped at 8,100. Nobody had chosen that; the list grew with every guide.
+
+- **Six guides near to this one** (`nearGuides`, `src/content/guides/near.ts`), as the home page's tiles (`GuideTile`, now shared by both): a
+  swipe row on phones, three across on a computer. A guide about one set goes with the sets released closest to it, so Star Trek leads to
+  Reality Fracture and Nauctis; one about Magic in general goes with the others like it, the same kinds of product first.
+- **`dated: true`** on a guide about one moment (Black Friday): it is never offered as the next thing to read. It stays in the list below
+  and in the guides index.
+- **Every other guide is a line in a folded list** ("Every other guide", one tap). The links are all still in the page, so a search engine
+  or an assistant finds each guide from every other as before (`tests/more-guides.test.ts` counts them).
+- The same page is now 11,200 px long on a phone, 419 KB of HTML instead of 584. The home page's shelf looks as it did. The same change is
+  in DexCompare. Undo: draw `guidesFor(r.region)` as `GuideCard`s again in the guide page.

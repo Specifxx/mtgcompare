@@ -24,7 +24,8 @@ import { TYPE_BY_KEY } from "@/lib/sealed-title";
 import { familyOf, perPackOf, whereText } from "../families";
 export { whereText };
 import type { GuideData } from "./data";
-import { guideTitleIn, type Guide } from "./index";
+import { guideTitleIn, latestGuides, type Guide } from "./index";
+import { nearGuides } from "./near";
 
 
 // ─── The shape of a guide module ───────────────────────────────────────────────
@@ -539,6 +540,68 @@ export function GuideCard({ r, guide, headingLevel = 2, thumbnail = true }: { r:
       </span>
       </div>
     </Link>
+  );
+}
+
+/** A guide as a small tile with its first product photo: the home page's shelf and the end of a guide. */
+export function GuideTile({ r, guide: g }: { r: RegionInfo; guide: Guide }) {
+  const photo = guidePhotoUrls(g.slug)[0] ?? null;
+  const title = guideTitleIn(g, r);
+  return (
+    <Link href={guideHref(r, g.slug)} prefetch={false} className="card lift group flex w-full flex-col overflow-hidden">
+      <span className="flex aspect-[16/10] w-full items-center justify-center border-b border-line bg-raised p-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo ?? `/og/guides/${g.slug}`} alt={`${title}: product photo`} loading="lazy" decoding="async" className={photo ? "h-full w-full object-contain" : "h-full w-full object-cover"} />
+      </span>
+      <span className="flex flex-1 flex-col p-4">
+        <span className="eyebrow">{g.kicker}</span>
+        <h3 className="mt-1.5 font-display text-base font-bold leading-snug tracking-tight group-hover:text-brand sm:text-lg">{title}</h3>
+        <span className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted">{g.description}</span>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * The end of a guide: the six nearest to it as tiles (a swipe row on phones, as on the home page) and every other one as a line behind one
+ * tap. All 45 were cards until 2026-12-23: over ten phone screens after the guide's last word. The lines are in the page, folded, so a
+ * crawler still finds every guide from every other.
+ */
+export function MoreGuides({ r, guide }: { r: RegionInfo; guide: Guide }) {
+  const near = nearGuides(guide, r.region);
+  const rest = latestGuides(r.region).filter((g) => g.slug !== guide.slug && !near.includes(g));
+  if (!near.length) return null;
+  return (
+    <>
+      <h2 className="mt-12 font-display text-xl font-bold tracking-tight">More guides</h2>
+      <ul
+        role="list"
+        className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+      >
+        {near.map((g) => (
+          <li key={g.slug} className="flex w-[78%] shrink-0 snap-start sm:w-auto">
+            <GuideTile r={r} guide={g} />
+          </li>
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <details className="card mt-6">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-semibold">
+            <span>Every other guide</span>
+            <span className="text-xs font-normal text-muted">{plural(rest.length, "guide")}</span>
+          </summary>
+          <ul role="list" className="border-t border-line px-2 py-1.5 sm:columns-2 lg:columns-3">
+            {rest.map((g) => (
+              <li key={g.slug} className="break-inside-avoid">
+                <Link href={guideHref(r, g.slug)} prefetch={false} className="flex min-h-11 items-center rounded-lg px-2 py-1.5 text-[15px] leading-5 text-muted hover:bg-raised hover:text-ink">
+                  {guideTitleIn(g, r)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
   );
 }
 
