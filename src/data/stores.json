@@ -535,7 +535,7 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "new-arrivals"
+      "magic-the-gathering"
     ]
   },
   {
@@ -5456,7 +5456,7 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "magic-the-gathering-sealed-product"
+      "mtg-sealed"
     ]
   },
   {
@@ -6436,7 +6436,7 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "pre-orders"
+      "magic-the-gathering"
     ]
   },
   {
@@ -8395,7 +8395,7 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "mtg-precons"
+      "mtg-sealed"
     ]
   },
   {
