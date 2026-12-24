@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-24T16:30:19.235Z",
+ "generatedAt": "2026-12-24T20:47:55.402Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,6 +198,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
+   "cents": 3795,
+   "currency": "USD",
+   "store": "Poke-Collect",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6999,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Kaldheim Draft Booster Pack",
    "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
    "cents": 499,
@@ -260,23 +274,9 @@
    "currency": "USD",
    "store": "Level Up Games MD",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11698,
+   "refCents": 11595,
    "refLabel": "median store price",
    "savingPct": 44
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Secret Lair Drop: Secret Lair x The Hobbit: Over the Edge of the Wild - Traditional Foil Edition",
-   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-the-hobbit-over-the-edge-of-the-wild-traditional-foil-editi",
-   "cents": 2799,
-   "currency": "USD",
-   "store": "Triad Cards and Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/711015_in_1000x1000.jpg",
-   "refCents": 4500,
-   "refLabel": "median store price",
-   "savingPct": 38
   },
   {
    "kind": "deal",
@@ -526,7 +526,7 @@
    "currency": "EUR",
    "store": "CardyX",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/621115_in_1000x1000.jpg",
-   "refCents": 6497,
+   "refCents": 6495,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13500,
+   "cents": 13700,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 36
+   "savingPct": 35
   },
   {
    "kind": "deal",
