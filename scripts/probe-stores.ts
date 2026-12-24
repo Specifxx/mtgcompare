@@ -20,6 +20,7 @@
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  CONVENTIONAL_MAGIC,
   isMagicCollection,
   rankCollections,
   readShopifyCollection,
@@ -85,7 +86,7 @@ const PROBE_PAGES = 3; // pages per collection (1,000 products)
 
 // Common Magic collection handles, tried when the sitemap names no Magic collection (many stores leave collections out of it). It was
 // DexCompare's Pokémon list until 2026-10-28, so a store whose sitemap named no Magic collection was read for Pokémon and found nothing.
-const CONVENTIONAL = ["magic-the-gathering-sealed", "mtg-sealed", "magic-the-gathering", "mtg", "magic-sealed", "mtg-sealed-products", "sealed", "pre-orders"];
+// The list is the import's own (lib/feeds.ts CONVENTIONAL_MAGIC), which asks for it too when a shop renames its collections.
 
 function normBase(u: string): string {
   const url = new URL(u.trim().startsWith("http") ? u.trim() : `https://${u.trim()}`);
@@ -183,10 +184,11 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
         return res;
       }
       const handles = await sitemapCollections(c.base);
-      let ranked = rankCollections(handles);
-      if (!ranked.some(isMagicCollection)) ranked = [...new Set([...CONVENTIONAL.slice(0, 6), ...ranked])];
+      const ranked = rankCollections(handles);
+      const named = ranked.some(isMagicCollection);
+      const candidates = [...new Set(named ? [...ranked.slice(0, MAX_CANDIDATES), ...CONVENTIONAL_MAGIC] : [...CONVENTIONAL_MAGIC, ...ranked].slice(0, MAX_CANDIDATES))];
       const country = feedCountry({ market: c.market, country: res.country });
-      for (const h of ranked.slice(0, MAX_CANDIDATES)) {
+      for (const h of candidates) {
         await sleep(REQUEST_DELAY_MS);
         reads.push(await readShopifyCollection(c.base, h, { country, maxPages: PROBE_PAGES }));
       }
@@ -219,7 +221,8 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
         .filter((x) => /\bmagic\b|\bmtg\b|magic-the-gathering/i.test(`${x.name} ${x.slug}`))
         .filter((x) => !/single|einzel|losse|carte-a-l|cartas-sueltas|graded|sleeve|accessor|zubeh/i.test(`${x.name} ${x.slug}`))
         .sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
-      const slugs = [...new Set([...rankCollections(magicCats.map((x) => x.slug)), ...magicCats.map((x) => x.slug)])].slice(0, 6);
+      // The biggest category first: it is usually the parent of the narrower ones.
+      const slugs = [...new Set([...magicCats.slice(0, 1).map((x) => x.slug), ...rankCollections(magicCats.map((x) => x.slug)), ...magicCats.map((x) => x.slug)])].slice(0, 6);
       if (!slugs.length) slugs.push("search:magic the gathering");
       for (const s of slugs) {
         await sleep(REQUEST_DELAY_MS);

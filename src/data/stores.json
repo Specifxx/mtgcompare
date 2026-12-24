@@ -535,6 +535,7 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
+      "magic-the-gathering-seal-boxes",
       "new-arrivals"
     ]
   },
@@ -2010,6 +2011,7 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
+      "sealed-magic-instock",
       "pre-orders"
     ]
   },
@@ -5456,6 +5458,7 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
+      "mtg-sealed",
       "magic-the-gathering-sealed-product"
     ]
   },
@@ -6436,6 +6439,7 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
+      "magic-the-gathering",
       "pre-orders"
     ]
   },
@@ -6626,6 +6630,7 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
+      "magic-tcg",
       "mtg-x-star-trek",
       "mtg-foundations"
     ]
@@ -7418,6 +7423,7 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
+      "magic-tcg",
       "mtg-x-star-trek"
     ]
   },
@@ -8395,6 +8401,7 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
+      "mtg-sealed",
       "mtg-precons"
     ]
   },
@@ -8703,6 +8710,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
+      "mtg-booster-boxes",
+      "mtg-booster-packs",
       "magic-the-gathering-sealed-in-stock"
     ]
   },

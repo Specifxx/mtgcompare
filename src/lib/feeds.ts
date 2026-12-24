@@ -4,7 +4,7 @@
 // reads — and both are checked against the store's robots.txt first.
 //
 // Everything is normalised to FeedProduct so the importer has one code path.
-import { REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
+import { RateLimitedError, REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
 import { isCounterTagged, isPickupOnly, isTitledNotPosted, pickupText } from "./pickup-only";
 import { inviteOnlyUrl, inviteText, isInviteOnly } from "./invite-only";
 import { decodeEntities } from "./sealed-title";
@@ -159,9 +159,10 @@ export async function shopifyMeta(base: string, country?: string | null): Promis
   return { currency: active, country: shopCountry };
 }
 
-// Collection handles that are never sealed Pokémon, whatever else they say.
+// Collection handles that are never sealed Magic, whatever else they say. (Until 24 December 2026 this was DexCompare's list and refused
+// "magic" and "mtg" themselves, so no shop's Magic collection was ever found from its sitemap.)
 const HANDLE_EXCLUDE =
-  /\.(?:jpe?g|png|gif|webp|svg)$|singles?(?!-?(?:packs?|boosters?))|graded|psa|cgc|bgs|slab|japan|jpn|\bjp\b|-jp-|jp-|chinese|korean|\bkr\b|thai|indonesian|code|online|accessor|suppl|sleeve|binder|playmat|deck-?box|toploader|plush|figure|toy|funko|lego|apparel|cloth|merch|yugioh|yu-gi-oh|one-piece|onepiece|magic|mtg|lorcana|digimon|dragon-?ball|flesh|star-?wars|weiss|union-arena|gundam|riftbound|sport|basketball|nba|nfl|afl|nrl|football|soccer|baseball|ufc|wwe|f1|board-?game|dice|miniatur|warhammer|paint|break|sale-|clearance|vintage-(?:basketball|sports)|proxy|custom|mystery|repack/i;
+  /\.(?:jpe?g|png|gif|webp|svg)$|singles?(?!-?(?:packs?|boosters?))|graded|psa|cgc|bgs|slab|japan|jpn|\bjp\b|-jp-|jp-|chinese|korean|\bkr\b|thai|indonesian|code|online|accessor|suppl|sleeve|binder|playmat|deck-?box|toploader|plush|figure|toy|funko|lego|apparel|cloth|merch|yugioh|yu-gi-oh|one-piece|onepiece|pok[eé]mon|lorcana|digimon|dragon-?ball|flesh|star-?wars|weiss|union-arena|gundam|riftbound|sport|basketball|nba|nfl|afl|nrl|football|soccer|baseball|ufc|wwe|f1|board-?game|dice|miniatur|warhammer|paint|break|sale-|clearance|vintage-(?:basketball|sports)|proxy|custom|mystery|repack/i;
 const HANDLE_MAGIC = /\bmtg|mtg-|magic/i;
 const HANDLE_SEALED = /sealed|booster|commander|precon|secret-?lair|prerelease|starter|jumpstart|draft|etb|elite-?trainer|bundle|collection-?box|collections|premium|\btins?\b|-tins?\b|tins?-|blister|\bpacks?\b|-packs?\b|packs?-|case|display/i;
 const HANDLE_PREORDER = /^(?:all-|tcg-|tcgs-|card-games?-|trading-card-games?-|new-)?pre-?orders?(?:-[a-z]+)?$|^new-releases?$|^new-arrivals$/i;
@@ -217,6 +218,46 @@ export function rankCollections(handles: string[]): string[] {
     .filter((x): x is { h: string; s: number } => x.s != null)
     .sort((a, b) => b.s - a.s || a.h.length - b.h.length)
     .map((x) => x.h);
+}
+
+// A shop's Magic stock counts as found at this many sealed products (scripts/probe-stores.ts asks a new shop for the same).
+const FOUND_SEALED = 3;
+
+// Handles Shopify shops commonly give their Magic collection, sealed ones first.
+export const CONVENTIONAL_MAGIC = ["magic-the-gathering-sealed", "mtg-sealed", "magic-the-gathering", "mtg", "magic-sealed", "mtg-sealed-products"];
+
+/**
+ * A shop's Magic collections when every one we knew of is empty: it renamed them. First the best its sitemap names; many shops leave
+ * collections out of it, so where none of those Magic collections holds a few sealed
+ * products the usual handles are asked, up to the first that does.
+ * `answers`: the shop served the collections we asked for, only empty. One that served none of them is not asked for guesses.
+ * `sealed`: is a title a sealed product we list? A collection of single cards must not end the search.
+ */
+export async function findMagicCollections(
+  store: { base: string; collections: string[] },
+  opts: { answers: boolean; sealed: (title: string) => boolean; read: (handle: string) => Promise<CollectionRead> },
+): Promise<CollectionRead[]> {
+  const holdsSealed = (r: CollectionRead) => r.ok && new Set(r.products.filter((p) => opts.sealed(p.title)).map((p) => p.id)).size >= FOUND_SEALED;
+  const asked = new Set(store.collections);
+  const reads: CollectionRead[] = [];
+  for (const handle of rankCollections(await sitemapCollections(store.base)).filter((h) => !asked.has(h)).slice(0, 8)) {
+    asked.add(handle);
+    reads.push(await opts.read(handle));
+  }
+  if (!opts.answers || reads.some((r) => isMagicCollection(r.handle) && holdsSealed(r))) return reads;
+  for (const handle of CONVENTIONAL_MAGIC.filter((h) => !asked.has(h))) {
+    let r: CollectionRead;
+    try {
+      r = await opts.read(handle);
+    } catch (e) {
+      // Turned away on a guess: stop asking, and keep what the shop had already served.
+      if (e instanceof RateLimitedError && reads.some((x) => x.products.length)) return reads;
+      throw e;
+    }
+    reads.push(r);
+    if (holdsSealed(r)) break;
+  }
+  return reads;
 }
 
 // ── WooCommerce ─────────────────────────────────────────────────────────────

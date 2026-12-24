@@ -776,6 +776,11 @@ const SAME_PRODUCT = new Map<string, string>([
   // Two old Starter Decks.
   ["deck|-|1999-curse-starter-time", "deck|-|1999-curse-starter-theme-time"],
   ["deck|-|4ed-fourth-starter", "deck|-|fourth-starter"],
+  // A shop's "Starter Kit" of a set that never had one (24 December 2026, by the listing's own photo): Avatar's is the Beginner Box, its only
+  // starter product (racoonrises), and 2022's kit is named after the two cards on its box (mysterymtg). Not Foundations': one shop means the
+  // Starter Collection by it, but there is a Beginner Box too, so the words alone don't say which.
+  ["starter|tla|kit", "starter|tla|beginner"],
+  ["starter|-|2022-kit-raiju-thundering-vampire-welcoming", "starter|-|2022-kit"],
 ]);
 
 /** The key of the product a title's own words name, or of the one it is another wording of. */

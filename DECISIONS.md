@@ -5685,3 +5685,19 @@ Read from the pages only one shop fills and from `data/sets/unknown-preorders.js
 
 Replayed on every title we hold (58,488 with eBay's): 12 change, each read. Still unfiled on purpose: Kamigawa Titanbreach, Zhalfir and Star
 Wars, which Scryfall does not list yet; set discovery takes them when it does.
+
+## 2026-12-24: a shop that renames its Magic collection is found again
+
+26 of 882 shops gave "no products read", some for weeks. Asked again by `probe-stores-eu.yml`, nine still sell sealed Magic, under another
+collection name: Maine Phase Hobbies (85 in stock), Boss Minis (35), Legends and Collectables (25), Got Item! Games (24), Gear Gaming
+Bentonville and Fayetteville (13 each), 1st Capital Gaming (10), Creatorpult Games (8), Old School Games and Cards (45, all sold out that day).
+`src/data/stores.json` has the new names beside the old ones (a shop's pre-orders come back). Creatorpult keeps only its old, empty one: it has a
+collection per set, so the import looks them up again each run. The others answer with no sealed Magic or no longer answer as a shop we can read, and are left as they are.
+
+- **Why the import never found them itself:** it does look in a shop's sitemap, but `HANDLE_EXCLUDE` (`lib/feeds.ts`) was still DexCompare's
+  list and refused every collection named "magic" or "mtg". Those words are off it, and "pokemon" is on it.
+- Some sitemaps name no collections, so after the sitemap the import asks for the usual names (`CONVENTIONAL_MAGIC`), up to the first that holds
+  three sealed products (`findMagicCollections`). Only for a shop whose own collections came back empty, never one that turned us away.
+- **Two pages of one listing each were another page's product**, by the listing's own photo: Avatar's "Starter Kit" is the Beginner Box, and the 2022 Arena kit named after the two cards on its box is the 2022 kit
+  (`SAME_PRODUCT`). Their addresses lead to the right page.
+- `tests/feeds.test.ts`, `tests/sealed-title.test.ts`. Undo: revert this change.
