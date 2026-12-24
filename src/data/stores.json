@@ -3409,6 +3409,17 @@
     ]
   },
   {
+    "key": "cardsbybeard",
+    "name": "CardsByBeard",
+    "base": "https://cardsbybeard.eu",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "mtg-sealed"
+    ]
+  },
+  {
     "key": "cardsplace",
     "name": "Cardsplace",
     "base": "https://cardsplace.de",
@@ -4126,6 +4137,22 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "mandragoratcg",
+    "name": "Mandragora TCG",
+    "base": "https://mandragoratcg.be",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "BE",
+    "collections": [
+      "magic-display",
+      "magic-booster",
+      "magic-fatpack",
+      "magic-theme-deck-display",
+      "magic-starter-deck",
+      "magic-intropack"
     ]
   },
   {
@@ -6844,6 +6871,17 @@
     "country": "US",
     "collections": [
       "mtg-sealed-product"
+    ]
+  },
+  {
+    "key": "cardlandmarket",
+    "name": "Cardland Market",
+    "base": "https://cardlandmarket.com",
+    "market": "US",
+    "platform": "shopify",
+    "country": "US",
+    "collections": [
+      "mtg"
     ]
   },
   {
