@@ -184,10 +184,11 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
         return res;
       }
       const handles = await sitemapCollections(c.base);
-      let ranked = rankCollections(handles);
-      if (!ranked.some(isMagicCollection)) ranked = [...new Set([...CONVENTIONAL_MAGIC, ...ranked])];
+      const ranked = rankCollections(handles);
+      const named = ranked.some(isMagicCollection);
+      const candidates = [...new Set(named ? [...ranked.slice(0, MAX_CANDIDATES), ...CONVENTIONAL_MAGIC] : [...CONVENTIONAL_MAGIC, ...ranked].slice(0, MAX_CANDIDATES))];
       const country = feedCountry({ market: c.market, country: res.country });
-      for (const h of ranked.slice(0, MAX_CANDIDATES)) {
+      for (const h of candidates) {
         await sleep(REQUEST_DELAY_MS);
         reads.push(await readShopifyCollection(c.base, h, { country, maxPages: PROBE_PAGES }));
       }
@@ -220,7 +221,8 @@ async function probe(c: Candidate & { key: string; base: string; market: Market 
         .filter((x) => /\bmagic\b|\bmtg\b|magic-the-gathering/i.test(`${x.name} ${x.slug}`))
         .filter((x) => !/single|einzel|losse|carte-a-l|cartas-sueltas|graded|sleeve|accessor|zubeh/i.test(`${x.name} ${x.slug}`))
         .sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
-      const slugs = [...new Set([...rankCollections(magicCats.map((x) => x.slug)), ...magicCats.map((x) => x.slug)])].slice(0, 6);
+      // The biggest category first: it is usually the parent of the narrower ones.
+      const slugs = [...new Set([...magicCats.slice(0, 1).map((x) => x.slug), ...rankCollections(magicCats.map((x) => x.slug)), ...magicCats.map((x) => x.slug)])].slice(0, 6);
       if (!slugs.length) slugs.push("search:magic the gathering");
       for (const s of slugs) {
         await sleep(REQUEST_DELAY_MS);

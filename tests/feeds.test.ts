@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONVENTIONAL_MAGIC, findMagicCollections, rankCollections, type CollectionRead } from "../src/lib/feeds";
+import { RateLimitedError } from "../src/lib/scrape-http";
 import { identify, isIdentity } from "../src/lib/sealed-title";
 
-const BOX = "Magic: The Gathering - Aetherdrift - Play Booster Box";
-const SINGLE = "Lightning Bolt (Foil) [Magic 2011]";
+const BOX = ["Play Booster Box", "Collector Booster Box", "Bundle"].map((t) => `Magic: The Gathering - Aetherdrift - ${t}`);
+const SINGLE = ["Lightning Bolt (Foil) [Magic 2011]"];
 const product = (title: string) => ({ id: title, title, url: "https://x.test/products/x", imageUrl: null, currency: null, variants: [] });
 
 /** Look for a shop's collections where its sitemap names `listed` and `holds` says what each one sells. Returns the handles asked for, and those with products. */
-async function look(host: string, listed: string[], holds: Record<string, string>, opts: { configured?: string[]; answers?: boolean } = {}) {
+async function look(host: string, listed: string[], holds: Record<string, string[]>, opts: { configured?: string[]; answers?: boolean; limitAfter?: number } = {}) {
   const base = `https://${host}`;
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (url: string) => {
@@ -26,7 +27,8 @@ async function look(host: string, listed: string[], holds: Record<string, string
         sealed: (title) => isIdentity(identify(title)),
         read: async (handle): Promise<CollectionRead> => {
           asked.push(handle);
-          return { handle, ok: true, products: holds[handle] ? [product(holds[handle])] : [] };
+          if (asked.length > (opts.limitAfter ?? Infinity)) throw new RateLimitedError("429");
+          return { handle, ok: true, products: (holds[handle] ?? []).map(product) };
         },
       },
     );
@@ -67,4 +69,16 @@ test("a collection of single cards does not end the search, and the shop's store
 test("a shop that served none of its collections is not asked for guesses", async () => {
   const r = await look("e.test", ["pre-orders"], {}, { answers: false });
   assert.deepEqual(r.asked, ["pre-orders"]);
+});
+
+test("a Magic collection with one sealed product does not end the search", async () => {
+  const r = await look("f.test", ["mtg-jumpstart"], { "mtg-jumpstart": BOX.slice(0, 1), "mtg-sealed": BOX });
+  assert.deepEqual(r.found, ["mtg-jumpstart", "mtg-sealed"]);
+});
+
+test("a shop that turns us away on a guess keeps what it had served; with nothing served it is a refusal", async () => {
+  const r = await look("g.test", ["sealed"], { sealed: BOX }, { limitAfter: 2 });
+  assert.deepEqual(r.found, ["sealed"]);
+  assert.equal(r.asked.length, 3);
+  await assert.rejects(look("h.test", [], {}, { limitAfter: 1 }), RateLimitedError);
 });

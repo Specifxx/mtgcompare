@@ -1123,9 +1123,10 @@ test("a set named by a Roman numeral, a misspelling or a product it never had (2
 });
 
 test("a shop's Starter Kit of a set that never had one is the product on its photo (24 December 2026)", () => {
-  assert.equal(key("MTG Starter Kit - Foundations"), key("Foundations - Starter Collection")); // cardmerchanthamilton
   assert.equal(key("MTG – Avatar: The Last Airbender – Starter Kit – EN"), key("Avatar: The Last Airbender - Beginner Box")); // racoonrises
   assert.equal(key("2022 Arena Starter Kit (Welcoming Vampire & Thundering Raiju)"), key("2022 Arena Starter Kit")); // mysterymtg
+  // Foundations has a Starter Collection and a Beginner Box: "Starter Kit" doesn't say which (cardmerchanthamilton).
+  assert.notEqual(key("MTG Starter Kit - Foundations"), key("Foundations - Starter Collection"));
   // A set that has a Starter Kit keeps it.
   assert.notEqual(key("Final Fantasy Starter Kit"), key("Final Fantasy Beginner Box"));
 });

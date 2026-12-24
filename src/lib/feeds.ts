@@ -4,7 +4,7 @@
 // reads — and both are checked against the store's robots.txt first.
 //
 // Everything is normalised to FeedProduct so the importer has one code path.
-import { REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
+import { RateLimitedError, REQUEST_DELAY_MS, get, robotsAllows, sleep } from "./scrape-http";
 import { isCounterTagged, isPickupOnly, isTitledNotPosted, pickupText } from "./pickup-only";
 import { inviteOnlyUrl, inviteText, isInviteOnly } from "./invite-only";
 import { decodeEntities } from "./sealed-title";
@@ -220,12 +220,16 @@ export function rankCollections(handles: string[]): string[] {
     .map((x) => x.h);
 }
 
+// A shop's Magic stock counts as found at this many sealed products (scripts/probe-stores.ts asks a new shop for the same).
+const FOUND_SEALED = 3;
+
 // Handles Shopify shops commonly give their Magic collection, sealed ones first.
 export const CONVENTIONAL_MAGIC = ["magic-the-gathering-sealed", "mtg-sealed", "magic-the-gathering", "mtg", "magic-sealed", "mtg-sealed-products"];
 
 /**
  * A shop's Magic collections when every one we knew of is empty: it renamed them. First the best its sitemap names; many shops leave
- * collections out of it, so where none of those Magic collections holds sealed Magic the usual handles are asked, up to the first that does.
+ * collections out of it, so where none of those Magic collections holds a few sealed
+ * products the usual handles are asked, up to the first that does.
  * `answers`: the shop served the collections we asked for, only empty. One that served none of them is not asked for guesses.
  * `sealed`: is a title a sealed product we list? A collection of single cards must not end the search.
  */
@@ -233,16 +237,23 @@ export async function findMagicCollections(
   store: { base: string; collections: string[] },
   opts: { answers: boolean; sealed: (title: string) => boolean; read: (handle: string) => Promise<CollectionRead> },
 ): Promise<CollectionRead[]> {
-  const holdsSealed = (r: CollectionRead) => r.ok && r.products.some((p) => opts.sealed(p.title));
+  const holdsSealed = (r: CollectionRead) => r.ok && new Set(r.products.filter((p) => opts.sealed(p.title)).map((p) => p.id)).size >= FOUND_SEALED;
   const asked = new Set(store.collections);
   const reads: CollectionRead[] = [];
-  for (const handle of rankCollections(await sitemapCollections(store.base)).filter((h) => !asked.has(h)).slice(0, 4)) {
+  for (const handle of rankCollections(await sitemapCollections(store.base)).filter((h) => !asked.has(h)).slice(0, 8)) {
     asked.add(handle);
     reads.push(await opts.read(handle));
   }
   if (!opts.answers || reads.some((r) => isMagicCollection(r.handle) && holdsSealed(r))) return reads;
   for (const handle of CONVENTIONAL_MAGIC.filter((h) => !asked.has(h))) {
-    const r = await opts.read(handle);
+    let r: CollectionRead;
+    try {
+      r = await opts.read(handle);
+    } catch (e) {
+      // Turned away on a guess: stop asking, and keep what the shop had already served.
+      if (e instanceof RateLimitedError && reads.some((x) => x.products.length)) return reads;
+      throw e;
+    }
     reads.push(r);
     if (holdsSealed(r)) break;
   }
