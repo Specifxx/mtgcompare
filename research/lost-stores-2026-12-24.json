@@ -1,0 +1,153 @@
+[
+ {
+  "key": "legendsandcollectables",
+  "name": "legendsandcollectables",
+  "base": "https://legendsandcollectables.com",
+  "market": "AU"
+ },
+ {
+  "key": "obsessiongaming",
+  "name": "Obsession Gaming",
+  "base": "https://obsessiongaming.com.au",
+  "market": "AU"
+ },
+ {
+  "key": "gotitemgames",
+  "name": "Got Item! Games",
+  "base": "https://gotitemgames.ca",
+  "market": "CA"
+ },
+ {
+  "key": "playntradewpg",
+  "name": "Play N Trade Winnipeg",
+  "base": "https://playntradewpg.com",
+  "market": "CA"
+ },
+ {
+  "key": "fuhrioustc",
+  "name": "Fuhrious Tradingcards",
+  "base": "https://fuhrious-tc.shop",
+  "market": "EU"
+ },
+ {
+  "key": "kofuku",
+  "name": "Kofuku Store Berlin",
+  "base": "https://kofuku.de",
+  "market": "EU"
+ },
+ {
+  "key": "mucollectibles",
+  "name": "MuCollectibles",
+  "base": "https://mucollectibles.de",
+  "market": "EU"
+ },
+ {
+  "key": "bossminis",
+  "name": "Boss Minis",
+  "base": "https://bossminis.co.uk",
+  "market": "UK"
+ },
+ {
+  "key": "collectorclash",
+  "name": "Collector Clash",
+  "base": "https://collectorclash.com",
+  "market": "UK"
+ },
+ {
+  "key": "gamehq",
+  "name": "Game HQ Birmingham",
+  "base": "https://game-hq.co.uk",
+  "market": "UK"
+ },
+ {
+  "key": "goblingaming",
+  "name": "Goblin Gaming",
+  "base": "https://www.goblingaming.co.uk",
+  "market": "UK"
+ },
+ {
+  "key": "kumacards",
+  "name": "Kuma Cards",
+  "base": "https://kumacards.com",
+  "market": "UK"
+ },
+ {
+  "key": "zatu",
+  "name": "Zatu Games",
+  "base": "https://zatu.com",
+  "market": "UK"
+ },
+ {
+  "key": "1stcapitalgaming",
+  "name": "1st Capital Gaming",
+  "base": "https://1stcapitalgaming.com",
+  "market": "US"
+ },
+ {
+  "key": "atlasgames",
+  "name": "Atlas Games",
+  "base": "https://atlasgames.store",
+  "market": "US"
+ },
+ {
+  "key": "bentonville",
+  "name": "Gear Gaming Bentonville",
+  "base": "https://bentonville.geargamingstore.com",
+  "market": "US"
+ },
+ {
+  "key": "collectivecubed",
+  "name": "Collective Cubed",
+  "base": "https://collectivecubed.com",
+  "market": "US"
+ },
+ {
+  "key": "creatorpultgames",
+  "name": "Creatorpult Games",
+  "base": "https://creatorpultgames.com",
+  "market": "US"
+ },
+ {
+  "key": "fayetteville",
+  "name": "Gear Gaming Fayetteville",
+  "base": "https://fayetteville.geargamingstore.com",
+  "market": "US"
+ },
+ {
+  "key": "forgeandfire",
+  "name": "Forge and Fire Gaming",
+  "base": "https://forgeandfiregaming.com",
+  "market": "US",
+  "platform": "bigcommerce"
+ },
+ {
+  "key": "gambitgames",
+  "name": "Gambit Games",
+  "base": "https://gambit-games.com",
+  "market": "US"
+ },
+ {
+  "key": "mainephasehobbies",
+  "name": "Maine Phase Hobbies & Games",
+  "base": "https://mainephasehobbies.com",
+  "market": "US"
+ },
+ {
+  "key": "oldschoolgamesandcards",
+  "name": "Old School Games and Cards",
+  "base": "https://oldschoolgamesandcards.com",
+  "market": "US"
+ },
+ {
+  "key": "southtexastcg",
+  "name": "South Texas TCG",
+  "base": "https://southtexastcg.com",
+  "market": "US"
+ },
+ {
+  "key": "thegamecornergames",
+  "name": "The Game Corner",
+  "base": "https://www.thegamecornergames.com",
+  "market": "US"
+ }
+]
