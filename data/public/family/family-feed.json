@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-23T20:44:04.160Z",
+ "generatedAt": "2026-12-24T01:25:07.306Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -58,6 +58,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
+   "title": "Marvel Super Heroes - Heroes United Scene Box",
+   "url": "https://mtgcompare.app/au/p/marvel-super-heroes-heroes-united-scene-box",
+   "cents": 2843,
+   "currency": "AUD",
+   "store": "Inn Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675619_in_1000x1000.jpg",
+   "refCents": 5250,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "AU",
    "title": "Lorwyn Eclipsed 60-Card Theme Deck",
    "url": "https://mtgcompare.app/au/p/lorwyn-eclipsed-60-card-theme-deck",
    "cents": 2500,
@@ -86,29 +100,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
-   "title": "Marvel Spider-Man Scene Box",
-   "url": "https://mtgcompare.app/au/p/marvel-spider-man-scene-box",
-   "cents": 3500,
-   "currency": "AUD",
-   "store": "Raptor Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/621113_in_1000x1000.jpg",
-   "refCents": 6250,
-   "refLabel": "median store price",
-   "savingPct": 44
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "AU",
    "title": "Teenage Mutant Ninja Turtles Play Booster Box",
    "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-play-booster-box",
    "cents": 13500,
    "currency": "AUD",
    "store": "Pro Gamers",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 24247,
+   "refCents": 23495,
    "refLabel": "median store price",
-   "savingPct": 44
+   "savingPct": 43
   },
   {
    "kind": "deal",
@@ -204,7 +204,7 @@
    "currency": "USD",
    "store": "Poke-Collect",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6999,
+   "refCents": 6997,
    "refLabel": "median store price",
    "savingPct": 46
   },
