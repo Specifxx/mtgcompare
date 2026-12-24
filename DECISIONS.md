@@ -5685,3 +5685,17 @@ Read from the pages only one shop fills and from `data/sets/unknown-preorders.js
 
 Replayed on every title we hold (58,488 with eBay's): 12 change, each read. Still unfiled on purpose: Kamigawa Titanbreach, Zhalfir and Star
 Wars, which Scryfall does not list yet; set discovery takes them when it does.
+
+## 2026-12-24: a shop that renames its Magic collection is found again
+
+26 of 882 shops gave "no products read", some for weeks. Asked again by `probe-stores-eu.yml`: four still sell Magic, under another collection
+name (Maine Phase Hobbies 85 listings in stock, Boss Minis 35, Legends and Collectables 25, 1st Capital Gaming 10); `src/data/stores.json`
+has the new names. Eleven answer with no Magic at all, nine no longer answer as a shop we can read, one is a category page without a price.
+
+- **Why the import never found them itself:** it looked for a shop's new collections only in its sitemap, and these sitemaps name none. The probe
+  has long tried the usual names as well (`mtg-sealed`, `magic-the-gathering`…). The import does now (`findMagicCollections`,
+  `CONVENTIONAL_MAGIC` in `lib/feeds.ts`): only for a shop whose own collections came back empty, never one that turned us away, and it stops at the first name that holds something.
+- **Three pages of one listing each were another page's product**, by the listing's own photo: "Starter Kit - Foundations" is the Starter
+  Collection, Avatar's "Starter Kit" the Beginner Box, and the 2022 Arena kit named after the two cards on its box is the 2022 kit
+  (`SAME_PRODUCT`). Their addresses lead to the right page.
+- `tests/feeds.test.ts`, `tests/sealed-title.test.ts`. Undo: revert this change.

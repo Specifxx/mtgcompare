@@ -6,39 +6,15 @@
   "market": "AU"
  },
  {
-  "key": "obsessiongaming",
-  "name": "Obsession Gaming",
-  "base": "https://obsessiongaming.com.au",
-  "market": "AU"
- },
- {
   "key": "gotitemgames",
   "name": "Got Item! Games",
   "base": "https://gotitemgames.ca",
   "market": "CA"
  },
  {
-  "key": "playntradewpg",
-  "name": "Play N Trade Winnipeg",
-  "base": "https://playntradewpg.com",
-  "market": "CA"
- },
- {
-  "key": "fuhrioustc",
-  "name": "Fuhrious Tradingcards",
-  "base": "https://fuhrious-tc.shop",
-  "market": "EU"
- },
- {
   "key": "kofuku",
   "name": "Kofuku Store Berlin",
   "base": "https://kofuku.de",
-  "market": "EU"
- },
- {
-  "key": "mucollectibles",
-  "name": "MuCollectibles",
-  "base": "https://mucollectibles.de",
   "market": "EU"
  },
  {
@@ -60,33 +36,9 @@
   "market": "UK"
  },
  {
-  "key": "goblingaming",
-  "name": "Goblin Gaming",
-  "base": "https://www.goblingaming.co.uk",
-  "market": "UK"
- },
- {
-  "key": "kumacards",
-  "name": "Kuma Cards",
-  "base": "https://kumacards.com",
-  "market": "UK"
- },
- {
-  "key": "zatu",
-  "name": "Zatu Games",
-  "base": "https://zatu.com",
-  "market": "UK"
- },
- {
   "key": "1stcapitalgaming",
   "name": "1st Capital Gaming",
   "base": "https://1stcapitalgaming.com",
-  "market": "US"
- },
- {
-  "key": "atlasgames",
-  "name": "Atlas Games",
-  "base": "https://atlasgames.store",
   "market": "US"
  },
  {
@@ -114,13 +66,6 @@
   "market": "US"
  },
  {
-  "key": "forgeandfire",
-  "name": "Forge and Fire Gaming",
-  "base": "https://forgeandfiregaming.com",
-  "market": "US",
-  "platform": "bigcommerce"
- },
- {
   "key": "gambitgames",
   "name": "Gambit Games",
   "base": "https://gambit-games.com",
@@ -136,12 +81,6 @@
   "key": "oldschoolgamesandcards",
   "name": "Old School Games and Cards",
   "base": "https://oldschoolgamesandcards.com",
-  "market": "US"
- },
- {
-  "key": "southtexastcg",
-  "name": "South Texas TCG",
-  "base": "https://southtexastcg.com",
   "market": "US"
  },
  {

@@ -26,12 +26,11 @@ import { createHash } from "node:crypto";
 import { listingKeyUrl, withShopifyVariant } from "./checkout-link";
 import { prisma } from "./db";
 import {
+  findMagicCollections,
   isMagicCollection,
-  rankCollections,
   readShopifyCollection,
   readWooCategory,
   shopifyMeta,
-  sitemapCollections,
   wooCategories,
   type CollectionRead,
   type FeedProduct,
@@ -294,19 +293,16 @@ async function readShopifyStore(store: StoreConfig): Promise<{ reads: Collection
   if (meta.currency && meta.currency !== expected) {
     return { reads: [], rediscovered: false, error: `store now charges ${meta.currency}, market ${store.market} is ${expected}` };
   }
+  const read = async (handle: string) => {
+    await sleep(REQUEST_DELAY_MS);
+    return readShopifyCollection(store.base, handle, { country, maxPages: MAX_PAGES });
+  };
   const reads: CollectionRead[] = [];
-  for (const handle of store.collections) {
-    await sleep(REQUEST_DELAY_MS);
-    reads.push(await readShopifyCollection(store.base, handle, { country, maxPages: MAX_PAGES }));
-  }
+  for (const handle of store.collections) reads.push(await read(handle));
   if (reads.some((r) => r.ok && r.products.length)) return { reads, rediscovered: false, error: null };
-  // Every configured collection is gone or empty: the store renamed them.
-  const found = rankCollections(await sitemapCollections(store.base)).slice(0, 4);
-  for (const handle of found) {
-    await sleep(REQUEST_DELAY_MS);
-    reads.push(await readShopifyCollection(store.base, handle, { country, maxPages: MAX_PAGES }));
-  }
-  return { reads, rediscovered: found.length > 0, error: null };
+  // Every configured collection is gone or empty: the store renamed them (Shopify answers a gone collection with an empty one).
+  const found = await findMagicCollections(store, { answers: reads.some((r) => r.ok), sealed: (title) => isIdentity(identify(title)), read });
+  return { reads: [...reads, ...found], rediscovered: found.some((r) => r.products.length), error: null };
 }
 
 async function readWooStore(store: StoreConfig): Promise<{ reads: CollectionRead[]; rediscovered: boolean; error: string | null }> {
