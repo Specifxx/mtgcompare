@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-24T10:01:39.567Z",
+ "generatedAt": "2026-12-24T16:30:19.235Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -492,20 +492,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Teenage Mutant Ninja Turtles Play Booster Pack",
-   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-play-booster-pack",
-   "cents": 315,
-   "currency": "EUR",
-   "store": "Mandragora TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657848_in_1000x1000.jpg",
-   "refCents": 600,
-   "refLabel": "median store price",
-   "savingPct": 48
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
    "title": "Marvel Super Heroes - Heroes United Scene Box",
    "url": "https://mtgcompare.app/eu/p/marvel-super-heroes-heroes-united-scene-box",
    "cents": 1990,
@@ -515,6 +501,20 @@
    "refCents": 3845,
    "refLabel": "median store price",
    "savingPct": 48
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Teenage Mutant Ninja Turtles Play Booster Pack",
+   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-play-booster-pack",
+   "cents": 315,
+   "currency": "EUR",
+   "store": "Mandragora TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657848_in_1000x1000.jpg",
+   "refCents": 599,
+   "refLabel": "median store price",
+   "savingPct": 47
   },
   {
    "kind": "deal",
@@ -540,9 +540,9 @@
    "currency": "SGD",
    "store": "Flagship Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692971_in_1000x1000.jpg",
-   "refCents": 19450,
+   "refCents": 19000,
    "refLabel": "median store price",
-   "savingPct": 38
+   "savingPct": 37
   },
   {
    "kind": "deal",
