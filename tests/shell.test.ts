@@ -130,7 +130,7 @@ test("Header on a region page: search at every width (never in a hidden wrapper)
   const html = render(React.createElement(Header, { region: "us" }));
   // On the page's own ground, blurred; its line fades in once the page scrolls under it (globals.css .hdr).
   assert.match(html, /^<header class="hdr sticky top-0 z-40 h-\[var\(--hdr\)\] border-b border-line bg-bg\/80 backdrop-blur-xl">/);
-  assert.match(html, /^<header[^>]*><div class="page flex h-full items-center gap-2 sm:gap-3 xl:gap-4">/, "the header's row is the page's column");
+  assert.match(html, /^<header[^>]*><div class="page flex h-full items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-4">/, "the header's row is the page's column");
   const form = html.indexOf('role="search"');
   assert.ok(form > 0, "the search form is in the header");
   const wrapper = html.lastIndexOf("<div", form);

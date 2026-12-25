@@ -68,7 +68,7 @@ export function HeaderNavItems({ items }: { items: HeaderNavItem[] }) {
             key={n.label}
             href={n.href}
             also={n.also}
-            className={`${n.xl ? "hidden xl:inline-flex" : ""} ${n.menu ? "pr-6" : ""} whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors`}
+            className={`${n.xl ? "hidden xl:inline-flex" : ""} ${n.menu ? "pr-6" : ""} whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors lg:pl-2 xl:pl-3`}
           >
             {n.label}
           </NavLink>
