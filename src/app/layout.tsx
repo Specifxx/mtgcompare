@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { PaidVisitTagger } from "@/components/PaidVisitTagger";
@@ -65,6 +66,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The season and theme boot scripts below stamp data-season and data-theme on this element before React hydrates; React must not report that.
     <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* A script file that fails to load never blanks the page (lib/keep-page.ts): first, so it hears every failure. */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
         {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
         <link rel="search" type="application/opensearchdescription+xml" title="MTG Compare" href="/opensearch.xml" />
         <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} guides`} href="/feed.xml" />
