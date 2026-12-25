@@ -21,7 +21,8 @@ import fs from "node:fs";
 import http from "node:http";
 import https from "node:https";
 import path from "node:path";
-import { gunzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gunzip } from "node:zlib";
 import { bundledDataDir, META_FILE, PUBLIC_DATA_FORMAT, publicDataDir, setLiveDataDir, type PublicDataMeta } from "./format";
 
 export const LIVE_DATA_BRANCH = "live-data";
@@ -33,6 +34,10 @@ export const CHECK_MS = 2 * 60 * 1000;
 /** A purge is honoured only for a snapshot this young (the workflow calls it minutes after publishing). */
 export const PURGE_WINDOW_MS = 90 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 20_000;
+/** A visitor waits for the manifest (a few hundred bytes): a slow GitHub costs them this at most, and the next check is CHECK_MS away. */
+const MANIFEST_TIMEOUT_MS = 3_000;
+// Off the main thread: unpacking 27 MB of offers in place held up every other visitor of the same instance (2026-12-25).
+const unpack = promisify(gunzip);
 
 export interface LiveManifest {
   v: 1;
@@ -144,7 +149,7 @@ async function load(m: LiveManifest, signal: AbortSignal): Promise<string> {
         const gz = await get(`${rawBase()}/snap/${m.stamp}/${f}.gz`, signal);
         const out = path.join(tmp, f);
         fs.mkdirSync(path.dirname(out), { recursive: true });
-        fs.writeFileSync(out, gz.length > 2 && gz[0] === 0x1f && gz[1] === 0x8b ? gunzipSync(gz) : gz);
+        await fs.promises.writeFile(out, gz.length > 2 && gz[0] === 0x1f && gz[1] === 0x8b ? await unpack(gz) : gz);
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
@@ -166,7 +171,7 @@ async function check(): Promise<void> {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
-    const raw = await get(`${rawBase()}/manifest.json?t=${Date.now()}`, ac.signal);
+    const raw = await get(`${rawBase()}/manifest.json?t=${Date.now()}`, AbortSignal.any([ac.signal, AbortSignal.timeout(MANIFEST_TIMEOUT_MS)]));
     const m = JSON.parse(raw.toString("utf8")) as unknown;
     if (!isLiveManifest(m)) {
       s.check = "manifest not readable by this code";
