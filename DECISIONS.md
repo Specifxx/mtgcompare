@@ -5841,3 +5841,9 @@ ranked guides are a different page in each country and keep every copy.
 
 Not changed: product, set and type pages in each country (they list that country's shops and earn there), every URL, and the titles.
 Read: sitemap status and pages indexed after a week, guide clicks per copy in mid January. `tests/sitemap.test.ts`.
+
+## The sign-in page: a pale, drawn panel and a Google button that is there from the start (2026-12-25)
+
+Owner: "I hate the block on the left where it's just one solid color … it should be a lighter color … even in like dark mode". The panel beside the sign-in form is pale in both themes, with drawings (`JoinArt.tsx`: sealed boxes, cards, an alert envelope) on layered washes of colour; its palette is the `--join-*` list in the `join:start … join:end` block at the end of globals.css. Never one flat colour, never red. On a phone the form comes first and the panel after it.
+
+Owner: "continue with Google always takes a couple milliseconds longer to load … it needs to be the same size". Google's script draws its button inside an iframe, late and at most 400px wide. So our own "Continue with Google" link, the same size as Discord's, is in the page from the start and works by itself (the redirect sign-in); once Google's in-page button has loaded it is laid over the link at the same size (`GoogleLayer.tsx`), and nothing moves. `tests/signin-page.test.ts`.

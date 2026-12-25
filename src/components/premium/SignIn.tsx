@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GOOGLE_CLIENT_ID, emailSignInLink, readStored, rememberSignInSource, signInWithGoogle, trackSignedIn } from "@/lib/premium-member";
 import { ProfileHub } from "@/components/account/ProfileHub";
 import { SignInSlides } from "@/components/account/SignInSlides";
@@ -10,21 +10,6 @@ import { usePremium } from "./usePremium";
 // /account: sign in ON MTG Compare (owner, 2026-11-10). "Continue with Google" is Google Identity Services: Google's own button and
 // account chooser, in this page, for MTG Compare's own client; the ID token goes to RiftCompare's API, which checks it with Google and
 // answers with this site's sign-in token. Or an emailed 20-minute link from our alert sender. Nothing here needs a password.
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize(o: { client_id: string; callback: (r: { credential?: string }) => void; ux_mode?: "popup"; auto_select?: boolean; itp_support?: boolean; context?: string }): void;
-          renderButton(el: HTMLElement, o: Record<string, unknown>): void;
-        };
-      };
-    };
-  }
-}
-
-const GSI_SRC = "https://accounts.google.com/gsi/client";
 
 /** Where to go after signing in: a same-site path from ?next=, else /premium. */
 function nextPath(): string {
@@ -44,7 +29,6 @@ export function SignIn() {
 }
 
 function SignInForm() {
-  const btn = useRef<HTMLDivElement>(null);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -52,39 +36,19 @@ function SignInForm() {
 
   useEffect(() => {
     if (readStored()) setSignedIn(true);
-    if (!GOOGLE_CLIENT_ID || !btn.current) return;
-    const el = btn.current;
-    const draw = () => {
-      if (!window.google) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        ux_mode: "popup",
-        itp_support: true,
-        context: "signin",
-        callback: async (r) => {
-          if (!r.credential) return;
-          setBusy(true);
-          setMsg({ ok: true, text: "Signing you in…" });
-          const res = await signInWithGoogle(r.credential);
-          setBusy(false);
-          if (res.ok) {
-            trackSignedIn("google");
-            location.replace(nextPath());
-          }
-          else setMsg({ ok: false, text: res.message });
-        },
-      });
-      window.google.accounts.id.renderButton(el, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: Math.min(360, el.clientWidth || 320) });
-    };
-    if (window.google) draw();
-    else {
-      const s = document.createElement("script");
-      s.src = GSI_SRC;
-      s.async = true;
-      s.onload = draw;
-      document.head.appendChild(s);
-    }
   }, []);
+
+  async function withGoogle(token: string) {
+    setBusy(true);
+    setMsg({ ok: true, text: "Signing you in…" });
+    const res = await signInWithGoogle(token);
+    setBusy(false);
+    if (res.ok) {
+      trackSignedIn("google");
+      location.replace(nextPath());
+    }
+    else setMsg({ ok: false, text: res.message });
+  }
 
   // A Google or Discord round trip that failed comes back here with ?error= (RiftCompare's sister sign-in).
   useEffect(() => {
@@ -106,9 +70,9 @@ function SignInForm() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-8">
-      <SignInSlides surface="signin" variant="panel" className="order-1 lg:sticky lg:top-24 lg:min-h-[30rem]" />
-    <div className="card order-2 p-6 sm:p-8">
+    <div className="mx-auto grid max-w-lg gap-4 lg:max-w-5xl lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+      <SignInSlides surface="signin" variant="panel" className="order-2 lg:order-1" />
+    <div className="card order-1 p-6 sm:p-8 lg:order-2">
       <h1 className="page-title">Sign in or create a free account</h1>
       <p className="mt-1 text-sm text-muted">It&rsquo;s free and there&rsquo;s no password. One tap with Google or Discord, or an email link.</p>
       {signedIn && (
@@ -116,8 +80,7 @@ function SignInForm() {
           You&rsquo;re already signed in on this device. <a className="font-semibold underline" href="/watches">My watches</a>
         </p>
       )}
-      {GOOGLE_CLIENT_ID && <div ref={btn} className="mt-6 flex min-h-[44px] justify-center" />}
-      <OAuthButtons site="mtg" google={!GOOGLE_CLIENT_ID} className={GOOGLE_CLIENT_ID ? "mt-3" : "mt-6"} />
+      <OAuthButtons site="mtg" googleClientId={GOOGLE_CLIENT_ID} onGoogle={withGoogle} className="mt-6" />
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
         or

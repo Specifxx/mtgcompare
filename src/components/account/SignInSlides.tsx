@@ -7,6 +7,7 @@ import { ACCOUNT_SITE as S } from "@/lib/account-site";
 import { trackPremium } from "@/lib/premium-member";
 import { usePremium } from "@/components/premium/usePremium";
 import { BellArt, BoxesArt, GiftArt, KeyArt } from "./art";
+import { JoinArt, JoinDefs, JoinDots, JoinHills, type JoinScene } from "./JoinArt";
 
 // THE SIGN-IN SLIDES (owner, 2026-11-22: "we need nice profile pages and sign in slides to encourage signing in"). They sell the FREE
 // account by what it really does on this site, one benefit a slide: the giveaway (while it is open), price alerts, the collection, and one
@@ -20,6 +21,8 @@ import { BellArt, BoxesArt, GiftArt, KeyArt } from "./art";
 // Motion: one slide every 6 s, paused on hover and focus, none at all under prefers-reduced-motion. Every slide is in the HTML at the
 // same place (a grid stack), so the height never changes. Events: signin_prompt {surface, step: view|click|close} (GA4), and
 // signin_prompt_click {surface} (Vercel). The button carries ?src=<surface> (lib/premium-member.ts rememberSignInSource).
+
+const SCENE: Record<string, JoinScene> = { giveaway: "gift", alerts: "alert", collection: "binder", account: "pass" };
 
 export type SlidesSurface = "home" | "signin" | "corner";
 
@@ -107,7 +110,7 @@ function useRotation(count: number, paused: boolean) {
   return [i, setI] as const;
 }
 
-function Dots({ n, i, set, light = false }: { n: number; i: number; set: (k: number) => void; light?: boolean }) {
+function Dots({ n, i, set }: { n: number; i: number; set: (k: number) => void }) {
   if (n < 2) return null;
   return (
     <div className="flex items-center gap-1.5">
@@ -120,7 +123,7 @@ function Dots({ n, i, set, light = false }: { n: number; i: number; set: (k: num
           onClick={() => set(k)}
           className={`grid h-6 place-items-center ${k === i ? "w-7" : "w-6"}`}
         >
-          <span className={`block h-1.5 rounded-full transition-all ${k === i ? `w-6 ${light ? "bg-white" : "bg-brand"}` : `w-1.5 ${light ? "bg-white/45" : "bg-ink/25"}`}`} />
+          <span className={`block h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-brand" : "w-1.5 bg-ink/25"}`} />
         </button>
       ))}
     </div>
@@ -173,28 +176,22 @@ export function SignInSlides({ surface, variant, fallback = null, onClose, class
 
   if (variant === "panel") {
     return (
-      <section ref={ref} aria-roledescription="carousel" aria-label={`Why sign in to ${S.name}`} {...pause} className={`signin-panel relative overflow-hidden rounded-2xl p-6 text-white sm:p-8 ${className}`}>
-        <div className="grid">
-          {stack((x) => (
-            <div>
-              <div className="hidden h-14 w-14 place-items-center overflow-hidden rounded-xl bg-white/15 text-white ring-1 ring-white/25 sm:grid sm:mb-5">{x.art}</div>
-              <p className=" text-xs font-bold uppercase tracking-[0.14em] text-white/80">{x.kicker}</p>
-              <p className="mt-1 font-display text-2xl font-bold leading-tight sm:text-3xl">{x.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">{x.body}</p>
+      <section ref={ref} aria-roledescription="carousel" aria-label={`Why sign in to ${S.name}`} {...pause} className={`join-panel ${className}`}>
+        <JoinDefs />
+        <JoinHills />
+        <div className="join-slides">
+          {slides.map((x, n) => (
+            <div key={x.key} role="group" aria-roledescription="slide" aria-label={`${n + 1} of ${slides.length}`} aria-hidden={n !== i} className="join-slide">
+              <JoinArt scene={SCENE[x.key] ?? "pass"} photo={x.key === "giveaway" ? S.giveaway?.image : undefined} />
+              <div className="join-words">
+                <p className="join-kicker">{x.kicker}</p>
+                <p className="join-title font-display">{x.title}</p>
+                <p className="join-body">{x.body}</p>
+              </div>
             </div>
           ))}
         </div>
-        <div className="mt-5">
-          <Dots n={slides.length} i={i} set={setI} light />
-        </div>
-        <ul className="mt-6 hidden gap-2 border-t border-white/20 pt-5 text-sm text-white/90 lg:grid">
-          {slides.map((x) => (
-            <li key={x.key} className="flex items-start gap-2">
-              <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/20 text-[11px] font-bold">✓</span>
-              {x.title}
-            </li>
-          ))}
-        </ul>
+        <JoinDots n={slides.length} i={i} set={setI} />
       </section>
     );
   }
