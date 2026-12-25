@@ -8,7 +8,8 @@
 // overrides it. The daily job (scripts/indexnow-submit.ts) reads whatever the
 // live key file serves, so the two can never disagree.
 //
-// Pure: no database, no network of its own, and no package: the job runs it without an install. tests/indexnow.test.ts.
+// Pure: no database, no network of its own, and no package: the job runs it without an install, so nothing it imports may need one
+// either (tests/no-install-jobs.test.ts). tests/indexnow.test.ts.
 import { productNoindex, type TierStat } from "./index-tiers";
 
 export const DEFAULT_INDEXNOW_KEY = "b30a9c7a9c944dff83bc180fd7d68430";
