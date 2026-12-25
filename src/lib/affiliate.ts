@@ -125,6 +125,7 @@ export const PLACEMENTS = [
   "amazon-accessory-quickview", // the quick view: the same strip under the price rows (owner, 2026-12-16)
   "tcgplayer-bf-mode", // the one-day Black Friday bar under the header (lib/bf-mode.ts, owner 2026-11-27)
   "tcgplayer-sale-popup", // TCGplayer's sale card, once a visit while its sale runs (components/TcgSalePopup.tsx, owner 2026-11-27)
+  "store-offer-bar", // a partner store's dated sale in its own market (components/StoreOfferBar.tsx, lib/store-offers.ts, owner 2026-12-25)
   "tcgplayer-offer-bar", // the offer calendar bar's TCGplayer link, after the sale (components/BfModeBar.tsx, lib/offer-calendar.ts, owner 2026-11-28)
   "tcgplayer-xmas-giftcard", // the gift guide's "Too late to post?" TCGplayer gift card link, US and CA, 1-24 Dec (content/guides/xmas-order-by.tsx, owner 2026-12-14)
   "tcgplayer-gift-popup", // the Christmas gift ideas in the TCGplayer card (components/TcgSalePopup.tsx, owner 2026-12-01)

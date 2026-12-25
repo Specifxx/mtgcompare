@@ -5715,3 +5715,14 @@ On 22 December (#603) `lib/indexnow.ts` took `productNoindex` from `lib/index-ti
 - What was sent when (`.indexnow-state.json`) had never been saved, because the first run that would have done so was the first to fail. So every
   page is new to the job: 1,000 a run, hubs first, about five days to go round once (some 5,000 pages).
 - Undo: revert this change. No address, title or text changed.
+
+## 2026-12-25: a partner store's dated sale takes the season bar's place in its own market
+
+Owner: "Cardboard Hero ... 20% off on both stores ... advertise on our site ... we need like a time period on it as well." `lib/store-offers.ts` holds the
+offers (empty until the store's own terms and dates are read), `StoreOfferBar` draws the running one on that market's pages in place of the Boxing Day bar,
+so no second line is stacked. Both ends are checked in the browser, so it leaves on time with no build. Links carry our referral and an Ad label
+(placement `store-offer-bar`). It never changes a price, a rank, an alert or a feed (`tests/store-offers.test.ts`).
+
+Later the same day, the terms from its email and two banners: 25 and 26 December, online at both shops, off at checkout with no code,
+items already on sale excluded. Entered in `lib/store-offers.ts`; it ends by itself at midnight Atlantic time on the 26th. Each shop's own
+banner shows on that shop's page only (`StoreOfferBanner.tsx`), while the offer runs; the bar across the Canadian pages stays one line of text.
