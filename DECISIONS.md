@@ -5727,6 +5727,18 @@ Later the same day, the terms from its email and two banners: 25 and 26 December
 items already on sale excluded. Entered in `lib/store-offers.ts`; it ends by itself at midnight Atlantic time on the 26th. Each shop's own
 banner shows on that shop's page only (`StoreOfferBanner.tsx`), while the offer runs; the bar across the Canadian pages stays one line of text.
 
+## 2026-12-25: One product's prices no longer load every price
+
+Bill, 25 Dec: "when I click the pricing, it takes ages to load". A day of Vercel's request log showed that most real openings of the price
+pop-up are worked out by a server, not answered from the CDN (Dex 70%, MTG 97%: a long tail of products, six edge regions with a copy each, and
+every release empties them all). The first of them on each server instance, and again after each new price snapshot, read and parsed all of
+`offers.json` (64,000 rows, 27 MB) to show one product, and held up every other visitor of that instance meanwhile.
+`lib/public-data/sorted-file.ts` now finds one product's rows (and one eBay feed's) by a binary search on the file, which the export has always
+written sorted, one row per line; a store's rows by a pass over the bytes. A file in any other shape, or a query over every row, loads it whole
+as before, and `tests/sorted-file.test.ts` holds both ways to the same rows. The engine also narrows `productId_store`, and a downloaded
+snapshot is unpacked off the main thread, with 3 s at most (20 before) for GitHub to name the newest one.
+First pop-up on a fresh local server: 0.2 s (DexCompare, the same engine: 1.17 s before, 0.26 s after). So keep reads in pages and routes keyed by product; a new read over every offer brings the wait back.
+
 ## 2026-12-25: m1, the quick view's "Compare with another product" button, cut early (owner's 20 Dec cut rule)
 
 Read from the stored A/B counts on 25 Dec (Dex + MTG pooled): buy clicks per quick view 43.3% without the button vs 38.9% with it
