@@ -5841,3 +5841,17 @@ ranked guides are a different page in each country and keep every copy.
 
 Not changed: product, set and type pages in each country (they list that country's shops and earn there), every URL, and the titles.
 Read: sitemap status and pages indexed after a week, guide clicks per copy in mid January. `tests/sitemap.test.ts`.
+
+## 2026-12-25: /premium is a member's dashboard (owner)
+
+Owner: "for users who are already premium ... Can we design the premium dashboard a bit better? And like when they click premium, they
+immediately enter the dashboard, and then within the dashboard, they have the option to like change the plan as well."
+
+- **A member's /premium is their home** (`components/plans/MemberHome.tsx`, the same file on every site): their plan and its next date, four
+  counts and a board from today's Gold file, their own watches, and every tool their plan opens. A visitor and a free member still see the plans.
+- **Premium goes straight there.** In the header the word is a link for a member (hovering still opens the list of tools); the phone menu
+  opens with "Premium dashboard".
+- **"Change plan" opens the plans in place.** Up to Gold, over to yearly, down from Gold to Silver, and keeping a plan that is set to end all
+  happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
+  RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
+- A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
