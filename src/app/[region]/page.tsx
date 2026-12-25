@@ -255,7 +255,7 @@ export default async function RegionHome({ params }: { params: { region: string 
   return (
     <div>
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
-      {push && <BoxingDayDeals part="band" r={r} push={push} deals={deals} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="page mt-3" />}
+      {push && <BoxingDayDeals part="band" r={r} push={push} deals={deals.length ? deals : allDeals.slice(0, 8)} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="page mt-3" />}
       <Hero
         art={heroArt()}
         hand={<HeroHand region={r.region} items={popular.map((p) => ({ slug: p.slug, name: p.name, img: p.imageUrl, cents: p.lowestPriceCents }))} />}
@@ -320,7 +320,7 @@ export default async function RegionHome({ params }: { params: { region: string 
       {/* Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25): the bold deals block with its TCGplayer and eBay tiles, under the hero. */}
       {push && (
         <div className="page">
-          <BoxingDayDeals part="rest" r={r} push={push} deals={deals} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="mt-8" />
+          <BoxingDayDeals part="rest" r={r} push={push} deals={deals.length ? deals : allDeals.slice(0, 8)} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="mt-8" />
         </div>
       )}
       {/* The page places its own ad block (below): none above the footer. */}

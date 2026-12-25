@@ -37,8 +37,8 @@ export function HeroHand({ items, region }: { items: readonly HandItem[]; region
       {hand.map((p, n) => (
         <li key={p.slug} style={{ "--i": n - mid, "--a": Math.abs(n - mid) } as React.CSSProperties}>
           <Link href={`/${region}/p/${p.slug}`} prefetch={false} className="show-card">
-            {/* The phone asks for the 200px copy, so the five together stay small. */}
-            <img src={thumb(p.img, 400)!} srcSet={thumbSet(p.img, [200, 400]) ?? undefined} sizes="(max-width: 767px) 100px, 240px" alt={p.name} width={240} height={240} decoding="async" />
+            {/* On a phone only the middle card asks for the 400px copy, so the five together stay near 100 KB. */}
+            <img src={thumb(p.img, 400)!} srcSet={thumbSet(p.img, [200, 400]) ?? undefined} sizes={`(max-width: 767px) ${n === mid ? 100 : 66}px, 240px`} alt={p.name} width={240} height={240} decoding="async" />
             <span className="show-name" aria-hidden="true">
               {p.name}
             </span>
