@@ -54,7 +54,7 @@ export const STREAK_CAP = 10;
 export const IG_FOLLOW_POINTS = 20;
 export const DISCORD_POINTS = 30;
 export const IG_SHARE_POINTS = 60;
-export const OUR_INSTAGRAM = "tcgprices.app";
+export const OUR_INSTAGRAM = "riftcompare";
 export const OUR_INSTAGRAM_URL = `https://www.instagram.com/${OUR_INSTAGRAM}/`;
 /** The network winners hub (owner, 2026-12-15): every site's winners and open giveaways, held on RiftCompare. */
 export const NETWORK_WINNERS_URL = `${GIVEAWAY_SERVICE}/api/giveaway/winners`;
