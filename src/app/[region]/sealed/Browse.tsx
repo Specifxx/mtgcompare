@@ -4,6 +4,7 @@ import { Ago } from "@/components/Ago";
 import { AnswerParts } from "@/components/AnswerLine";
 import { BrowseGrid } from "@/components/BrowseGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageFan } from "@/components/home/PageFan";
 import { EbayStrip } from "@/components/EbayStrip";
 import { pageHref } from "@/components/Pagination";
 import { marketPage } from "@/lib/browse-data";
@@ -60,6 +61,8 @@ export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, page > 1 ? { href: base, label: "All sealed" } : { label: "All sealed" }, ...(page > 1 ? [{ label: `Page ${page}` }] : [])]} />
+      <div className={page === 1 ? "page-fan-host list-head" : undefined}>
+        {page === 1 && <PageFan srcs={cards.map((c) => c.imageUrl)} />}
       <h1 className="page-title browse-h1">All Magic sealed in {r.inName}</h1>
       {/* Page 1 opens with today's price of the box most shoppers here want (lib/home-line.ts, 2026-12-22). */}
       <p className="page-lead browse-intro mt-2" data-answer={line.length > 0 ? "" : undefined}>
@@ -81,6 +84,7 @@ export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
           </span>
         </p>
       )}
+      </div>
       <h2 className="sr-only">Products</h2>
       <div className="mt-6">
         <ReturnCard />

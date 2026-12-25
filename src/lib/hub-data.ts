@@ -44,6 +44,27 @@ export async function setCountsGrouped(market: Market): Promise<Map<string, SetC
   return new Map(rows.map((r) => [r.setCode, { products: Number(r.products), inStock: Number(r.inStock) }]));
 }
 
+/**
+ * A photo per set for the sets index: its Play Booster box, else another booster box or its Bundle, else its most-stocked product. From the committed
+ * files only, so it costs no query; empty when they cannot be read, and the page then draws the set's logo or initials.
+ */
+export function setPhotos(market: Market): Map<string, string> {
+  const best = new Map<string, { url: string; rank: number }>();
+  try {
+    for (const { s, p } of statsInMarket(market)) {
+      if (!p.setCode || !p.imageUrl) continue;
+      const code = String(p.setCode);
+      const kind = SET_PHOTO_TYPES.indexOf(String(p.productType));
+      const rank = (kind < 0 ? 0 : 1000 * (SET_PHOTO_TYPES.length - kind)) + Number(s.inStockStores ?? 0);
+      if (rank > (best.get(code)?.rank ?? -1)) best.set(code, { url: String(p.imageUrl), rank });
+    }
+  } catch {
+    return new Map();
+  }
+  return new Map([...best].map(([code, b]) => [code, b.url]));
+}
+const SET_PHOTO_TYPES = ["Play Booster Box", "Collector Booster Box", "Draft Booster Box", "Set Booster Box", "Bundle"];
+
 /** The product types the market lists anything of (one row per type): a type with nothing here has no page, so nothing links one. */
 export async function typeLabelsInMarket(market: Market): Promise<Set<string>> {
   const fromFiles = () => [...new Set(statsInMarket(market).map(({ p }) => String(p.productType)))].map((productType) => ({ productType }));

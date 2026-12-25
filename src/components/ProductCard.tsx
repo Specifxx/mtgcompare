@@ -9,6 +9,7 @@ import { packsForLabel, perPackCents } from "@/lib/packs";
 import { isPreorderSet } from "@/lib/release";
 import { REGIONS, type Region } from "@/lib/regions";
 import { usMsrpForCard } from "@/lib/rrp";
+import { shapeOf } from "./list/TypeArt";
 import { StockPill } from "./StockPill";
 import { SET_BY_CODE } from "@/lib/sets";
 
@@ -89,7 +90,7 @@ export function ProductCard({ p, region, priority = false }: { p: ProductCardDat
       >
         {/* The photo on its plate (globals.css .plate): white in light mode, where multiply melts a photo's own white into it; a
             light plate in dark mode, so a store's white-backed photo is never a glaring square on a dark page. */}
-        <div className="plate pc-plate">
+        <div className="plate pc-plate" data-k={shapeOf(p.productType)}>
           {img ? (
             <img
               src={img}

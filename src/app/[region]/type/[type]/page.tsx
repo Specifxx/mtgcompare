@@ -10,6 +10,8 @@ import { EbayStrip } from "@/components/EbayStrip";
 import { Fold, Folds } from "@/components/Fold";
 import { Icon } from "@/components/Icon";
 import { StockFilter } from "@/components/StockFilter";
+import { PageFan } from "@/components/home/PageFan";
+import { TypeArt } from "@/components/list/TypeArt";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { lastCheckedAt, marketsWithType } from "@/lib/data";
@@ -120,6 +122,8 @@ export default async function TypePage({ params }: { params: { region: string; t
     <div className="page py-8">
       {!(gridPageHasRoomForFooter(open.length + sold.length) && open.length + sold.length >= FOOTER_STRIP_MIN) && <NoPreFooter />}
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: t.plural }]} />
+      <div className="page-fan-host list-head">
+        <PageFan srcs={[...open].sort((a, b) => b.inStockStores - a.inStockStores).map((p) => p.imageUrl)} />
       <h1 className="page-title">
         {name} in {r.inName}
       </h1>
@@ -174,13 +178,15 @@ export default async function TypePage({ params }: { params: { region: string; t
         </Link>
       )}
 
+      </div>
+
       <nav aria-label="Other product types" className="mt-5">
         {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
-        <ul className="scroller -mx-4 gap-2 px-4 scroll-px-4 sm:mx-0 sm:px-0">
+        <ul className="scroller type-row">
           {siblings.map((x) => (
             <li key={x.slug}>
-              <Link href={`/${r.region}/type/${x.slug}`} prefetch={false} className="chip min-h-10 whitespace-nowrap">
-                {x.plural}
+              <Link href={`/${r.region}/type/${x.slug}`} prefetch={false} className="type-pill">
+                <TypeArt type={x.slug} /> {x.plural}
               </Link>
             </li>
           ))}
