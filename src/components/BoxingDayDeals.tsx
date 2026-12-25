@@ -19,7 +19,7 @@ export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, h
   const best = Math.max(...deals.map(dealPct));
   const from = Math.min(...four.map((p) => p.lowestPriceCents ?? Infinity));
   // Today's deals' own product photos (the stores' or TCGplayer's, hotlinked), fanned beside the words: real products, never drawn art.
-  const photos = deals.flatMap((p) => (p.imageUrl ? [thumb(p.imageUrl, 200) ?? p.imageUrl] : [])).slice(0, 3);
+  const photos = deals.flatMap((p) => (p.imageUrl ? [{ src: thumb(p.imageUrl, 200) ?? p.imageUrl, alt: p.name }] : [])).slice(0, 3);
   const body = (
     <div className="boxing-body">
       {grid && <ProductGrid products={four} region={r.region} eager={4} />}
@@ -69,9 +69,9 @@ export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, h
         </div>
         {photos.length > 0 && (
           <div className="boxing-photos" aria-hidden="true">
-            {photos.map((src) => (
+            {photos.map((ph) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt="" width={200} height={200} decoding="async" />
+              <img key={ph.src} src={ph.src} alt={ph.alt} width={200} height={200} decoding="async" />
             ))}
           </div>
         )}

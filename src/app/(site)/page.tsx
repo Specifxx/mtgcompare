@@ -93,11 +93,7 @@ export default async function Landing() {
           the search, the region row and six ways in, centred. Same h1, same search form. Nothing else lives here: no stat chips, no
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
-      {push && (
-        <div className="page mt-3">
-          <BoxingDayDeals part="band" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} />
-        </div>
-      )}
+      {push && <BoxingDayDeals part="band" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} className="page mt-3" />}
       <Hero>
         <div className="max-md:hidden">
           <ChristmasGifts />

@@ -141,8 +141,8 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
   for (const region of ["us", "au"] as const) {
     const html = await regionHome(region);
     assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${region}: one h1`);
-    assert.match(html, /^<div><section class="hero">/);
-    const hero = html.slice(0, html.indexOf("</section>"));
+    assert.match(html, /^<div>(<section aria-label="Boxing (Day|Week) deals"[\s\S]*?<\/section>)?<section class="hero">/); // the Boxing Day band, 24-31 Dec (owner, 2026-12-25)
+    const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf("</section>", html.indexOf('<section class="hero"')));
     assert.doesNotMatch(hero, new RegExp(`href="/${region}/p/|pc-link|data-ad`), `${region}: no product and no ad in the hero`);
     assert.match(hero, /role="search"/);
     for (const k of ["/type/play-booster-boxes", "/type/collector-booster-boxes", "/type/commander-decks", "/type/play-booster-packs", "/deals", "/sets"]) assert.match(hero, new RegExp(`class="way flex-1" href="/${region}${k}"`), `${region}: ${k} is a way in`);
@@ -190,7 +190,8 @@ test("pre-orders without the Coming soon block: a tile of the landing page's her
   setup();
   const { default: Landing } = await import("../src/app/(site)/page");
   const landing = render(await Landing());
-  const hero = landing.slice(0, landing.indexOf("</section>"));
+  const heroAt = landing.indexOf('<section class="hero"');
+  const hero = landing.slice(heroAt, landing.indexOf("</section>", heroAt));
   assert.match(hero, /<a class="way flex-1" href="\/us\/releases"><span class="way-icon" aria-hidden="true"><svg [^>]*>.*?<\/svg><\/span><span class="min-w-0">Pre-orders<\/span><\/a>/, "the hero's sixth tile");
   assert.equal((hero.match(/class="way flex-1"/g) ?? []).length, 6, "six ways in");
   assert.doesNotMatch(hero, /href="\/us\/p\/|pc-link|data-ad/, "no product and no ad in the landing page's hero");
@@ -205,7 +206,7 @@ test("pre-orders without the Coming soon block: a tile of the landing page's her
   );
   // A region home: the hero's one pill while a hub is open, and the shelf's Pre-orders tab while a store has one listed.
   const home = await regionHome("us");
-  const homeHero = home.slice(0, home.indexOf("</section>"));
+  const homeHero = home.slice(home.indexOf('<section class="hero"'), home.indexOf("</section>", home.indexOf('<section class="hero"')));
   if (open[0]) assert.match(homeHero, new RegExp(`<a class="hero-pill rise" href="/us/preorders/${open[0].set.slug}">`), "the pill goes to the soonest set's hub");
   else assert.doesNotMatch(homeHero, /hero-pill/, "no pill without an open hub");
   assert.equal((homeHero.match(/hero-pill rise/g) ?? []).length, open[0] ? 1 : 0, "one pill at most");
