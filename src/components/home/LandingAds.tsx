@@ -10,8 +10,8 @@ import { useSuggestedRegion } from "../RegionSuggest";
 // heights reserved), directly under the hero. The region follows the visitor (RegionSuggest.tsx: the US until known, then the region they
 // browse), so the eBay banner is their own eBay site; the banners keep their heights when it changes. Replaces the smaller one-box block
 // of 2026-11-03, which sat under the products and drew almost no clicks (7-day buy clicks: all ad blocks under 3%, the price rows 90%).
-export function LandingAds({ tcg, className = "" }: { tcg: TcgplayerTile[]; className?: string }) {
+export function LandingAds({ tcg, className = "", home }: { tcg: TcgplayerTile[]; className?: string; home?: boolean }) {
   const suggested = useSuggestedRegion();
   const region: Region = suggested.region ?? "us";
-  return <InlineAds key={region} region={region} tiles={tcg} className={className} />;
+  return <InlineAds key={region} region={region} tiles={tcg} className={className} home={home} />;
 }

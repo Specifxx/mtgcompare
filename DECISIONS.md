@@ -5764,6 +5764,23 @@ shown at every width even though the other inline banners stay off. The Boxing D
 overlay, countdown or "was" price (his 20-22 Dec removals stand). The CSS is one block, `boxing-deals:start … end`; delete it and the two
 mounts to undo. Read the boxing-* placements on 27 Dec and 2 Jan.
 
+## 2026-12-25: The home page opens on one full screen again, with scroll motion and one light for every page
+
+Bill, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want more scroll
+animations"; the home page, "all the other pages as well, and the theme"; Premium, the giveaway and ads must be there. This reverses the short,
+words-only hero of 2026-11-13 ("get rid of the products on the hero") and the no-glow part of the 22 Dec clean look.
+
+- `Hero.tsx`: `min-height` is the screen less the header. The words and the search, the five most popular products as a hand of lit cards
+  (`HeroHand.tsx`, each a link with its cheapest price; `SoftHeroHand.tsx` moves the landing page's to the visitor's region on the grid's own
+  request), the six ways in on a glass bar, four chase cards in the air at the sides from 1200px (decoration, lazy, never loaded on a phone).
+- All of the look is ONE block at the end of `globals.css`, `show:start … show:end`. The motion is CSS only and transform only: the hand opens as the
+  page scrolls, sections rise, cards tilt under the pointer. Nothing starts invisible, and `prefers-reduced-motion` turns all of it off.
+- Set pages carry three of the set's own products beside the heading (`PageFan.tsx`), wide windows only.
+- The page's one ad block shows at every width again, below the first products (`InlineAds` / `LandingAds` `home`), except while the Boxing Day
+  block carries its own.
+- Premium is on the home page: `HomePeek` (the plans' own component, below) sits after the first products, two rows readable and the rest blurred.
+- Unchanged on purpose: every URL, title, h1, h2 and JSON-LD; the search; the paid rows. Still off: pop-ups, the top banner, side rails.
+
 ## 2026-12-25: Bronze, Silver, Gold and Diamond
 
 Bill, 25 Dec: people should want Premium and pay for it; four plans ("bronze is free tier ... diamond is the LGS functionality, and it

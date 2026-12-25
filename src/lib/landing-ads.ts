@@ -1,5 +1,6 @@
 import { boxFirstTiles, hotSingleTiles, railTcgplayerTiles, tcgplayerTiles, withSingles, type TcgplayerTile } from "./data";
 import { FEATURE_MIN_USD_CENTS } from "./feature-floor";
+import { thumb } from "./images";
 
 /** The landing page's banner: the TCGplayer half, the newest sets' sealed products with TCGplayer's own price (components/home/LandingAds.tsx). */
 export const LANDING_TCG_TILES = 8;
@@ -18,3 +19,6 @@ export function landingRailTiles(): Promise<TcgplayerTile[]> {
 export function landingGutterTiles(): Promise<TcgplayerTile[]> {
   return railTcgplayerTiles(30).then((t) => withSingles(boxFirstTiles(t, 20), hotSingleTiles(t)));
 }
+
+/** The four chase cards in the air at the sides of the full-screen hero (components/home/Hero.tsx, owner 2026-12-25): decoration, no link. */
+export const heroArt = (): (string | null)[] => hotSingleTiles([]).slice(0, 4).map((t) => thumb(t.imageUrl, 400));

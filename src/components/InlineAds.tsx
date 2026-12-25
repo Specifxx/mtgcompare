@@ -138,9 +138,9 @@ function Empty({ loading, href, retailer, placement, label, btn }: { loading: bo
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): 23 clicking visitors in 14 days out of 41,525, A$16.61 in 30 days, under the bar (2 clicks per 100 viewers, or A$20 a week outside a sale). DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = false;
 
-export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string; boxing?: boolean }) {
+export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string; boxing?: boolean; /** The home pages' one block (owner, 2026-12-25: "ads are there on the homepage"). */ home?: boolean }) {
   // The Boxing Day block (owner, 2026-12-25: "more ads … we dont want to miss it") draws its pair while the other mounts stay off.
-  if (props.boxing) return <InlineAdsOn {...props} />;
+  if (props.boxing || props.home) return <InlineAdsOn {...props} />;
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds {...props} /> : null;
   return <InlineAdsOn {...props} />;
 }
