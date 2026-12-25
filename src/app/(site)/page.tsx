@@ -26,6 +26,11 @@ import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
 import { remix, uniqueTiles } from "@/lib/ad-singles";
+import { dealsInMarket } from "@/lib/deals";
+import { featureWorthy, priciestFirst } from "@/lib/feature-floor";
+import { rankCards } from "@/lib/home-demand";
+import { boxingPush } from "@/lib/boxing-push";
+import { BoxingDayDeals } from "@/components/BoxingDayDeals";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js CDN_PAGES, "/"), like the region pages, never ISR and never
 // prerendered at build (a build reads no data: tests/vercel-ignore-build.test.ts). The region block's default (US) picks come from the
@@ -72,6 +77,11 @@ export default async function Landing() {
   // The default region's ten, from the public data files: the server HTML is already filled. The banner's TCGplayer half (the
   // newest sets' sealed products, from the same files); its eBay half is fetched in the browser.
   const [initialPicks, tcgTiles, line] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => [])]);
+  // Boxing Day and Boxing Week (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
+  const us = REGIONS[X_DEFAULT_REGION];
+  const push = boxingPush();
+  const boxingDeals = push ? await dealsInMarket(us.market, { take: 24 }).catch(() => []) : [];
+  const topBoxing = rankCards(priciestFirst(boxingDeals.filter((p) => featureWorthy(p.lowestPriceCents, us.market)), us.market, (p) => (p.medianOpenCents ?? 0) - (p.lowestPriceCents ?? 0))).slice(0, 8);
   return (
     <div className="home-flow">
       {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
@@ -82,6 +92,8 @@ export default async function Landing() {
       {/* The hero (owner, 2026-11-13: "get rid of the products on the hero"; it reverses the 2026-11-08 featured cards): the words,
           the search, the region row and six ways in, centred. Same h1, same search form. Nothing else lives here: no stat chips, no
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}
+      {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
+      {push && <BoxingDayDeals part="band" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} className="page mt-3" />}
       <Hero>
         <div className="max-md:hidden">
           <ChristmasGifts />
@@ -126,6 +138,11 @@ export default async function Landing() {
       <div className="home-shelf reveal mt-6 sm:mt-10">
         <HomeRegionGrid initial={initialPicks} />
       </div>
+      {push && (
+        <div className="page mt-8 max-w-5xl">
+          <BoxingDayDeals part="rest" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} />
+        </div>
+      )}
 
       {/* The page's one ad block, below the products (owner, 2026-11-19: ads that can hurt indexing out, the rest placed lower; it
           sat under the hero from 2026-11-17): the eBay + TCGplayer banner pair, labelled Ad, browser-only with its height reserved. */}
