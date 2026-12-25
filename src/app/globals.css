@@ -2426,7 +2426,7 @@ table thead th {
 /* 7. A product's top on a phone: photo and name side by side, then everything else across the full width (the sentence with the price ran
    down a 220px column). The kind, the set and the date are one line of words, the set still a link. */
 @media (max-width: 639.98px) {
-  .ph-top { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0; }
+  .ph-top { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0; }
   .ph-top > .plate { grid-row: 1 / span 2; }
   .ph-body { display: contents; }
   .ph-body > * { grid-column: 1 / -1; }
@@ -2795,3 +2795,9 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
   background-size: 0.75rem;
 }
 /* wall:end */
+/* stage:start  Product and guide pages (Bill, 2026-12-25): the photo stands on a lit plate, the guide's products beside its heading. */
+.pp-photo { background: radial-gradient(90% 70% at 50% 26%, #fff 34%, #f0f2f8 74%, #dde2ee) !important; border: 0; box-shadow: 0 34px 60px -34px rgb(15 23 42 / 0.55); }
+.guide-head { margin-bottom: 1.5rem; }
+.guide-head > :is(h1, p, div):not(.page-fan) { max-width: 46rem; }
+@media (min-width: 1100px) { .guide-head { min-height: 12.5rem; margin-bottom: 2.25rem; } .guide-head .page-fan { top: -1rem; } }
+/* stage:end */

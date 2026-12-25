@@ -1,3 +1,5 @@
+import { PageFan } from "@/components/home/PageFan";
+import { guidePhotoUrls } from "@/content/guides/photos";
 import { descriptionIn } from "@/lib/regional-copy";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { GUIDE_SET, GuideSetBox, gb1Live, guideBoxPicks } from "@/components/GuideSetBox";
@@ -100,29 +102,31 @@ export default async function GuidePage({ params }: { params: { region: string; 
       {/* The guide's own strip (after its first live block) is its one eBay unit: the layout's pre-footer strip stands down. */}
       <NoPreFooter />
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { href: `/${r.region}/guides`, label: "Guides" }, { label: title }]} />
-      <div className="lg:grid lg:grid-cols-[minmax(0,68ch)_14rem] lg:gap-x-12 xl:gap-x-20">
-        <article className="min-w-0 max-w-[68ch]">
-          <header>
-            <div className="eyebrow">{g.kicker}</div>
-            <ShareButton title={title} path={`/${r.region}/guides/${g.slug}`} kind="guide" deal={`/${r.region}/deals`} className="float-right ml-2" />
-            <h1 className="mt-2 page-title">{heading}</h1>
-            <AnswerLine parts={answer} stores={storesInMarket(r.market).length} adjective={r.adjective} checked={data.checked ? new Date(data.checked) : null} />
-            <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-              <span className="font-medium text-ink">By MTG Compare</span>
+      {/* The heading runs the width of the page, the guide's own products beside it (2026-12-25). */}
+      <header className="page-fan-host guide-head">
+        <PageFan srcs={guidePhotoUrls(g.slug)} />
+        <div className="eyebrow">{g.kicker}</div>
+        <ShareButton title={title} path={`/${r.region}/guides/${g.slug}`} kind="guide" deal={`/${r.region}/deals`} className="float-right ml-2" />
+        <h1 className="mt-2 page-title">{heading}</h1>
+        <AnswerLine parts={answer} stores={storesInMarket(r.market).length} adjective={r.adjective} checked={data.checked ? new Date(data.checked) : null} />
+        <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+          <span className="font-medium text-ink">By MTG Compare</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Updated <time dateTime={updated}>{formatRelease(updated)}</time>
+          </span>
+          {data.checked && !answer.length && (
+            <>
               <span aria-hidden="true">·</span>
               <span>
-                Updated <time dateTime={updated}>{formatRelease(updated)}</time>
+                prices checked <Ago iso={data.checked} initial={timeAgo(data.checked)} />
               </span>
-              {data.checked && !answer.length && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    prices checked <Ago iso={data.checked} initial={timeAgo(data.checked)} />
-                  </span>
-                </>
-              )}
-            </p>
-          </header>
+            </>
+          )}
+        </p>
+      </header>
+      <div className="lg:grid lg:grid-cols-[minmax(0,68ch)_14rem] lg:gap-x-12 xl:gap-x-20">
+        <article className="min-w-0 max-w-[68ch]">
           <TocDisclosure sections={toc} />
           {/* gb1 (lib/xp.ts, owner 2026-12-21): "Open the set", the set's case then box on TCGplayer, for half of the visitors. */}
           {boxSet && boxTiles.length > 0 && (
