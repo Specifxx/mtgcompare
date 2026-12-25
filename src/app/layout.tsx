@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { CLICK_BAR_SCRIPT } from "@/lib/click-bar";
 import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
@@ -70,6 +71,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* A script file that fails to load never blanks the page (lib/keep-page.ts): first, so it hears every failure. */}
         <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
+        {/* A thin bar from a click on a link to the next page (lib/click-bar.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: CLICK_BAR_SCRIPT }} />
         {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
         <link rel="search" type="application/opensearchdescription+xml" title="MTG Compare" href="/opensearch.xml" />
         <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} guides`} href="/feed.xml" />
