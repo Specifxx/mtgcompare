@@ -18,9 +18,11 @@ import { SET_BY_CODE } from "@/lib/sets";
 import { SITE_NAME } from "@/lib/site";
 import { buyRowsFor } from "@/lib/buylist-data";
 import { SellCalculator } from "@/components/SellCalculator";
+import { RefPrices } from "@/components/RefPrices";
+import { refFor } from "@/lib/ref-prices-data";
 
-// One card's price page (DECISIONS.md "Card prices: every card"). The price is TCGplayer's market price only (recent sales, US$),
-// never a seller's ask. Rows: "Check on eBay" first (a tagged search, no eBay API call), TCGplayer second. One page per card, not
+// One card's price page (DECISIONS.md "Card prices: every card"). The headline is TCGplayer's market price (recent sales, US$), never a
+// seller's ask; the table under it sets Card Kingdom's and Cardmarket's prices beside it, unconverted (2026-12-25). Rows: "Check on eBay" first (a tagged search, no eBay API call), TCGplayer second. One page per card, not
 // one per region: TCGplayer is a US marketplace and its price is one figure for everyone. Indexable once the import has released it
 // to Google (lib/cards.ts); every other card is live and noindex. A card that left TCGplayer's list redirects to its set; an unknown
 // set is a 404. Rendered per request and kept by Vercel's CDN for a day.
@@ -148,22 +150,8 @@ export default function CardPricePage({ params }: { params: { set: string; card:
           ) : (
             <p className="mt-3 text-muted">No recent TCGplayer sales of this card. Check the listings below.</p>
           )}
-          {value != null && (
-            <table className="mt-4 w-full max-w-md text-sm">
-              <tbody>
-                {finishes
-                  .filter(([, v]) => v != null)
-                  .map(([label, v]) => (
-                    <tr key={label} className="border-b border-line">
-                      <th scope="row" className="py-2 text-left font-medium text-muted">
-                        {label}
-                      </th>
-                      <td className="tabular py-2 text-right font-semibold">{usd(v!)}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          )}
+          {/* The same card at each marketplace, in that marketplace's own currency (lib/ref-prices.ts). */}
+          <RefPrices tcg={c.p} tcgHref={tcg} refs={refFor(set.slug, c.id)} />
 
           {/* Where to buy: eBay first (a tagged search; no price claimed), TCGplayer second, Fetch TCG third in Australia and New Zealand. */}
           <ul className="mt-6 grid max-w-md gap-2">

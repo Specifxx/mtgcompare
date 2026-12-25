@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { AFFILIATE_NOTE_SHORT, ebayLabel, ebayRetailerForHref, ebaySearchUrl, ebayRetailer, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import { formatPrice } from "@/lib/ebay-context";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { thumb } from "@/lib/images";
 import type { Region } from "@/lib/regions";
 import { useListings } from "./EbayStrip";
@@ -155,7 +155,7 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
   const us = region === "us";
   const ebay: Tile[] =
     state.status === "ready" ? state.a.items.slice(0, INLINE_MAX).map((i) => ({ key: `e${i.id}`, href: i.href, img: i.imageUrl, title: i.title, price: formatPrice(i.price) })) : [];
-  const tcg: Tile[] = tiles.slice(0, INLINE_MAX).map((t) => ({ key: `t${t.slug}`, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(TCG_P, t)), img: thumb(t.imageUrl, 400) ?? t.imageUrl, title: t.name, price: tcgAdPrice(t.priceCents, region, t.fx), placement: tilePlacement(TCG_P, t) }));
+  const tcg: Tile[] = tiles.slice(0, INLINE_MAX).map((t) => ({ key: `t${t.slug}`, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(TCG_P, t)), img: thumb(t.imageUrl, 400) ?? t.imageUrl, title: t.name, price: tcgAdPrice(t.priceCents, region), placement: tilePlacement(TCG_P, t) }));
   const ebaySearch = ebaySearchUrl("", region, EBAY_P);
   const tcgSearch = tcgplayerSearchUrl("", region, TCG_P);
   // Browser only (as the one block always was): the server HTML holds two empty boxes of the banners' exact height, so no crawler
@@ -182,7 +182,7 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
             </span>
           }
           headline="Sealed Magic on TCGplayer"
-          sub={us ? "In stock on TCGplayer today" : "The US marketplace · prices ≈ converted from US$"}
+          sub={us ? "In stock on TCGplayer today" : "The US marketplace · prices in US$"}
           cta={
             <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG_P} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop TCGplayer →
@@ -223,7 +223,7 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
       </div>
       <p className="mt-2 h-[15px] text-[11px] leading-[15px] text-muted">
         Ad. {AFFILIATE_NOTE_SHORT}
-        {!us && ` ${TCG_FX_NOTE}`}
+        {!us && ` ${TCG_USD_NOTE}`}
       </p>
     </div>
   );
@@ -253,7 +253,7 @@ export function phoneTcgTiles(tiles: TcgplayerTile[], region: Region): Tile[] {
     href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(PHONE, t)),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,
     title: t.name,
-    price: tcgAdPrice(t.priceCents, region, t.fx),
+    price: tcgAdPrice(t.priceCents, region),
     placement: tilePlacement(PHONE, t),
   }));
 }
@@ -285,7 +285,7 @@ function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles:
           </span>
         }
         headline="Popular sealed and singles"
-        sub={us ? "Most popular first" : "Most popular · ≈ from US$"}
+        sub={us ? "Most popular first" : "Most popular · in US$"}
         cta={
           <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={PHONE} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
             Shop →
@@ -300,7 +300,7 @@ function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles:
       </Banner>
       <p className="mt-2 h-[15px] text-[11px] leading-[15px] text-muted">
         Ad. {AFFILIATE_NOTE_SHORT}
-        {!us && ` ${TCG_FX_NOTE}`}
+        {!us && ` ${TCG_USD_NOTE}`}
       </p>
     </div>
   );

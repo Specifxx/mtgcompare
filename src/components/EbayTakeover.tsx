@@ -109,7 +109,7 @@ function tcgTiles(region: Region, path: string): TakeoverTile[] {
     single: tile.kind === "single",
     image: tile.imageUrl,
     title: tile.name,
-    price: tcgAdPrice(tile.priceCents, region, tile.fx),
+    price: tcgAdPrice(tile.priceCents, region),
     cents: tile.priceCents,
     currency: "USD",
     ship: "Sold by TCGplayer sellers",
@@ -318,7 +318,7 @@ function EbayTakeoverShown() {
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
           {TCG
-            ? `TCGplayer's cheapest listing from our latest price check${regionRef.current === "us" ? "" : ", converted from US$ (≈)"}. Prices can change.`
+            ? `TCGplayer's cheapest listing from our latest price check${regionRef.current === "us" ? "" : ", in US$"}. Prices can change.`
             : `Live eBay listings near you, from our latest eBay check (${formatAge(Date.now() - oldest)}). Prices are eBay's own and can change.`}
         </p>
         <div className="ebay-tk-grid">
@@ -427,7 +427,7 @@ function TakeoverOrBubble() {
       siteName="MTG Compare"
       what="sealed Magic"
       store={store}
-      converted={region !== "us"}
+      inUsd={region !== "us"}
       allHref={EBAY ? ebaySearchUrl("", region, "ebay-bubble") : tcgplayerSearchUrl("", region, "tcgplayer-bubble")}
       view={view}
       load={async () => {
@@ -440,7 +440,7 @@ function TakeoverOrBubble() {
           return bubblePool.current.map((t) => ({ key: t.slug, href: ebaySearchUrl(t.name, region, "ebay-bubble"), image: t.imageUrl, name: t.name, price: null }));
         }
         bubblePool.current = remix(getTcgPool(), tiered);
-        return bubblePool.current.map((t) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-bubble", t)), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region, t.fx) }));
+        return bubblePool.current.map((t) => ({ key: t.slug, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-bubble", t)), image: t.imageUrl, name: t.name, price: tcgAdPrice(t.priceCents, region) }));
       }}
       onPick={(i) =>
         EBAY

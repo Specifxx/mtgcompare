@@ -30,8 +30,8 @@ export async function caseLineFor(p: Pick<CaseCandidate, "slug" | "productType" 
     slug: t.slug,
     name: t.name,
     href: tcgplayerAffiliateUrl(t.url, region, "case-line"),
-    price: tcgAdPrice(t.priceCents, region, t.fx),
+    price: tcgAdPrice(t.priceCents, region),
     count: maths?.count ?? null,
-    perBox: maths?.count && maths.perBoxCents ? tcgAdPrice(maths.perBoxCents, region, t.fx) : null,
+    perBox: maths?.count && maths.perBoxCents ? tcgAdPrice(maths.perBoxCents, region) : null,
   };
 }

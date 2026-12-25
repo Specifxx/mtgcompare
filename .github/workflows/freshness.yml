@@ -76,6 +76,18 @@ jobs:
             fi
           fi
 
+          # The card pages' reference prices (lib/ref-prices.ts, written by the same step): red when Card Kingdom's or Cardmarket's last
+          # good read is over 72 hours old, when the pages stop showing it. "Never" counts from the day the reader landed.
+          if [ -f src/lib/ref-prices.ts ]; then
+            for source in ck cm; do
+              ref_at=$(SOURCE=$source node -e 'try{console.log(require("./data/ref-prices/meta.json")[process.env.SOURCE]||"")}catch(e){console.log("")}')
+              [ -n "$ref_at" ] || ref_at=$(git log --diff-filter=A --format=%cI -1 -- src/lib/ref-prices.ts)
+              ref_h=$(hours_since "$ref_at")
+              echo "Card reference prices ($source): last good read ${ref_h}h ago" | tee -a "$GITHUB_STEP_SUMMARY"
+              [ "$ref_h" -ge 72 ] && { echo "::error::MTG Compare's card reference prices ($source) have had no good read for ${ref_h} hours (card-prices.yml, step 'Read Card Kingdom's buylist')."; bad=1; }
+            done
+          fi
+
           # What the live site serves (src/lib/public-data/live.ts): prices reach it without a release since 2026-12-03, so
           # the answer comes from the site itself, not from production's commit.
           status=$(curl -fsSL -m 60 "${SITE_URL}/api/live-data" || true)

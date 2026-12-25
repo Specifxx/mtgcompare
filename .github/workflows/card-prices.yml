@@ -37,6 +37,7 @@ jobs:
       # What Card Kingdom pays for each card (the card page's "Selling this card?" block, lib/buylist.ts). Never stops the card
       # commit: a failed read keeps yesterday's files, whose meta.readAt does not move, and pages hide them after 72 hours. The step
       # shows red when it fails, and freshness.yml goes red when the buylist has not had a good read for 72 hours.
+      # The same step writes what Card Kingdom and Cardmarket ask for each card (data/ref-prices/, lib/ref-prices.ts).
       - name: Read Card Kingdom's buylist
         continue-on-error: true
         run: npx tsx scripts/buylist.ts
@@ -50,13 +51,15 @@ jobs:
           rm -rf "$RUNNER_TEMP/cards" && cp -r data/cards "$RUNNER_TEMP/cards"
           rm -rf "$RUNNER_TEMP/card-history" && mkdir -p data/card-history && cp -r data/card-history "$RUNNER_TEMP/card-history"
           rm -rf "$RUNNER_TEMP/buylist" && mkdir -p data/buylist && cp -r data/buylist "$RUNNER_TEMP/buylist"
+          rm -rf "$RUNNER_TEMP/ref-prices" && mkdir -p data/ref-prices && cp -r data/ref-prices "$RUNNER_TEMP/ref-prices"
           for attempt in 1 2 3 4 5; do
             git fetch -q origin "$BRANCH"
             git reset -q --hard "origin/$BRANCH"
             rm -rf data/cards && cp -r "$RUNNER_TEMP/cards" data/cards
             rm -rf data/card-history && cp -r "$RUNNER_TEMP/card-history" data/card-history
             rm -rf data/buylist && cp -r "$RUNNER_TEMP/buylist" data/buylist
-            git add -A data/cards data/card-history data/buylist
+            rm -rf data/ref-prices && cp -r "$RUNNER_TEMP/ref-prices" data/ref-prices
+            git add -A data/cards data/card-history data/buylist data/ref-prices
             if git diff --cached --quiet; then echo "Unchanged."; exit 0; fi
             git commit -q -m "MTG Compare card prices: $(date -u +%Y-%m-%dT%H:%MZ) (card-prices.yml run ${{ github.run_id }})"
             if git push -q origin "HEAD:$BRANCH"; then echo "Pushed on attempt $attempt."; exit 0; fi
