@@ -5847,3 +5847,16 @@ Read: sitemap status and pages indexed after a week, guide clicks per copy in mi
 Owner: "I hate the block on the left where it's just one solid color … it should be a lighter color … even in like dark mode". The panel beside the sign-in form is pale in both themes, with drawings (`JoinArt.tsx`: sealed boxes, cards, an alert envelope) on layered washes of colour; its palette is the `--join-*` list in the `join:start … join:end` block at the end of globals.css. Never one flat colour, never red. On a phone the form comes first and the panel after it.
 
 Owner: "continue with Google always takes a couple milliseconds longer to load … it needs to be the same size". Google's script draws its button inside an iframe, late and at most 400px wide. So our own "Continue with Google" link, the same size as Discord's, is in the page from the start and works by itself (the redirect sign-in); once Google's in-page button has loaded it is laid over the link at the same size (`GoogleLayer.tsx`), and nothing moves. `tests/signin-page.test.ts`.
+
+## The product lists: the photo is the tile (2026-12-25)
+
+Owner: "the other pages can be designed so it's much nicer … probably a better one for SEO as well … we got to redesign all the other pages". On
+the browse, type, deals, set and sets-index pages: a product is its photo on a lit plate, with no box around the plate, and the plate's floor takes
+the colour of the product's shape (`shapeOf`, `components/list/TypeArt.tsx`). Product types are pills with a small drawing of the shape (ours, never
+a maker's box). One slim bar holds the search and the filters. `WallView` switches between pictures and a price list (CSS from `html[data-wall]`,
+remembered in the browser). "View deals" stays on every tile: it won its A/B test. The sets index is a wall of tiles with a photo per set (`setPhotos`, from
+the committed files, no query). All of the styling is one block in `globals.css`, `wall:start … wall:end`.
+
+Unchanged: every URL, title, h1, h2 and JSON-LD, the ads and their places, the filters and what they do.
+
+The older-sets page keeps photos for its first 8 sets and lists the rest as rows, every product still linked: 1,043 KB of HTML became 589 KB.

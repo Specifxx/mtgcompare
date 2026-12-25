@@ -400,7 +400,8 @@ test("BrowseGrid's server HTML: the page's rows in order, the strip, real page l
   assert.match(html, /href="\/us\/sealed\/page\/2"/);
   assert.match(html, /href="\/us\/sealed\/page\/47"/);
   assert.doesNotMatch(html, /browse-search|Loading all/);
-  assert.match(html, /class="card sticky top-\[calc\(var\(--hdr\)\+0\.5rem\)\] z-30 /, "sticks under the header");
+  assert.match(html, /<div class="list-bar">/);
+  assert.match(readFileSync("src/app/globals.css", "utf8"), /\.list-bar \{ position: sticky; top: calc\(var\(--hdr\) \+ \.375rem\); z-index: 30;/, "sticks under the header");
   assert.match(html, /<dialog aria-label="Filters" class="[^"]*"><\/dialog>/, "the phone's filter sheet is a dialog, empty until first opened");
   const p2 = renderToStaticMarkup(React.createElement(BrowseGrid, { rows: rows.slice(0, 2), total: 50, region: "us", base: "/us/sealed", page: 2 }));
   assert.match(p2, /<a (?=[^>]*rel="prev")(?=[^>]*href="\/us\/sealed")/, "page 2 links back to the bare URL");

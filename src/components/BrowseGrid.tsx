@@ -25,6 +25,8 @@ import { pageHref, Pagination } from "./Pagination";
 import { LockedHint } from "./premium/LockedHint";
 import { PremiumChips, SavedViewChips } from "./premium/PremiumChips";
 import { usePremium } from "./premium/usePremium";
+import { TypeArt } from "./list/TypeArt";
+import { WallView } from "./list/WallView";
 import { ProductGrid } from "./ProductGrid";
 import { QueryEbayBox } from "./QueryEbayBox";
 import { FamilySearch } from "./FamilySearch";
@@ -342,10 +344,10 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
       <button
         type="button"
         onClick={() => change(setType)("")}
-        className={`chip min-h-10 shrink-0 ${type === "" ? "chip-on" : ""}`}
+        className="type-pill"
         aria-pressed={type === ""}
       >
-        All types
+        <TypeArt /> All types
       </button>
       {PRODUCT_TYPES.map((t) => {
         const absent = !!typesPresent && !typesPresent.has(t.label) && type !== t.slug;
@@ -355,11 +357,11 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             type="button"
             disabled={absent}
             onClick={() => change(setType)(type === t.slug ? "" : t.slug)}
-            className={`chip min-h-10 shrink-0 disabled:cursor-default disabled:opacity-45 ${type === t.slug ? "chip-on" : ""}`}
+            className="type-pill"
             aria-pressed={type === t.slug}
             title={absent ? `No ${t.plural.toLowerCase()} listed in this region` : undefined}
           >
-            {t.plural}
+            <TypeArt type={t.slug} /> {t.plural}
           </button>
         );
       })}
@@ -411,17 +413,21 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
       ))}
     </select>
   );
-  const selectClass = "h-11 min-w-0 rounded-full border border-line bg-raised px-3 text-sm";
+  const selectClass = "select-pill h-11 min-w-0 rounded-full border border-line bg-raised pl-4 text-sm";
 
   return (
     <div>
+      {/* The product types, each with its own small drawing, above the bar at every width: the first choice most shoppers make. */}
+      <div className="scroller type-row" role="group" aria-label="Product type" onFocusCapture={ensureIndex} onPointerDownCapture={ensureIndex}>
+        {typeChips()}
+      </div>
       {/* One bar for every width: on a phone a single sticky row (search + Filters), at md the full panel in the page, and from lg the
           full panel sticky. It sticks just under the header (--hdr, globals.css), so the input is never hidden behind it. */}
       <div
         ref={barRef}
         onFocusCapture={ensureIndex}
         onPointerDownCapture={ensureIndex}
-        className="card sticky top-[calc(var(--hdr)+0.5rem)] z-30 mb-3 flex flex-col gap-3 p-2 before:pointer-events-none before:absolute before:-left-4 before:-right-4 before:-top-[calc(0.5rem+1px)] before:h-2 before:bg-bg md:static md:mb-4 md:p-4 md:before:hidden lg:sticky lg:before:block"
+        className="list-bar"
       >
         <div className="flex items-center gap-2 md:gap-3">
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-raised px-4 transition-shadow focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
@@ -461,10 +467,6 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             {bandSelect(`${ids}-price-d`, `${selectClass} md:w-36 lg:w-44`, "Price")}
             {sortSelect(`${ids}-sort-d`, `${selectClass} md:w-40 lg:w-56`, "Sort")}
           </div>
-        </div>
-        <div className="scroller hidden gap-2 md:flex" role="group" aria-label="Product type and stock">
-          {stockToggle}
-          {typeChips()}
         </div>
       </div>
 
@@ -582,11 +584,15 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
             </>
           )}
         </p>
-        {any && (
+        <div className="flex shrink-0 items-center gap-2">
+          {any && (
           <button type="button" onClick={clearAll} className="chip min-h-10 shrink-0">
-            Clear filters <Icon name="close" size={14} />
+            <span className="max-sm:sr-only">Clear filters</span> <Icon name="close" size={14} />
           </button>
         )}
+          <span className="hidden md:contents">{stockToggle}</span>
+          <WallView />
+        </div>
       </div>
 
       {/* Where else the words match. Its own line, there from the start of the look-up, so nothing below it moves when the answers arrive. */}

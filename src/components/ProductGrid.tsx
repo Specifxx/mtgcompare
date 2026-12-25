@@ -64,7 +64,7 @@ export function ProductGrid({
       <>
         {/* The browse page's own bar does all of it, over every product (BrowseGrid). */}
         {tiles !== "browse" && <GridControls gridId={id} surface={tiles} own={own} sets={sets} eras={eras} langs={langs} bandLabels={bandLabels} />}
-        <div id={id} className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+        <div id={id} className="wall grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p, i) => (
             <ProductCard key={p.slug} p={p} region={region} priority={i < eager} />
           ))}
@@ -77,7 +77,7 @@ export function ProductGrid({
   const at = strip ? Math.min(stripAfter, entries.length) : -1;
   return (
     <>
-    <div className={`grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 ${strip ? "grid-flow-dense" : ""}`}>
+    <div className={`wall grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 ${strip ? "grid-flow-dense" : ""}`}>
       {entries.flatMap((e, i) => {
         const cell =
           e.kind === "feed" ? (

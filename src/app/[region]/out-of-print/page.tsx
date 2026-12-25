@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { AnswerLead } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ProductRows } from "@/components/list/ProductRows";
 import { Empty } from "@/components/Section";
 import { StockRow } from "@/components/StockRow";
 import { olderAnswer } from "@/lib/answer-lines";
@@ -22,6 +23,8 @@ export const dynamic = "force-dynamic";
 
 /** At most this many products per set on the page (its set page has the rest). */
 const PER_SET = 6;
+/** The first sets show photos, the rest are rows: a photo each made this page 37,000px long on a phone (2026-12-25). */
+const TILE_SETS = 8;
 
 export async function generateMetadata({ params }: { params: { region: string } }): Promise<Metadata> {
   const r = regionOrNotFound(params.region);
@@ -61,7 +64,7 @@ export default async function OutOfPrintPage({ params }: { params: { region: str
       </header>
       {groups.length ? (
         <div className="mt-8 grid gap-10">
-          {groups.map((g) => (
+          {groups.map((g, n) => (
             <section key={g.set.code} aria-labelledby={`set-${g.set.code}`}>
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 id={`set-${g.set.code}`} className="font-display text-xl font-bold tracking-tight">
@@ -73,13 +76,17 @@ export default async function OutOfPrintPage({ params }: { params: { region: str
                   Released {formatRelease(g.set.releaseDate)} · {plural(g.items.length, "product")} in stock
                 </span>
               </div>
-              <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-                {g.items.slice(0, PER_SET).map((p) => (
-                  <li key={p.slug}>
-                    <StockRow p={p} r={r} />
-                  </li>
-                ))}
-              </ol>
+              {n < TILE_SETS ? (
+                <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">
+                  {g.items.slice(0, PER_SET).map((p) => (
+                    <li key={p.slug}>
+                      <StockRow p={p} r={r} />
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <ProductRows products={g.items.slice(0, PER_SET)} region={r.region} />
+              )}
               {g.items.length > PER_SET && (
                 <Link href={`/${r.region}/sets/${g.set.slug}`} prefetch={false} className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand-strong hover:underline">
                   All {g.items.length} in stock from {g.set.name} →

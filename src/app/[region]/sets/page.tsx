@@ -1,11 +1,13 @@
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageFan } from "@/components/home/PageFan";
 import { Icon } from "@/components/Icon";
 import { ListFilter } from "@/components/ListFilter";
 import { plural } from "@/lib/format";
 import { firstSetYear, nextSet, setsBySeries, shortDate, titleText } from "@/lib/hub-copy";
-import { setCountsGrouped, type SetCount } from "@/lib/hub-data";
+import { setCountsGrouped, setPhotos, type SetCount } from "@/lib/hub-data";
+import { thumb } from "@/lib/images";
 import { isPreorderSet } from "@/lib/release";
 import { REGION_LIST, regionOrNotFound, type RegionInfo } from "@/lib/regions";
 import { setsIndexIndexed } from "@/lib/index-tiers";
@@ -40,11 +42,14 @@ export function generateMetadata({ params }: { params: { region: string } }): Me
 export default async function SetsPage({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
   const counts = await setCountsGrouped(r.market);
+  const photos = setPhotos(r.market);
   const groups = setsBySeries();
   const next = nextSet();
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Sets" }]} />
+      <div className="page-fan-host list-head">
+        <PageFan srcs={groups.flatMap((g) => g.sets).map((x) => photos.get(x.code))} />
       <h1 className="page-title">Magic: The Gathering sets in order</h1>
       <p className="page-lead mt-3">
         Every English-language set from {firstSetYear()} on, newest first, with its English release date and how much of its sealed
@@ -65,6 +70,8 @@ export default async function SetsPage({ params }: { params: { region: string } 
           </Link>
         </p>
       )}
+
+      </div>
 
       <ListFilter target="set-list" label="Filter sets" placeholder="Filter sets: name, series or year" />
 
@@ -102,9 +109,9 @@ export default async function SetsPage({ params }: { params: { region: string } 
                   {plural(g.sets.length, "set")}, {from === to ? from : `${from}–${to}`} · {listed} listed in {r.inName}
                 </p>
               </div>
-              <ol className="card divide-y divide-line overflow-hidden">
+              <ol className="set-wall">
                 {g.sets.map((s) => (
-                  <SetRow key={s.code} r={r} s={s} c={counts.get(s.code)} series={g.series} />
+                  <SetWallTile key={s.code} r={r} s={s} c={counts.get(s.code)} series={g.series} photo={photos.get(s.code)} />
                 ))}
               </ol>
             </section>
@@ -124,52 +131,39 @@ export default async function SetsPage({ params }: { params: { region: string } 
   );
 }
 
-/** One set: its logo, name, English release date and, here, what stores list and have open. Linked only where a store lists it (an empty set page is noindex). */
-function SetRow({ r, s, c, series }: { r: RegionInfo; s: MtgSet; c: SetCount | undefined; series: string }) {
+/**
+ * One set as a tile: a photo of its box on a lit plate with the set's logo over the corner (the logo alone, or its initials, where a
+ * store photo is missing), its name, its English release date and what is buyable here. Linked only where a store lists it (an empty
+ * set page is noindex).
+ */
+function SetWallTile({ r, s, c, series, photo }: { r: RegionInfo; s: MtgSet; c: SetCount | undefined; series: string; photo: string | undefined }) {
   const pre = isPreorderSet(s.code);
+  const img = c ? thumb(photo, 200) : null;
   const body = (
     <>
-      <span className="flex h-10 w-20 shrink-0 items-center justify-center sm:h-12 sm:w-24">
-        {s.logo ? (
-          <img
-            src={s.logo}
-            alt={`${s.name} logo`}
-            width={96}
-            height={48}
-            loading="lazy"
-            decoding="async"
-            className="max-h-full max-w-full object-contain"
-          />
+      <span className="sw-art">
+        {img ? (
+          <img src={img} alt={`${s.name} sealed product`} width={200} height={200} loading="lazy" decoding="async" className="sw-photo" />
         ) : (
-          <span
-            aria-hidden="true"
-            className="flex h-full w-full items-center justify-center rounded-lg bg-raised font-display text-sm font-bold tracking-wide text-faint ring-1 ring-line"
-          >
-            {initials(s.name)}
-          </span>
+          !s.logo && <span aria-hidden="true">{initials(s.name)}</span>
         )}
+        {s.logo && <img src={s.logo} alt={`${s.name} logo`} width={96} height={48} loading="lazy" decoding="async" className={img ? "sw-logo" : "sw-logo-only"} />}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className={`block font-semibold ${c ? "group-hover:text-brand" : ""}`}>{s.name}</span>
-        <span className="block text-xs text-muted">
-          <time dateTime={s.releaseDate}>{pre ? `Out ${shortDate(s.releaseDate)}` : `Released ${shortDate(s.releaseDate)}`}</time>
-          {pre && (
-            <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-pre-soft px-1.5 py-px font-semibold text-pre">
-              Pre-order
-            </span>
-          )}
-        </span>
+      <span className="sw-name">{s.name}</span>
+      <span className="sw-date">
+        <time dateTime={s.releaseDate}>{pre ? `Out ${shortDate(s.releaseDate)}` : `Released ${shortDate(s.releaseDate)}`}</time>
+        {pre && <span className="tag">Pre-order</span>}
       </span>
-      <span className="shrink-0 text-right text-xs sm:text-sm">
+      <span className="sw-stock">
         {c ? (
           <>
-            <span className="block text-muted">{plural(c.products, "product")}</span>
-            <span className={`block font-semibold ${c.inStock ? (pre ? "text-pre" : "text-open") : "text-muted"}`}>
+            <b>
               {c.inStock} {pre ? "on pre-order" : "in stock"}
-            </span>
+            </b>{" "}
+            of {plural(c.products, "product")}
           </>
         ) : (
-          <span className="block text-muted">Not listed here</span>
+          "Not listed here"
         )}
       </span>
     </>
@@ -177,15 +171,11 @@ function SetRow({ r, s, c, series }: { r: RegionInfo; s: MtgSet; c: SetCount | u
   return (
     <li data-filter={`${s.name} ${series} ${s.code} ${s.releaseDate.slice(0, 4)}`}>
       {c ? (
-        <Link
-          href={`/${r.region}/sets/${s.slug}`}
-          prefetch={false}
-          className="group flex min-h-16 items-center gap-3 px-4 py-2.5 hover:bg-raised sm:gap-4 sm:px-5"
-        >
+        <Link href={`/${r.region}/sets/${s.slug}`} prefetch={false} className="sw-tile group">
           {body}
         </Link>
       ) : (
-        <div className="flex min-h-16 items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-5">{body}</div>
+        <div className="sw-tile sw-off">{body}</div>
       )}
     </li>
   );

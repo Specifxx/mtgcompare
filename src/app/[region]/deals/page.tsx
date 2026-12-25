@@ -11,6 +11,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
 import { Icon } from "@/components/Icon";
+import { PageFan } from "@/components/home/PageFan";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { FamilyCluster } from "@/components/FamilyCluster";
@@ -105,7 +106,8 @@ export default async function DealsPage({ params }: { params: { region: string }
     <div className="page py-8">
       {!room && <NoPreFooter />}
       <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Deals" }]} />
-      <header className="max-w-3xl">
+      <header className="page-fan-host list-head">
+        <PageFan srcs={deals.map((d) => d.imageUrl)} />
         <div className="eyebrow flex items-center gap-1.5">
           <Icon name="tag" size={14} /> Deals · {r.name}
         </div>

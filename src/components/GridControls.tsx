@@ -7,6 +7,7 @@ import { usePremium } from "@/components/premium/usePremium";
 import { LockedHint } from "@/components/premium/LockedHint";
 import { PremiumChips, SavedViewChips } from "@/components/premium/PremiumChips";
 import { pressLocked, readViews, SAVED_VIEWS_MAX, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
+import { WallView } from "./list/WallView";
 import { GRID_SORTS, PRICE_BANDS, gridKeep, gridOrder, isFloor, listedSort, type GridFilter, type GridItem, type GridSort } from "@/lib/grid-sort";
 
 const num = (v: string | undefined) => (v == null || v === "" ? null : Number(v));
@@ -65,12 +66,12 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
     setShown(active ? n : null);
   }, [gridId, own, sortNow, f, active, floor]);
 
-  const sel = "min-h-10 rounded-lg border border-line bg-surface px-2 text-sm text-ink";
+  const sel = "select-pill h-11 min-w-0 rounded-full border border-line bg-surface pl-4 text-sm text-ink transition-colors hover:border-ink/30";
   const narrowed = Number(!!f.set) + Number(!!f.era) + Number(!!f.lang) + Number(!!f.band) + Number(!!floor);
   const sorts = own === "listed" ? [listedSort(surface), ...GRID_SORTS] : GRID_SORTS;
   const opts = useMemo(() => PRICE_BANDS.map((b, i) => ({ v: String(i), label: bandLabels[i] ?? "" })), [bandLabels]);
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Sort and filter">
+    <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Sort and filter">
       <label className="flex items-center gap-1.5 text-sm text-muted">
         Sort
         <select className={sel} value={sortNow} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : setSort(e.target.value as GridSort))}>
@@ -90,6 +91,9 @@ export function GridControls({ gridId, surface, own, sets, eras, langs, bandLabe
       >
         Filters{narrowed ? ` · ${narrowed}` : ""}
       </button>
+      <span className="ml-auto md:order-last">
+        <WallView />
+      </span>
       <div id={`${gridId}-more`} className={`${more ? "flex" : "hidden"} w-full flex-wrap items-center gap-2 md:contents`}>
       {sets.length > 1 && (
         <select aria-label="Set" className={sel} value={f.set ?? ""} onChange={(e) => setF({ ...f, set: e.target.value || undefined })}>
