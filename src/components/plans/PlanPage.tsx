@@ -123,13 +123,13 @@ export function PlanPage({
     return (
       <article key={t} className={`pl-card is-${t} ${asked === t ? "is-asked" : ""}`} aria-labelledby={`pl-${t}`} data-tier={t}>
         {t === "gold" && <p className="pl-ribbon">Every tool</p>}
-        <header>
+        <div className="pl-card-top">
           <Medal tier={t} size={46} uid="card" />
           <div>
             <h2 id={`pl-${t}`}>{TIER_NAME[t]}</h2>
             <p>{TAGLINE[t]}</p>
           </div>
-        </header>
+        </div>
         <div className="pl-price">
           <b>{p ? usd(billing === "year" ? perMonth(p) : p.month) : "$0"}</b>
           <span>{p ? "/mo" : "free for good"}</span>

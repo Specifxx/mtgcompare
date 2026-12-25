@@ -23,10 +23,10 @@ export function PremiumPeek({ views, region }: { views: { id: ToolId; view: Tool
   return (
     <section className="pl pl-peek" aria-labelledby="pl-peek-h" data-premium-peek>
       <div className="pl-peek-in">
-        <header>
+        <div className="pl-peek-top">
           <h2 id="pl-peek-h">See what&rsquo;s moving before you buy</h2>
           <p>Today&rsquo;s real numbers from independent stores.</p>
-        </header>
+        </div>
         <div className="pl-peek-tabs" role="group" aria-label="Premium tools">
           {good.map((v, i) => {
             const t = toolById(v.id)!;

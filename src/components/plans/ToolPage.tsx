@@ -133,7 +133,7 @@ export function ToolPage({
 
   return (
     <div className="pl pl-tool">
-      <header className="pl-tool-top">
+      <div className="pl-tool-top">
         <h1><i className={`pl-chip is-${tool.tier}`}><PlanIcon name={tool.icon} size={22} /></i>{tool.name}</h1>
         <nav ref={tabs} aria-label={`${TIER_NAME[tool.tier]} tools`}>
           {siblings.map((t) => (
@@ -145,7 +145,7 @@ export function ToolPage({
           {switcher}
           <span>{marketLabel} · independent stores{through ? ` · ${new Date(`${through}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}` : ""}</span>
         </div>
-      </header>
+      </div>
 
       {live && (
         <div className="pl-filters">

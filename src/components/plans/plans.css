@@ -96,9 +96,9 @@
 .pl-card.is-asked { outline: 3px solid var(--p-link); outline-offset: 4px; }
 .pl-card .pl-ribbon { position: absolute; top: -13px; left: 18px; border-radius: 99px; padding: 3px 12px; font-size: 0.75rem; font-weight: 800; color: #2d1d00; background: linear-gradient(100deg, #ffe9a8, #e6b344 45%, #fff3c9 60%, #dca232); background-size: 220% 100%; animation: pl-shine 6s linear infinite; }
 @keyframes pl-shine { to { background-position: -220% 0; } }
-.pl-card header { display: flex; align-items: center; gap: 12px; }
+.pl-card-top { display: flex; align-items: center; gap: 12px; }
 .pl-card h2 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.01em; }
-.pl-card header p { font-size: 0.87rem; color: var(--p-mut); }
+.pl-card-top p { font-size: 0.87rem; color: var(--p-mut); }
 .pl-medal { flex: none; }
 .pl-price { margin-top: 16px; display: flex; align-items: baseline; gap: 5px; }
 .pl-price b { font-size: 2.3rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
