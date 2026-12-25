@@ -47,6 +47,8 @@ export type GuideSlug =
   | "lord-of-the-rings-mtg-sealed-prices"
   | "avatar-last-airbender-mtg-sealed-prices"
   | "magic-black-friday-2026"
+  | "magic-boxing-day-sales-2026"
+  | "magic-after-christmas-sales-2026"
   | "star-trek-mtg-which-product-to-buy"
   | "spider-man-mtg-which-product-to-buy"
   | "reality-fracture-mtg-which-product-to-buy"
@@ -278,6 +280,33 @@ export const GUIDES: readonly Guide[] = [
     published: "2026-11-07",
     updated: "2026-11-07",
     regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },
+  },
+  // Boxing Day where people shop it, after-Christmas in the US (boxing-day-sales.tsx). Each country's copy has its own prices and shops,
+  // so each keeps its own page in search (titleIn).
+  {
+    slug: "magic-boxing-day-sales-2026",
+    dated: true,
+    title: "MTG Boxing Day Sales 2026: Worth It?",
+    titleIn: "MTG Boxing Day Sales 2026 in {in}: Worth It?",
+    description: "Is the Magic: The Gathering Boxing Day sale worth it? Today's booster box, Bundle and Commander deck prices against Black Friday, and the shops with a sale.",
+    kicker: "Boxing Day",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    regions: ["au", "uk", "ca", "nz"],
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },
+  },
+  {
+    slug: "magic-after-christmas-sales-2026",
+    dated: true,
+    title: "MTG After-Christmas Sales 2026: Cheaper Than Black Friday?",
+    description: "Magic: The Gathering after-Christmas sales, checked: today's booster box, Bundle and Commander deck prices against what they cost over Black Friday weekend.",
+    kicker: "After Christmas",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    regions: ["us"],
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },
   },

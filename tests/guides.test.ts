@@ -128,17 +128,21 @@ test("registry: unique slugs, ISO editorial dates, descriptions ≤ 160, titles 
   }
 });
 
+const BOXING_DAY = "magic-boxing-day-sales-2026"; // Australia, the UK, Canada and New Zealand; the US reads "after-Christmas"
+const US_ONLY = ["magic-msrp", "magic-after-christmas-sales-2026"];
 const AU_ONLY = ["best-commander-precons-australia", "where-to-buy-mtg-booster-boxes-australia"];
-test("the MSRP guide is US-only, the two Australian guides AU-only; every other guide is in all seven regions", () => {
+test("the MSRP and after-Christmas guides are US-only, the two Australian guides AU-only, Boxing Day in the four countries that shop it; every other guide is in all seven regions", () => {
   assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get("magic-msrp")!), ["us"]);
   for (const r of REGION_LIST.filter((x) => x.region !== "us")) assert.equal(guideFor("magic-msrp", r.region), null, r.region);
   for (const s of AU_ONLY) {
     assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get(s)!), ["au"], s);
     for (const r of REGION_LIST.filter((x) => x.region !== "au")) assert.equal(guideFor(s, r.region), null, `${s} ${r.region}`);
   }
-  assert.equal(guidesFor("us").length, GUIDES.length - AU_ONLY.length);
-  assert.equal(guidesFor("au").length, GUIDES.length - 1);
-  for (const g of GUIDES.filter((x) => x.slug !== "magic-msrp" && !AU_ONLY.includes(x.slug))) assert.equal(guideRegions(g).length, 7, g.slug);
+  assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get("magic-after-christmas-sales-2026")!), ["us"]);
+  assert.deepEqual([...guideRegions(GUIDE_BY_SLUG.get(BOXING_DAY)!)].sort(), ["au", "ca", "nz", "uk"]);
+  assert.equal(guidesFor("us").length, GUIDES.length - AU_ONLY.length - 1);
+  assert.equal(guidesFor("au").length, GUIDES.length - US_ONLY.length);
+  for (const g of GUIDES.filter((x) => !US_ONLY.includes(x.slug) && x.slug !== BOXING_DAY && !AU_ONLY.includes(x.slug))) assert.equal(guideRegions(g).length, 7, g.slug);
   assert.equal(guideFor("no-such-guide", "au"), null);
 });
 
@@ -155,6 +159,17 @@ test("every guide renders in every region it is offered in: no banned copy, no v
     const tcg = (html.match(/data-placement="guide-tcgplayer"|placement=guide-tcgplayer|guide-tcgplayer/g) ?? []).length;
     if (region !== "us") assert.equal(tcg, 0, `${g.slug} (${region}): TCGplayer link outside the US`);
   }
+});
+
+test("the Boxing Day guide: the count, and each box's price today beside its Black Friday price; after-Christmas in the US", () => {
+  const box = card("Star Trek Play Booster Box", 19800, 43);
+  const data: GuideData = { ...guideFixture(), cards: [box], bf: { rows: [{ slug: box.slug, then: 22000, now: 19800, stores: 43 }], same: 1, lower: 1, higher: 0, through: 20812 } };
+  const au = text(renderGuide("magic-boxing-day-sales-2026", "au", data));
+  assert.match(au, /A\$198 Black Friday A\$220 Now 10% less/);
+  assert.match(au, /Which card shops have a Boxing Day sale in Australia/);
+  const us = text(renderGuide("magic-after-christmas-sales-2026", "us", { ...data }));
+  assert.doesNotMatch(us, /Boxing Day/, "nobody in the US shops Boxing Day");
+  assert.match(us, /after-Christmas deals in the US/);
 });
 
 test("a guide's per-pack column is filled only where the count is certain", () => {

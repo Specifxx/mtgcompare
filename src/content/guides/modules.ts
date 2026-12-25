@@ -49,6 +49,7 @@ import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
 import * as fdnPrices from "./foundations-mtg-sealed-prices";
 import * as timeline from "./magic-the-gathering-set-timeline";
+import { afterChristmas, boxingDay } from "./boxing-day-sales";
 import * as bestSets from "./best-magic-sets-to-buy";
 import * as bestBoxes from "./best-mtg-booster-boxes-to-buy";
 
@@ -102,4 +103,6 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "magic-the-gathering-set-timeline": timeline,
   "best-magic-sets-to-buy": bestSets,
   "best-mtg-booster-boxes-to-buy": bestBoxes,
+  "magic-boxing-day-sales-2026": boxingDay,
+  "magic-after-christmas-sales-2026": afterChristmas,
 };

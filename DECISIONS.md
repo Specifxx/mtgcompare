@@ -5912,3 +5912,12 @@ in `<head>` that draws a thin bar in the brand colour from the click until the a
 never flashes it; it is fixed, so nothing moves; it stays still for visitors who ask for less motion; and it draws nothing for the
 quick view, a button inside a tile, a new tab or another site. No library, no request, no prefetching. Rift Compare and OP Compare
 already had one. `tests/click-bar.test.ts`.
+
+## 2026-12-25: Boxing Day guides that answer "is it cheaper than Black Friday?"
+
+Owner: "We need some boxing day guides to capture SEO for our websites that should be indexed ASAP". Two guides from one module
+(`src/content/guides/boxing-day-sales.tsx`): `magic-boxing-day-sales-2026` (Australia, UK, Canada, New Zealand) and `magic-after-christmas-sales-2026` (US), because nobody in
+the US searches "Boxing Day". `/<region>/boxing-day` already lists the deals; the guide answers the buying question from our own daily
+price history (`lib/black-friday-check.ts`): today's cheapest in-stock price against the lowest from 27 to 30 November, only for products
+three or more stores had then and have now, a gap of 40% or more left out as a changed listing. The shops' sale terms were read on their
+own pages on 25 December and carry that date. The Boxing Day page and the guide link to each other.
