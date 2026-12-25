@@ -14,8 +14,8 @@ import { thinSections } from "@/lib/section-thin";
 
 export const revalidate = 86400;
 
-// /sitemap.xml is an index of /sitemap/0.xml (static + stores) and one file per
-// region (src/lib/sitemap.ts). Each file is a few small, scoped reads.
+// The parts of /sitemap.xml, which serves them all in one file (src/app/sitemap.xml/route.ts, 2026-12-25): 0 is static + stores, then
+// one per region (src/lib/sitemap.ts). Each file is a few small, scoped reads.
 //
 // A failed query is rethrown, on purpose: the regeneration fails and ISR keeps
 // serving the last good copy. The old single sitemap caught the error and

@@ -303,10 +303,14 @@ GitHub Actions (once a day)                 /api/ebay/<region> reads EbayListing
   308s the exact upper-case prefixes (`/AU/…` → `/au/…`). hreflang
   (`regionAlternates` in `src/lib/seo.ts`) advertises only the regions a page
   is indexable in, plus `x-default`.
-- **Sitemap**: `/sitemap.xml` is an index of `/sitemap/0.xml` (static pages,
-  store pages) and one file per region (`src/lib/sitemap.ts`,
-  `src/app/sitemap.ts`). A failed query throws so ISR keeps the last good copy;
-  the import job counts the live product URLs afterwards and fails under 1,000.
+- **Sitemap**: `/sitemap.xml` is ONE flat list of every page we ask search
+  engines to read (`src/app/sitemap.xml/route.ts`, since 2026-12-25; never an
+  index again: Google did not read the files it named). Its parts come from
+  `src/app/sitemap.ts` and `src/lib/sitemap.ts`. A failed query throws so ISR
+  keeps the last good copy; the import job counts its product URLs.
+- **One page per guide** (`guideHome`, `src/content/guides/index.ts`): a guide
+  with the same words in every country has one home copy; the others stay live
+  and name it as their canonical.
 - **Trust pages** (`src/app/(site)`): `/about` (which stores and why, what we
   refuse, freshness, and every place eBay and TCGplayer appear), `/terms`,
   `/privacy` (including what "recently viewed" keeps in the browser), `/contact`

@@ -5824,3 +5824,20 @@ USD there. Like we should indicate it like in the native currency." TCGplayer's 
 takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
 the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
 chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
+
+## 2026-12-25: One flat sitemap, and one page per guide (owner: "completely redesign the way we get SEO")
+
+**One flat sitemap.** `/sitemap.xml` was an index of numbered files (`/sitemap/0.xml` …). Search Console, 25 Dec: Google fetched the index
+within a second of each submission, but every file it named was still "pending", never read, and no inspected page showed a sitemap. For the index it
+still counted 41,703 pages, the old singles site's.
+Our sites whose sitemap Google reads daily (One Piece, TCG Prices, Yu-Gi-Oh!, Gundam) put the pages in the file itself, so MTG Compare now does too:
+the same pages, most important first, only `<loc>` and an honest `<lastmod>`. The numbered files still answer, but nothing names them, and
+they are taken out of Search Console. We do not know why Google left them: they answered 200 with valid XML, to Googlebot as well.
+
+**One page per guide.** A guide was up to seven copies with the same words, one per country, and Google showed one or two of them at random.
+`guideHome` names one copy; the others stay live for visitors and give it as their canonical (no noindex beside it, no hreflang). The home is the US
+copy, or the British one for the three guides where that is the copy on page 1 or 2 (`GUIDE_HOME`). Guides whose title names the country and
+ranked guides are a different page in each country and keep every copy.
+
+Not changed: product, set and type pages in each country (they list that country's shops and earn there), every URL, and the titles.
+Read: sitemap status and pages indexed after a week, guide clicks per copy in mid January. `tests/sitemap.test.ts`.

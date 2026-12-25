@@ -1,4 +1,4 @@
-import { GUIDES, guideRegions } from "@/content/guides";
+import { guideHome, GUIDES, guideRegions } from "@/content/guides";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { X_DEFAULT_REGION } from "@/lib/regions";
 
@@ -13,7 +13,7 @@ export function GET() {
   const items = [...GUIDES]
     .sort((a, b) => b.updated.localeCompare(a.updated))
     .map((g) => {
-      const r = guideRegions(g).includes(X_DEFAULT_REGION) ? X_DEFAULT_REGION : guideRegions(g)[0];
+      const r = guideHome(g) ?? (guideRegions(g).includes(X_DEFAULT_REGION) ? X_DEFAULT_REGION : guideRegions(g)[0]);
       const url = `${SITE_URL}/${r}/guides/${g.slug}`;
       return `<item><title>${x(g.title)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><pubDate>${new Date(`${g.updated}T00:00:00Z`).toUTCString()}</pubDate><description>${x(g.description)}</description></item>`;
     })

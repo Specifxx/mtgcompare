@@ -35,7 +35,7 @@ export const CARD_PAGES = "/card-prices/*/*";
 // A shared link (utm_source=share, lib/share-link.ts) too: X and Reddit fetch its preview and obey robots.txt.
 const QUERY_ALLOWS = ["/_next/", "/og/", "/*opengraph-image", "/icon", "/*utm_source=share"];
 
-// /sitemap.xml is the index Next writes for generateSitemaps (src/app/sitemap.ts).
+// /sitemap.xml is one flat file with every URL we ask search engines to read (src/app/sitemap.xml/route.ts).
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [

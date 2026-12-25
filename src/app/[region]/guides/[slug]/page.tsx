@@ -18,7 +18,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
 import { Icon } from "@/components/Icon";
 import { loadGuideData } from "@/content/guides/data";
-import { GUIDE_BY_SLUG, guideCopyIndexable, guideFor, guideMetaTitle, guidePageTitle, guideRegions, guideTitleIn } from "@/content/guides";
+import { GUIDE_BY_SLUG, guideCopyIndexable, guideFor, guideHome, guideMetaTitle, guidePageTitle, guideRegions, guideTitleIn } from "@/content/guides";
 import { MoreGuides, Toc, TocDisclosure, typeHref } from "@/content/guides/kit";
 import { GUIDE_MODULES } from "@/content/guides/modules";
 import { timeAgo } from "@/lib/format";
@@ -27,6 +27,7 @@ import { formatRelease } from "@/lib/release";
 import { TYPE_BY_KEY } from "@/lib/sealed-title";
 import { photoOg } from "@/content/guides/photos";
 import { articleJsonLd, itemListJsonLd, jsonLd, ogCardImage, pageMeta, regionAlternates } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import { storesInMarket } from "@/lib/stores";
 
 // A guide: evergreen prose from src/content/guides/<slug>.tsx and live blocks rendered from the region's prices at render time. Never
@@ -45,6 +46,8 @@ export async function generateMetadata({ params }: { params: { region: string; s
   const checked = g.ranked ? ((await lastCheckedAt(r.market).catch(() => null))?.toISOString() ?? null) : null;
   const title = guidePageTitle(g, r, checked);
   const indexable = detailIndexed(r.region) && guideCopyIndexable(g, r.region);
+  // Another country's copy is the one search engines show (index.ts guideHome): this one points at it, and is never noindex as well.
+  const home = guideHome(g);
   const meta = pageMeta({
     title,
     description: descriptionIn(g.description, r),
@@ -52,10 +55,10 @@ export async function generateMetadata({ params }: { params: { region: string; s
     // hreflang lists only the regions the guide is offered in (the MSRP guide: the US alone).
     // Indexed in INDEXED_DETAIL_REGIONS only (2026-11-08): elsewhere noindex, its own canonical and no hreflang.
     // A copy on GUIDE_NOINDEX_IN (the 2026-11-23 page scorecard) is noindex too, and left out of every other copy's hreflang.
-    alternates: indexable ? regionAlternates(r.region, `/guides/${g.slug}`, guideRegions(g).filter((x) => detailIndexed(x) && guideCopyIndexable(g, x))) : undefined,
+    alternates: home ? { canonical: `${SITE_URL}/${home}/guides/${g.slug}` } : indexable ? regionAlternates(r.region, `/guides/${g.slug}`, guideRegions(g).filter((x) => detailIndexed(x) && guideCopyIndexable(g, x))) : undefined,
     // A ranked guide is each country's own list, so where it is held back for Google's sake the other engines may still have it
     // (lib/seo.ts pageMeta, as product pages are).
-    noindex: !indexable && (g.ranked ? "google" : true),
+    noindex: !indexable && !home && (g.ranked ? "google" : true),
   });
   return {
     ...meta,
@@ -181,7 +184,7 @@ export default async function GuidePage({ params }: { params: { region: string; 
       </section>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: heading, description: g.description, path, published: g.published, updated, image: photoOg(g.slug, title)?.url })) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd({ title: heading, description: g.description, path: `/${guideHome(g) ?? r.region}/guides/${g.slug}`, published: g.published, updated, image: photoOg(g.slug, title)?.url })) }}
       />
       {outline.ranking && outline.ranking.length > 0 && (
         <script
