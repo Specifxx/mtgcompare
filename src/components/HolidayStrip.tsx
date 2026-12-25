@@ -1,5 +1,6 @@
 import Link from "@/components/Link";
 import { BfModeBar } from "@/components/BfModeBar";
+import { StoreOfferBar } from "@/components/StoreOfferBar";
 import { TcgSalePopup } from "@/components/TcgSalePopup";
 import { OutboundLink } from "@/components/OutboundLink";
 import { REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerSearchUrl } from "@/lib/affiliate";
@@ -32,6 +33,8 @@ export function HolidayStrip({ region, today = new Date().toISOString().slice(0,
   // After the sale the bar and the card keep running with the offer calendar (lib/offer-calendar.ts, owner 2026-11-28).
   return (
     <>
+    {/* A partner store's dated sale takes this line in its own market while it runs (lib/store-offers.ts). */}
+    <StoreOfferBar market={r.market} now={now}>
     <BfModeBar
       on={on} phase={bfPhase(now)} now={now}
       href={sectionHref(region, "blackFriday")}
@@ -69,6 +72,7 @@ export function HolidayStrip({ region, today = new Date().toISOString().slice(0,
     >
       {strip}
     </BfModeBar>
+    </StoreOfferBar>
     {/* TCGplayer's sale card (owner, 2026-11-27): once a visit, never while typing, closes for good (TcgSalePopup.tsx). */}
     <TcgSalePopup slotKey="ce_prompt_slot" dealsHref={sectionHref(region, "blackFriday")} offerHref={sectionHref(region, "deals")} gifts={<>
         <OutboundLink href={tcgplayerSearchUrl("collector booster", region, "tcgplayer-gift-popup")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="tcgplayer-gift-popup"><b>Stocking stuffers</b><span>Collector boosters</span></OutboundLink>

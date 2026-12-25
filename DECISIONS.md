@@ -5701,3 +5701,10 @@ collection per set, so the import looks them up again each run. The others answe
 - **Two pages of one listing each were another page's product**, by the listing's own photo: Avatar's "Starter Kit" is the Beginner Box, and the 2022 Arena kit named after the two cards on its box is the 2022 kit
   (`SAME_PRODUCT`). Their addresses lead to the right page.
 - `tests/feeds.test.ts`, `tests/sealed-title.test.ts`. Undo: revert this change.
+
+## 2026-12-25: a partner store's dated sale takes the season bar's place in its own market
+
+Owner: "Cardboard Hero ... 20% off on both stores ... advertise on our site ... we need like a time period on it as well." `lib/store-offers.ts` holds the
+offers (empty until the store's own terms and dates are read), `StoreOfferBar` draws the running one on that market's pages in place of the Boxing Day bar,
+so no second line is stacked. Both ends are checked in the browser, so it leaves on time with no build. Links carry our referral and an Ad label
+(placement `store-offer-bar`). It never changes a price, a rank, an alert or a feed (`tests/store-offers.test.ts`).
