@@ -423,3 +423,19 @@ test("the Nauctis guide pairs each Commander deck's regular and Premium Edition 
   assert.match(text(html), /costs \$30\.00 to \$36\.98 more/);
   assert.equal(premiumDeckPairs([decks[0]]).length, 0);
 });
+
+test("the Nauctis guide explains the renamed packs everywhere, and prints Wizards' list prices in the US only", () => {
+  const us = text(renderGuide("nauctis-mtg-which-product-to-buy", "us", emptyGuideData("2026-12-25")));
+  const uk = text(renderGuide("nauctis-mtg-which-product-to-buy", "uk", emptyGuideData("2026-12-25")));
+  for (const t of [us, uk]) assert.match(t, /Wizards now calls a Play Booster a Booster Pack/);
+  assert.match(us, /\$57\.99/);
+  assert.doesNotMatch(uk, /57\.99/);
+});
+
+test("the pack count guide answers how many packs a Bundle holds, era by era", () => {
+  const t = text(renderGuide("how-many-packs-in-magic-products", "us", emptyGuideData("2026-12-25")));
+  assert.match(t, /How many packs are in a Magic Bundle\?/);
+  assert.match(t, /Murders at Karlov Manor \(February 2024\) on\s*(Packs)?\s*9\s*(Kind)?\s*Play Boosters/);
+  assert.match(t, /8\s*(Kind)?\s*Set Boosters/);
+  assert.match(t, /10\s*(Kind)?\s*Draft Boosters/);
+});

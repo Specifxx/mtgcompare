@@ -58,6 +58,8 @@ export interface PreorderGuide {
    * contents are the build-battle product's), with who reported them.
    */
   prerelease: { where: string; deckCards: number; promos: string[]; source: string } | null;
+  /** Questions only this set raises (Nauctis: the renamed boosters), first in the page's FAQ after the release date. Facts from `sources`. */
+  faqs?: { q: string; a: string }[];
   /** Dated reports about buying the set (a sold-out first wave, say), each attributed. Never a price. */
   notes: Attributed[];
   products: PreorderProduct[];
@@ -115,6 +117,52 @@ export const PREORDER_GUIDES: PreorderGuide[] = [
       { label: "Wizards Play Network: Star Trek dates and details", url: "https://wpn.wizards.com/en/news/star-trek-dates-and-details" },
     ],
     checked: "2026-10-16",
+  },
+  {
+    // Wizards' "Collecting Nauctis: The Sunken Realm" (published 2026-11-13: the dates, every product's contents) and "Updating Our
+    // Boosters in 2027" (2026-10-05: the new name, God Packs, no guaranteed foil), both read 2026-12-25. Left out because Wizards has
+    // not published them: the card count and the decklists. A "Booster Pack" is what the site files as a Play Booster.
+    setCode: "nau",
+    fullName: "Nauctis: The Sunken Realm",
+    prereleaseFrom: "2027-01-29",
+    liveDate: "2027-02-02",
+    cardCount: "",
+    headliners: [],
+    makeup: [],
+    makeupSource: "",
+    newFeature: {
+      name: "Booster Packs and God Packs",
+      text: "Wizards calls Play Boosters “Booster Packs” from this set on, so a store’s Nauctis “Booster Box” is the Play Booster Box on this page. About 1 Booster Pack in 1,000 and 1 Collector Booster in 300 is a God Pack, filled with rares and mythic rares. A Booster Pack no longer guarantees a foil: any foil in one is a rare or mythic rare",
+      source: "Wizards of the Coast, 5 October 2026",
+    },
+    faqs: [
+      {
+        q: "Is a Nauctis Booster Box the same as a Play Booster Box?",
+        a: "Yes. Wizards of the Coast calls Play Boosters “Booster Packs” from Nauctis on, and some stores still use the old name. Either way it is the box of 30 packs with 14 cards each, not the Collector Booster Box of 12.",
+      },
+      {
+        q: "What are the odds of a God Pack in Nauctis?",
+        a: "About 1 in 1,000 Booster Packs and 1 in 300 Collector Boosters, per Wizards of the Coast. A God Pack is filled with rares and mythic rares. With 30 packs in a Booster Box and 12 in a Collector Booster Box, most boxes will not have one.",
+      },
+    ],
+    prerelease: null,
+    notes: [],
+    products: [
+      { type: "play-booster-box", contents: "30 Booster Packs (the new name for Play Boosters) of 14 Magic cards, and a Box Topper with one sunken treasures card" },
+      { type: "collector-booster-box", contents: "12 Collector Boosters of 12 Magic cards, and a Box Topper with one sunken treasures card" },
+      { type: "bundle", contents: "9 Booster Packs, 1 traditional foil promo card, 30 basic lands (10 traditional foil and 20 non-foil), 2 reference cards, a spindown die and a card-storage box" },
+      { type: "special-bundle", contents: "The Secret Lair Bundle: 6 Booster Packs, 2 Collector Boosters, 2 of the 10 traditional foil Secret Lair Bundle promo cards, 20 traditional foil full-art basic lands, a spindown die and a storage box" },
+      { type: "draft-night", contents: "12 Booster Packs, 1 Collector Booster, 90 non-foil basic lands, 10 non-foil double-sided tokens and a draft insert" },
+      { type: "commander-deck", contents: "Four ready-to-play 100-card decks, Merfolk Regiment, Terrors of the Abyss, Blood in the Water and Seal the Deal, each also sold as a Premium Edition with every card in traditional foil" },
+      { type: "prerelease-pack", contents: "6 Booster Packs, 1 traditional foil rare or mythic rare, a deck box and a spindown die: what you play with at a prerelease event", msrp: false },
+      { type: "play-booster", contents: "One Booster Pack (the new name for a Play Booster) of 14 Magic cards" },
+      { type: "collector-booster", contents: "One Collector Booster of 12 Magic cards" },
+    ],
+    sources: [
+      { label: "Wizards of the Coast: Collecting Nauctis: The Sunken Realm (13 November 2026)", url: "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm" },
+      { label: "Wizards of the Coast: Updating Our Boosters in 2027 (5 October 2026)", url: "https://magic.wizards.com/en/news/announcements/updating-our-boosters-in-2027" },
+    ],
+    checked: "2026-12-25",
   },
 ];
 
