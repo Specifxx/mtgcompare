@@ -5726,3 +5726,9 @@ so no second line is stacked. Both ends are checked in the browser, so it leaves
 Later the same day, the terms from its email and two banners: 25 and 26 December, online at both shops, off at checkout with no code,
 items already on sale excluded. Entered in `lib/store-offers.ts`; it ends by itself at midnight Atlantic time on the 26th. Each shop's own
 banner shows on that shop's page only (`StoreOfferBanner.tsx`), while the offer runs; the bar across the Canadian pages stays one line of text.
+
+## 2026-12-25: m1, the quick view's "Compare with another product" button, cut early (owner's 20 Dec cut rule)
+
+Read from the stored A/B counts on 25 Dec (Dex + MTG pooled): buy clicks per quick view 43.3% without the button vs 38.9% with it
+(-10%, p 0.049), paid clicks -15%, and on MTG alone buy -21% (p 0.001) with visitors split evenly (195 vs 196). The button pulled
+people away from the prices. m1 ends 25 Dec 05:00 UTC in `lib/xp.ts`, so everyone gets "off" from the next release.
