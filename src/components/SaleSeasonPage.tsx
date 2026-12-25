@@ -13,7 +13,10 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { Empty, Section } from "@/components/Section";
 import { saleAbout, saleCopy, saleDates, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import { dealsAnswer } from "@/lib/answer-lines";
-import { cardsBySlugs, lastCheckedAt, type ProductCardData } from "@/lib/data";
+import { cardsBySlugs, lastCheckedAt, tcgplayerTiles, type ProductCardData, type TcgplayerTile } from "@/lib/data";
+import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { boxingPush } from "@/lib/boxing-push";
+import { FEATURE_MIN_USD_CENTS } from "@/lib/feature-floor";
 import { belowMsrpUS, dealPct, dealsCopy, dealsInMarket, fitTitle, topDeals } from "@/lib/deals";
 import { money, relativeDay, timeAgo } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
@@ -55,6 +58,9 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
   const us = r.market === "US";
   const [deals, checked, msrp] = await Promise.all([getDeals(r.market), lastCheckedAt(r.market), us ? belowMsrpUS(8) : Promise.resolve([] as ProductCardData[])]);
   const best = deals.length ? Math.max(...deals.map(dealPct)) : null;
+  // Boxing Day and Boxing Week (owner, 2026-12-25): the bold band and its TCGplayer and eBay tiles lead this page too.
+  const push = slug === "boxing-day" ? boxingPush() : null;
+  const tiles: TcgplayerTile[] = push ? await tcgplayerTiles({ take: 12, minCents: FEATURE_MIN_USD_CENTS }).catch(() => []) : [];
   // Under its own recent typical price (lib/price-history.ts): only products with a week or more of daily snapshots here.
   const history = readPriceHistory();
   const under = history ? underOwnTypical(history, r.market, { days: 30, minPct: 10, take: 12 }) : [];
@@ -91,6 +97,8 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
           </p>
         )}
       </header>
+
+      {push && <BoxingDayDeals r={r} push={push} deals={deals} total={deals.length} capped={deals.length >= TAKE} tiles={tiles} grid={false} className="mt-8" />}
 
       <Section id="biggest-gaps" title="Furthest under the median today" kicker="Every product type, biggest gap first">
         {deals.length ? (

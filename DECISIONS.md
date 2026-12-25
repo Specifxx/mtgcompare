@@ -5741,3 +5741,13 @@ error 423 and wiped the page the server had sent. A second test was fine, so it 
 `<head>`: when a `/_next/` script fails it keeps the page as sent and puts it back if it is wiped (`app/error.tsx` draws the kept page too). After it, all 33 can fail and the page stays.
 It treats every browser alike and costs nothing while nothing fails. Whether this is why Google dropped DexCompare pages is not proven: MTG Compare had the
 same weakness and kept its pages. Read again: the 120 most-visited pages, 23 Dec (Dex 16 of 45) and 25 Dec (9 of 45).
+
+## 2026-12-25: A bold Boxing Day deals block, with its own TCGplayer row
+
+Bill, 25 Dec: "boxing day deals need to be more fancy and more ads for the websites to maximise our earning potential - we dont want to
+miss it". From Christmas Eve in the first time zone to New Year's Eve (`lib/boxing-push.ts`, read from the offer calendar), the home page
+carries `BoxingDayDeals` under the hero: one solid red band with today's real numbers (deals 10%+ under the store median, the biggest gap,
+the cheapest of the four shown), the four best deals, and a TCGplayer and eBay tile pair under their own placements (`boxing-tcg`, `boxing-ebay`),
+shown at every width even though the other inline banners stay off. The Boxing Day page leads with the same band and row. No pop-up,
+overlay, countdown or "was" price (his 20-22 Dec removals stand). The CSS is one block, `boxing-deals:start … end`; delete it and the two
+mounts to undo. Read the boxing-* placements on 27 Dec and 2 Jan.

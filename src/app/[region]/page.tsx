@@ -28,6 +28,8 @@ import { homeGuides } from "@/content/guides/home";
 import { homeLine } from "@/lib/home-line";
 import { SITE_NAME } from "@/lib/site";
 import { dealsCopy, dealsInMarket, nearestRegion } from "@/lib/deals";
+import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { boxingPush } from "@/lib/boxing-push";
 import { cardOpen } from "@/lib/compact";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { thumb } from "@/lib/images";
@@ -106,6 +108,7 @@ export default async function RegionHome({ params }: { params: { region: string 
   // The deals and the pre-orders feature the dearer products (lib/feature-floor.ts, owner 2026-11-12): deals by the biggest saving
   // in money, so a $40 off a Collector box leads a $3 off a pack; the pre-orders keep every one only when none clears the floor.
   // Then each list most likely to earn first (owner, 2026-11-18; lib/home-rank.ts): the saving and the price stay the tie-breaks.
+  const push = boxingPush();
   const deals = rankCards(priciestFirst(allDeals.filter((p) => featureWorthy(p.lowestPriceCents, r.market)), r.market, (p) => (p.medianOpenCents ?? 0) - (p.lowestPriceCents ?? 0))).slice(0, 8);
   // MOST POPULAR FIRST (owner, 2026-11-20: "just have the most popular as the first … what shows on the homepage, and this should be
   // across all sites"): the shelf's first tab is every in-stock box, ETB/collector box and pack, ordered by what visitors here
@@ -307,6 +310,12 @@ export default async function RegionHome({ params }: { params: { region: string 
       </Hero>
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-3 max-md:hidden" />
+      {/* Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25): the bold deals block with its TCGplayer and eBay tiles, under the hero. */}
+      {push && (
+        <div className="page">
+          <BoxingDayDeals r={r} push={push} deals={deals} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="mt-8" />
+        </div>
+      )}
       {/* The page places its own ad block (below): none above the footer. */}
       <NoPreFooter />
       {/* One column (home-flow), so a phone can show the products before the giveaway and the card-prices line (globals.css, "The

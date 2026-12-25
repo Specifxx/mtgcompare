@@ -138,21 +138,26 @@ function Empty({ loading, href, retailer, placement, label, btn }: { loading: bo
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): 23 clicking visitors in 14 days out of 41,525, A$16.61 in 30 days, under the bar (2 clicks per 100 viewers, or A$20 a week outside a sale). DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = false;
 
-export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string }) {
+export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string; boxing?: boolean }) {
+  // The Boxing Day block (owner, 2026-12-25: "more ads … we dont want to miss it") draws its pair while the other mounts stay off.
+  if (props.boxing) return <InlineAdsOn {...props} />;
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds {...props} /> : null;
   return <InlineAdsOn {...props} />;
 }
 
-function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles: TcgplayerTile[]; className?: string }) {
+function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region: Region; tiles: TcgplayerTile[]; className?: string; boxing?: boolean }) {
+  // The Boxing Day block's own pair (components/BoxingDayDeals.tsx, owner 2026-12-25), read apart from the old mounts.
+  const EBAY_P: Placement = boxing ? "boxing-ebay" : EBAY;
+  const TCG_P: Placement = boxing ? "boxing-tcg" : TCG;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const { ref, state } = useListings({ region, context: "sealed", placement: EBAY, min: 1 });
+  const { ref, state } = useListings({ region, context: "sealed", placement: EBAY_P, min: 1 });
   const us = region === "us";
   const ebay: Tile[] =
     state.status === "ready" ? state.a.items.slice(0, INLINE_MAX).map((i) => ({ key: `e${i.id}`, href: i.href, img: i.imageUrl, title: i.title, price: formatPrice(i.price) })) : [];
-  const tcg: Tile[] = tiles.slice(0, INLINE_MAX).map((t) => ({ key: `t${t.slug}`, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(TCG, t)), img: thumb(t.imageUrl, 400) ?? t.imageUrl, title: t.name, price: tcgAdPrice(t.priceCents, region, t.fx), placement: tilePlacement(TCG, t) }));
-  const ebaySearch = ebaySearchUrl("", region, EBAY);
-  const tcgSearch = tcgplayerSearchUrl("", region, TCG);
+  const tcg: Tile[] = tiles.slice(0, INLINE_MAX).map((t) => ({ key: `t${t.slug}`, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(TCG_P, t)), img: thumb(t.imageUrl, 400) ?? t.imageUrl, title: t.name, price: tcgAdPrice(t.priceCents, region, t.fx), placement: tilePlacement(TCG_P, t) }));
+  const ebaySearch = ebaySearchUrl("", region, EBAY_P);
+  const tcgSearch = tcgplayerSearchUrl("", region, TCG_P);
   // Browser only (as the one block always was): the server HTML holds two empty boxes of the banners' exact height, so no crawler
   // sees an ad unit and nothing moves when they draw.
   if (!mounted) {
@@ -167,19 +172,19 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
     );
   }
   return (
-    <div ref={ref} data-inline-ad data-ad={EBAY} className={className}>
+    <div ref={ref} data-inline-ad data-ad={EBAY_P} className={className}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-4">
         <Banner
           label="Ad: sealed on TCGplayer"
           brand={
             <span className="shrink-0 text-lg font-black leading-none tracking-tight sm:text-xl" aria-label="TCGplayer">
-              TCG<span className="text-[#1f6fe5]">player</span>
+              TCG_P<span className="text-[#1f6fe5]">player</span>
             </span>
           }
           headline="Sealed Magic on TCGplayer"
           sub={us ? "In stock on TCGplayer today" : "The US marketplace · prices ≈ converted from US$"}
           cta={
-            <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+            <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG_P} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop TCGplayer →
             </OutboundLink>
           }
@@ -191,7 +196,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
               ))}
             </ul>
           ) : (
-            <Empty loading={false} href={tcgSearch} retailer={TCGPLAYER_RETAILER} placement={TCG} label="Search sealed Magic on TCGplayer" btn="btn-ghost" />
+            <Empty loading={false} href={tcgSearch} retailer={TCGPLAYER_RETAILER} placement={TCG_P} label="Search sealed Magic on TCGplayer" btn="btn-ghost" />
           )}
         </Banner>
         <Banner
@@ -200,7 +205,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
           headline="Sealed Magic on eBay"
           sub={`Live listings on eBay ${ebayLabel(region)}`}
           cta={
-            <OutboundLink href={ebaySearch} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={EBAY} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+            <OutboundLink href={ebaySearch} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={EBAY_P} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop eBay →
             </OutboundLink>
           }
@@ -212,7 +217,7 @@ function InlineAdsOn({ region, tiles, className = "" }: { region: Region; tiles:
               ))}
             </ul>
           ) : (
-            <Empty loading={state.status === "idle"} href={ebaySearch} retailer={ebayRetailer(region)} placement={EBAY} label="Search sealed Magic on eBay" btn="btn-ghost" />
+            <Empty loading={state.status === "idle"} href={ebaySearch} retailer={ebayRetailer(region)} placement={EBAY_P} label="Search sealed Magic on eBay" btn="btn-ghost" />
           )}
         </Banner>
       </div>

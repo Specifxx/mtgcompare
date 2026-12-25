@@ -291,6 +291,7 @@ compact "search" CTA and the in-feed tile report under the strip's own placement
 | `listings-footer` | every other content page: the slim four-tile strip above the footer (the feed the page's own strip is not: sealed under a set, store or release page, chase elsewhere; none on a region home, which has two strips of its own, and none where a page renders `<NoPreFooter/>` because it is too short for it beside its own units) |
 | `listings-notfound` | the 404 page: a slim strip (on the eBay site of the region in the URL, US outside one) |
 | `listings-inline` | the in-page ad block (components/InlineAds.tsx): its eBay tiles, below a page's main content, browser-only (owner 2026-11-13, replacing the side rails) |
+| `boxing-tcg`, `boxing-tcg-single`, `boxing-ebay` | The Boxing Day deals block (owner, 2026-12-25: "boxing day deals need to be more fancy and more ads"; components/BoxingDayDeals.tsx): its TCGplayer and eBay tiles, on the home page and the Boxing Day page from 24 to 31 Dec |
 | `gutter-ebay` | the gutter columns (owner 2026-11-25): an eBay column in the left side of a 1440px+ window; heavy sites only, so unused on MTG Compare |
 | `gutter-tcg` | the gutter columns: the TCGplayer column in the right side of a 1440px+ window |
 | `phone-tcg-top` | The phone top strip (owner, 2026-12-10): the same sealed picks in a compact row under the header, below 768px, so a phone sees it without scrolling |
