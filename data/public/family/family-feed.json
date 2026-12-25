@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-25T01:15:27.379Z",
+ "generatedAt": "2026-12-25T10:14:44.660Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,6 +198,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2981,
+   "currency": "USD",
+   "store": "Vault Game Store",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5499,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3795,
@@ -226,13 +240,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
-   "cents": 2999,
+   "title": "Nauctis: The Sunken Realm Secret Lair Bundle",
+   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-secret-lair-bundle",
+   "cents": 8999,
    "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
-   "refCents": 5499,
+   "store": "Kollect Korner",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733602_in_1000x1000.jpg",
+   "refCents": 16247,
    "refLabel": "median store price",
    "savingPct": 45
   },
@@ -254,29 +268,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11595,
-   "refLabel": "median store price",
-   "savingPct": 44
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Star Trek Divergent Timeline Scene Box",
    "url": "https://mtgcompare.app/us/p/star-trek-divergent-timeline-scene-box",
-   "cents": 2095,
+   "cents": 1995,
    "currency": "USD",
    "store": "Poke-Collect",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706158_in_1000x1000.jpg",
    "refCents": 3499,
    "refLabel": "median store price",
-   "savingPct": 40
+   "savingPct": 43
   },
   {
    "kind": "deal",
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13700,
+   "cents": 13900,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 35
+   "savingPct": 34
   },
   {
    "kind": "deal",
