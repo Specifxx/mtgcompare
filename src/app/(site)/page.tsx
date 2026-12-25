@@ -92,6 +92,12 @@ export default async function Landing() {
       {/* The hero (owner, 2026-11-13: "get rid of the products on the hero"; it reverses the 2026-11-08 featured cards): the words,
           the search, the region row and six ways in, centred. Same h1, same search form. Nothing else lives here: no stat chips, no
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}
+      {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
+      {push && (
+        <div className="page mt-3">
+          <BoxingDayDeals part="band" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} />
+        </div>
+      )}
       <Hero>
         <div className="max-md:hidden">
           <ChristmasGifts />
@@ -138,7 +144,7 @@ export default async function Landing() {
       </div>
       {push && (
         <div className="page mt-8 max-w-5xl">
-          <BoxingDayDeals r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} />
+          <BoxingDayDeals part="rest" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} />
         </div>
       )}
 

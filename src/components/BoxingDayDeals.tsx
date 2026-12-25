@@ -1,3 +1,4 @@
+import { thumb } from "@/lib/images";
 import Link from "next/link";
 import { InlineAds } from "@/components/InlineAds";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -12,14 +13,30 @@ import type { RegionInfo } from "@/lib/regions";
 // the cheapest of the four shown), today's four best deals, then the TCGplayer tile row (labelled Ad, its own placement boxing-tcg).
 // Never a "was" price, a countdown, an invented discount or a pop-up; the band is in the page, never over it.
 
-export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, href, grid = true, className = "" }: { grid?: boolean; r: RegionInfo; push: BoxingPush; deals: ProductCardData[]; total: number; capped?: boolean; tiles: TcgplayerTile[]; href?: string; className?: string }) {
+export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, href, grid = true, part = "all", className = "" }: { part?: "all" | "band" | "rest"; grid?: boolean; r: RegionInfo; push: BoxingPush; deals: ProductCardData[]; total: number; capped?: boolean; tiles: TcgplayerTile[]; href?: string; className?: string }) {
   if (!deals.length) return null;
   const four = deals.slice(0, 4);
   const best = Math.max(...deals.map(dealPct));
   const from = Math.min(...four.map((p) => p.lowestPriceCents ?? Infinity));
+  // Today's deals' own product photos (the stores' or TCGplayer's, hotlinked), fanned beside the words: real products, never drawn art.
+  const photos = deals.flatMap((p) => (p.imageUrl ? [thumb(p.imageUrl, 200) ?? p.imageUrl] : [])).slice(0, 3);
+  const body = (
+    <div className="boxing-body">
+      {grid && <ProductGrid products={four} region={r.region} eager={4} />}
+      <InlineAds region={r.region} tiles={tiles} className={grid ? "mt-6" : ""} boxing />
+    </div>
+  );
+  // The deals and ad tiles alone, lower on the page, under the band at the top (owner, 2026-12-25: "it should go at the top").
+  if (part === "rest")
+    return (
+      <section aria-label={`${push.label} deals and ads`} data-boxing-ads="" className={className}>
+        {body}
+      </section>
+    );
   return (
     <section aria-label={`${push.label} deals`} data-boxing-deals="" className={`boxing-deals ${className}`}>
       <div className="boxing-band">
+        <div className="boxing-copy">
         <p className="boxing-kicker">
           {push.label} {push.year} · {r.name}
         </p>
@@ -49,11 +66,17 @@ export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, h
             See every {push.label} deal →
           </Link>
         )}
+        </div>
+        {photos.length > 0 && (
+          <div className="boxing-photos" aria-hidden="true">
+            {photos.map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt="" width={200} height={200} decoding="async" />
+            ))}
+          </div>
+        )}
       </div>
-      <div className="boxing-body">
-        {grid && <ProductGrid products={four} region={r.region} eager={4} />}
-        <InlineAds region={r.region} tiles={tiles} className={grid ? "mt-6" : ""} boxing />
-      </div>
+      {part === "all" && body}
     </section>
   );
 }
