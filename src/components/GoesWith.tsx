@@ -65,7 +65,7 @@ export function GoesWith({ region, setName, picks, linkable = null }: { region: 
               placement="goes-with"
               className="btn-primary shrink-0 flex-col px-3 py-1.5 text-center text-sm leading-tight"
             >
-              <span className="num font-bold">{tcgAdPrice(t.priceCents, region, t.fx)}</span>
+              <span className="num font-bold">{tcgAdPrice(t.priceCents, region)}</span>
               <span className="text-[11px] font-normal">TCGplayer</span>
             </OutboundLink>
           </li>

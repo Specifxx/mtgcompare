@@ -15,7 +15,7 @@ import { pinContext } from "@/lib/sealed-rank";
 import { REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tilePlacement, type Placement } from "@/lib/affiliate";
 import { ownSetFirst, remix } from "@/lib/ad-singles";
 import type { TcgplayerTile } from "@/lib/data";
-import { tcgAdConverted, tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { thumb } from "@/lib/images";
 import type { Region } from "@/lib/regions";
 import { OutboundLink } from "./OutboundLink";
@@ -83,12 +83,12 @@ function GutterAdsOn({ region, tiles }: { region: Region; tiles: TcgplayerTile[]
     href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(TCG, t)),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,
     title: t.name,
-    price: tcgAdPrice(t.priceCents, region, t.fx),
+    price: tcgAdPrice(t.priceCents, region),
     placement: tilePlacement(TCG, t),
   }));
   const { left, right } = splitSides(items);
   if (left.length < 1 || right.length < 1) return null;
-  const note = tcgAdConverted(region, tiles[0]?.fx) ? TCG_FX_NOTE : undefined;
+  const note = region !== "us" ? TCG_USD_NOTE : undefined;
   return (
     <>
       <Rail side="left" items={left} note={note} />

@@ -14,7 +14,6 @@ import { publicRowsBy } from "./public-data/store";
 import { routeRaw } from "./public-data/route";
 import { HOME_DEMAND, rankCards } from "./home-demand";
 import { CLICK_WEIGHT, demandOf, rankItems, type RankFacts } from "./home-rank";
-import { readTcgMarket } from "./tcg-market";
 import { readTop } from "./cards";
 import type { SetPhoto } from "./preorder-og";
 import { mixSingles, ownSetFirst, pickSingles, SINGLE_POOL, singleImage, singleUrl, type SingleCard } from "./ad-singles";
@@ -609,23 +608,12 @@ export interface TcgplayerTile {
   imageUrl: string;
   priceCents: number;
   url: string;
-  /** US$ → each currency (the import's day rates, lib/tcg-market.ts) so the tile can show the visitor's currency (lib/ad-price.ts). */
-  fx?: Record<string, number>;
   /** Rails only (boxes and cases, lib/sealed-rank.ts): the product's set (its page slug), type and views + buy clicks × CLICK_WEIGHT. */
   set?: string;
   type?: string;
   pop?: number;
   /** A single card, not a sealed product (lib/ad-singles.ts, owner 2026-12-19: 1 single to 2 sealed in the ads). */
   kind?: "single";
-}
-
-/** The day's US$ rates for the ad tiles; undefined when the file is missing (the tile then shows US$). */
-function adFx(): Record<string, number> | undefined {
-  try {
-    return readTcgMarket()?.fx;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -660,8 +648,7 @@ export async function tcgplayerTiles(opts: { setCode?: string; exclude?: string;
     perSet.set(r.product.setCode, n + 1);
     picked.push(r);
   }
-  const fx = adFx();
-  return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, fx, type: r.product.productType }));
+  return picked.map((r) => ({ slug: r.product.slug, name: r.product.name, imageUrl: r.product.imageUrl!, priceCents: r.priceCents, url: r.url, type: r.product.productType }));
 }
 
 /**
@@ -689,7 +676,6 @@ export async function railTcgplayerTiles(take = 10): Promise<TcgplayerTile[]> {
     const [views, clicks] = demandOf(facts(r), HOME_DEMAND);
     return views + clicks * CLICK_WEIGHT;
   };
-  const fx = adFx();
   return rankItems([...one.values()], facts, HOME_DEMAND, { explore: false })
     .map((r) => ({ r, p: pop(r) }))
     .sort((a, b) => b.p - a.p)
@@ -700,7 +686,6 @@ export async function railTcgplayerTiles(take = 10): Promise<TcgplayerTile[]> {
       imageUrl: r.product.imageUrl!,
       priceCents: r.priceCents,
       url: r.url,
-      fx,
       ...(r.product.setCode ? { set: SET_BY_CODE.get(r.product.setCode)?.slug ?? r.product.setCode } : {}),
       ...(r.product.productType ? { type: r.product.productType } : {}),
       pop: p,
@@ -718,8 +703,7 @@ export function hotSingleTiles(popular: readonly TcgplayerTile[], take = SINGLE_
     const slugCode = new Map(SETS.map((s) => [s.slug, s.code]));
     const sets = [...popular.map((t) => t.set).filter((s): s is string => !!s), ...SETS.slice(0, 20).map((s) => s.slug)];
     const cardsOf = (slug: string): SingleCard[] => (top[slugCode.get(slug) ?? ""] ?? []).map((c) => ({ id: c.id, name: c.n, cents: c.v, set: slug }));
-    const fx = adFx();
-    return pickSingles(sets, cardsOf, take).map((c) => ({ slug: `card-${c.id}`, name: c.name, imageUrl: singleImage(c.id), priceCents: c.cents, url: singleUrl(c.id), fx, set: c.set, type: "Single card", kind: "single" as const }));
+    return pickSingles(sets, cardsOf, take).map((c) => ({ slug: `card-${c.id}`, name: c.name, imageUrl: singleImage(c.id), priceCents: c.cents, url: singleUrl(c.id), set: c.set, type: "Single card", kind: "single" as const }));
   } catch {
     return [];
   }

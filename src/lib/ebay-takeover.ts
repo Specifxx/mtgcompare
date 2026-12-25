@@ -248,7 +248,6 @@ export interface TcgPoolTile {
   imageUrl: string;
   priceCents: number;
   url: string;
-  fx?: Record<string, number>;
   /** "single": a single card (lib/ad-singles.ts, owner 2026-12-19), dealt in one tile in three. */
   kind?: "single";
 }

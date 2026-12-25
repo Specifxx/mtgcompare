@@ -73,7 +73,7 @@ export function GuideSetBox({ region, setName, tiles, linkable = null }: { regio
                 )}
                 {maths?.count && maths.perBoxCents ? (
                   <p className="text-xs text-muted">
-                    {maths.count} boxes, about {tcgAdPrice(maths.perBoxCents, region, t.fx)} a box
+                    {maths.count} boxes, about {tcgAdPrice(maths.perBoxCents, region)} a box
                   </p>
                 ) : null}
               </div>
@@ -84,7 +84,7 @@ export function GuideSetBox({ region, setName, tiles, linkable = null }: { regio
                 placement="guide-box"
                 className="btn-primary shrink-0 flex-col px-3 py-1.5 text-center text-sm leading-tight"
               >
-                <span className="num font-bold">{tcgAdPrice(t.priceCents, region, t.fx)}</span>
+                <span className="num font-bold">{tcgAdPrice(t.priceCents, region)}</span>
                 <span className="text-[11px] font-normal">TCGplayer</span>
               </OutboundLink>
             </li>
