@@ -24,6 +24,7 @@ import { seoCopy } from "@/lib/seo-titles";
 import { retiredStoreMarket } from "@/lib/retired-stores";
 import { isMarketplace, STORE_BY_KEY, storeHost, storesInMarket, type StoreConfig } from "@/lib/stores";
 import { Flag } from "@/components/Flag";
+import { StoreOfferBanner } from "@/components/StoreOfferBanner";
 import { StoreBadgeBox } from "@/components/StoreBadgeBox";
 import { storeBadge } from "@/lib/embed";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -126,6 +127,7 @@ export async function StorePage({ r, s, page }: { r: RegionInfo; s: StoreConfig;
           Visit {storeHost(s)} <span aria-hidden="true">↗</span>
         </OutboundLink>
       </div>
+      {page === 1 && <StoreOfferBanner market={s.market} base={s.base} now={now} />}
       {page === 1 && (
         <div className="mt-6 max-w-3xl space-y-3 leading-7 text-muted">
           {storeIntro({ name: s.name, host: storeHost(s), platform: s.platform, r, rows: typeRows, storesInRegion: storesInMarket(s.market).length, dormant: !!st?.dormant }).map((t) => (

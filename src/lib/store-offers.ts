@@ -25,10 +25,45 @@ export interface StoreOffer {
   to: string;
   /** The last day as people say it, e.g. "26 Dec". */
   ends: string;
-  shops: { name: string; short: string; url: string }[];
+  /** `banner`: the store's own sale picture (public/store-offers/), shown on its store page only; `alt` says what is printed on it. */
+  shops: { name: string; short: string; url: string; banner?: { src: string; alt: string } }[];
 }
 
-export const STORE_OFFERS: StoreOffer[] = [];
+export const STORE_OFFERS: StoreOffer[] = [
+  {
+    // Its email of 25 Dec 2026 ("Auto discount on checkout on everything on the website") and its two banners: 25 and 26 December,
+    // online at both shops, singles, sealed and accessories, "Excludes items already on sale". No clock time is given, so it runs
+    // from midnight in Oshawa to the first of the two shops' midnights (Fredericton, an hour ahead).
+    id: "cardboard-hero-2026-12",
+    market: "CA",
+    label: "20% off",
+    title: "Cardboard Hero's Christmas and Boxing Day sale",
+    terms: "Taken off at checkout, no code needed. Items already on sale are excluded.",
+    from: "2026-12-25T00:00:00-05:00",
+    to: "2026-12-27T00:00:00-04:00",
+    ends: "26 December",
+    shops: [
+      {
+        name: "Cardboard Hero",
+        short: "Oshawa shop",
+        url: "https://cardboardhero.com/",
+        banner: {
+          src: "/store-offers/cardboard-hero-oshawa-2026-12.webp",
+          alt: "Cardboard Hero Oshawa Christmas and Boxing Day sale: 20% off singles, sealed and accessories online on 25 and 26 December. Excludes items already on sale.",
+        },
+      },
+      {
+        name: "Cardboard Hero Fredericton",
+        short: "Fredericton shop",
+        url: "https://www.cardboardherofredericton.com/",
+        banner: {
+          src: "/store-offers/cardboard-hero-fredericton-2026-12.webp",
+          alt: "Cardboard Hero Fredericton Christmas and Boxing Day sale: 20% off singles, sealed and accessories, online only, on 25 and 26 December. Excludes items already on sale.",
+        },
+      },
+    ],
+  },
+];
 
 /** The offer running in this market now, or null. */
 export function activeStoreOffer(market: string, now: number, offers: readonly StoreOffer[] = STORE_OFFERS): StoreOffer | null {
