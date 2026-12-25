@@ -104,8 +104,8 @@ Add the `mtgcompare.app` URL-prefix property (or a domain property for
 to the HTML-tag token and redeploy), then submit
 `https://mtgcompare.app/sitemap.xml`.
 
-That URL is a **sitemap index** (`src/app/sitemap.xml/route.ts`) listing
-`/sitemap/0.xml` (the static pages, every active store page and, per region, `/deals`, `/cheapest-packs`, `/this-week`,
+That URL is **one flat list** of every page (`src/app/sitemap.xml/route.ts`, since 2026-12-25; submit only this
+file). Its parts still answer on their own: `/sitemap/0.xml` (the static pages, every active store page and, per region, `/deals`, `/cheapest-packs`, `/this-week`,
 `/guides` and each guide offered there, plus the one region-less guide, `/guides/magic-booster-box-prices-by-country`) and `/sitemap/1.xml` …
 `/sitemap/7.xml`, one per region in the order AU, US, UK, CA, NZ, EU, SG
 (`src/lib/sitemap.ts`): a region's type pages, set pages and every product at
@@ -113,8 +113,8 @@ least one store there has in stock or two stores list. Each file carries the
 market's last import as `lastmod`. If a query fails while a file is being
 regenerated, the request errors and ISR keeps the previous copy — a sitemap is
 never cached with its products missing (the old single sitemap was, for 24
-hours at a time). The import job checks the live index after every full run
-and goes red if the regional sitemaps total under 1,000 product URLs
+hours at a time). The import job checks the live list after every full run
+and goes red if it holds under 1,000 product URLs
 (`scripts/import.ts`, `checkLiveSitemap`; a full import lists ~8,000).
 
 **After a release that adds pages** (the growth release added deals, cheapest per pack, this week and the guides in
@@ -918,7 +918,7 @@ Run `scripts/ebay-check.ts` once the keys are in, then one manual import, and re
 ## Checking it works
 
 - `https://mtgcompare.app/au` shows products, "Last checked" a few minutes/hours ago.
-- `https://mtgcompare.app/sitemap.xml` lists eight files, and
+- `https://mtgcompare.app/sitemap.xml` lists every page, and its part
   `/sitemap/2.xml` (US) has a couple of thousand `/us/p/…` URLs. A regional
   file with no products means the database is empty or unreachable (the build
   writes empty regional files when it cannot reach the database, and a preview

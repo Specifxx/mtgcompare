@@ -48,8 +48,8 @@ async function revalidate(): Promise<string> {
 const MIN_SITEMAP_PRODUCTS = 200;
 
 /**
- * After the pages are refreshed, read the live sitemap index and count product
- * URLs across the regional sitemaps (src/lib/sitemap.ts). Returns a problem
+ * After the pages are refreshed, read the live sitemap and count its product
+ * URLs (src/app/sitemap.xml/route.ts). Returns a problem
  * sentence, or null. Network trouble is a warning, not a failure: the import
  * itself succeeded, and the next run checks again.
  */
@@ -60,25 +60,16 @@ async function checkLiveSitemap(): Promise<string | null> {
     return res.text();
   };
   try {
-    const index = await get(`${SITE_URL}/sitemap.xml`);
-    const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => /\/sitemap\/\d+\.xml$/.test(u));
-    // Not this site's sitemap shape (the old singles site's, before the first sealed release is live): nothing to judge yet. The
-    // check always reads the PREVIOUS release (this import's data goes live with its own commit), so it must never block the
-    // export that would fix it.
-    if (!files.length) {
-      console.log(`::warning::${SITE_URL}/sitemap.xml is not a sitemap index (no /sitemap/<n>.xml entries) — not checked.`);
+    const xml = await get(`${SITE_URL}/sitemap.xml`);
+    // An index is the shape before 25 December 2026. The check reads the release that is live, so it must never block the export that
+    // brings the flat file.
+    if (!/<urlset/.test(xml)) {
+      console.log(`::warning::${SITE_URL}/sitemap.xml is not a list of pages (<urlset>): not checked.`);
       return null;
     }
-    let products = 0;
-    const counts: string[] = [];
-    for (const f of files) {
-      const xml = await get(f);
-      const urls = xml.match(/<loc>/g)?.length ?? 0;
-      const n = xml.match(/\/p\/[^<]+<\/loc>/g)?.length ?? 0;
-      products += n;
-      counts.push(`${f.replace(SITE_URL, "")}: ${urls} URLs, ${n} products`);
-    }
-    console.log(`Live sitemap: ${products} product URLs\n  ${counts.join("\n  ")}`);
+    const urls = xml.match(/<loc>/g)?.length ?? 0;
+    const products = xml.match(/\/p\/[^<]+<\/loc>/g)?.length ?? 0;
+    console.log(`Live sitemap: ${urls} URLs, ${products} products`);
     return products < MIN_SITEMAP_PRODUCTS ? `Live sitemap lists ${products} product URLs (expected at least ${MIN_SITEMAP_PRODUCTS}).` : null;
   } catch (e) {
     console.log(`::warning::Live sitemap not checked: ${(e as Error).message}`);

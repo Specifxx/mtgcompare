@@ -145,7 +145,7 @@ test("the committed price history gives real, different dates, none after its la
 
 test("the old singles site's sitemap files are gone: no route serves them and no redirect points them at today's sitemap", async () => {
   // Until 2026-10-21 /sitemap.xml indexed /sitemaps/<kind>-<n>.xml (about 41,700 card URLs) and robots.txt also named /news-sitemap.xml.
-  // /sitemap.xml is today's index at the same URL; the old children must answer 404, never a sitemap and never a redirect.
+  // /sitemap.xml is today's one flat list at the same URL; the old children must answer 404, never a sitemap and never a redirect.
   for (const gone of ["sitemaps", "news-sitemap.xml", "feed.json"]) assert.equal(fs.existsSync(path.join("src", "app", gone)), false, `src/app/${gone}`);
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const cfg = require("../next.config.js") as { redirects: () => Promise<{ source: string; destination: string }[]> };
@@ -157,7 +157,7 @@ test("the old singles site's sitemap files are gone: no route serves them and no
     assert.ok(!first.includes("sitemaps") && !first.includes("news-sitemap.xml"), r.source);
   }
   const robots = src("app/robots.ts");
-  assert.match(robots, /sitemap: `\$\{SITE_URL\}\/sitemap\.xml`/, "one sitemap, the index");
+  assert.match(robots, /sitemap: `\$\{SITE_URL\}\/sitemap\.xml`/, "one sitemap");
 });
 
 test("no page links a guide that does not exist, or the bare /preorders path (both were 404s)", () => {

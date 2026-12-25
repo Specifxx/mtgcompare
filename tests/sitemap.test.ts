@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { REGION_LIST, REGIONS } from "../src/lib/regions";
 import { regionOfSitemapId, regionSitemap, SITEMAP_IDS, SITEMAP_STORE_PAGES, sitemapIdOf, STATIC_SITEMAP_ID, staticSitemap } from "../src/lib/sitemap";
 import { SITE_URL } from "../src/lib/site";
@@ -105,7 +106,7 @@ test("static sitemap: every guide in each indexed region it is offered in, and n
   assert.equal(entries.filter((e) => e.url === `${SITE_URL}/guides/magic-booster-box-prices-by-country`).length, 1);
   assert.equal(`${SITE_URL}${COUNTRY_GUIDE.path}`, `${SITE_URL}/guides/magic-booster-box-prices-by-country`);
   assert.ok(!urls.has(`${SITE_URL}/au/guides/magic-msrp`));
-  const at = entries.find((e) => e.url === `${SITE_URL}/uk/guides/how-many-packs-in-magic-products`)!;
+  const at = entries.find((e) => e.url === `${SITE_URL}/us/guides/how-many-packs-in-magic-products`)!;
   // lastmod is the guide's editorial `updated` date, never the import time.
   assert.deepEqual([at.changeFrequency, at.priority, at.lastModified], ["weekly", 0.6, new Date(`${GUIDE_BY_SLUG.get("how-many-packs-in-magic-products")!.updated}T00:00:00Z`)], "editorial lastmod");
   // The exception is a ranked guide: its list is redone at each import, so it carries that day (2026-12-23).
@@ -185,4 +186,35 @@ test("static sitemap: sets index copies on SETS_INDEX_NOINDEX_IN are left out; t
   assert.ok(!SETS_INDEX_NOINDEX_IN.includes("us"));
   assert.ok([...urls].some((u) => u.endsWith("/us/sets")));
   for (const r of SETS_INDEX_NOINDEX_IN) assert.ok(![...urls].some((u) => u.endsWith(`/${r}/sets`)), r);
+});
+
+test("/sitemap.xml is ONE flat list, never an index of files (2026-12-25: Google never read the files an index named)", async () => {
+  const { flatSitemapXml, MAX_SITEMAP_URLS } = await import("../src/lib/sitemap");
+  const day = new Date("2026-12-25T00:00:00Z");
+  const xml = flatSitemapXml([{ url: "https://x.test/low", priority: 0.3 }, { url: "https://x.test/a?b=1&c=2", priority: 0.9, lastModified: day }, { url: "https://x.test/low", priority: 0.3 }]);
+  assert.match(xml, /<urlset /);
+  assert.doesNotMatch(xml, /<sitemapindex|<sitemap>/);
+  assert.deepEqual([...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]), ["https://x.test/a?b=1&amp;c=2", "https://x.test/low"], "most important first, each once");
+  assert.match(xml, /<lastmod>2026-12-25T00:00:00\.000Z</);
+  assert.throws(() => flatSitemapXml(Array.from({ length: MAX_SITEMAP_URLS + 1 }, (_, i) => ({ url: `https://x.test/${i}` }))), /one file may carry/);
+  const route = readFileSync(new URL("../src/app/sitemap.xml/route.ts", import.meta.url), "utf8");
+  assert.match(route, /flatSitemapXml\(parts\.flat\(\)\)/);
+  assert.doesNotMatch(route, /<sitemapindex/);
+});
+
+test("a guide with the same words in every country has ONE copy in the sitemap, and the others name it as their canonical (2026-12-25)", async () => {
+  const { guideHome } = await import("../src/content/guides");
+  const urls = staticSitemap({}).map((e) => e.url);
+  let homes = 0;
+  for (const g of GUIDES) {
+    const home = guideHome(g);
+    if (!home) continue;
+    homes++;
+    assert.ok(guideRegions(g).includes(home), g.slug);
+    assert.deepEqual(urls.filter((u) => u.endsWith(`/guides/${g.slug}`)), [`${SITE_URL}/${home}/guides/${g.slug}`], g.slug);
+  }
+  assert.ok(homes >= 15, `${homes} guides have a home copy`);
+  const page = readFileSync(new URL("../src/app/[region]/guides/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /home \? \{ canonical: `\$\{SITE_URL\}\/\$\{home\}\/guides\/\$\{g\.slug\}` \}/);
+  assert.match(page, /path: `\/\$\{guideHome\(g\) \?\? r\.region\}\/guides\/\$\{g\.slug\}`/, "the article's structured data names the same page");
 });

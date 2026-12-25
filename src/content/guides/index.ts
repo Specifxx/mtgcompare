@@ -16,7 +16,7 @@
 // ADDING A GUIDE: an entry here, a module beside this file (export `outline` and `Body`, see kit.tsx), its line in modules.ts and its
 // reads in data.ts (READS). The page, the index, the sitemap and the tests pick it up from here.
 import type { Region, RegionInfo } from "../../lib/regions";
-import { REGION_LIST } from "../../lib/regions";
+import { REGION_LIST, X_DEFAULT_REGION } from "../../lib/regions";
 import { titleIn as regionalTitle } from "../../lib/regional-copy";
 
 export type GuideSlug =
@@ -726,14 +726,35 @@ export function guideRegions(g: Guide): Region[] {
 export const GUIDE_NOINDEX_IN: Readonly<Partial<Record<GuideSlug, readonly Region[]>>> = {
   "mtg-booster-box-prices": ["uk"],
   "mtg-bundle-prices": ["uk"],
-  "is-a-collector-booster-box-worth-it": ["ca", "au"],
-  "magic-sealed-products-explained": ["uk"],
-  "secret-lair-drops-explained": ["uk"],
 };
 
-/** False when the guide's copy in this region is on GUIDE_NOINDEX_IN. Callers also need the region to be detail-indexed. */
+/**
+ * ONE COPY OF A GUIDE FOR SEARCH (2026-12-25, DECISIONS.md "One page per guide"). Seven countries carry the same words, and Google showed
+ * one or two copies of each, picked at random: ten guides had only their British copy in Google while most searchers are American. So a
+ * guide has one home copy; the others stay live for visitors and name it as their canonical, which adds their links to it instead of
+ * splitting them. A guide whose title names the country (`titleIn`) or that ranks the country's own prices (`ranked`) is a different
+ * page in each country and has no home copy.
+ *
+ * The home is the US copy, except here: the British copy is the one Google ranks on page 1 or 2 (Search Console, the 28 days to 24 Dec).
+ */
+export const GUIDE_HOME: Readonly<Partial<Record<GuideSlug, Region>>> = {
+  "commander-precon-price-guide": "uk",
+  "how-to-avoid-resealed-magic-products": "uk",
+  "play-booster-vs-collector-booster-vs-bundle": "uk",
+};
+
+/** The one region whose copy search engines are asked to show, or null when each country's copy is a page of its own. */
+export function guideHome(g: Guide): Region | null {
+  const regions = guideRegions(g);
+  if (g.ranked || g.titleIn || regions.length < 2) return null;
+  const home = GUIDE_HOME[g.slug] ?? X_DEFAULT_REGION;
+  return regions.includes(home) ? home : regions[0];
+}
+
+/** False for a copy on GUIDE_NOINDEX_IN, or one that names another copy as its canonical. Callers also need the region detail-indexed. */
 export function guideCopyIndexable(g: Guide, region: Region): boolean {
-  return !(GUIDE_NOINDEX_IN[g.slug] ?? []).includes(region);
+  const home = guideHome(g);
+  return home ? home === region : !(GUIDE_NOINDEX_IN[g.slug] ?? []).includes(region);
 }
 
 /** The guides offered in a region, in registry order. */

@@ -2,7 +2,7 @@
 // reads. Kept apart from the queries so tests/sitemap.test.ts can check every
 // URL is on SITE_URL without a database.
 //
-// Layout (Next's generateSitemaps): /sitemap.xml is the index; /sitemap/0.xml
+// Layout: /sitemap.xml is every URL in one file (flatSitemapXml, 2026-12-25). Its parts, which also answer on their own: /sitemap/0.xml
 // is the static pages and every store page; /sitemap/1.xml … /sitemap/7.xml
 // is one region each — its types, sets and comparable products.
 import type { MetadataRoute } from "next";
@@ -253,4 +253,24 @@ export function regionSitemap(r: RegionInfo, d: RegionSitemapData): MetadataRout
   for (const s of SETS) if (codes.has(s.code)) out.push(url(`/${r.region}/sets/${s.slug}`, d.changed?.sets.get(s.code) ?? d.lastmod, "daily", 0.6));
   for (const slug of d.productSlugs) out.push(url(`/${r.region}/p/${slug}`, d.changed?.products.get(slug) ?? d.lastmod, "daily", 0.7));
   return out;
+}
+
+/** The most URLs one sitemap file may carry (sitemaps.org). */
+export const MAX_SITEMAP_URLS = 50_000;
+
+/**
+ * Every part as one <urlset>, most important pages first, each URL once. Only <loc> and <lastmod>: Google ignores changefreq and
+ * priority. Over MAX_SITEMAP_URLS it throws rather than serve a file Google refuses whole: split it by then.
+ */
+export function flatSitemapXml(entries: MetadataRoute.Sitemap): string {
+  const seen = new Set<string>();
+  const rows = [...entries].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)).filter((e) => !seen.has(e.url) && !!seen.add(e.url));
+  if (rows.length > MAX_SITEMAP_URLS) throw new Error(`sitemap: ${rows.length} URLs, over the ${MAX_SITEMAP_URLS} one file may carry`);
+  const esc = (u: string) => u.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const day = (d: string | Date | undefined) => (d ? `<lastmod>${new Date(d).toISOString()}</lastmod>` : "");
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    rows.map((e) => `<url><loc>${esc(e.url)}</loc>${day(e.lastModified)}</url>\n`).join("") +
+    `</urlset>\n`
+  );
 }
