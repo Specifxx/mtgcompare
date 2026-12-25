@@ -20,6 +20,7 @@ import {
   type OfferEvent,
   type OfferPhase,
 } from "@/lib/offer-calendar";
+import { US_PUSH_LABEL, usTimeZone } from "@/lib/boxing-push";
 
 const CLOSED_KEY = "bf-mode-closed";
 const OFFER_CLOSED_KEY = "offer-bar-closed";
@@ -93,8 +94,15 @@ export function BfModeBar({
   const [note, setNote] = useState<string | null>(null);
   // The final stretch of TCGplayer's sale (lib/bf-mode.ts lastChanceOn): the chip says "Cyber Monday · last day" (calm, no flashing: owner, 2026-11-30) on the sites that carry the sale link.
   const [lastChance, setLastChance] = useState(false);
+  // Americans shop after-Christmas sales, not Boxing Day (lib/boxing-push.ts): read from the browser's time zone, never on the server.
+  const [us, setUs] = useState(false);
   useEffect(() => {
     const now = Date.now();
+    try {
+      setUs(usTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone));
+    } catch {
+      /* no time zone: the shared label stays */
+    }
     setLastChance(Boolean(ad) && lastChanceOn(now));
     // A page left open across either edge of the window re-reads the clock at that edge.
     const edge = [BF_MODE.lastChance, BF_MODE.end].find((t) => t > now);
@@ -116,8 +124,9 @@ export function BfModeBar({
   if (closed) return null;
   const offer = shown.kind === "offer" ? shown : null;
   const last = lastChance && !offer;
-  const chip = last ? "Cyber Monday · last day" : offer ? offer.event?.label ?? OFFER_PHASE_LABEL[offer.phase] : BF_PHASE_LABEL[shown.kind === "bf" ? shown.phase : "blackFriday"];
-  const chipShort = offer ? offer.event?.label ?? OFFER_PHASE_SHORT[offer.phase] : chip;
+  const usSale = us && (offer?.phase === "boxingDay" || offer?.phase === "afterChristmas");
+  const chip = last ? "Cyber Monday · last day" : offer ? offer.event?.label ?? (usSale ? `${US_PUSH_LABEL} sales` : OFFER_PHASE_LABEL[offer.phase]) : BF_PHASE_LABEL[shown.kind === "bf" ? shown.phase : "blackFriday"];
+  const chipShort = offer ? offer.event?.label ?? (usSale ? US_PUSH_LABEL : OFFER_PHASE_SHORT[offer.phase]) : chip;
   const link = offer
     ? offer.event?.href ?? evergreen?.hrefs?.[offer.phase] ?? evergreen!.href
     : bfHref(href, shown.kind === "bf" ? shown.phase : "blackFriday");

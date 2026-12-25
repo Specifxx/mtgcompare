@@ -2,7 +2,7 @@ import { thumb } from "@/lib/images";
 import Link from "next/link";
 import { InlineAds } from "@/components/InlineAds";
 import { ProductGrid } from "@/components/ProductGrid";
-import type { BoxingPush } from "@/lib/boxing-push";
+import { pushForMarket, type BoxingPush } from "@/lib/boxing-push";
 import type { ProductCardData, TcgplayerTile } from "@/lib/data";
 import { dealPct } from "@/lib/deals";
 import { money, plural } from "@/lib/format";
@@ -13,8 +13,9 @@ import type { RegionInfo } from "@/lib/regions";
 // the cheapest of the four shown), today's four best deals, then the TCGplayer tile row (labelled Ad, its own placement boxing-tcg).
 // Never a "was" price, a countdown, an invented discount or a pop-up; the band is in the page, never over it.
 
-export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, href, grid = true, part = "all", className = "" }: { part?: "all" | "band" | "rest"; grid?: boolean; r: RegionInfo; push: BoxingPush; deals: ProductCardData[]; total: number; capped?: boolean; tiles: TcgplayerTile[]; href?: string; className?: string }) {
+export function BoxingDayDeals({ r, push: season, deals, total, capped = false, tiles, href, grid = true, part = "all", className = "" }: { part?: "all" | "band" | "rest"; grid?: boolean; r: RegionInfo; push: BoxingPush; deals: ProductCardData[]; total: number; capped?: boolean; tiles: TcgplayerTile[]; href?: string; className?: string }) {
   if (!deals.length) return null;
+  const push = pushForMarket(season, r.region);
   const four = deals.slice(0, 4);
   const best = Math.max(...deals.map(dealPct));
   const from = Math.min(...four.map((p) => p.lowestPriceCents ?? Infinity));
