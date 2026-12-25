@@ -18,14 +18,13 @@ export function BoxingDayDeals({ r, push, deals, total, capped = false, tiles, h
   const best = Math.max(...deals.map(dealPct));
   const from = Math.min(...four.map((p) => p.lowestPriceCents ?? Infinity));
   return (
-    <section aria-labelledby="boxing-deals-h" data-boxing-deals="" className={`boxing-deals ${className}`}>
+    <section aria-label={`${push.label} deals`} data-boxing-deals="" className={`boxing-deals ${className}`}>
       <div className="boxing-band">
         <p className="boxing-kicker">
           {push.label} {push.year} · {r.name}
         </p>
-        <h2 id="boxing-deals-h" className="boxing-h">
-          {push.label} deals
-        </h2>
+        {/* A <p>, not a heading: the page's h2 outline stays as it was. */}
+        <p className="boxing-h">{push.label} deals</p>
         <p className="boxing-line">
           <b>{capped ? `${total}+ Magic sealed products` : plural(total, "Magic sealed product")}</b> {total === 1 && !capped ? "is" : "are"} 10% or more under the {r.adjective} store median today
           {best > 0 ? <>, up to <b>{best}% under</b></> : null}. Compare before you spend those gift cards.
