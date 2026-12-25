@@ -35,6 +35,10 @@ export interface CkRow {
   price_buy: string | number;
   qty_buying: number | string;
   scryfall_id?: string | null;
+  /** What Card Kingdom sells it for, Near Mint, how many it has, and its page ("mtg/<set>/<card>"): lib/ref-prices.ts. */
+  price_retail?: string | number;
+  qty_retail?: string | number;
+  url?: string;
 }
 
 export type Printing = "Normal" | "Foil";

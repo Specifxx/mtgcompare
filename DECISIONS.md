@@ -5751,3 +5751,22 @@ the cheapest of the four shown), the four best deals, and a TCGplayer and eBay t
 shown at every width even though the other inline banners stay off. The Boxing Day page leads with the same band and row. No pop-up,
 overlay, countdown or "was" price (his 20-22 Dec removals stand). The CSS is one block, `boxing-deals:start … end`; delete it and the two
 mounts to undo. Read the boxing-* placements on 27 Dec and 2 Jan.
+
+## 2026-12-25: card pages show each marketplace's own price, in its own currency (owner)
+
+Owner: "get some card prices on MTG compare and Dex compare ... like MTG stocks ... TCG player, they show it in USD currency. And card
+market, they show it in Euro currency ... it's just a reference price". The card page's finish table is now one row per marketplace
+(`RefPrices.tsx`, `lib/ref-prices.ts`): TCGplayer's market price (US$), Card Kingdom's shelf price (US$, Near Mint, in stock) and
+Cardmarket's trend price (€). Nothing is converted, so no row is ever called the cheapest. The headline, movers, history and lists stay
+TCGplayer's market price.
+
+- **No new requests but one.** `scripts/buylist.ts` already downloads Card Kingdom's price list and Scryfall's bulk file; the only
+  addition is Cardmarket's public price guide file, once a day. It writes `data/ref-prices/` (every card, no price floor).
+- **Matched by id only** (Scryfall's `tcgplayer_id` and `cardmarket_id`). A TCGplayer id claimed with two Cardmarket ids gets no
+  Cardmarket price; a figure ten times off TCGplayer's (from US$2) is refused. A source unread for 72 hours disappears, and the freshness
+  job goes red.
+- **What we checked and left out.** We have no TCGplayer API key: its prices come from TCGCSV's public daily copy. Cardmarket's support
+  wrote on 2026-09-04 that its public price files may be used "however you see fit". Mana Pool's price export is open, but its terms forbid
+  storing or distributing site content without its written consent. CardTrader gives market data on request only. Star City Games publishes
+  no price list. Add one of these only after it says yes.
+- Card Kingdom and Cardmarket links are plain and unpaid; TCGplayer's keeps its tag (placement `card-ref`).

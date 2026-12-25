@@ -52,6 +52,8 @@ const nextConfig = {
         "./data/cards/**/*.json",
         // What Card Kingdom pays per card (scripts/buylist.ts, lib/buylist-data.ts): small per-set files, card pages only read them.
         "./data/buylist/**/*.json",
+        // What Card Kingdom and Cardmarket ask per card (lib/ref-prices-data.ts), each in its own currency: card pages only.
+        "./data/ref-prices/**/*.json",
         "./data/amazon-live/*.json",
         // Fetch TCG listings of Magic singles in AU and NZ this build fetched (lib/fetchtcg.ts; never committed).
         "./data/fetch-live/*.json",

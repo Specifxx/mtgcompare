@@ -54,6 +54,7 @@ export const PLACEMENTS = [
   // CARD PRICES (2026-11-17, DECISIONS.md "Card prices: the most valuable cards of each set"): the card pages and lists.
   "card-ebay", // a card page: the "Check on eBay" search row, first
   "card-ebay-graded", // a card page worth US$20+: "Graded copies on eBay" (eBay's own Graded = Yes filter, 2026-12-17)
+  "card-ref", // a card page: the reference price table's "link" column (TCGplayer, Card Kingdom, Cardmarket; 2026-12-25)
   "card-tcgplayer", // a card page: the TCGplayer row with its market price
   "product-chase-tcgplayer", // product page: "The cards worth pulling from <set>" (components/ChaseCards.tsx, owner 2026-12-19), TCGplayer
   "product-chase-ebay", // the same table: the card's eBay search

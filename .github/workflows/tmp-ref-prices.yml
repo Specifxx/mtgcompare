@@ -1,0 +1,21 @@
+name: Temporary first read of the reference prices
+on:
+  push:
+    branches: [claude/project-thread-c1v1ej]
+    paths: [.github/workflows/tmp-ref-prices.yml]
+permissions:
+  contents: write
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsx scripts/buylist.ts
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ref-prices && git commit -m "data: first read of the card reference prices" && git push
