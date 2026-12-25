@@ -1,19 +1,34 @@
 import Link from "@/components/Link";
 import type { CSSProperties, ReactNode } from "react";
+import { thumb } from "@/lib/images";
 
-// The hero of both home pages (owner, 2026-11-13: "get rid of the products on the hero … minimalistic, dynamic, aesthetic and
-// smooth without having everything there"; ported from DexCompare the same day). Words, the search and a few ways in, centred, on
-// a ground of two slow glows and a dot grid (globals.css .hero-bg: gradients only, no canvas, no image). Never a product card, a
-// badge for a feature or a second banner: at most one small pill above the headline. Server components: no script of their own.
+// The hero of both home pages: ONE FULL SCREEN (owner, 2026-12-25: "I like the old hero was better, where it's just one massive screen, and
+// it filled up the entire screen. And I want more scroll animations"; DECISIONS.md "The full-screen hero"). It reverses the short hero of
+// words of 2026-11-13. Top to bottom on a lit stage: the words and the search, the hand of today's most popular products (HeroHand), the six
+// ways in on a glass bar. At most one small pill above the headline. The motion is CSS only (globals.css, `show:start`): no script here.
 
 /** Each part's place in the entrance (globals.css .rise: 70ms apart). */
 export const riseAt = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Hero({ children }: { children: ReactNode }) {
+export function Hero({ children, hand, ways, foot, art = [] }: { children: ReactNode; hand: ReactNode; ways: ReactNode; foot?: ReactNode; art?: (string | null | undefined)[] }) {
+  const cards = art.filter((a): a is string => Boolean(a)).slice(0, 4);
   return (
-    <section className="hero">
-      <div className="hero-bg" aria-hidden="true" />
+    <section className="hero hero-full">
+      {/* The stage: a chase card's own art as the light, the four of them in the air at the sides. All decorative. */}
+      <div className="show-stage" aria-hidden="true">
+        {cards[0] && <img src={thumb(cards[0], 200)!} alt="" aria-hidden="true" width={286} height={400} decoding="async" className="show-glow" />}
+        <div className="show-beam" />
+        <div className="show-floor" />
+        <div>
+          {cards.map((c) => (
+            <img key={c} src={c} alt="" aria-hidden="true" width={190} height={265} loading="lazy" decoding="async" className="show-float" />
+          ))}
+        </div>
+      </div>
       <div className="hero-in">{children}</div>
+      {hand}
+      {ways}
+      {foot}
     </section>
   );
 }

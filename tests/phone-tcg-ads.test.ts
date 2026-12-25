@@ -56,6 +56,6 @@ test("phones see the strip at the top, in the first screen, not below the conten
   const layout = code("src/app/[region]/layout.tsx");
   assert.ok(layout.indexOf("<PhoneTopAd") > -1 && layout.indexOf("<PhoneTopAd") < layout.indexOf("{children}"), "above the page");
   const landing = code("src/app/(site)/page.tsx");
-  assert.ok(landing.indexOf("<PhoneTopAd") > -1 && landing.indexOf("<PhoneTopAd") < landing.indexOf("<Hero>"), "above the hero");
+  assert.ok(landing.indexOf("<PhoneTopAd") > -1 && landing.indexOf("<PhoneTopAd") < landing.indexOf("<Hero\n"), "above the hero");
   assert.match(read("src/lib/affiliate.ts"), /"phone-tcg-top"/);
 });

@@ -14,6 +14,7 @@ import { NoPreFooter } from "@/components/Ebay";
 import { ProductGrid } from "@/components/ProductGrid";
 import { SearchBox } from "@/components/SearchBox";
 import { Hero, HeroPill, riseAt, WaysIn, type Way } from "@/components/home/Hero";
+import { HeroHand } from "@/components/home/HeroHand";
 import { FlagshipSisters } from "@/components/FlagshipSisters";
 import { RegionChips } from "@/components/RegionChips";
 import { Empty, Section, type EmptyAction } from "@/components/Section";
@@ -26,6 +27,7 @@ import { HomeGuides } from "@/components/home/HomeGuides";
 import { backInStockData, priceMovesData } from "@/lib/stock-data";
 import { homeGuides } from "@/content/guides/home";
 import { homeLine } from "@/lib/home-line";
+import { heroArt } from "@/lib/landing-ads";
 import { SITE_NAME } from "@/lib/site";
 import { dealsCopy, dealsInMarket, nearestRegion } from "@/lib/deals";
 import { BoxingDayDeals } from "@/components/BoxingDayDeals";
@@ -254,7 +256,11 @@ export default async function RegionHome({ params }: { params: { region: string 
     <div>
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
       {push && <BoxingDayDeals part="band" r={r} push={push} deals={deals} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="page mt-3" />}
-      <Hero>
+      <Hero
+        art={heroArt()}
+        hand={<HeroHand region={r.region} items={popular.map((p) => ({ slug: p.slug, name: p.name, img: p.imageUrl, cents: p.lowestPriceCents }))} />}
+        ways={<WaysIn links={ways} label={`Popular pages in ${r.inName}`} />}
+      >
         {/* Where the page sits (and its BreadcrumbList), out of the centred column's way: the hero's top left corner. */}
         <div className="hero-crumbs">
           <Breadcrumbs items={[{ href: "/", label: "MTG Compare" }, { label: r.name }]} />
@@ -293,7 +299,6 @@ export default async function RegionHome({ params }: { params: { region: string 
         <div className="max-md:hidden">
           <RegionChips region={r.region} className="hero-markets rise mt-6 justify-center" style={riseAt(3)} />
         </div>
-        <WaysIn links={ways} label={`Popular pages in ${r.inName}`} />
         {/* One quiet line of facts (it was three chips). A live <time>: the page is cached for a day, so a fixed "3 hours ago" would freeze. */}
         <p className="hero-meta rise" style={riseAt(5)}>
           <span>
@@ -341,7 +346,7 @@ export default async function RegionHome({ params }: { params: { region: string 
         )}
 
         {/* The ads sit under the in-stock shelf, never above the page's own content (2026-11-19, core-update quality pass). */}
-        <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" />
+        <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" home={!push} />
 
         {/* Guides and price analysis, the second block (owner, 2026-12-20: guides "very easily accessible" on the home page). */}
         <HomeGuides r={r} guides={homeGuides(r.region)} />

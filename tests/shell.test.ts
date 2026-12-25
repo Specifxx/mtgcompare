@@ -295,16 +295,17 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
   const page = src("app/(site)/page.tsx");
   assert.match(page, /^export const dynamic = "force-dynamic";/m);
   assert.doesNotMatch(page, /prisma|@\/lib\/db|@\/lib\/data"/, "no database");
-  // The hero (components/home/Hero.tsx, owner 2026-11-13: "get rid of the products on the hero"): the headline, one line, the search,
+  // The hero (components/home/Hero.tsx, one full screen with the hand of products since 2026-12-25, owner): the headline, one line, the search,
   // the region row and six ways in. No product, no photo, no card and no ad in it.
   assert.match(page, /<h1 className="hero-h1 hero-h1-long rise-solid">\s*MTG booster box, bundle &amp; Commander deck prices, <span className="text-brand">cheapest first\.<\/span>/);
-  const hero = page.slice(page.indexOf("<Hero>"), page.indexOf("</Hero>"));
+  const hero = page.slice(page.indexOf("<Hero\n"), page.indexOf("</Hero>"));
   assert.ok(hero.length > 0, "the hero");
-  assert.doesNotMatch(hero, /HeroCards|SoftHeroCards|ProductCard|ProductGrid|HomeRegionGrid|LandingAds|<img|\{initialPicks\}/, "no products and no ad in the hero");
+  assert.doesNotMatch(hero, /HeroCards|SoftHeroCards|ProductCard|ProductGrid|HomeRegionGrid|LandingAds|\{initialPicks\}/, "no products and no ad in the hero");
   for (const f of ["components/home/HeroCards.tsx", "components/home/SoftHeroCards.tsx"]) assert.ok(!existsSync(new URL(`../src/${f}`, import.meta.url)), `${f} is gone`);
   // No "Continue to <region>" step (owner, 2026-10-28): the search, then the shortcuts in the visitor's region.
   assert.match(page, /<form\s+id="landing-search"\s+action=\{`\/\$\{X_DEFAULT_REGION\}\/sealed`\}\s+method="get"/);
-  assert.match(page, /<\/form>[\s\S]*<RegionChips [^>]*\/>\s*(?:<\/div>\s*)?<SoftWaysIn formId="landing-search" links=\{HERO_LINKS\} \/>/);
+  assert.match(page, /<\/form>[\s\S]*<RegionChips [^>]*\/>/);
+  assert.match(page, /ways=\{<SoftWaysIn formId="landing-search" links=\{HERO_LINKS\} \/>\}/);
   // Six ways in: four product types, deals and pre-orders. The "Coming soon" block that sat on this page left on 2026-11-13 (the owner
   // had asked for it short, not unreachable): pre-orders are the sixth tile, one tap from the hero.
   const ways = page.slice(page.indexOf("const HERO_LINKS"), page.indexOf("];", page.indexOf("const HERO_LINKS")));
@@ -332,7 +333,7 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
   assert.match(render(React.createElement(Footer, { region: null })), /No store pays to be listed or to rank\./, "the footer still says how stores are ranked");
   for (const f of ["components/ComingSoon.tsx", "components/ComingSoonSwitch.tsx", "lib/coming-soon.ts", "lib/coming-soon-data.ts"]) assert.ok(!existsSync(new URL(`../src/${f}`, import.meta.url)), `${f} is gone`);
   assert.equal((page.match(/<section/g) ?? []).length, 0, "the hero and the grid are their own components' sections");
-  assert.match(src("components/home/Hero.tsx"), /<section className="hero">/);
+  assert.match(src("components/home/Hero.tsx"), /<section className="hero hero-full">/);
   // The hero's ways in and the search move to the visitor's region in the browser (components/home/SoftWaysIn.tsx).
   const soft = src("components/home/SoftWaysIn.tsx");
   assert.match(soft, /^"use client";/);

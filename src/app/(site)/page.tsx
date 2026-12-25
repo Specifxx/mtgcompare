@@ -19,12 +19,14 @@ import { SITE_NAME, SITE_URL, sectionHref } from "@/lib/site";
 import { STORES } from "@/lib/stores";
 import { ChristmasGifts } from "@/components/home/ChristmasGifts";
 import { Hero, riseAt, type Way } from "@/components/home/Hero";
+import { HAND } from "@/components/home/HeroHand";
+import { SoftHeroHand } from "@/components/home/SoftHeroHand";
 import { HomeLine } from "@/components/home/HomeLine";
 import { FlagshipSisters } from "@/components/FlagshipSisters";
 import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
-import { landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
+import { heroArt, landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
 import { remix, uniqueTiles } from "@/lib/ad-singles";
 import { dealsInMarket } from "@/lib/deals";
 import { featureWorthy, priciestFirst } from "@/lib/feature-floor";
@@ -94,7 +96,11 @@ export default async function Landing() {
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
       {push && <BoxingDayDeals part="band" r={us} push={push} deals={topBoxing} total={boxingDeals.length} capped={boxingDeals.length >= 24} tiles={tcgTiles} href={`/${us.region}/boxing-day`} className="page mt-3" />}
-      <Hero>
+      <Hero
+        art={heroArt()}
+        hand={<SoftHeroHand initial={initialPicks.slice(0, HAND)} />}
+        ways={<SoftWaysIn formId="landing-search" links={HERO_LINKS} />}
+      >
         <div className="max-md:hidden">
           <ChristmasGifts />
         </div>
@@ -120,7 +126,6 @@ export default async function Landing() {
         <div className="max-md:hidden">
           <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
         </div>
-        <SoftWaysIn formId="landing-search" links={HERO_LINKS} />
       </Hero>
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-4 max-md:hidden" />
@@ -148,7 +153,7 @@ export default async function Landing() {
           sat under the hero from 2026-11-17): the eBay + TCGplayer banner pair, labelled Ad, browser-only with its height reserved. */}
       <div className="page mt-8 max-w-5xl">
         <RailTilesProvider tiles={gutterTiles}>
-          <LandingAds tcg={tcgTiles} />
+          <LandingAds tcg={tcgTiles} home={!push} />
           <TakeoverTcgFeed tiles={remix(uniqueTiles([...railTiles, ...tcgTiles]))} />
         </RailTilesProvider>
       </div>
