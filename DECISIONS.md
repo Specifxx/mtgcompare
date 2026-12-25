@@ -5727,6 +5727,18 @@ Later the same day, the terms from its email and two banners: 25 and 26 December
 items already on sale excluded. Entered in `lib/store-offers.ts`; it ends by itself at midnight Atlantic time on the 26th. Each shop's own
 banner shows on that shop's page only (`StoreOfferBanner.tsx`), while the offer runs; the bar across the Canadian pages stays one line of text.
 
+## 2026-12-25: One product's prices no longer load every price
+
+Bill, 25 Dec: "when I click the pricing, it takes ages to load". A day of Vercel's request log showed that most real openings of the price
+pop-up are worked out by a server, not answered from the CDN (Dex 70%, MTG 97%: a long tail of products, six edge regions with a copy each, and
+every release empties them all). The first of them on each server instance, and again after each new price snapshot, read and parsed all of
+`offers.json` (64,000 rows, 27 MB) to show one product, and held up every other visitor of that instance meanwhile.
+`lib/public-data/sorted-file.ts` now finds one product's rows (and one eBay feed's) by a binary search on the file, which the export has always
+written sorted, one row per line; a store's rows by a pass over the bytes. A file in any other shape, or a query over every row, loads it whole
+as before, and `tests/sorted-file.test.ts` holds both ways to the same rows. The engine also narrows `productId_store`, and a downloaded
+snapshot is unpacked off the main thread, with 3 s at most (20 before) for GitHub to name the newest one.
+First pop-up on a fresh local server: 0.2 s (DexCompare, the same engine: 1.17 s before, 0.26 s after). So keep reads in pages and routes keyed by product; a new read over every offer brings the wait back.
+
 ## 2026-12-25: m1, the quick view's "Compare with another product" button, cut early (owner's 20 Dec cut rule)
 
 Read from the stored A/B counts on 25 Dec (Dex + MTG pooled): buy clicks per quick view 43.3% without the button vs 38.9% with it
@@ -5751,6 +5763,23 @@ the cheapest of the four shown), the four best deals, and a TCGplayer and eBay t
 shown at every width even though the other inline banners stay off. The Boxing Day page leads with the same band and row. No pop-up,
 overlay, countdown or "was" price (his 20-22 Dec removals stand). The CSS is one block, `boxing-deals:start … end`; delete it and the two
 mounts to undo. Read the boxing-* placements on 27 Dec and 2 Jan.
+
+## 2026-12-25: Bronze, Silver, Gold and Diamond
+
+Bill, 25 Dec: people should want Premium and pay for it; four plans ("bronze is free tier ... diamond is the LGS functionality, and it
+should be quite a lot more expensive"), the plan page laid out like MTGStocks', a Premium drop-down with every feature in the header and on
+phones, our own names for the tools, and no solid colour block. The full entry is RiftCompare's (TCGEmpire DECISIONS.md, same date).
+
+- **Plans and prices** (US$): Bronze free; Silver is the Premium people already pay for, 4.99 a month or 39.99 a year (5.99 / 49.99 for new
+  members from 1 January); Gold 9.99 / 79.99; Diamond 79.99 / 799.99. RiftCompare's shared account and Stripe do the billing. `lib/plans.ts`
+  and everything in `components/plans/` except `plan-adapter.ts`, `MemberPlans.tsx` and `member.css` is the same file on every site; what this site
+  says is `lib/plan-config.ts`. Nobody already paying is re-priced and nothing they had moved up a level (Market Insights stays in Silver).
+- **Eleven new tools** at `/<region>/premium/<tool>` (noindex): nine Gold, two Diamond. Everyone sees the top five rows; a member's browser
+  loads the rest from `/api/gold/<market>`. The cheapest price, the price table and its order are free and untouched.
+- **Only independent stores' own prices go in**, from the store-only history Market Insights already uses (`lib/store-history.ts`, `lib/gold-file.ts`):
+  TCGplayer, eBay, Amazon and Cardmarket do not allow a paid tool built on their data. `scripts/export-public-data.ts` writes the files with every import.
+- A weekly rise a real market does not make (over 75%, or over 35% with 8 stores or more) shows as no figure: it is one changed listing.
+- The styles are imported by the root layout, because the header needs them everywhere.
 
 ## 2026-12-25: card pages show each marketplace's own price, in its own currency (owner)
 

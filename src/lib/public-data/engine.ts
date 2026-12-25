@@ -339,7 +339,13 @@ function selectRows(src: RowSource, model: ModelName, rows: readonly Row[], args
 }
 
 /** Narrow the scan when the WHERE pins an indexed field (Offer.productId, Product.slug). */
-function candidateRows(src: RowSource, model: ModelName, where: unknown): readonly Row[] {
+function candidateRows(src: RowSource, model: ModelName, given: unknown): readonly Row[] {
+  let where = given;
+  if (isPlainObject(given)) {
+    // A compound unique selector (`productId_store: { productId, store }`) pins its fields as if they stood beside it.
+    const compound = Object.keys(given).find((k) => modelInfo(model).compoundKeys.has(k) && isPlainObject(given[k]));
+    if (compound) where = { ...(given[compound] as Record<string, unknown>), ...given };
+  }
   if (isPlainObject(where)) {
     for (const field of modelInfo(model).indexedFields) {
       const c = where[field];

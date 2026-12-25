@@ -30,11 +30,9 @@ test("the lists show the locks, count the press, and ignore the Premium controls
 });
 
 test("the Premium page lists the new features and carries the feature into its funnel events", () => {
-  const panel = src("components/premium/PremiumPanel.tsx");
-  assert.match(panel, /Advanced filters/);
-  assert.match(panel, /Saved views/);
-  for (const ev of ["premium_view", "premium_trial_click", "premium_checkout_open"]) assert.match(panel, new RegExp(`${ev}[^\\n]*feature: lockedFrom\\(\\)`));
-  const page = src("app/(site)/premium/page.tsx");
-  assert.match(page, /Advanced filters/);
-  assert.match(page, /Saved views/);
+  const config = src("lib/plan-config.ts");
+  assert.match(config, /Advanced filters/);
+  assert.match(config, /Saved views/);
+  const events = src("components/plans/MemberPlans.tsx") + src("components/plans/plan-adapter.ts");
+  for (const ev of ["premium_view", "premium_trial_click", "premium_checkout_open"]) assert.match(events, new RegExp(`${ev}[^\\n]*feature: lockedFrom\\(\\)`));
 });
