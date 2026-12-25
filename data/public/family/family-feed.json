@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-24T20:47:55.402Z",
+ "generatedAt": "2026-12-25T01:15:27.379Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -106,9 +106,9 @@
    "currency": "AUD",
    "store": "Pro Gamers",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/657849_in_1000x1000.jpg",
-   "refCents": 23495,
+   "refCents": 24247,
    "refLabel": "median store price",
-   "savingPct": 43
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -240,20 +240,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Nauctis: The Sunken Realm Secret Lair Bundle",
-   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-secret-lair-bundle",
-   "cents": 8999,
-   "currency": "USD",
-   "store": "Kollect Korner",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733602_in_1000x1000.jpg",
-   "refCents": 16247,
-   "refLabel": "median store price",
-   "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Jumpstart Jumpstart Booster Box",
    "url": "https://mtgcompare.app/us/p/jumpstart-jumpstart-booster-box",
    "cents": 9999,
@@ -277,6 +263,20 @@
    "refCents": 11595,
    "refLabel": "median store price",
    "savingPct": 44
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Star Trek Divergent Timeline Scene Box",
+   "url": "https://mtgcompare.app/us/p/star-trek-divergent-timeline-scene-box",
+   "cents": 2095,
+   "currency": "USD",
+   "store": "Poke-Collect",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706158_in_1000x1000.jpg",
+   "refCents": 3499,
+   "refLabel": "median store price",
+   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -352,43 +352,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
-   "title": "The Hobbit Bundle",
-   "url": "https://mtgcompare.app/uk/p/the-hobbit-bundle",
-   "cents": 3999,
+   "title": "Marvel Super Heroes - Prerelease Pack",
+   "url": "https://mtgcompare.app/uk/p/marvel-super-heroes-prerelease-pack",
+   "cents": 2200,
    "currency": "GBP",
-   "store": "Neo Cards & Collectables",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692966_in_1000x1000.jpg",
-   "refCents": 6295,
+   "store": "Boss Minis",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
+   "refCents": 3550,
    "refLabel": "median store price",
-   "savingPct": 36
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
-   "title": "Marvel Super Heroes - Heroes United Scene Box",
-   "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-heroes-united-scene-box",
-   "cents": 2500,
-   "currency": "CAD",
-   "store": "Game Breakers",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675619_in_1000x1000.jpg",
-   "refCents": 4999,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
-   "title": "Marvel Super Heroes - Scene Box [Villains Unleashed] - Marvel Super Heroes",
-   "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-scene-box-villains-unleashed-marvel-super-heroes",
-   "cents": 2500,
-   "currency": "CAD",
-   "store": "Game Breakers",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675620_in_1000x1000.jpg",
-   "refCents": 4999,
-   "refLabel": "median store price",
-   "savingPct": 50
+   "savingPct": 38
   },
   {
    "kind": "deal",
@@ -445,6 +417,34 @@
    "refCents": 6000,
    "refLabel": "median store price",
    "savingPct": 42
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "Secret Lair Drop: Secret Lair x Fallout: Beyond Vault 33 - Non-Foil Edition",
+   "url": "https://mtgcompare.app/ca/p/secret-lair-drop-secret-lair-x-fallout-beyond-vault-33-non-foil-edition",
+   "cents": 3543,
+   "currency": "CAD",
+   "store": "Lotus Petal Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/673773_in_1000x1000.jpg",
+   "refCents": 6099,
+   "refLabel": "median store price",
+   "savingPct": 42
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "Marvel Super Heroes - Prerelease Pack",
+   "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-prerelease-pack",
+   "cents": 2995,
+   "currency": "CAD",
+   "store": "Bootown's Games and Hobbies",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
+   "refCents": 4995,
+   "refLabel": "median store price",
+   "savingPct": 40
   },
   {
    "kind": "deal",
