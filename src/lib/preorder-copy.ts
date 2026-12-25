@@ -32,7 +32,9 @@ export function preorderTitle(set: Pick<MtgSet, "name">, r: R, pre: boolean): Hu
 export function preorderDescription(set: Pick<MtgSet, "name" | "releaseDate">, guide: Pick<PreorderGuide, "prereleaseFrom">, r: R, pre: boolean): string {
   if (!pre) return `MTG ${set.name} released on ${formatRelease(set.releaseDate)}. See live ${set.name} sealed prices across ${r.adjective} stores.`;
   const prerelease = guide.prereleaseFrom ? `, prerelease from ${dayMonth(guide.prereleaseFrom)}` : "";
-  return `MTG ${set.name} is out ${formatRelease(set.releaseDate)}${prerelease}. Compare booster box, bundle and Commander deck pre-orders at ${r.adjective} stores, in ${r.currency}.`;
+  const text = `MTG ${set.name} is out ${formatRelease(set.releaseDate)}${prerelease}. Compare booster box, bundle and Commander deck pre-orders at ${r.adjective} stores`;
+  // A long set name ("Nauctis: The Sunken Realm") leaves no room for the currency.
+  return [`${text}, in ${r.currency}.`, `${text}.`].find((x) => x.length <= 160) ?? `${text.replace("pre-orders at", "prices at")}.`;
 }
 
 /** One line of the "at a glance" box: what, the date (ISO, when it is one) or the value, and a note under it. */
@@ -137,6 +139,7 @@ export function preorderFaqs(set: Pick<MtgSet, "code" | "name" | "releaseDate">,
       a: `${set.name} ${pre ? "releases" : "released"} on ${formatRelease(set.releaseDate)}, per Wizards of the Coast.${dates.length ? ` ${dates.join(", and ")}.` : ""}${pre ? " Stores may ship pre-orders a few days either side of the street date." : ""}`,
     },
   ];
+  if (guide.faqs) faqs.push(...guide.faqs);
   if (guide.prereleaseFrom && prerelease) {
     faqs.push({
       q: `When is the ${set.name} prerelease, and what is in the Prerelease Pack?`,

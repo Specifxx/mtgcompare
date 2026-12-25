@@ -1,8 +1,9 @@
-// Guide (US only): Magic MSRP. The US list prices Wizards of the Coast set for Star Trek (src/content/star-trek.ts, with its source),
+// Guide (US only): Magic MSRP. The US list prices Wizards of the Coast set for Nauctis (src/content/nauctis.ts) and Star Trek (src/content/star-trek.ts, each with its source),
 // and the cheapest open listing of each product at US stores and TCGplayer today.
 import { money } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
 import { longDate, STAR_TREK_CHECKED, STAR_TREK_PRODUCTS, starTrekLine, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
+import { NAUCTIS_CHECKED, NAUCTIS_MSRP, WIZARDS_COLLECTING_NAUCTIS } from "../nauctis";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
 import { faqSection } from "./kit-more";
@@ -18,11 +19,39 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        Wizards of the Coast sets a US list price (MSRP) for each product of a set. Stores set their own prices. Here are the MSRPs Wizards set for Star Trek, against the
-        cheapest listing at US stores and TCGplayer today.
+        Wizards of the Coast sets a US list price (MSRP) for each product of a set. Stores set their own prices. Here are the MSRPs Wizards set for Nauctis (out 5 February
+        2027) and for Star Trek, the Star Trek ones against the cheapest listing at US stores and TCGplayer today.
       </Lede>
     ),
     sections: [
+      {
+        id: "nauctis",
+        title: "Nauctis: The Sunken Realm MSRP",
+        body: (
+          <>
+            <StackTable
+              caption="Nauctis: The Sunken Realm US MSRP by product"
+              head={["Product", "MSRP", "What it holds"]}
+              rows={NAUCTIS_MSRP.map((x) => ({
+                key: x.name,
+                th: <span className="font-semibold text-ink">{x.name}</span>,
+                cells: [money(x.msrpUsCents, "US"), <span key="h" className="text-muted">{x.holds}</span>],
+              }))}
+            />
+            <p className="mt-3 text-xs leading-5 text-muted">
+              Wizards calls a Play Booster a Booster Pack from this set on. From{" "}
+              <a href={WIZARDS_COLLECTING_NAUCTIS.url} rel="noopener" className="font-medium text-brand underline underline-offset-2">
+                {WIZARDS_COLLECTING_NAUCTIS.label}
+              </a>{" "}
+              (read {longDate(NAUCTIS_CHECKED)}).{" "}
+              <a href={`/${r.region}/sets/nauctis-the-sunken-realm`} className="font-medium text-brand underline underline-offset-2">
+                What US stores charge for Nauctis
+              </a>
+              .
+            </p>
+          </>
+        ),
+      },
       {
         id: "star-trek",
         title: "Star Trek: MSRP and today’s price",
@@ -72,6 +101,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         ),
       },
       faqSection([
+        { q: "What is the MSRP of a Nauctis Booster Pack?", a: `${money(NAUCTIS_MSRP[0].msrpUsCents, "US")}, the US list price Wizards of the Coast set (${WIZARDS_COLLECTING_NAUCTIS.label}). A Collector Booster is ${money(NAUCTIS_MSRP[1].msrpUsCents, "US")}.` },
         { q: "What is the MSRP of a Star Trek Play Booster?", a: (() => { const x = STAR_TREK_PRODUCTS.find((p) => p.name === "Play Booster" && p.msrpUsCents != null); return x ? `${money(x.msrpUsCents, "US")}, the US list price Wizards of the Coast set (${WIZARDS_COLLECTING_STAR_TREK.label}).` : "Wizards has not published one we can confirm."; })() },
         { q: "Do stores have to sell at MSRP?", a: "No. MSRP is a suggested list price; each store sets its own." },
         { q: "Why is there no MSRP for a booster box?", a: "Wizards lists MSRPs per pack and per product, not for a box of packs, so MTG Compare never works one out from a pack's MSRP." },

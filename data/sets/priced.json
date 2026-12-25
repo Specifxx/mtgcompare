@@ -20,7 +20,7 @@
   "dom": ["AU","CA","EU","UK","US"],
   "dsk": ["AU","CA","EU","NZ","SG","UK","US"],
   "ecl": ["AU","CA","EU","NZ","SG","UK","US"],
-  "eld": ["AU","CA","EU","SG","UK","US"],
+  "eld": ["AU","CA","EU","UK","US"],
   "eoe": ["AU","CA","EU","NZ","SG","UK","US"],
   "fdn": ["AU","CA","EU","NZ","SG","UK","US"],
   "fin": ["AU","CA","EU","NZ","SG","UK","US"],

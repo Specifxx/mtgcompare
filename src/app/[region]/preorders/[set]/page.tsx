@@ -310,6 +310,11 @@ export default async function PreorderPage({ params }: Params) {
           Stores list the same product under different names, so here is what is in each box. Contents are from Wizards of the Coast&rsquo;s
           announcement{r.market === "US" ? "; list prices are Wizards' US MSRP" : ""}.
         </p>
+        {guide.newFeature && guide.makeup.length === 0 && (
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
+            <strong className="text-ink">New in this set: {guide.newFeature.name}.</strong> {guide.newFeature.text} ({guide.newFeature.source}).
+          </p>
+        )}
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           {guide.products.map((p) => {
             const t = TYPE_BY_KEY.get(p.type);
