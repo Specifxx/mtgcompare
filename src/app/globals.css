@@ -2602,6 +2602,7 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
   box-shadow: 0 0 0 1px rgb(255 226 160 / 0.22) inset, 0 30px 50px -34px rgb(0 0 0 / 0.9) !important; }
 .home-give > :first-child::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: conic-gradient(from 200deg at 11% 46%, transparent 0 8%, rgb(255 236 190 / 0.13) 11%, transparent 15% 24%, rgb(255 236 190 / 0.1) 28%, transparent 33% 46%, rgb(255 236 190 / 0.12) 50%, transparent 55% 100%); }
 .home-give .text-brand-strong { color: #ffd98a; }
+.home-give .bg-brand-soft { background: rgb(255 255 255 / 0.12); }
 .home-give .text-muted, .home-give .text-ink { color: rgb(255 255 255 / 0.86); }
 .home-give li { color: #fff; background: rgb(255 255 255 / 0.12); }
 .home-give img { width: clamp(5.5rem, 12vw, 9.5rem); height: auto; aspect-ratio: 1; box-shadow: 0 28px 34px -14px rgb(0 0 0 / 0.8); }
