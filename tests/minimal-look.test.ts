@@ -158,7 +158,7 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
     // The outline: the shelf, the sets, then the reading matter (folded), by their own headings.
     // "What changed this week" (owner, 2026-12-22) sits between the guides and the sets, only in a week with three changes or more.
     const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]).trim()).filter((t) => t !== "What changed this week");
-    assert.deepEqual(h2.slice(0, 4), ["In stock today", "Guides & price analysis", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
+    assert.deepEqual(h2.slice(0, 5), ["In stock today", "See what’s moving before you buy", "Guides & price analysis", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
     assert.equal(h2.at(-1), `Every set and product type in ${REGIONS[region].inName}`);
     const folds = [...html.matchAll(/<details class="fold" data-fold="([^"]+)"/g)].map((m) => m[1]);
     for (const id of ["report-h", "regions-compared-h", "every-set-h"]) assert.ok(folds.includes(id), `${region}: the ${id} fold`);

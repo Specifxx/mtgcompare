@@ -22,6 +22,7 @@ import { readTcgHistory, readTcgMarket, TCG_HISTORY_FILE, tcgRows } from "../src
 import { buildPricedSets, serializePricedSets } from "../src/lib/priced-sets";
 import { floorCents, TYPE_BY_LABEL } from "../src/lib/sealed-title";
 import { STORES } from "../src/lib/stores";
+import { buildGold, writeGold } from "../src/lib/gold-file";
 import { STORE_HISTORY_FILE, storeRows, type OfferLike } from "../src/lib/store-history";
 import { CALLS_FILE, isCallLog, recordCalls, type CallLog } from "../src/lib/insights";
 
@@ -157,6 +158,8 @@ async function main() {
   const storeBody = JSON.stringify(storeHistory);
   fs.writeFileSync(storePath, storeBody);
   bytes += storeBody.length;
+  // The Gold and Diamond tools' files, worked out from it (lib/gold-file.ts).
+  bytes += writeGold(buildGold(storeHistory, listed.Product as unknown as Parameters<typeof buildGold>[1], tables.Offer as unknown as OfferLike[]), dir);
   const callsPath = path.join(dir, CALLS_FILE);
   let prevCalls: CallLog | null = null;
   try {

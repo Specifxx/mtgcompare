@@ -12,6 +12,7 @@ import { RegionChips } from "@/components/RegionChips";
 import { homeLine } from "@/lib/home-line";
 import { regionPicks } from "@/lib/picks";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
+import { HomePeek } from "@/components/plans/HomePeek";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { homeGuides } from "@/content/guides/home";
 import { DEFAULT_OG_IMAGE, breadcrumbJsonLd, jsonLd } from "@/lib/seo";
@@ -158,6 +159,11 @@ export default async function Landing() {
           <LandingAds tcg={tcgTiles} home={!push} />
           <TakeoverTcgFeed tiles={remix(uniqueTiles([...railTiles, ...tcgTiles]))} />
         </RailTilesProvider>
+      </div>
+
+      {/* The look inside Premium: today's first rows readable, the rest blurred (owner, 2026-12-25), after the products and the ad block. */}
+      <div className="page">
+        <HomePeek region={X_DEFAULT_REGION} market={REGIONS[X_DEFAULT_REGION].market} />
       </div>
 
       {/* Guides and price analysis, right after the products and the one ad block (owner, 2026-12-20). */}

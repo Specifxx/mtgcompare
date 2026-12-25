@@ -15,6 +15,7 @@ import { pickRegion, useSoftRegion } from "./RegionSuggest";
 import { regionSwitchFollow, regionSwitchHref } from "./RegionSwitcher";
 import { Flag } from "@/components/Flag";
 import { MenuAccount } from "@/components/premium/MenuAccount";
+import { PremiumMenuList } from "@/components/plans/PremiumMenu";
 
 // The menu's own few shapes, drawn like Icon.tsx's (24×24, 2px round strokes, currentColor) for the rows Icon has no shape for.
 // Functions, like Icon's, so no JSX runs when the module loads.
@@ -207,6 +208,7 @@ export function MenuSheet({
       <MenuAccount onNavigate={close} />
 
       <nav aria-label="Sections" className="mt-1">
+        <PremiumMenuList region={region} onNavigate={close} />
         {/* Five plain rows that open (Bill, 2026-12-22): 40 links at once was a wall. The group with this page in it starts open. */}
         {groups.map((g) => (
           <details key={g.title} name="site-menu-group" className="menu-group" open={g === here}>

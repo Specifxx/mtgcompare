@@ -10,6 +10,8 @@
 // page says "not financial advice", and nothing here ever says a product WILL rise. Inputs are store-only (lib/store-history.ts).
 import type { PriceHistory, Point } from "./price-history";
 
+export type { Point };
+
 export const SMOOTH_DAYS = 7;
 export const LOOKBACK = 28;
 export const THIN_DAYS = 14;

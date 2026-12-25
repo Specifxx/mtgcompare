@@ -13,6 +13,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { CartHeaderLink } from "./cart/CartHeaderLink";
 import { SearchBox } from "./SearchBox";
 import { AccountHeaderLink, PremiumHeaderLink } from "./premium/AccountHeaderLink";
+import { HeaderPremium } from "./premium/HeaderPremium";
 
 /**
  * The desktop nav (lg and up), in order. `also`: other paths (under the region) that count as the section, for its current
@@ -80,7 +81,10 @@ export function Header({ region, listed }: { region: Region | null; listed?: Rea
         {region ? <RegionSwitcher region={region} compact /> : <SoftRegionSwitcher />}
         {/* Premium and the account (owner, 2026-11-19: sign-in and Premium visible on every site; 2026-12-15: Premium
             at every width, the gold star alone below md and at lg), Sign in at every width. Phones give the theme switch's place to it; the switch is in the menu there. */}
-        <PremiumHeaderLink word="hidden md:inline lg:hidden xl:inline" />
+        {/* Premium (owner, 2026-12-25: a drop-down with every feature, on every site): the menu from lg, the pill to the plans below
+            it. On a phone the same list opens inside the menu (MobileMenu.tsx). */}
+        <HeaderPremium region={region} className="hidden lg:block" />
+        <PremiumHeaderLink className="lg:hidden" word="hidden md:inline" />
         <AccountHeaderLink />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         <CartHeaderLink />

@@ -23,6 +23,7 @@ import { Folds } from "@/components/Fold";
 import { homeRails, regionOverview, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
 import { HomeChanged } from "@/components/home/HomeChanged";
+import { HomePeek } from "@/components/plans/HomePeek";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { backInStockData, priceMovesData } from "@/lib/stock-data";
 import { homeGuides } from "@/content/guides/home";
@@ -347,6 +348,11 @@ export default async function RegionHome({ params }: { params: { region: string 
 
         {/* The ads sit under the in-stock shelf, never above the page's own content (2026-11-19, core-update quality pass). */}
         <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" home={!push} />
+
+        {/* The look inside Premium: today's first rows readable, the rest blurred (owner, 2026-12-25), after the products and the ad block. */}
+        <div className="mt-10 sm:mt-16">
+          <HomePeek region={r.region} market={r.market} />
+        </div>
 
         {/* Guides and price analysis, the second block (owner, 2026-12-20: guides "very easily accessible" on the home page). */}
         <HomeGuides r={r} guides={homeGuides(r.region)} />
