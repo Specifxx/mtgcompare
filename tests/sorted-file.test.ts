@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { bundledDataDir, FILES, serializeRows } from "../src/lib/public-data/format";
+import { runPublicQuery } from "../src/lib/public-data/engine";
+import { publicDataSource, publicRows, resetPublicData } from "../src/lib/public-data/store";
 import { scanRows, SortedFile, UnusableFile } from "../src/lib/public-data/sorted-file";
 
 // Prices are read by product straight from the sorted file, never by loading 64,000 rows for one pop-up (DECISIONS.md, 2026-12-25).
@@ -48,4 +50,16 @@ test("the committed offers and eBay listings: every key gives the rows a full lo
     const keys = [...by.keys()];
     for (const k of keys.filter((_, i) => i < 3 || i > keys.length - 4 || i % 11 === 0)) assert.deepEqual(sorted.rowsOf(k), by.get(k), `${name} ${k}`);
   }
+});
+
+test("one set's offers, asked for through their product, are the rows a full load gives, without the full load", () => {
+  if (!fs.existsSync(path.join(bundledDataDir(), FILES.Offer))) return;
+  const code = publicRows("Product").find((p) => p.setCode)?.setCode;
+  const ask = (where: object) => runPublicQuery(publicDataSource(), "Offer", "findMany", { where: { store: { not: "tcgplayer" }, ...where }, orderBy: { id: "asc" }, select: { id: true } });
+  resetPublicData();
+  const scoped = ask({ product: { setCode: code } });
+  assert.equal((publicDataSource() as unknown as { rows: Map<string, unknown> }).rows.has("Offer"), false, "the whole offers file was loaded for one set");
+  assert.deepEqual(scoped, ask({ AND: [{ product: { setCode: code } }] }));
+  assert.deepEqual(ask({ product: { setCode: "no such set" } }), []);
+  resetPublicData();
 });
