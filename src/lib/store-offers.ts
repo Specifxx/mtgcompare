@@ -37,11 +37,11 @@ export const STORE_OFFERS: StoreOffer[] = [
     id: "cardboard-hero-2026-12",
     market: "CA",
     label: "20% off",
-    title: "Cardboard Hero's Christmas and Boxing Day sale",
-    terms: "Taken off at checkout, no code needed. Items already on sale are excluded.",
+    title: "Both Cardboard Hero shops",
+    terms: "Off at checkout, no code. Not on items already on sale.",
     from: "2026-12-25T00:00:00-05:00",
     to: "2026-12-27T00:00:00-04:00",
-    ends: "26 December",
+    ends: "26 Dec",
     shops: [
       {
         name: "Cardboard Hero",
