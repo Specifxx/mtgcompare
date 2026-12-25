@@ -338,7 +338,10 @@ function selectRows(src: RowSource, model: ModelName, rows: readonly Row[], args
   return out;
 }
 
-/** Narrow the scan when the WHERE pins an indexed field (Offer.productId, Product.slug). */
+/** More related rows than this and the whole model is as cheap to read (store.ts MAX_KEYS). */
+const MAX_RELATED = 200;
+
+/** Narrow the scan when the WHERE pins an indexed field (Offer.productId, Product.slug), or a relation behind one. */
 function candidateRows(src: RowSource, model: ModelName, given: unknown): readonly Row[] {
   let where = given;
   if (isPlainObject(given)) {
@@ -356,6 +359,17 @@ function candidateRows(src: RowSource, model: ModelName, given: unknown): readon
       if (isPlainObject(c) && typeof c.equals === "string" && Object.keys(c).length === 1) {
         return src.byField(model, field, [c.equals]);
       }
+    }
+    // `product: { setCode }` on Offer pins no field of its own, and read every store price we hold to count one set's stores (the
+    // pre-order pages, 1.8 s on a fresh server, 2026-12-25). The products that match are few: read the offers of those alone. The
+    // whole WHERE is still tested on every row afterwards, so this can only leave out rows that could not match.
+    for (const [name, filter] of Object.entries(where)) {
+      const rel = modelInfo(model).fields.get(name);
+      if (!rel || rel.kind !== "object" || rel.isList || rel.fromFields.length !== 1 || !isPlainObject(filter) || "is" in filter || "isNot" in filter) continue;
+      const target = rel.type as ModelName;
+      if (!isPublicModel(target) || !modelInfo(model).indexedFields.includes(rel.fromFields[0])) continue;
+      const keys = candidateRows(src, target, filter).filter((r) => matchWhere(src, target, r, filter)).map((r) => r[rel.toFields[0]]);
+      if (keys.length <= MAX_RELATED) return src.byField(model, rel.fromFields[0], keys);
     }
   }
   return src.all(model);

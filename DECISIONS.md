@@ -5906,3 +5906,20 @@ that we got the homepage right."
 - **Guide page.** The heading runs the width of the page with the guide's own products (`GUIDE_PHOTOS`) fanned beside it on wide screens.
 - **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
 - Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
+## 2026-12-25: One set's stores no longer load every store price
+
+The pre-order pages ask how many stores list a set (`setStoreReach`: offers `where product.setCode`). The files reader narrowed a read
+only when the WHERE named an indexed field itself, so this one loaded the whole offers file: 1.8 s on /preorders/<set> on a fresh server, the slowest
+page a visitor could click to. `candidateRows` (`src/lib/public-data/engine.ts`) now resolves the related products first and reads those
+products' offers alone (200 at most, or the whole file as before). Every row is still tested against the whole WHERE, so the answer is
+the same: `tests/sorted-file.test.ts` compares the two on the committed data.
+
+## 2026-12-25: A click answers at once
+
+Links are never fetched ahead (cost), so between a click and the new page nothing on the screen moved. Measured on the live site from
+a US runner: 0.2 to 0.5 s on a desktop, 0.6 to 1 s on a mid-range phone, longer from Asia. `src/lib/click-bar.ts` is an inline script
+in `<head>` that draws a thin bar in the brand colour from the click until the address changes. It waits 120 ms first, so a quick page
+never flashes it; it is fixed, so nothing moves; it stays still for visitors who ask for less motion; and it draws nothing for the
+quick view, a button inside a tile, a new tab or another site. No library, no request, no prefetching. Rift Compare and OP Compare
+already had one. `tests/click-bar.test.ts`.
