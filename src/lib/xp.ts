@@ -101,7 +101,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    holdout). Price rows and their order never change. Exposure: a quick view that loaded its prices. Goal: buy clicks per visit
   //    (the guard), then paid. `cmp` {k: add|open|go} counts use of the feature, which only the on arm can start. SEQUENTIAL.
   //    22 Dec 2026: below 1024px the button follows the price rows; it stood above them and pushed them down for the on arm only.
-  { id: "m1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-31T00:00:00Z" },
+  // m1 CUT 25 Dec 2026 (owner's 20 Dec cut rule): buy off 43.3% vs on 38.9% (-10%, p 0.049) Dex + MTG, MTG alone -21% (p 0.001)
+  //    with visitors even (195 vs 196); paid -15%. Everyone gets "off" (no "Compare with another product" button).
+  { id: "m1", arms: ["off", "on"], start: "2026-12-17T00:00:00Z", end: "2026-12-25T05:00:00Z" },
   // wt1 GROWTH, the winter look (owner, 2026-12-17: "light blue and snowflakes ... redesigning some of the UI, some of the graphics
   //    ... we need to be constantly changing until we optimize"). A site-wide look, so the boot script also stamps the arm on <html>
   //    (data-xp-wt1) and globals.css (winter-wt1 block) dresses the page from it: ice-blue surfaces by day, midnight blue at night, a
