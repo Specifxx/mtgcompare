@@ -2,6 +2,7 @@
 
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { keptMain } from "@/lib/keep-page";
 import { regionOfPath } from "@/lib/seo";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +10,17 @@ import { usePathname } from "next/navigation";
 // own header and footer (with the region the visitor was in) to stay on-brand.
 export default function Error({ reset }: { error: Error; reset: () => void }) {
   const region = regionOfPath(usePathname() || "/");
+  // A script file did not arrive: the page the server sent is still good, so it stays (lib/keep-page.ts).
+  const kept = keptMain();
+  if (kept) {
+    return (
+      <>
+        <Header region={region?.region ?? null} />
+        <main id="main" className="flex-1" dangerouslySetInnerHTML={{ __html: kept }} />
+        <Footer region={region?.region ?? null} />
+      </>
+    );
+  }
   return (
     <>
       <Header region={region?.region ?? null} />

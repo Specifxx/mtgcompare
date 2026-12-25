@@ -5732,3 +5732,12 @@ banner shows on that shop's page only (`StoreOfferBanner.tsx`), while the offer 
 Read from the stored A/B counts on 25 Dec (Dex + MTG pooled): buy clicks per quick view 43.3% without the button vs 38.9% with it
 (-10%, p 0.049), paid clicks -15%, and on MTG alone buy -21% (p 0.001) with visitors split evenly (195 vs 196). The button pulled
 people away from the prices. m1 ends 25 Dec 05:00 UTC in `lib/xp.ts`, so everyone gets "off" from the next release.
+
+## 2026-12-25: One lost script file blanked the page for Google
+
+Google's live test of a DexCompare product page (Search Console, 25 Dec) came out as an empty `<body>`: 2 of 48 files did not load, React threw
+error 423 and wiped the page the server had sent. A second test was fine, so it comes and goes. Repeated on a local build: any one of 28 of the page's
+33 script files, failing after the loader has started, left a blank page (25) or "Something went wrong" (3). `lib/keep-page.ts` is an inline script, first in
+`<head>`: when a `/_next/` script fails it keeps the page as sent and puts it back if it is wiped (`app/error.tsx` draws the kept page too). After it, all 33 can fail and the page stays.
+It treats every browser alike and costs nothing while nothing fails. Whether this is why Google dropped DexCompare pages is not proven: MTG Compare had the
+same weakness and kept its pages. Read again: the 120 most-visited pages, 23 Dec (Dex 16 of 45) and 25 Dec (9 of 45).
