@@ -19,8 +19,28 @@ export const PACK_ROWS: { product: string; packs: string; note: string }[] = [
   { product: "Collector Booster box", packs: String(FAMILY["collector-box"].packs), note: "Double Masters 2022 and Commander Masters came in smaller boxes." },
   { product: "Draft Booster box", packs: String(FAMILY["draft-box"].packs), note: "Most sets before Play Boosters; a few special sets had smaller boxes." },
   { product: "Set Booster box", packs: String(FAMILY["set-box"].packs), note: "Most sets before Play Boosters; 24 in March of the Machine: The Aftermath." },
-  { product: "Bundle (Star Trek)", packs: "9", note: "Play Boosters, with basic lands, a promo and a storage box." },
+  { product: "Bundle", packs: "9", note: "Play Boosters, in every regular Bundle since February 2024. Older ones held 8 Set Boosters or 10 Draft Boosters." },
   { product: "Prerelease Pack (Star Trek)", packs: "6", note: "Play Boosters, with a foil rare or mythic rare promo." },
+];
+
+/**
+ * What a regular Bundle held, era by era (read 2026-12-25). The end of each era is the last set before the next pack; March of the Machine:
+ * The Aftermath and Assassin's Creed had packs of their own and are left out. lib/packs.ts still gives older Bundles no number.
+ */
+export const BUNDLE_ERAS: { sets: string; packs: number; kind: string; source: { label: string; url: string } }[] = [
+  { sets: "Murders at Karlov Manor (February 2024) on", packs: 9, kind: "Play Boosters", source: WIZARDS_COLLECTING_STAR_TREK },
+  {
+    sets: "Innistrad: Midnight Hunt (2021) to The Lost Caverns of Ixalan (2023)",
+    packs: 8,
+    kind: "Set Boosters",
+    source: { label: "Wizards Play Network on Midnight Hunt", url: "https://wpn.wizards.com/en/news/look-inside-innistrad-midnight-hunt-products" },
+  },
+  {
+    sets: "Kaladesh (2016) to Adventures in the Forgotten Realms (2021)",
+    packs: 10,
+    kind: "Draft Boosters",
+    source: { label: "Wizards of the Coast on Forgotten Realms", url: "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-product-overview-2021-06-29" },
+  },
 ];
 
 /** Wizards' own word on the change from 36 to 30, as reported the day after it was given (read 2026-12-22). */
@@ -43,8 +63,8 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
     intro: (
       <Lede>
         A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong> packs. A <strong>Play Booster box</strong> holds{" "}
-        <strong>30</strong> in every set from Aetherdrift (February 2025) on and <strong>36</strong> in the sets before it. A recent <strong>Bundle</strong> holds{" "}
-        <strong>9</strong> Play Boosters. Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.
+        <strong>30</strong> in every set from Aetherdrift (February 2025) on and <strong>36</strong> in the sets before it. A <strong>Bundle</strong> holds{" "}
+        <strong>9</strong> Play Boosters since February 2024; older Bundles held 8 or 10 packs. Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.
       </Lede>
     ),
     sections: [
@@ -61,11 +81,47 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
               />
             </div>
             <p className="text-xs leading-5 text-muted">
-              The Star Trek rows are from{" "}
+              The Star Trek row is from{" "}
               <a href={WIZARDS_COLLECTING_STAR_TREK.url} rel="noopener" className="font-medium text-brand underline underline-offset-2">
                 {WIZARDS_COLLECTING_STAR_TREK.label}
               </a>
-              . Bundles and Prerelease Packs of other sets can differ.
+              . Prerelease Packs of other sets can differ. From Nauctis (February 2027) on, Wizards calls Play Boosters Booster Packs.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "bundle",
+        title: "How many packs are in a Magic Bundle?",
+        body: (
+          <>
+            <Prose>
+              <p>
+                A regular Bundle holds <strong>9 Play Boosters</strong> in every set since Murders at Karlov Manor (February 2024). Before that the count and the pack
+                changed:
+              </p>
+            </Prose>
+            <div className="card my-6 px-4 py-2 sm:px-5 sm:py-3">
+              <StackTable
+                caption="Packs in a Magic Bundle, by when the set came out"
+                head={["Sets", "Packs", "Kind"]}
+                rows={BUNDLE_ERAS.map((x) => ({ key: x.kind, th: <span className="font-semibold text-ink">{x.sets}</span>, cells: [x.packs, x.kind] }))}
+              />
+            </div>
+            <p className="text-xs leading-5 text-muted">
+              Sources:{" "}
+              {BUNDLE_ERAS.map((x, i) => (
+                <span key={x.kind}>
+                  {i > 0 && ", "}
+                  <a href={x.source.url} rel="noopener" className="font-medium text-brand underline underline-offset-2">
+                    {x.source.label}
+                  </a>
+                </span>
+              ))}
+              . Gift Bundles and special Bundles differ, and so do the Bundles of March of the Machine: The Aftermath and Assassin&rsquo;s Creed: check the listing.{" "}
+              <Link href={guideHref(r, "mtg-bundle-prices")} className="font-semibold text-brand hover:underline">
+                Today&rsquo;s Bundle prices →
+              </Link>
             </p>
           </>
         ),
@@ -152,7 +208,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       faqSection([
         { q: "How many packs are in a Magic booster box?", a: "A Play Booster box holds 30 packs in every set from Aetherdrift (February 2025) on, and 36 in the Play Booster sets before it, from Murders at Karlov Manor to Innistrad Remastered. Older Draft Booster boxes usually hold 36 and Set Booster boxes 30." },
         { q: "How many packs are in a Collector Booster box?", a: "12 Collector Boosters." },
-        { q: "How many packs are in a Magic Bundle?", a: "9 Play Boosters in a regular Bundle since Play Boosters began in 2024. Gift Bundles and older Bundles differ: check the listing." },
+        { q: "How many packs are in a Magic Bundle?", a: "9 Play Boosters in a regular Bundle since Murders at Karlov Manor (February 2024). Bundles from Innistrad: Midnight Hunt to The Lost Caverns of Ixalan held 8 Set Boosters, and those from Kaladesh to Adventures in the Forgotten Realms 10 Draft Boosters. Gift and special Bundles differ: check the listing." },
         { q: "Why does my Play Booster box have 30 packs, not 36?", a: "Wizards of the Coast cut the box from 36 packs to 30 with Aetherdrift in February 2025 and said 30 would be the norm for future sets." },
       ]),
       whereToBuy(r, { tcg: { query: "Magic Play Booster Box", label: "Magic booster boxes" } }),

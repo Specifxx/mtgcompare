@@ -16,6 +16,7 @@ import { findBannedCopy } from "../src/lib/copy-rules";
 import { money } from "../src/lib/format";
 import { titleText } from "../src/lib/hub-copy";
 import { packsFor, perPackCents } from "../src/lib/packs";
+import { NAUCTIS_MSRP } from "../src/content/nauctis";
 import {
   cheapestStoreByType,
   cheapestStoreOffer,
@@ -452,4 +453,38 @@ test("automatic pages (2026-11-02): every set in sets.ts gets one, from a blank 
   assert.match(page, /guide\.products\.length > 0 &&/, "no contents section without announced contents");
   assert.match(page, /guide\.sources\.length > 0 &&/, "no sources line without sources");
   assert.match(page, /permanentRedirect\(`\/\$\{r\.region\}\/sets\/\$\{params\.set\}`\)/);
+});
+
+test("Nauctis: Wizards' dates, contents that agree with packs.ts, and the new pack name explained", () => {
+  const g = preorderGuide("nau")!;
+  const set = SET_BY_CODE.get("nau")!;
+  assert.deepEqual([g.prereleaseFrom, g.liveDate, set.releaseDate], ["2027-01-29", "2027-02-02", "2027-02-05"]);
+  const holds = (t: string) => g.products.find((p) => p.type === t)!.contents;
+  assert.match(holds("play-booster-box"), new RegExp(`^${packsFor("play-booster-box", "nau")} Booster Packs`));
+  assert.match(holds("collector-booster-box"), new RegExp(`^${packsFor("collector-booster-box", "nau")} Collector Boosters`));
+  assert.match(holds("bundle"), new RegExp(`^${packsFor("bundle", "nau")} Booster Packs`));
+  assert.ok(g.sources.every((x) => x.url.startsWith("https://magic.wizards.com/")), "Wizards' own pages");
+  assert.doesNotMatch(JSON.stringify(g), /\$\d/, "no typed prices");
+  for (const r of REGION_LIST) {
+    const d = preorderDescription(set, g, r, true);
+    assert.ok(d.length <= 160, `${r.region}: ${d.length}`);
+    const faqs = preorderFaqs(set, g, r, { "play-booster-box": 10995 }, true);
+    assert.equal(new Set(faqs.map((f) => f.q)).size, faqs.length, "no question twice");
+    assert.match(faqs[0].q, /release date\?$/, "the release date stays first");
+    assert.match(faqs[1].a, /30 packs/);
+    const all = faqs.map((f) => `${f.q} ${f.a}`).join(" ");
+    assert.equal(findBannedCopy(all), null);
+    assert.equal(/\$5\.49/.test(all), r.market === "US", `${r.region}: the list price in the US only`);
+  }
+});
+
+test("Nauctis: the guides' US list prices are the ones the site compares with; the two Commander editions carry none", () => {
+  const cents = (name: string) => NAUCTIS_MSRP.find((x) => x.name === name)!.msrpUsCents;
+  assert.equal(usMsrpCents("play-booster", "nau"), cents("Booster Pack"));
+  assert.equal(usMsrpCents("collector-booster", "nau"), cents("Collector Booster"));
+  assert.equal(usMsrpCents("bundle", "nau"), cents("Bundle"));
+  assert.equal(usMsrpCents("special-bundle", "nau"), cents("Secret Lair Bundle"));
+  assert.equal(usMsrpCents("draft-night", "nau"), cents("Draft Night"));
+  assert.equal(usMsrpCents("commander-deck", "nau"), null);
+  assert.equal(usMsrpCents("play-booster-box", "nau"), null, "Wizards gives no box price");
 });

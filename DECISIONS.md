@@ -5841,3 +5841,16 @@ ranked guides are a different page in each country and keep every copy.
 
 Not changed: product, set and type pages in each country (they list that country's shops and earn there), every URL, and the titles.
 Read: sitemap status and pages indexed after a week, guide clicks per copy in mid January. `tests/sitemap.test.ts`.
+
+## 2026-12-25: Nauctis has its own sourced pre-order guide, and US list prices
+
+The next set's pre-order page ran on a blank guide: prices only, no prerelease date, no contents. `lib/preorder-guides.ts` now holds what
+Wizards published ("Collecting Nauctis", 13 November; "Updating Our Boosters in 2027", 5 October).
+
+- **"Booster Pack" is our Play Booster.** Wizards renamed the pack from Nauctis on and shops use both names. Product names, types, URLs and
+  matching keep "Play Booster": the old name is what 25 US shops' listings already join on. The pages say the two are one.
+- **US list prices in `lib/rrp.ts`:** pack $5.49, Collector Booster $26.99, Bundle $57.99, Secret Lair Bundle $89.99, Draft Night $89.99, so US
+  pages can say "below US MSRP". Commander decks carry none: the regular and Premium Edition share a type. No box price is worked out.
+- **Side effect, checked:** the import drops a TCGplayer ask over three times list price before release. None of today's 19 asks is.
+- **Bundles by era** (9 Play, 8 Set, 10 Draft Boosters) are stated in the pack count guide with sources. `lib/packs.ts` still gives old Bundles
+  no count, because the Aftermath and special Bundles differ.

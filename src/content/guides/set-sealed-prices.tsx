@@ -22,7 +22,9 @@ export interface SetGuideSpec {
   /** The short name the prose uses ("Final Fantasy"). */
   short: string;
   /** What is certain about the set's sealed line: one or two paragraphs, no numbers the data does not back. */
-  about: () => ReactNode;
+  about: (r: RegionInfo) => ReactNode;
+  /** Questions only this set raises, first in the FAQ. */
+  faqs?: readonly { q: string; a: string }[];
   /** The eBay search words for the where-to-buy section. */
   tcgQuery: string;
   /** The type labels to pull out of the table as their own section, in order, when the set has them. */
@@ -175,7 +177,7 @@ export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideDa
         title: `What ${spec.short} sealed product there is`,
         body: (
           <Prose>
-            {spec.about()}
+            {spec.about(r)}
             <p>
               {set ? (
                 <>
@@ -190,6 +192,7 @@ export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideDa
         ),
       },
       faqSection([
+        ...(spec.faqs ?? []),
         {
           q: `How much is a ${spec.short} Play Booster box in ${r.inName}?`,
           a: (() => {

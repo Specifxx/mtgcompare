@@ -220,7 +220,7 @@ export const GUIDES: readonly Guide[] = [
     description: "Collector Booster boxes hold 12 packs, Play Booster boxes 30 or 36, a recent Bundle 9. Every Magic product's count, and the price per pack today.",
     kicker: "Pack counts",
     published: D,
-    updated: "2026-12-22", // the count set by set, and the questions people search
+    updated: "2026-12-25", // what a Bundle held in each era
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },
@@ -298,7 +298,7 @@ export const GUIDES: readonly Guide[] = [
     description: "The US MSRP Wizards of the Coast set for the newest Magic set's boosters, Bundles and Commander decks, against what US stores charge today.",
     kicker: "US list prices",
     published: D,
-    updated: D2,
+    updated: "2026-12-25",
     regions: ["us"],
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
     ebay: SEALED_EBAY,
@@ -638,7 +638,7 @@ export const GUIDES: readonly Guide[] = [
     description: "Nauctis: The Sunken Realm pre-orders: Play Booster box, Collector box, Bundle, or a regular or Premium Commander deck? Today's cheapest store price for each.",
     kicker: "Nauctis",
     published: D6,
-    updated: "2026-11-26",
+    updated: "2026-12-25",
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
     ebay: { heading: "Nauctis MTG sealed on eBay", query: "MTG Nauctis sealed" },
