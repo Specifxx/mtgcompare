@@ -233,7 +233,7 @@ test("type page helpers: packs inside (packs.ts), US MSRP (rrp.ts), the cheapest
   assert.equal(typePacksFact("bundle"), "9 booster packs");
   assert.equal(typePacksFact("collection"), null);
   assert.equal(typePacksFact("secret-lair"), null);
-  assert.equal(typeMsrpFact("bundle", "US"), "$69.99 for Star Trek");
+  assert.equal(typeMsrpFact("bundle", "US"), "$57.99 for Nauctis: The Sunken Realm; $69.99 for Star Trek");
   assert.equal(typeMsrpFact("bundle", "AU"), null);
   assert.equal(typeMsrpFact("collection", "US"), null);
   const rows = typePerPackRows("Play Booster Box", [card("a", "Play Booster Box", 10800, "dsk"), card("b", "Play Booster Box", 9000, "eoe"), card("c", "Play Booster Box", 12600, "fdn"), card("x", "Play Booster Box", 5000, "zzz")]);
