@@ -137,7 +137,7 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
   for (const region of ["us", "au"] as const) {
     const html = await regionHome(region);
     assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${region}: one h1`);
-    assert.match(html, /^<div>(<section aria-label="Boxing (Day|Week) deals"[\s\S]*?<\/section>)?<section class="hero hero-full">/); // the Boxing Day band, 24-31 Dec (owner, 2026-12-25)
+    assert.match(html, /^<div>(<section aria-label="(?:Boxing (?:Day|Week)|After-Christmas) deals"[\s\S]*?<\/section>)?<section class="hero hero-full">/); // the Boxing Day band, 24-31 Dec (owner, 2026-12-25)
     const hero = html.slice(html.indexOf('<section class="hero hero-full"'), html.indexOf("</section>", html.indexOf('<section class="hero hero-full"')));
     // The hand of today's most popular products (owner, 2026-12-25), three to five of them, and never an ad.
     assert.doesNotMatch(hero, /pc-link|data-ad/, `${region}: no ad in the hero`);

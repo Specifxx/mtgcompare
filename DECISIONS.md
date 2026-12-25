@@ -5861,6 +5861,13 @@ Unchanged: every URL, title, h1, h2 and JSON-LD, the ads and their places, the f
 
 The older-sets page keeps photos for its first 8 sets and lists the rest as rows, every product still linked: 1,043 KB of HTML became 589 KB.
 
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.
+
 ## 2026-12-25: Nauctis has its own sourced pre-order guide, and US list prices
 
 The next set's pre-order page ran on a blank guide: prices only, no prerelease date, no contents. `lib/preorder-guides.ts` now holds what
@@ -5874,3 +5881,17 @@ Wizards published ("Collecting Nauctis", 13 November; "Updating Our Boosters in 
 - **Side effect, checked:** the import drops a TCGplayer ask over three times list price before release. None of today's 19 asks is.
 - **Bundles by era** (9 Play, 8 Set, 10 Draft Boosters) are stated in the pack count guide with sources. `lib/packs.ts` still gives old Bundles
   no count, because the Aftermath and special Bundles differ.
+
+## 2026-12-25: /premium is a member's dashboard (owner)
+
+Owner: "for users who are already premium ... Can we design the premium dashboard a bit better? And like when they click premium, they
+immediately enter the dashboard, and then within the dashboard, they have the option to like change the plan as well."
+
+- **A member's /premium is their home** (`components/plans/MemberHome.tsx`, the same file on every site): their plan and its next date, four
+  counts and a board from today's Gold file, their own watches, and every tool their plan opens. A visitor and a free member still see the plans.
+- **Premium goes straight there.** In the header the word is a link for a member (hovering still opens the list of tools); the phone menu
+  opens with "Premium dashboard".
+- **"Change plan" opens the plans in place.** Up to Gold, over to yearly, down from Gold to Silver, and keeping a plan that is set to end all
+  happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
+  RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
+- A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
