@@ -5708,3 +5708,21 @@ Owner: "Cardboard Hero ... 20% off on both stores ... advertise on our site ... 
 offers (empty until the store's own terms and dates are read), `StoreOfferBar` draws the running one on that market's pages in place of the Boxing Day bar,
 so no second line is stacked. Both ends are checked in the browser, so it leaves on time with no build. Links carry our referral and an Ad label
 (placement `store-offer-bar`). It never changes a price, a rank, an alert or a feed (`tests/store-offers.test.ts`).
+
+## 2026-12-25: the daily Bing submission failed for three days, and every check was green
+
+On 22 December (#603) `lib/indexnow.ts` took `productNoindex` from `lib/index-tiers.ts`. That file read its list of headline types from
+`lib/stock.ts`, which leads over `format.ts` and `regions.ts` to `next/navigation`. The job (`indexnow-submit.yml`) installs no packages, so from
+23 to 25 December it stopped before its first line, and Bing and Yandex were told of no page.
+
+- The list lives in `lib/index-tiers.ts` now, which imports nothing, and `lib/stock.ts` takes it from there. The same six types as before.
+- `tests/no-install-jobs.test.ts` loads every script whose workflow installs nothing, from a copy of `scripts/` and `src/` with no
+  `node_modules` above it. Before this change it failed with the job's own error.
+- Not an install step in the job: that would take longer than the submission and be one more thing that can fail.
+- What was sent when (`.indexnow-state.json`) had never been saved, because the first run that would have done so was the first to fail. So every
+  page is new to the job: 1,000 a run, hubs first, about five days to go round once (some 5,000 pages).
+- Undo: revert this change. No address, title or text changed.
+
+Later the same day, the terms from its email and two banners: 25 and 26 December, online at both shops, off at checkout with no code,
+items already on sale excluded. Entered in `lib/store-offers.ts`; it ends by itself at midnight Atlantic time on the 26th. Each shop's own
+banner shows on that shop's page only (`StoreOfferBanner.tsx`), while the offer runs; the bar across the Canadian pages stays one line of text.
