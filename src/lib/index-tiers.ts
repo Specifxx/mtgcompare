@@ -16,12 +16,13 @@
 // A listing is a store that lists the product (listedStores, which never counts TCGplayer) or an open marketplace offer
 // (marketplaceOpen: TCGplayer in the US). Nothing here is a guess: every number is a count the import wrote.
 
-import { MOVE_TYPES } from "./stock";
+// No imports on purpose: the daily IndexNow job reads this file through lib/indexnow.ts and installs no packages
+// (tests/no-install-jobs.test.ts).
 
 export type IndexTier = "strong" | "middle" | "thin";
 
-/** The product types searched for by name even when sold out (lib/stock.ts MOVE_TYPES, the headline formats). */
-export const HEADLINE_TYPES: readonly string[] = MOVE_TYPES;
+/** The product types searched for by name even when sold out: the headline formats, also the only ones the price moves list (lib/stock.ts). */
+export const HEADLINE_TYPES: readonly string[] = ["Play Booster Box", "Collector Booster Box", "Draft Booster Box", "Set Booster Box", "Bundle", "Commander Deck"];
 
 export interface TierStat {
   inStockStores: number;

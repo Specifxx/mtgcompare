@@ -5701,3 +5701,17 @@ collection per set, so the import looks them up again each run. The others answe
 - **Two pages of one listing each were another page's product**, by the listing's own photo: Avatar's "Starter Kit" is the Beginner Box, and the 2022 Arena kit named after the two cards on its box is the 2022 kit
   (`SAME_PRODUCT`). Their addresses lead to the right page.
 - `tests/feeds.test.ts`, `tests/sealed-title.test.ts`. Undo: revert this change.
+
+## 2026-12-25: the daily Bing submission failed for three days, and every check was green
+
+On 22 December (#603) `lib/indexnow.ts` took `productNoindex` from `lib/index-tiers.ts`. That file read its list of headline types from
+`lib/stock.ts`, which leads over `format.ts` and `regions.ts` to `next/navigation`. The job (`indexnow-submit.yml`) installs no packages, so from
+23 to 25 December it stopped before its first line, and Bing and Yandex were told of no page.
+
+- The list lives in `lib/index-tiers.ts` now, which imports nothing, and `lib/stock.ts` takes it from there. The same six types as before.
+- `tests/no-install-jobs.test.ts` loads every script whose workflow installs nothing, from a copy of `scripts/` and `src/` with no
+  `node_modules` above it. Before this change it failed with the job's own error.
+- Not an install step in the job: that would take longer than the submission and be one more thing that can fail.
+- What was sent when (`.indexnow-state.json`) had never been saved, because the first run that would have done so was the first to fail. So every
+  page is new to the job: 1,000 a run, hubs first, about five days to go round once (some 5,000 pages).
+- Undo: revert this change. No address, title or text changed.

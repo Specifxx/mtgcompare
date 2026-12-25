@@ -12,6 +12,7 @@
 // move is the same product's cheapest in-stock price on two days a week apart: both are facts the file holds. Nothing is shown
 // before the file holds enough days for it (MIN_DAYS_BACK, MIN_DAYS_MOVES).
 import { plural } from "./format";
+import { HEADLINE_TYPES } from "./index-tiers";
 import { dailySeries, type PriceHistory } from "./price-history";
 import { SET_BY_CODE, SETS, type MtgSet } from "./sets";
 
@@ -132,7 +133,7 @@ export function priceMoves(h: PriceHistory | null, market: string, slugs: Iterab
 }
 
 /** The product types a buyer watches a set's price by (booster boxes, Collector boxes, bundles, Commander decks). */
-export const MOVE_TYPES = ["Play Booster Box", "Collector Booster Box", "Draft Booster Box", "Set Booster Box", "Bundle", "Commander Deck"];
+export const MOVE_TYPES = [...HEADLINE_TYPES];
 
 /**
  * The sets whose prices are worth watching: the owner's hot sets, the newest released, and the ones the region's stores carry most.
