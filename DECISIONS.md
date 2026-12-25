@@ -5849,8 +5849,9 @@ Wizards published ("Collecting Nauctis", 13 November; "Updating Our Boosters in 
 
 - **"Booster Pack" is our Play Booster.** Wizards renamed the pack from Nauctis on and shops use both names. Product names, types, URLs and
   matching keep "Play Booster": the old name is what 25 US shops' listings already join on. The pages say the two are one.
-- **US list prices in `lib/rrp.ts`:** pack $5.49, Collector Booster $26.99, Bundle $57.99, Secret Lair Bundle $89.99, Draft Night $89.99, so US
-  pages can say "below US MSRP". Commander decks carry none: the regular and Premium Edition share a type. No box price is worked out.
+- **US list prices in `lib/rrp.ts`:** pack $5.49, Collector Booster $26.99, Bundle $57.99, Draft Night $89.99, so US pages can say
+  "below US MSRP". Commander decks carry none (the regular and Premium Edition share a type), nor does the Secret Lair Bundle (store-made
+  bundles share its type). No box price is worked out.
 - **Side effect, checked:** the import drops a TCGplayer ask over three times list price before release. None of today's 19 asks is.
 - **Bundles by era** (9 Play, 8 Set, 10 Draft Boosters) are stated in the pack count guide with sources. `lib/packs.ts` still gives old Bundles
   no count, because the Aftermath and special Bundles differ.

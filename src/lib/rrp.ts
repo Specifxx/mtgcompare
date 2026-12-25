@@ -18,13 +18,12 @@ const BY_SET: Record<string, Partial<Record<TypeKey, number>>> = {
     "draft-night": 11999,
   },
   // Wizards' "Collecting Nauctis: The Sunken Realm" article (published 13 November 2026, read 25 December 2026): "Booster Pack" is the
-  // Play Booster under its new name (src/content/nauctis.ts). The Secret Lair Bundle is the set's only Special Bundle. Its Commander
-  // Deck ($49.99) and Premium Edition ($79.99) share a type here, so they carry none.
+  // Play Booster under its new name (src/content/nauctis.ts). Its Commander Deck ($49.99) and Premium
+  // Edition ($79.99) share a type here, and the Secret Lair Bundle ($89.99) shares Special Bundle with store-made ones: none for them.
   nau: {
     "play-booster": 549,
     "collector-booster": 2699,
     bundle: 5799,
-    "special-bundle": 8999,
     "draft-night": 8999,
   },
 };

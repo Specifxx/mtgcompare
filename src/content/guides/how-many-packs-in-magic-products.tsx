@@ -19,7 +19,7 @@ export const PACK_ROWS: { product: string; packs: string; note: string }[] = [
   { product: "Collector Booster box", packs: String(FAMILY["collector-box"].packs), note: "Double Masters 2022 and Commander Masters came in smaller boxes." },
   { product: "Draft Booster box", packs: String(FAMILY["draft-box"].packs), note: "Most sets before Play Boosters; a few special sets had smaller boxes." },
   { product: "Set Booster box", packs: String(FAMILY["set-box"].packs), note: "Most sets before Play Boosters; 24 in March of the Machine: The Aftermath." },
-  { product: "Bundle", packs: "9", note: "Play Boosters, in every regular Bundle since February 2024. Older ones held 8 Set Boosters or 10 Draft Boosters." },
+  { product: "Bundle", packs: "9", note: "Play Boosters, in a regular Bundle since February 2024. Older ones usually held 8 Set Boosters or 10 Draft Boosters." },
   { product: "Prerelease Pack (Star Trek)", packs: "6", note: "Play Boosters, with a foil rare or mythic rare promo." },
 ];
 
@@ -64,7 +64,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong> packs. A <strong>Play Booster box</strong> holds{" "}
         <strong>30</strong> in every set from Aetherdrift (February 2025) on and <strong>36</strong> in the sets before it. A <strong>Bundle</strong> holds{" "}
-        <strong>9</strong> Play Boosters since February 2024; older Bundles held 8 or 10 packs. Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.
+        <strong>9</strong> Play Boosters since February 2024; older Bundles usually held 8 or 10 packs. Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.
       </Lede>
     ),
     sections: [
@@ -97,8 +97,8 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           <>
             <Prose>
               <p>
-                A regular Bundle holds <strong>9 Play Boosters</strong> in every set since Murders at Karlov Manor (February 2024). Before that the count and the pack
-                changed:
+                A regular Bundle holds <strong>9 Play Boosters</strong> since Murders at Karlov Manor (February 2024). Before that the count and the pack
+                changed. These are the main sets; two exceptions are named below:
               </p>
             </Prose>
             <div className="card my-6 px-4 py-2 sm:px-5 sm:py-3">
@@ -208,7 +208,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       faqSection([
         { q: "How many packs are in a Magic booster box?", a: "A Play Booster box holds 30 packs in every set from Aetherdrift (February 2025) on, and 36 in the Play Booster sets before it, from Murders at Karlov Manor to Innistrad Remastered. Older Draft Booster boxes usually hold 36 and Set Booster boxes 30." },
         { q: "How many packs are in a Collector Booster box?", a: "12 Collector Boosters." },
-        { q: "How many packs are in a Magic Bundle?", a: "9 Play Boosters in a regular Bundle since Murders at Karlov Manor (February 2024). Bundles from Innistrad: Midnight Hunt to The Lost Caverns of Ixalan held 8 Set Boosters, and those from Kaladesh to Adventures in the Forgotten Realms 10 Draft Boosters. Gift and special Bundles differ: check the listing." },
+        { q: "How many packs are in a Magic Bundle?", a: "9 Play Boosters in a regular Bundle since Murders at Karlov Manor (February 2024). Bundles from Innistrad: Midnight Hunt to The Lost Caverns of Ixalan held 8 Set Boosters, and those from Kaladesh to Adventures in the Forgotten Realms 10 Draft Boosters. The Bundles of Assassin's Creed and March of the Machine: The Aftermath are exceptions, and gift and special Bundles differ: check the listing." },
         { q: "Why does my Play Booster box have 30 packs, not 36?", a: "Wizards of the Coast cut the box from 36 packs to 30 with Aetherdrift in February 2025 and said 30 would be the norm for future sets." },
       ]),
       whereToBuy(r, { tcg: { query: "Magic Play Booster Box", label: "Magic booster boxes" } }),

@@ -34,8 +34,7 @@ export function preorderDescription(set: Pick<MtgSet, "name" | "releaseDate">, g
   const prerelease = guide.prereleaseFrom ? `, prerelease from ${dayMonth(guide.prereleaseFrom)}` : "";
   const text = `MTG ${set.name} is out ${formatRelease(set.releaseDate)}${prerelease}. Compare booster box, bundle and Commander deck pre-orders at ${r.adjective} stores`;
   // A long set name ("Nauctis: The Sunken Realm") leaves no room for the currency.
-  const withCurrency = `${text}, in ${r.currency}.`;
-  return withCurrency.length <= 160 ? withCurrency : `${text.replace("pre-orders at", "prices at")}.`;
+  return [`${text}, in ${r.currency}.`, `${text}.`].find((x) => x.length <= 160) ?? `${text.replace("pre-orders at", "prices at")}.`;
 }
 
 /** One line of the "at a glance" box: what, the date (ISO, when it is one) or the value, and a note under it. */

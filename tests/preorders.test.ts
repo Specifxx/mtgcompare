@@ -468,6 +468,7 @@ test("Nauctis: Wizards' dates, contents that agree with packs.ts, and the new pa
   for (const r of REGION_LIST) {
     const d = preorderDescription(set, g, r, true);
     assert.ok(d.length <= 160, `${r.region}: ${d.length}`);
+    if (r.market === "US" || r.market === "UK") assert.match(d, /deck pre-orders at/, "keeps the word people search where it fits");
     const faqs = preorderFaqs(set, g, r, { "play-booster-box": 10995 }, true);
     assert.equal(new Set(faqs.map((f) => f.q)).size, faqs.length, "no question twice");
     assert.match(faqs[0].q, /release date\?$/, "the release date stays first");
@@ -483,7 +484,7 @@ test("Nauctis: the guides' US list prices are the ones the site compares with; t
   assert.equal(usMsrpCents("play-booster", "nau"), cents("Booster Pack"));
   assert.equal(usMsrpCents("collector-booster", "nau"), cents("Collector Booster"));
   assert.equal(usMsrpCents("bundle", "nau"), cents("Bundle"));
-  assert.equal(usMsrpCents("special-bundle", "nau"), cents("Secret Lair Bundle"));
+  assert.equal(usMsrpCents("special-bundle", "nau"), null, "store-made bundles share the type");
   assert.equal(usMsrpCents("draft-night", "nau"), cents("Draft Night"));
   assert.equal(usMsrpCents("commander-deck", "nau"), null);
   assert.equal(usMsrpCents("play-booster-box", "nau"), null, "Wizards gives no box price");
