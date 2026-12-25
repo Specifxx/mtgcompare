@@ -178,7 +178,7 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
           label="Ad: sealed on TCGplayer"
           brand={
             <span className="shrink-0 text-lg font-black leading-none tracking-tight sm:text-xl" aria-label="TCGplayer">
-              TCG_P<span className="text-[#1f6fe5]">player</span>
+              TCG<span className="text-[#1f6fe5]">player</span>
             </span>
           }
           headline="Sealed Magic on TCGplayer"
