@@ -25,7 +25,7 @@ export const OPERATOR = process.env.NEXT_PUBLIC_OPERATOR?.trim() || SITE_NAME;
 // server's Invites list counts the members MTG Compare brings (owner, 2026-11-20: grow the Discord). DECISIONS.md 2026-11-20.
 export const DISCORD_INVITE = "https://discord.gg/6pTeNX8Y5k";
 /** Our Instagram (owner, 2026-11-29): one account for every card game. */
-export const INSTAGRAM = "https://www.instagram.com/tcgprices.app/";
+export const INSTAGRAM = "https://www.instagram.com/riftcompare/";
 
 // Public profiles for Organization.sameAs. Only profiles the footer already links (AEO, 2026-12-08: answer engines tie a
 // brand to its profiles through sameAs; an empty list had left MTG Compare with none). Add one only once it exists.
