@@ -89,7 +89,7 @@ test("Footer: the family inbox beside /contact (owner, 2026-11-01), the two-line
     const html = render(React.createElement(Footer, { region }));
     assert.match(html, /href="mailto:compareempire@gmail\.com"/);
     assert.match(html, /href="\/contact"/);
-    assert.doesNotMatch(html, /@[a-z0-9.-]*riftcompare|riftcompare[a-z0-9.-]*@/i, "another brand's email address never shows in the chrome (the RiftCompare sister-site link may)");
+    assert.doesNotMatch(html, /[a-z0-9._-]@[a-z0-9.-]*riftcompare|riftcompare[a-z0-9.-]*@/i, "another brand's email address never shows in the chrome (the RiftCompare sister-site link and our Instagram handle, @riftcompare, may)");
     assert.match(html, /eBay and TCGplayer links are affiliate links and are marked where they appear\.<br\/>No store pays to be listed or to rank\./);
     assert.match(html, /How we make money/);
     assert.match(html, /Prices and stock are read from each store about every six hours; the store’s own page is final\./);
