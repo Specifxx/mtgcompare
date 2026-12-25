@@ -9,6 +9,7 @@ import type { GuideSlug } from "./index";
 import { BOX_LABELS, GIFT_CAP, GIFT_TYPES, PER_PACK_TYPES, cardsFor, openCount, openOfSets, openOfType, setCountsOf, wrapFor, type Wrap } from "./more-data";
 import { readTop } from "@/lib/cards";
 import { cheapestStoreOffer } from "@/lib/preorder-copy";
+import { blackFridayCheck, type BfCheck } from "@/lib/black-friday-check";
 import { readPriceHistory, typicalPrice } from "@/lib/price-history";
 import { offerStock } from "@/lib/sealed-offers";
 import { SETS } from "@/lib/sets";
@@ -44,6 +45,8 @@ export interface GuideData {
   /** The weekly wrap's real week-over-week moves (from the price-history file), and the cards they name. */
   wrap?: Wrap;
   cards?: ProductCardData[];
+  /** The Boxing Day guides only: every product here against its Black Friday weekend price. */
+  bf?: BfCheck | null;
   /** The ranked guide only (ranked.ts). Per product slug: the cheapest store that has it, for the boxes the page names a store for. */
   cheapestAt?: Record<string, { store: string; cents: number }>;
   /** Per product slug: its own 30-day typical price here (lib/price-history.ts), where enough days have one. */
@@ -84,6 +87,8 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "how-to-avoid-resealed-magic-products": [["play-box", 3], ["collector-box", 3]],
   "where-to-buy-magic-sealed-online": [],
   "magic-msrp": [],
+  "magic-boxing-day-sales-2026": [],
+  "magic-after-christmas-sales-2026": [],
   "cheapest-way-to-buy-magic-packs": [],
   "play-vs-collector-booster-box-value-by-set": [],
   "universes-beyond-sealed-price-guide": [],
@@ -168,6 +173,18 @@ async function rankedData(market: Market, today: string): Promise<Partial<GuideD
 }
 
 /** The new guides' own reads (more-data.ts), by slug: what fills byType, openByType, sets and wrap. */
+/** How many of each type the Boxing Day guides' table shows, most widely stocked first. */
+const BOXING_ROWS: readonly (readonly [string, number])[] = [["Play Booster Box", 5], ["Collector Booster Box", 2], ["Bundle", 2], ["Commander Deck", 2]];
+
+/** The Boxing Day guides (boxing-day-sales.tsx): every product against its Black Friday price, and the cards of the ones the table shows. */
+async function boxingData(market: RegionInfo["market"]): Promise<Pick<GuideData, "bf" | "cards">> {
+  const bf = blackFridayCheck(readPriceHistory(), market);
+  if (!bf) return { bf, cards: [] };
+  const cards = new Map((await cardsFor(market, bf.rows.slice(0, 150).map((x) => x.slug))).map((c) => [c.slug, c]));
+  const inOrder = bf.rows.flatMap((x) => cards.get(x.slug) ?? []).filter((c) => c.lowestPriceCents != null && c.inStockStores > 0);
+  return { bf, cards: BOXING_ROWS.flatMap(([type, n]) => inOrder.filter((c) => c.productType === type).slice(0, n)) };
+}
+
 async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: string): Promise<Partial<GuideData>> {
   const types = async (labels: readonly string[], take: number, order: "asc" | "desc" = "asc", extra: Record<string, unknown> = {}) =>
     Object.fromEntries(await Promise.all(labels.map(async (l) => [l, await openOfType(market, l, take, order, extra)] as const)));
@@ -175,6 +192,9 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
   const setOf = async (code: string): Promise<Partial<GuideData>> => ({ byType: { set: await openOfSets(market, [code], 400) }, sets: await setCountsOf(market, [code]) });
   const counts = async (labels: readonly string[]) => Object.fromEntries(await Promise.all(labels.map(async (l) => [l, await openCount(market, l)] as const)));
   switch (slug) {
+    case "magic-boxing-day-sales-2026":
+    case "magic-after-christmas-sales-2026":
+      return boxingData(market);
     case "cheapest-way-to-buy-magic-packs":
       return { byType: await types(PER_PACK_TYPES, 40), openByType: await counts(PER_PACK_TYPES) };
     case "play-vs-collector-booster-box-value-by-set":

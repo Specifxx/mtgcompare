@@ -15,12 +15,13 @@ import { saleAbout, saleCopy, saleDates, saleWhen, saleYear, SALE_SEASONS, type 
 import { dealsAnswer } from "@/lib/answer-lines";
 import { cardsBySlugs, lastCheckedAt, tcgplayerTiles, type ProductCardData, type TcgplayerTile } from "@/lib/data";
 import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { guideFor } from "@/content/guides";
 import { boxingPush } from "@/lib/boxing-push";
 import { FEATURE_MIN_USD_CENTS } from "@/lib/feature-floor";
 import { belowMsrpUS, dealPct, dealsCopy, dealsInMarket, fitTitle, topDeals } from "@/lib/deals";
 import { money, relativeDay, timeAgo } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
-import { regionOrNotFound, type Market } from "@/lib/regions";
+import { regionOrNotFound, type Market, type Region } from "@/lib/regions";
 import { RRP_NOTE } from "@/lib/rrp";
 import { itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 
@@ -48,6 +49,10 @@ export async function saleMetadata(slug: SaleSlug, { params }: { params: { regio
     ...(saleIndexable(slug, new Date().toISOString().slice(0, 10)) ? {} : { robots: { index: false, follow: true } }),
   };
 }
+
+/** The guide beside the Boxing Day page: after-Christmas in the US, none where Boxing Day is not shopped. */
+const boxingGuide = (region: Region): string | null =>
+  ["magic-boxing-day-sales-2026", "magic-after-christmas-sales-2026"].find((g) => guideFor(g, region)) ?? null;
 
 export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params: { region: string } }) {
   const r = regionOrNotFound(params.region);
@@ -166,6 +171,14 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
           More ways to save this season
         </h2>
         <ul className="mt-4 grid gap-2 text-[15px] leading-6 text-muted">
+          {slug === "boxing-day" && boxingGuide(r.region) && (
+            <li>
+              <Link href={`/${r.region}/guides/${boxingGuide(r.region)}`} prefetch={false} className="font-semibold text-brand hover:underline">
+                Is it cheaper than Black Friday?
+              </Link>{" "}
+              — each popular box’s price today beside its Black Friday price in {r.inName}, and the card shops with a sale of their own.
+            </li>
+          )}
           <li>
             <Link href={`/${r.region}/cheapest-packs`} prefetch={false} className="font-semibold text-brand hover:underline">
               Cheapest per pack

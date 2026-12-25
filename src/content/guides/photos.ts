@@ -27,6 +27,8 @@ export const GUIDE_PHOTOS: Record<string, number[]> = {
   "aetherdrift-mtg-which-product-to-buy": set(604253, 604250, 604256),
   "marvel-darkhold-destiny-mtg-which-product-to-buy": set(723266, 723269, 723292),
   "foundations-mtg-sealed-prices": set(562122, 562125, 693140),
+  "magic-boxing-day-sales-2026": set(706138, 675606, 706150),
+  "magic-after-christmas-sales-2026": set(706138, 675606, 706150),
   "commander-precon-price-guide": set(675634, 693140, 619677),
   "best-commander-precons-australia": set(675634, 693140, 619677),
   "mtg-bundle-prices": set(723269, 675615, 706150),
