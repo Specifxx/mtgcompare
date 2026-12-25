@@ -84,9 +84,9 @@ export default async function Landing() {
   const us = REGIONS[X_DEFAULT_REGION];
   const push = boxingPush();
   const boxingDeals = push ? await dealsInMarket(us.market, { take: 24 }).catch(() => []) : [];
-  // The dearer deals first; when none clears the feature floor, every deal, so the band still shows.
+  // The dearer deals first; when fewer than three clear the feature floor, the rest follow, every deal, so the band still shows.
   const worthy = boxingDeals.filter((p) => featureWorthy(p.lowestPriceCents, us.market));
-  const topBoxing = rankCards(priciestFirst(worthy.length ? worthy : boxingDeals, us.market, (p) => (p.medianOpenCents ?? 0) - (p.lowestPriceCents ?? 0))).slice(0, 8);
+  const topBoxing = rankCards(priciestFirst(worthy.length >= 3 ? worthy : [...worthy, ...boxingDeals.filter((p) => !worthy.includes(p))], us.market, (p) => (p.medianOpenCents ?? 0) - (p.lowestPriceCents ?? 0))).slice(0, 8);
   return (
     <div className="home-flow">
       {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
