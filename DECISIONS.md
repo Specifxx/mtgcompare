@@ -5932,3 +5932,12 @@ the US searches "Boxing Day". `/<region>/boxing-day` already lists the deals; th
 price history (`lib/black-friday-check.ts`): today's cheapest in-stock price against the lowest from 27 to 30 November, only for products
 three or more stores had then and have now, a gap of 40% or more left out as a changed listing. The shops' sale terms were read on their
 own pages on 25 December and carry that date. The Boxing Day page and the guide link to each other.
+
+## 2026-12-26: the Premium button on a phone
+
+Owner: "the premium button on mobile is still a bit glitchy". Tapped on every site in an iPhone browser. Rules that came out of it:
+
+- **An open menu survives a small scroll.** It used to shut after 3px, which is a thumb resting on the screen. It shuts after 80px of page scroll, a tap outside, Escape or a second tap on the button.
+- **On a phone the menu is a sheet from the header to the foot of the screen.** Its own list scrolls, never the page under it, and "See Premium plans" stays in reach above any bottom bar.
+- **A star button opens the same menu;** it does not jump to the plan page. The button never sits on another control or disappears on a common phone size.
+- Check it by tapping and scrolling at 360, 393 and 430px, not from a photo. `tests/premium-menu-phone.test.ts` pins the parts a test can read.
