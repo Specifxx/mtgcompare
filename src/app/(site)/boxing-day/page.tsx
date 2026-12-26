@@ -17,7 +17,7 @@ export const metadata = pageMeta({
   title: "Boxing Day Magic deals: today against Black Friday",
   description: "Boxing Day prices for Magic boxes in the US, Canada, the UK, Europe, Australia and New Zealand, each beside its lowest Black Friday price. Pick your region.",
   path: "/boxing-day",
-  image: `${SITE_URL}/bd26/share.jpg`,
+  image: `${SITE_URL}/bd26/link.jpg`,
 });
 
 export default async function Page() {
