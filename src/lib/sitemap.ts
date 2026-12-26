@@ -109,6 +109,8 @@ export function staticSitemap(
   const out: MetadataRoute.Sitemap = [
     url("", null, "daily", 1),
     url("/about", null, "monthly", 0.3),
+    // Every region's Boxing Day prices on one page (2026-12-26).
+    url("/boxing-day", null, "daily", 0.6),
     url("/creators", null, "monthly", 0.4),
     url("/widgets", null, "monthly", 0.4),
     url("/affiliate-disclosure", null, "yearly", 0.2),

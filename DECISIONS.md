@@ -5941,3 +5941,15 @@ Owner: "the premium button on mobile is still a bit glitchy". Tapped on every si
 - **On a phone the menu is a sheet from the header to the foot of the screen.** Its own list scrolls, never the page under it, and "See Premium plans" stays in reach above any bottom bar.
 - **A star button opens the same menu;** it does not jump to the plan page. The button never sits on another control or disappears on a common phone size.
 - Check it by tapping and scrolling at 360, 393 and 430px, not from a photo. `tests/premium-menu-phone.test.ts` pins the parts a test can read.
+
+## 2026-12-26 — One Boxing Day page for every region, with its own link picture (owner)
+
+Owner, 26 Dec: posts must link to "a Boxing Day like landing page … very nice, very cool … very understandable, and very artistic and graphic", and
+"the link thumbnail should also mention Boxing Day". `/boxing-day` (no region) is that page; `/<region>/boxing-day` keeps its own list and address.
+
+- `components/boxing/` draws it (the same files on every card site; styles in `boxing.css`, imported by the page, never by the component).
+  `content/boxing-day.json` holds each product's cheapest in-stock shop, read on the shop's own page on 26 December, beside our lowest price of
+  Black Friday weekend. From 27 December 06:00 UTC the site's own lowest price stands in (`withLivePrices`); one far from what we read is left out.
+- Never a "was" price, a countdown or a converted price: a higher price says so ("Cheaper on Black Friday").
+- `/bd26/share.jpg` is one fixed picture (the open box, "Boxing Day", the site's name) and names no price. The cut-out product photos in
+  `public/bd26/` are drawn once for this page, like the other share pictures; product pages still hotlink theirs.
