@@ -18,7 +18,7 @@ import { ADSENSE_CLIENT, ADSENSE_GUIDE_SLOT } from "@/lib/adsense";
 import { AFFILIATE_NOTE_SHORT, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerSearchUrl } from "@/lib/affiliate";
 import type { Part } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
-import { money, plural, timeAgo } from "@/lib/format";
+import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { thumb } from "@/lib/images";
 import type { RegionInfo } from "@/lib/regions";
 import { formatRelease } from "@/lib/release";
@@ -46,7 +46,10 @@ export interface GuideOutline {
   answer?: readonly Part[];
   /** The list the guide ranks, best first: the page's ItemList. */
   ranking?: readonly ProductCardData[];
-  /** What comes before the first H2: the answer in a sentence or two. */
+  /**
+   * The answer in a sentence or two. The guide page draws it straight under its h1, before the byline and the contents: an assistant's
+   * index keeps about 200 characters from there. So its first sentence holds the price (or the fact) and the day (OnDay), in few words.
+   */
   intro: ReactNode;
   sections: GuideSection[];
 }
@@ -76,13 +79,16 @@ export function adsenseIndex(sections: readonly GuideSection[]): number {
   return i < sections.length - 1 ? i : -1;
 }
 
-/** The article's body: the intro, then each section under its anchored H2, with the guide's one eBay strip after the first live block. */
+/**
+ * The article's body: each section under its anchored H2, with the guide's one eBay strip after the first live block. The guide page has
+ * drawn the intro under its h1 already; a guide with a live answer there (`answer`) keeps its intro here.
+ */
 export function GuideBody({ guide, r, outline }: { guide: Guide; r: RegionInfo; outline: GuideOutline }) {
   const at = stripIndex(outline.sections);
   const adAt = ADSENSE_CLIENT && ADSENSE_GUIDE_SLOT ? adsenseIndex(outline.sections) : -1;
   return (
     <>
-      <div className="mt-8">{outline.intro}</div>
+      {outline.answer?.length ? <div className="mt-8">{outline.intro}</div> : null}
       {outline.sections.map((s, i) => (
         <Fragment key={s.id}>
           <section aria-labelledby={s.id} className="mt-12">
@@ -108,7 +114,7 @@ export function Prose({ children }: { children: ReactNode }) {
 
 /** The opening answer: a little larger than the prose under it. */
 export function Lede({ children }: { children: ReactNode }) {
-  return <p className="text-lg leading-8 text-ink/80 [&_strong]:font-semibold [&_strong]:text-ink">{children}</p>;
+  return <p className="text-pretty text-[17px] leading-7 text-ink/80 sm:text-lg sm:leading-8 [&_strong]:font-semibold [&_strong]:text-ink">{children}</p>;
 }
 
 /** A quiet aside: an info icon and a sentence or two. */
@@ -158,6 +164,57 @@ export function Checked({ iso }: { iso: string | null }) {
       Prices checked <Ago iso={iso} initial={timeAgo(iso)} />
     </>
   );
+}
+
+/** The day the prices were checked, inside an opening sentence: " on 23 Dec 2026", or " today" when none is known. */
+export function OnDay({ iso }: { iso: string | null }) {
+  const day = iso ? dayMonthYear(iso) : "";
+  if (!day) return <> today</>;
+  return (
+    <>
+      {" "}
+      on <span data-checked-date="">{day}</span>
+    </>
+  );
+}
+
+/** "at 83 stores", or "on TCGplayer" when only it has one. */
+export const atText = (p: Pick<ProductCardData, "inStockStores">): string => (p.inStockStores > 0 ? `at ${plural(p.inStockStores, "store")}` : "on TCGplayer");
+
+/** "in stock at 83 stores", or "on pre-order at 9 stores" before the set is out. */
+export function openText(p: Pick<ProductCardData, "inStockStores" | "releaseDate">, today: string): string {
+  return `${p.releaseDate && p.releaseDate > today ? "on pre-order" : "in stock"} ${atText(p)}`;
+}
+
+/** "a, b and c", for an opening that names several prices. */
+export function AndList({ items }: { items: readonly ReactNode[] }) {
+  return (
+    <>
+      {items.map((x, i) => (
+        <Fragment key={i}>
+          {i ? (i === items.length - 1 ? " and " : ", ") : ""}
+          {x}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/**
+ * What a price guide's opening leads with, from a list in price order: the cheapest product a store can send today, a pre-order only
+ * when nothing else is open. The tables list pre-orders too, so `now` says " in stock" when a cheaper one stands above it there, and
+ * `pre` says that the product itself is one.
+ */
+export function leadOf(rows: readonly ProductCardData[], today: string): { low: ProductCardData | null; now: string; pre: string } {
+  const isOut = (p: ProductCardData) => !p.releaseDate || p.releaseDate <= today;
+  const low = rows.find(isOut) ?? rows[0] ?? null;
+  return { low, now: low && low !== rows[0] ? " in stock" : "", pre: low && !isOut(low) ? `, ${openText(low, today)}` : "" };
+}
+
+/** The same, for a sentence built as text: "on 23 Dec 2026", or "today". */
+export function onDay(iso: string | null): string {
+  const day = iso ? dayMonthYear(iso) : "";
+  return day ? `on ${day}` : "today";
 }
 
 /** A block of the region's live prices: what it is, when the prices were checked, the content, and where to go next. */
@@ -335,6 +392,9 @@ export function linesOf(products: readonly ProductCardData[] | undefined, label:
 
 /** "the US stores and TCGplayer" / "Australian stores": who the live prices come from. */
 export const storesPhrase = (r: RegionInfo) => (r.market === "US" ? "US stores and TCGplayer" : `${r.adjective} stores`);
+
+/** "the Star Trek", but "The Hobbit": a set's name in the middle of a sentence, never "the The Hobbit". */
+export const theSet = (name: string) => (/^The /.test(name) ? name : `the ${name}`);
 
 /** A block's empty state: said, never hidden. */
 export function NoneYet({ children = "Nothing in stock at the stores we compare right now." }: { children?: ReactNode }) {

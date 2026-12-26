@@ -13,6 +13,7 @@ import {
 } from "@/content/live";
 import { FRA_WORDS } from "@/content/set-reveals";
 import { STAR_TREK_WORDS } from "@/content/star-trek";
+import { readSets, readTop, type CardLite } from "@/lib/cards";
 import { REGION_LIST, type Market } from "@/lib/regions";
 import type { PostSlug } from "./index";
 
@@ -25,6 +26,9 @@ export interface PostData {
   named: MarketCard[];
   counts: MarketCount[];
   stores: Partial<Record<Market, StoreRow[]>>;
+  /** The post's set's dearest cards at TCGplayer's market price (data/cards, lib/cards.ts), and when those prices were read. */
+  cards: CardLite[];
+  cardsAt: string | null;
 }
 
 export const emptyPostData = (
@@ -37,6 +41,14 @@ export const emptyPostData = (
   named: [],
   counts: [],
   stores: {},
+  cards: [],
+  cardsAt: null,
+});
+
+/** The dearest cards of a sealed set, by its code. */
+const dearestCards = (code: string): Pick<PostData, "cards" | "cardsAt"> => ({
+  cards: readTop().bySealed[code] ?? [],
+  cardsAt: readSets().generatedAt || null,
 });
 
 const perMarket = async (
@@ -77,8 +89,9 @@ export async function loadPostData(
       ]);
       break;
     case "where-to-buy-magic-cards": {
-      const [counts, stores] = await Promise.all([
+      const [counts, boxes, stores] = await Promise.all([
         marketCounts(),
+        perMarket((m) => familyIn(m, "play-box", 1, "asc", today)),
         Promise.all(
           REGION_LIST.map(
             async (r) => [r.market, await topStores(r.market, 5)] as const,
@@ -86,12 +99,20 @@ export async function loadPostData(
         ),
       ]);
       d.counts = counts;
+      d.boxes = boxes;
       d.stores = Object.fromEntries(stores);
       break;
     }
     case "reality-fracture-chase-cards":
+      Object.assign(d, dearestCards("fra"));
+      d.named = await namedAcross(FRA_WORDS, 40);
+      break;
     case "reality-fracture-collector-booster-products":
       d.named = await namedAcross(FRA_WORDS, 40);
+      break;
+    case "star-trek-mtg-chase-cards":
+      Object.assign(d, dearestCards("trk"));
+      d.named = await namedAcross(STAR_TREK_WORDS, 40);
       break;
     default:
       d.named = await namedAcross(STAR_TREK_WORDS, 40);

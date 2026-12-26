@@ -70,8 +70,9 @@ export function outline(r: RegionInfo, _data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        Every Magic card tells you its rarity twice: by the colour of the set symbol on the right of the type line, and, on cards printed since 2014, by a letter in the
-        collector line at the bottom left. Rarity is only half the story, though: the same card can exist in several printings, and the printing often decides what it sells for.
+        Look at the set symbol on the right of a Magic card’s type line: <strong>gold is rare, orange-red is mythic rare</strong>, silver is uncommon and black is common. Cards printed since
+        2014 also carry the letter (R, M, U or C) in the collector line at the bottom left. Rarity is only half the story: the same card can exist in several printings, and the printing often
+        decides what it sells for.
       </Lede>
     ),
     sections: [

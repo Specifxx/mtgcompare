@@ -50,7 +50,7 @@ export const POSTS: readonly Post[] = [
       "Licensed sets went from one a year to more than half of the Magic release calendar. The count by year, what it did to the sealed shelf, and what is dated next.",
     kicker: "Universes Beyond",
     published: "2026-11-04",
-    updated: "2026-11-04",
+    updated: "2026-12-26",
   },
   {
     slug: "star-trek-mtg-chase-cards",
@@ -59,7 +59,7 @@ export const POSTS: readonly Post[] = [
       "Every mythic rare in Magic: The Gathering | Star Trek, the Signed Headliner cards, and which booster box carries them, with today's sealed prices.",
     kicker: "Star Trek",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-12-26",
   },
   {
     slug: "star-trek-collector-booster-contents",
@@ -77,7 +77,7 @@ export const POSTS: readonly Post[] = [
       "Every Reality Fracture mythic rare, the serialized Bloodline Recollector and the shattered mirror cards, and which box to open for them.",
     kicker: "Reality Fracture",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-12-26",
   },
   {
     slug: "reality-fracture-collector-booster-products",

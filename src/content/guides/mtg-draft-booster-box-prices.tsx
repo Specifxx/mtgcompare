@@ -9,7 +9,7 @@ import { perPackCents } from "@/lib/packs";
 import { whereText } from "../families";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, OnDay, productHref, Prose, StackTable, storesPhrase, theSet, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, packsOfCard, SetLink } from "./kit-more";
 import { cheapestBySet, priceSpread } from "./more-data";
 
@@ -34,16 +34,17 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {low && spread ? (
           <>
-            Before 2024, a Magic set&rsquo;s main booster box was a Draft Booster box of 36 packs. Those sets are out of print now, yet {storesPhrase(r)} still have{" "}
-            <strong>{plural(n, "Draft Booster box", "Draft Booster boxes")}</strong> open today. The cheapest is{" "}
+            Magic Draft Booster boxes start at <strong>{m(low.lowestPriceCents!)}</strong>
+            {per(low) ? ` (${per(low)} a pack)` : ""} in {r.inName}
+            <OnDay iso={data.checked} />, for{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
-            </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>
-            {per(low) ? `, or ${per(low)} a pack` : ""}; the middle of the {spread.n} we read is {m(spread.median)}.
+            </Link>
+            ; the middle of the {spread.n} we read is {m(spread.median)}. Until 2024 this was a set&rsquo;s main booster box, 36 packs in most sets; {storesPhrase(r)} still have{" "}
+            {plural(n, "Draft Booster box", "Draft Booster boxes")} open.
           </>
         ) : (
-          <>Before 2024, a Magic set&rsquo;s main booster box was a Draft Booster box of 36 packs. None is open at {storesPhrase(r)} right now.</>
+          <>Before 2024, a Magic set&rsquo;s main booster box was a Draft Booster box of 36 packs. None is open at {storesPhrase(r)}<OnDay iso={data.checked} />.</>
         )}
       </Lede>
     ),
@@ -82,7 +83,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                     th: <SetLink r={r} slug={x.slug}>{x.name}</SetLink>,
                     cells: [
                       <Link key="p" href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-                        {m(x.p.lowestPriceCents!)} <span className="sr-only">for the {x.name} Draft Booster box</span>
+                        {m(x.p.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Draft Booster box</span>
                       </Link>,
                       <span key="pp">{per(x.p) ?? "—"}</span>,
                       <span key="s">{whereText(x.p)}</span>,

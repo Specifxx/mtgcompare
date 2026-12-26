@@ -108,7 +108,14 @@ export default async function GuidePage({ params }: { params: { region: string; 
         <div className="eyebrow">{g.kicker}</div>
         <ShareButton title={title} path={`/${r.region}/guides/${g.slug}`} kind="guide" deal={`/${r.region}/deals`} className="float-right ml-2" />
         <h1 className="mt-2 page-title">{heading}</h1>
-        <AnswerLine parts={answer} stores={storesInMarket(r.market).length} adjective={r.adjective} checked={data.checked ? new Date(data.checked) : null} />
+        {/* The answer comes before the byline and the contents: they were all an assistant's index kept of a guide (2026-12-26). */}
+        {answer.length ? (
+          <AnswerLine parts={answer} stores={storesInMarket(r.market).length} adjective={r.adjective} checked={data.checked ? new Date(data.checked) : null} />
+        ) : (
+          <div className="mt-4" data-answer="">
+            {outline.intro}
+          </div>
+        )}
         <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
           <span className="font-medium text-ink">By MTG Compare</span>
           <span aria-hidden="true">·</span>

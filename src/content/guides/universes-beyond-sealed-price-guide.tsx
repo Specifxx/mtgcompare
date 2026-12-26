@@ -6,7 +6,7 @@ import { formatRelease, isPreorderSet } from "@/lib/release";
 import { SETS } from "@/lib/sets";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, OnDay, openText, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, SetLink } from "./kit-more";
 import Link from "@/components/Link";
 
@@ -19,11 +19,24 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
   const sets = data.sets ?? {};
   const open = UB_SETS.reduce((n, s) => n + (sets[s.code]?.open ?? 0), 0);
   const next = [...UB_SETS].reverse().find((s) => isPreorderSet(s.code, now)) ?? null;
+  // The opening's price: the cheapest Play Booster box of a set that is out (`all` is cheapest first).
+  const box = all.find((p) => p.productType === "Play Booster Box" && !isPreorderSet(p.setCode, now)) ?? null;
   return {
     intro: (
       <Lede>
-        Universes Beyond is Magic’s line of sets from other worlds, from Warhammer 40,000 to {UB_SETS[0].name}. MTG Compare tracks {UB_SETS.length} of them; {storesPhrase(r)} have{" "}
-        <strong>{open} Universes Beyond sealed products</strong> open today{next ? <>, and {next.name} is up for pre-order ahead of {formatRelease(next.releaseDate)}</> : null}.
+        {box ? (
+          <>
+            The cheapest Universes Beyond Play Booster box in {r.inName}
+            <OnDay iso={data.checked} /> is{" "}
+            <Link href={productHref(r, box)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+              {box.name.replace(/ Play Booster Box$/, "")}
+            </Link>{" "}
+            at <strong>{money(box.lowestPriceCents, r.market)}</strong>, {openText(box, data.today)}.{" "}
+          </>
+        ) : null}
+        Universes Beyond is Magic’s line of sets from other worlds, {UB_SETS.length} so far, from Warhammer 40,000 to {UB_SETS[0].name}
+        {isPreorderSet(UB_SETS[0].code, now) ? <>, out on {formatRelease(UB_SETS[0].releaseDate)}</> : null}. {storesPhrase(r)} have {open} of its sealed products in stock or on
+        pre-order.
       </Lede>
     ),
     sections: [

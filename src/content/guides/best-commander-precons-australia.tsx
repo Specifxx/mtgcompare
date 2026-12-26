@@ -2,12 +2,13 @@
 // at Australian stores today, and the decks the most stores have in stock. No claims about a deck's strength or contents beyond "a
 // ready-to-play 100-card deck", which every Commander precon is. Each row has its MTG Compare page and an Amazon AU link (no Amazon
 // price or stock: we do not read Amazon).
+import Link from "@/components/Link";
 import { AmazonNote } from "@/components/Amazon";
 import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG, type GuideSlug } from "./index";
-import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, Prose, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, GuideBody, guideHref, leadOf, Lede, LiveBlock, NextLinks, OnDay, productHref, Prose, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection } from "./kit-more";
 
 const SLUG: GuideSlug = "best-commander-precons-australia";
@@ -18,15 +19,34 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const decks = data.byType?.["Commander Deck"] ?? [];
   const sets = data.byType?.["Commander Deck Set"] ?? [];
   const n = data.openByType?.["Commander Deck"] ?? decks.length;
-  const low = decks[0] ?? null;
+  const { low, now, pre } = leadOf(decks, data.today);
   const wide = [...decks].sort((a, b) => b.inStockStores - a.inStockStores || (a.lowestPriceCents ?? 0) - (b.lowestPriceCents ?? 0)).slice(0, 6);
   const top = wide[0] ?? null;
   return {
     intro: (
       <Lede>
-        A Commander precon is a ready-to-play 100-card deck for Magic’s most popular multiplayer format. {storesPhrase(r)} have <strong>{plural(n, "Commander deck")}</strong> in stock
-        or on pre-order today{low ? <>, from <strong>{money(low.lowestPriceCents, r.market)}</strong></> : null}. Below: the cheapest decks, the decks the most stores carry, and
-        what to check before you buy. Prices are each store’s own in AUD, before shipping.
+        {low ? (
+          <>
+            Commander precons{now} in {r.inName} start at <strong>{money(low.lowestPriceCents, r.market)}</strong>
+            <OnDay iso={data.checked} />, for{" "}
+            <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+              {low.name}
+            </Link>
+            {pre}
+            {top && top.slug !== low.slug && top.inStockStores > 1 ? (
+              <>
+                ; of the cheapest decks, the most stores have{" "}
+                <Link href={productHref(r, top)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                  {top.name}
+                </Link>{" "}
+                ({money(top.lowestPriceCents, r.market)}, {plural(top.inStockStores, "store")})
+              </>
+            ) : null}
+            .{" "}
+          </>
+        ) : null}
+        A precon is a ready-to-play 100-card deck for Magic’s most popular multiplayer format; {storesPhrase(r)} have {plural(n, "Commander deck")} in stock or on pre-order. Prices are each
+        store’s own in AUD, before shipping.
       </Lede>
     ),
     sections: [
@@ -85,7 +105,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         ),
       },
       faqSection([
-        { q: "How much is a Commander precon in Australia?", a: low ? `From ${money(low.lowestPriceCents, r.market)} today (${low.name}) at the Australian stores MTG Compare checks; ${n} Commander decks are in stock or on pre-order.` : "None is in stock at the Australian stores we compare right now." },
+        { q: "How much is a Commander precon in Australia?", a: low ? `From ${money(low.lowestPriceCents, r.market)}${now} today (${low.name}${pre}) at the Australian stores MTG Compare checks; ${n} Commander decks are in stock or on pre-order.` : "None is in stock at the Australian stores we compare right now." },
         { q: "Which Commander deck do the most Australian stores stock?", a: top ? `Of the decks we read today, ${top.name}: ${top.inStockStores} stores have it in stock.` : "None is in stock at the Australian stores we compare right now." },
         { q: "Can I buy Commander decks on Amazon Australia?", a: "Amazon Australia lists some Magic products. We link to it but do not check its prices or stock, so compare its price on Amazon's own page." },
         { q: "What is in a Commander precon?", a: "A ready-to-play 100-card Commander deck built around a legendary creature, the deck's commander." },

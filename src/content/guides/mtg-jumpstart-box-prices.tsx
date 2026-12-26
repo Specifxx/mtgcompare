@@ -7,7 +7,7 @@ import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, GuideBody, guideHref, leadOf, Lede, LiveBlock, NextLinks, NoneYet, OnDay, openText, productHref, Prose, StackTable, storesPhrase, theSet, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, SetLink } from "./kit-more";
 import { cheapestBySet, priceSpread } from "./more-data";
 
@@ -17,7 +17,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const boxes = data.byType?.["Jumpstart Booster Box"] ?? [];
   const packs = data.byType?.["Jumpstart Booster Pack"] ?? [];
   const n = data.openByType?.["Jumpstart Booster Box"] ?? boxes.length;
-  const low = boxes[0] ?? null;
+  const { low, now, pre } = leadOf(boxes, data.today);
   const spread = priceSpread(boxes);
   const bySet = cheapestBySet(boxes, 20);
   const pack = new Map(cheapestBySet(packs, 40).map((x) => [x.code, x.p]));
@@ -29,21 +29,22 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {low && spread ? (
           <>
-            Jumpstart is Magic with no deckbuilding: each pack is a 20-card themed half-deck, and two packs shuffled together make a deck you can play straight away.{" "}
-            {storesPhrase(r)} have <strong>{plural(n, "Jumpstart box", "Jumpstart boxes")}</strong> open today, from{" "}
+            Magic Jumpstart boxes{now} start at <strong>{m(low.lowestPriceCents!)}</strong> in {r.inName}
+            <OnDay iso={data.checked} />, for{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
-            </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>.
-            {widest && widest.inStockStores > 1 ? (
+            </Link>
+            , {openText(low, data.today)}. Jumpstart needs no deckbuilding: each pack is a 20-card themed half-deck, and two shuffled together make a deck you can play straight away.{" "}
+            {storesPhrase(r)} have {plural(n, "Jumpstart box", "Jumpstart boxes")} open.
+            {widest && widest.slug !== low.slug && widest.inStockStores > 1 ? (
               <>
                 {" "}
-                The easiest to find is {widest.name}, in stock at {plural(widest.inStockStores, "store")}.
+                The easiest to find is {widest.name}, {openText(widest, data.today)}.
               </>
             ) : null}
           </>
         ) : (
-          <>Jumpstart is Magic with no deckbuilding: each pack is a 20-card themed half-deck. No Jumpstart box is open at {storesPhrase(r)} right now.</>
+          <>Jumpstart is Magic with no deckbuilding: each pack is a 20-card themed half-deck. No Jumpstart box is open at {storesPhrase(r)}<OnDay iso={data.checked} />.</>
         )}
       </Lede>
     ),
@@ -84,7 +85,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                       th: <SetLink r={r} slug={x.slug}>{x.name}</SetLink>,
                       cells: [
                         <Link key="b" href={productHref(r, x.p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-                          {m(x.p.lowestPriceCents!)} <span className="sr-only">for the {x.name} Jumpstart box</span>
+                          {m(x.p.lowestPriceCents!)} <span className="sr-only">for {theSet(x.name)} Jumpstart box</span>
                         </Link>,
                         p ? (
                           <Link key="p" href={productHref(r, p)} prefetch={false} className="text-brand underline-offset-2 hover:underline">
@@ -144,7 +145,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       faqSection([
         {
           q: `How much is a Magic Jumpstart box in ${r.inName}?`,
-          a: low && spread ? `From ${m(low.lowestPriceCents!)} today (${low.name}) at the stores MTG Compare checks; the middle of ${spread.n} open Jumpstart boxes is ${m(spread.median)}.` : "No Jumpstart box is in stock at the stores we compare right now.",
+          a: low && spread ? `From ${m(low.lowestPriceCents!)}${now} today (${low.name}${pre}) at the stores MTG Compare checks; the middle of ${spread.n} open Jumpstart boxes is ${m(spread.median)}.` : "No Jumpstart box is in stock at the stores we compare right now.",
         },
         { q: "What is in a Magic Jumpstart pack?", a: "A 20-card themed half-deck. Shuffle two Jumpstart packs together and you have a 40-card deck ready to play." },
         { q: "Is Jumpstart good for beginners?", a: "Yes: there is no deckbuilding, so it is the quickest way to start playing. Two packs are enough for one deck." },

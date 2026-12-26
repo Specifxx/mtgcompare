@@ -37,7 +37,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Why can’t I find singles or Japanese product?",
-    a: "MTG Compare compares English-language sealed product only, so every product page compares like with like. Singles, graded cards, Japanese product, accessories and store-made bundles are left out on purpose.",
+    a: "MTG Compare compares stores on English-language sealed product only, so every product page compares like with like. For single cards, the card prices page shows TCGplayer’s market price, not store prices. Graded cards, Japanese product, accessories and store-made bundles are left out on purpose.",
   },
 ];
 
@@ -167,7 +167,7 @@ export default function About() {
         </p>
         <ul>
           <li>
-            <b>Singles and graded cards</b> — &ldquo;The One Ring (Borderless) PSA 10&rdquo;, &ldquo;Sheoldred, the Apocalypse [DMU] Foil&rdquo;. MTG Compare has no singles at all.
+            <b>Singles and graded cards</b> — &ldquo;The One Ring (Borderless) PSA 10&rdquo;, &ldquo;Sheoldred, the Apocalypse [DMU] Foil&rdquo;. Single cards have their own <Link href="/card-prices">price list</Link>, at TCGplayer&rsquo;s market price.
           </li>
           <li>
             <b>Japanese and other-language product</b> — &ldquo;Japanese Play Booster Box&rdquo;, &ldquo;Display de boosters (FR)&rdquo;. A region compares English print runs only, because that is what its stores compete on.

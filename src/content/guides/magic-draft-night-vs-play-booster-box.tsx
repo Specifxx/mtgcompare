@@ -8,7 +8,7 @@ import { money, plural } from "@/lib/format";
 import { packsForLabel } from "@/lib/packs";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Decisions, FactRows, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Decisions, FactRows, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, OnDay, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { faqSection, SetLink } from "./kit-more";
 import { cheapestBySet } from "./more-data";
 
@@ -51,16 +51,21 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        For <strong>four players and one evening</strong>, Draft Night is the ready-made answer: 12 Play Boosters, a Collector Booster and 90 basic lands in one box. A Play Booster box
-        holds <strong>30 packs</strong> and no lands, so it seats more people or lasts more than one night.{" "}
+        For four players and one evening, buy <strong>Draft Night</strong>
         {lead ? (
           <>
-            For {lead.name}, the newest set with both in stock at {storesPhrase(r)}, Draft Night is <strong>{m(lead.p.lowestPriceCents!)}</strong> today and the booster box is{" "}
-            <strong>{m(lead.box!.lowestPriceCents!)}</strong>.
+            : <strong>{m(lead.p.lowestPriceCents!)}</strong> for {lead.name} in {r.inName}
+            <OnDay iso={data.checked} />
           </>
-        ) : (
-          <>Today’s prices in {r.inName} are below.</>
-        )}
+        ) : null}
+        , with 12 Play Boosters, a Collector Booster and 90 basic lands in one box. A Play Booster box
+        {lead ? (
+          <>
+            {" "}
+            (<strong>{m(lead.box!.lowestPriceCents!)}</strong> for the same set)
+          </>
+        ) : null}{" "}
+        holds 30 packs and no lands, so it seats more people or lasts more than one night.
       </Lede>
     ),
     sections: [

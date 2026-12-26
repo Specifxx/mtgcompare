@@ -1,12 +1,14 @@
 // Guide: how to pre-order Magic sets. The process (general facts), the next set's dates (Star Trek, src/content/star-trek.ts, while it
 // is still to come) and its products open at the region's stores today.
 import Link from "@/components/Link";
+import { money, plural } from "@/lib/format";
+import { nextSet } from "@/lib/hub-copy";
 import type { RegionInfo } from "@/lib/regions";
 import { longDate, STAR_TREK_DATES, starTrekLine, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
 import type { GuideData } from "./data";
 import { SET_BY_CODE } from "@/lib/sets";
 import { GUIDE_BY_SLUG, SET_BUYING_GUIDES } from "./index";
-import { Checklist, guideHref, GuideBody, Lede, LiveBlock, NoneYet, PriceTable, Prose, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Checklist, guideHref, GuideBody, Lede, LiveBlock, NoneYet, OnDay, PriceTable, productHref, Prose, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 
 const GUIDE = GUIDE_BY_SLUG.get("how-to-preorder-magic-sets")!;
 
@@ -17,12 +19,32 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
     .map(([code, slug]) => ({ set: SET_BY_CODE.get(code), slug }))
     .filter((x): x is { set: NonNullable<typeof x.set>; slug: typeof x.slug } => Boolean(x.set && x.set.releaseDate > data.today))
     .sort((a, b) => a.set.releaseDate.localeCompare(b.set.releaseDate))[0];
+  // The opening's set: the one out next, whether or not it has a buying guide yet, and the cheapest pre-order of its Play Booster box
+  // (or of its Collector box or Bundle, where no store takes orders for that one yet).
+  const soon = nextSet(new Date(`${data.today}T00:00:00Z`));
+  const box = ["Play Booster Box", "Collector Booster Box", "Bundle"].flatMap((t) => (data.byType?.next ?? []).find((p) => p.productType === t) ?? [])[0] ?? null;
   const named = (data.rows.named ?? []).filter((p) => starTrekLine(p.name) || /booster|bundle|commander/i.test(p.name)).slice(0, 12);
   return {
     intro: (
       <Lede>
-        A pre-order reserves a product before its release date: you pay now (or a deposit), and the store ships it on or around release day. Stores open pre-orders weeks
-        ahead, at prices of their own, so comparing them is worth a minute.
+        {soon ? (
+          <>
+            The next Magic set is <strong>{soon.name}</strong>, out on {longDate(soon.releaseDate)}
+            {box ? (
+              <>
+                : its{" "}
+                <Link href={productHref(r, box)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                  {box.productType.replace(/ Box$/, " box")}
+                </Link>{" "}
+                is on pre-order from <strong>{money(box.lowestPriceCents, r.market)}</strong> in {r.inName}
+                <OnDay iso={data.checked} />
+                {box.inStockStores > 0 ? `, at ${plural(box.inStockStores, "store")}` : null}
+              </>
+            ) : null}
+            .{" "}
+          </>
+        ) : null}
+        A pre-order reserves a product before its release date: you pay now (or a deposit), and the store ships it on or around release day. Each store sets its own pre-order price.
       </Lede>
     ),
     sections: [

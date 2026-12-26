@@ -43,7 +43,8 @@ export function generateMetadata({ params }: Params): Metadata {
 export default async function CrossMarketGuide({ params }: Params) {
   if (params.slug !== COUNTRY_GUIDE.slug) notFound();
   const data = await loadCountryData();
-  const toc = countryOutline(data).sections.map(({ id, title }) => ({ id, title }));
+  const { intro, sections } = countryOutline(data);
+  const toc = sections.map(({ id, title }) => ({ id, title }));
   const lead = data.sets[0];
   const faqs = countryFaqs(lead ? { name: setByCode(lead)?.name ?? lead, lines: marketLines(data.cards, lead, "play-box") } : null);
   const ld = [
@@ -63,6 +64,9 @@ export default async function CrossMarketGuide({ params }: Params) {
           <header>
             <div className="eyebrow">{COUNTRY_GUIDE.kicker}</div>
             <h1 className="mt-2 page-title">{COUNTRY_GUIDE.h1}</h1>
+            <div className="mt-4" data-answer="">
+              {intro}
+            </div>
             <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
               <span className="font-medium text-ink">By MTG Compare</span>
               <span aria-hidden="true">·</span>

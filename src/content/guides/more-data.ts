@@ -14,11 +14,23 @@ import { SETS } from "@/lib/sets";
 
 // ─── Reads ─────────────────────────────────────────────────────────────────────
 
-/** A market's open products of one type label, cheapest first (or dearest first), at most `take`. */
-export async function openOfType(market: Market, label: string, take: number, order: "asc" | "desc" = "asc", extra: Record<string, unknown> = {}): Promise<ProductCardData[]> {
+/** A market's open products of one type label, cheapest first (or dearest first), at most `take`. `without`: codes of sets to leave out. */
+export async function openOfType(
+  market: Market,
+  label: string,
+  take: number,
+  order: "asc" | "desc" = "asc",
+  extra: Record<string, unknown> = {},
+  without: readonly string[] = [],
+): Promise<ProductCardData[]> {
   const rows = await prisma.productStat.findMany({
-    where: { market, ...OPEN, lowestPriceCents: { gt: 0, ...extra }, product: { productType: label } },
-    orderBy: { lowestPriceCents: order },
+    where: {
+      market,
+      ...OPEN,
+      lowestPriceCents: { gt: 0, ...extra },
+      product: { productType: label, ...(without.length ? { OR: [{ setCode: null }, { setCode: { notIn: [...without] } }] } : {}) },
+    },
+    orderBy: [{ lowestPriceCents: order }, { inStockStores: "desc" }],
     take,
     select: cardSelect,
   });
@@ -30,7 +42,7 @@ export async function openOfSets(market: Market, codes: readonly string[], take:
   if (!codes.length) return [];
   const rows = await prisma.productStat.findMany({
     where: { market, ...OPEN, lowestPriceCents: { gt: 0 }, product: { setCode: { in: [...codes] } } },
-    orderBy: { lowestPriceCents: "asc" },
+    orderBy: [{ lowestPriceCents: "asc" }, { inStockStores: "desc" }],
     take,
     select: cardSelect,
   });
@@ -173,9 +185,15 @@ export interface Wrap {
   /** Products in stock at both ends of the week whose cheapest price moved by at least 5%: lower first, higher second. */
   lower: WeekMove[];
   higher: WeekMove[];
+  /** How many moved by at least 5% in all: `lower` and `higher` hold only the biggest few. */
+  down: number;
+  up: number;
   /** Products compared (in stock, at 2+ stores, on both days). */
   compared: number;
 }
+
+/** The wrap of a market with no history to read. */
+export const NO_WRAP: Readonly<Wrap> = { through: null, from: null, days: 0, lower: [], higher: [], down: 0, up: 0, compared: 0 };
 
 const iso = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
 
@@ -185,9 +203,9 @@ const iso = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 1
  * misfiled listing, not a price, and is left out.
  */
 export function weekMoves(h: PriceHistory | null, market: string, take = 8, minPct = 5): Wrap {
-  if (!h) return { through: null, from: null, days: 0, lower: [], higher: [], compared: 0 };
+  if (!h) return { ...NO_WRAP };
   const days = h.through - h.since + 1;
-  const base: Wrap = { through: iso(h.through), from: iso(h.through - 7), days, lower: [], higher: [], compared: 0 };
+  const base: Wrap = { ...NO_WRAP, through: iso(h.through), from: iso(h.through - 7), days };
   if (days < MIN_DAYS + 1) return base;
   const moves: WeekMove[] = [];
   for (const slug of Object.keys(h.series[market] ?? {})) {
@@ -201,9 +219,9 @@ export function weekMoves(h: PriceHistory | null, market: string, take = 8, minP
     if (Math.abs(pct) < minPct || Math.abs(pct) > 50) continue;
     moves.push({ slug, before: a.cents, after: b.cents, delta, pct, stores: b.stores });
   }
-  base.lower = moves.filter((m) => m.delta < 0).sort((x, y) => x.pct - y.pct || x.slug.localeCompare(y.slug)).slice(0, take);
-  base.higher = moves.filter((m) => m.delta > 0).sort((x, y) => y.pct - x.pct || x.slug.localeCompare(y.slug)).slice(0, take);
-  return base;
+  const lower = moves.filter((m) => m.delta < 0).sort((x, y) => x.pct - y.pct || x.slug.localeCompare(y.slug));
+  const higher = moves.filter((m) => m.delta > 0).sort((x, y) => y.pct - x.pct || x.slug.localeCompare(y.slug));
+  return { ...base, lower: lower.slice(0, take), higher: higher.slice(0, take), down: lower.length, up: higher.length };
 }
 
 /** The wrap for a market, from data/public/price-history.json. */

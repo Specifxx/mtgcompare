@@ -12,13 +12,16 @@ import type { ProductCardData } from "../src/lib/data";
 import { findBannedCopy } from "../src/lib/copy-rules";
 import { REGION_LIST, REGIONS, type Market, type Region } from "../src/lib/regions";
 import { TYPE_BY_KEY } from "../src/lib/sealed-title";
+import { partsText } from "../src/lib/answer-lines";
 import { GUIDE_BY_SLUG, GUIDES, guideFor, guideMetaTitle, guideRegions, guidesFor, guideTitleIn, type GuideSlug } from "../src/content/guides";
 import { emptyGuideData, type GuideData } from "../src/content/guides/data";
 import { GUIDE_MODULES } from "../src/content/guides/modules";
-import { stripIndex } from "../src/content/guides/kit";
+import { leadOf, stripIndex } from "../src/content/guides/kit";
+import { guideSet } from "../src/content/guides/near";
 import { familyOf, packsOf, perPackOf, type MarketCard } from "../src/content/live";
-import { starTrekLine, STAR_TREK_PRODUCTS } from "../src/content/star-trek";
-import { DROPPED_POSTS, OLD_GUIDE_POSTS, POST_BY_SLUG, POSTS, REHOMED_POSTS, postMetaTitle } from "../src/lib/blog";
+import { starTrekLine, STAR_TREK_PRECONS, STAR_TREK_PRODUCTS } from "../src/content/star-trek";
+import type { CardLite } from "../src/lib/cards";
+import { DROPPED_POSTS, OLD_GUIDE_POSTS, POST_BY_SLUG, POSTS, REHOMED_POSTS, postMetaTitle, type PostSlug } from "../src/lib/blog";
 import { emptyPostData, type PostData } from "../src/lib/blog/data";
 import { POST_MODULES } from "../src/lib/blog/modules";
 import { premiumDeckPairs } from "../src/content/guides/set-sealed-prices";
@@ -69,7 +72,11 @@ function guideFixture(): GuideData {
   };
 }
 
-const renderGuide = (slug: GuideSlug, region: Region, data: GuideData = guideFixture()) => renderToStaticMarkup(React.createElement(GUIDE_MODULES[slug].Body, { r: REGIONS[region], data }));
+/** A guide as its page draws it: the opening straight under the heading (a guide with an answer line has that instead), then the body. */
+const renderGuide = (slug: GuideSlug, region: Region, data: GuideData = guideFixture()) => {
+  const { answer, intro } = GUIDE_MODULES[slug].outline(REGIONS[region], data);
+  return renderToStaticMarkup(React.createElement(React.Fragment, null, answer?.length ? null : intro, React.createElement(GUIDE_MODULES[slug].Body, { r: REGIONS[region], data })));
+};
 const text = (html: string) =>
   html
     .replace(/<script[\s\S]*?<\/script>/g, " ")
@@ -205,6 +212,92 @@ test("empty data renders an empty state, never a crash or an invented number", (
   }
 });
 
+// ─── The openings: today's answer, inside what an assistant's index keeps ─────
+
+/** Guides whose answer is words, not a price: what a product holds, how to check one, what a symbol means, when sets come out. */
+const ANSWER_IN_WORDS: ReadonlySet<GuideSlug> = new Set<GuideSlug>([
+  "how-many-packs-in-magic-products",
+  "how-to-avoid-resealed-magic-products",
+  "how-to-identify-rare-magic-cards",
+  "magic-release-dates-preorder-calendar",
+  "magic-the-gathering-set-timeline",
+]);
+
+const KINDS: readonly [string, number][] = [
+  ["Play Booster Box", 14999],
+  ["Collector Booster Box", 27999],
+  ["Draft Booster Box", 21999],
+  ["Set Booster Box", 18999],
+  ["Jumpstart Booster Box", 9999],
+  ["Bundle", 4499],
+  ["Gift Bundle", 7999],
+  ["Draft Night", 8999],
+  ["Commander Deck", 4299],
+  ["Starter Kit", 1999],
+  ["Prerelease Pack", 2999],
+  ["Play Booster Pack", 599],
+  ["Collector Booster Pack", 2499],
+  ["Secret Lair Drop", 2999],
+];
+/** Every kind of product open at nine stores: of the guide's own set, or of two that are out. A guide's opening has all it asks for. */
+function stockedFixture(slug: GuideSlug): GuideData {
+  const own = guideSet(slug);
+  const of = (code: string, name: string) => KINDS.map(([type, cents]) => ({ ...typed(`${name} ${type}`, type, cents, code), inStockStores: 9 }));
+  const all = [...of("fra", "Reality Fracture"), ...of("hob", "The Hobbit")];
+  const [down, up] = all;
+  const move = (p: ProductCardData, before: number) => ({ slug: p.slug, before, after: p.lowestPriceCents!, delta: p.lowestPriceCents! - before, pct: Math.round((p.lowestPriceCents! / before - 1) * 100), stores: 9 });
+  return {
+    ...guideFixture(),
+    byType: {
+      ...Object.fromEntries(KINDS.map(([type]) => [type, all.filter((p) => p.productType === type)])),
+      cheapest: all.filter((p) => p.productType === "Secret Lair Drop"),
+      next: of("trk", "Star Trek"),
+      ub: of("hob", "The Hobbit"),
+      set: own ? of(own.code, own.name).sort((a, b) => a.lowestPriceCents! - b.lowestPriceCents!) : [],
+    },
+    sets: { hob: { products: 20, open: 9 } },
+    cards: all,
+    wrap: { through: TODAY, from: "2026-10-14", days: 30, lower: [move(down, 17999)], higher: [move(up, 24999)], down: 1, up: 1, compared: 300 },
+    // The sale guides: every product against its Black Friday price, read through 21 Oct 2026 (day 20747).
+    bf: { rows: [{ slug: down.slug, then: 17999, now: down.lowestPriceCents!, stores: 9 }], same: 1, lower: 1, higher: 0, through: Date.parse(TODAY) / 86_400_000 },
+  };
+}
+const drawn = (node: React.ReactNode) => text(renderToStaticMarkup(React.createElement(React.Fragment, null, node))).trim();
+
+test("a guide opens with today's answer: a price and its day inside the 200 characters an assistant's index keeps from the heading on (2026-12-26)", () => {
+  const missing: string[] = [];
+  for (const { g, region } of PAIRS) {
+    if (ANSWER_IN_WORDS.has(g.slug)) continue;
+    const { answer, intro } = GUIDE_MODULES[g.slug].outline(REGIONS[region], stockedFixture(g.slug));
+    if (g.ranked) continue; // its own line, tests/answer-lines.test.ts
+    const kept = `${g.title} ${answer?.length ? partsText(answer) : drawn(intro)}`.slice(0, 200);
+    if (!/[$£€]\d/.test(kept) || !/\b21 Oct 2026\b/.test(kept)) missing.push(`${g.slug}/${region}: "${kept.slice(g.title.length + 1)}"`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("an opening leads with what a store can send today, and says so when only a pre-order is open (2026-12-26)", () => {
+  const out = { ...card("Reality Fracture Bundle", 5499, 7), releaseDate: "2026-10-02" };
+  const next = { ...card("Star Trek Bundle", 4999, 9, false, "trk"), releaseDate: "2026-11-13" };
+  assert.deepEqual(leadOf([out, next], TODAY), { low: out, now: "", pre: "" });
+  assert.deepEqual(leadOf([next, out], TODAY), { low: out, now: " in stock", pre: "" }, "a cheaper pre-order stands above it in the table");
+  assert.deepEqual(leadOf([next], TODAY), { low: next, now: "", pre: ", on pre-order at 9 stores" });
+  assert.deepEqual(leadOf([], TODAY), { low: null, now: "", pre: "" });
+  // The Bundle guide: the pre-order is cheaper, and the opening names the one a store can send.
+  const t = drawn(GUIDE_MODULES["mtg-bundle-prices"].outline(REGIONS.us, { ...newFixture(), byType: { Bundle: [next, out].map((p) => ({ ...p, productType: "Bundle" })) } }).intro);
+  assert.match(t, /\$54\.99/);
+  assert.match(t, /Reality Fracture/);
+  assert.doesNotMatch(t.slice(0, 200), /\$49\.99|Star Trek/);
+});
+
+test("the Black Friday guide says so once it is over, and leads to today's deals (2026-12-26)", () => {
+  assert.match(text(renderGuide("magic-black-friday-2026", "us")), /Black Friday is Friday 27 November 2026/);
+  const html = renderGuide("magic-black-friday-2026", "us", { ...guideFixture(), today: "2026-12-26" });
+  assert.match(text(html), /^\s*Black Friday 2026 is over/);
+  assert.doesNotMatch(text(html), /Before the week starts/);
+  assert.match(html, /href="\/us\/deals"/);
+});
+
 // ─── The blog ──────────────────────────────────────────────────────────────────
 
 const mc = (market: Market, name: string, cents: number, setCode = "fra"): MarketCard => ({ ...card(name, cents, 3, false, setCode), market });
@@ -245,6 +338,54 @@ test("every post renders: no banned copy, no value talk, every market in its own
   }
   const t = text(renderToStaticMarkup(React.createElement(React.Fragment, null, ...POST_MODULES["cheapest-magic-booster-boxes"].outline(postFixture()).sections.map((s) => s.body))));
   for (const amount of ["A$", "£", "€", "S$", "C$", "NZ$"]) assert.ok(t.includes(amount), amount);
+});
+
+/** A post on the day after Christmas, its set out: every product open in every market, the licensed box dearest, and the set's card prices. */
+function stockedPost(slug: PostSlug): PostData {
+  const [code, name] = slug.startsWith("reality-fracture") ? ["fra", "Reality Fracture"] : ["trk", "Star Trek"];
+  const markets = REGION_LIST.map((r) => r.market);
+  const line: [string, number][] = [["Play Booster Box", 10495], ["Collector Booster Box", 36999], ["Bundle", 3499], ["Play Booster", 599], ["Collector Booster", 3195], ...STAR_TREK_PRECONS.map((d, i): [string, number] => [`Commander Deck - ${d.name}`, 2999 + i * 1000])];
+  const dear = (n: string, v: number, i: number): CardLite => ({ set: name.toLowerCase().replace(" ", "-"), s: `card-${i}`, n, no: String(300 + i), r: "Mythic", id: 700000 + i, v });
+  return {
+    ...postFixture(),
+    today: "2026-12-26",
+    checked: "2026-12-26T08:00:00.000Z",
+    boxes: markets.flatMap((m, i) => [mc(m, "Star Trek Play Booster Box", 10495 + i * 1000, "trk"), mc(m, "The Lord of the Rings: Tales of Middle-earth Collector Booster Box", 179999, "ltr")]),
+    named: markets.flatMap((m) => line.map(([kind, cents]) => mc(m, `${name} ${kind}`, cents, code))),
+    cards: [dear("Captain Jean-Luc Picard (Showcase) (Surge Foil)", 15776, 1), dear("Deep Space 9 (Showcase)", 15465, 2), dear("Mr. Spock, Science Officer (Showcase) (Surge Foil)", 10867, 3), dear("The Borg Queen (Showcase)", 9000, 4)],
+    cardsAt: "2026-12-26T05:12:00.000Z",
+  };
+}
+
+test("a post opens with today's answer too: a price that says whose dollar it is, and its day, inside those 200 characters (2026-12-26)", () => {
+  const missing: string[] = [];
+  for (const p of POSTS) {
+    if (p.slug === "magic-star-trek-mechanics-explained") continue; // its answer is words: what the four mechanics do
+    const intro = drawn(POST_MODULES[p.slug].outline(stockedPost(p.slug)).intro);
+    const kept = `${p.title} ${intro}`.slice(0, 200);
+    if (!/US\$\d/.test(kept) || !/\b26 Dec 2026\b/.test(kept)) missing.push(`${p.slug}: "${kept.slice(p.title.length + 1)}"`);
+    assert.doesNotMatch(intro, /(?<![A-Z])\$\d/, `${p.slug}: one page for every country, so a bare "$" could be anyone's`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("a chase card post says what the set's dearest cards sell for, and no post says that we have no card prices (2026-12-26)", () => {
+  for (const [slug, hub] of [["star-trek-mtg-chase-cards", "star-trek"], ["reality-fracture-chase-cards", "reality-fracture"]] as const) {
+    const o = POST_MODULES[slug].outline(stockedPost(slug));
+    const t = drawn(o.intro).replace(/ ([,.)])/g, "$1");
+    assert.match(t, /^The dearest [A-Z][a-z]+ [A-Z][a-z]+ cards on 26 Dec 2026 \(TCGplayer market price\): US\$157\.76 for Captain Jean-Luc Picard \(Showcase, Surge Foil\), US\$154\.65 for /);
+    const tiles = o.sections.find((x) => x.id === "dearest");
+    assert.ok(tiles, `${slug}: the cards as tiles`);
+    assert.match(renderToStaticMarkup(React.createElement(React.Fragment, null, tiles!.body)), new RegExp(`href="/card-prices/${hub}/card-1"`));
+    const bare = POST_MODULES[slug].outline({ ...stockedPost(slug), cards: [], cardsAt: null });
+    assert.ok(!bare.sections.some((x) => x.id === "dearest"), `${slug}: no section without card prices`);
+    assert.doesNotMatch(drawn(bare.intro), /dearest|TCGplayer market price/);
+  }
+  for (const p of POSTS) {
+    const o = POST_MODULES[p.slug].outline(stockedPost(p.slug));
+    const t = drawn(React.createElement(React.Fragment, null, o.intro, ...o.sections.map((x) => React.createElement("section", { key: x.id }, x.body))));
+    assert.doesNotMatch(t, /no (?:single-)?card prices|tracks? sealed product only|do(?:n't|es not| not|n’t) (?:track|price|show) single/i, p.slug);
+  }
 });
 
 // ─── The old site's URLs ───────────────────────────────────────────────────────
@@ -414,7 +555,7 @@ test("the sealed price guides link every product and set they price, and give no
   assert.match(html, /href="\/uk\/sets\/bloomburrow"/);
   assert.doesNotMatch(text(html), /Per pack/);
   const box = renderGuide("mtg-booster-box-prices", "au", newFixture());
-  assert.match(text(box), /The cheapest is Bloomburrow Play Booster Box at A\$144\b/);
+  assert.match(text(box), /^\s*A Magic Play Booster box costs from A\$144 in Australia on 21 Oct 2026 , for Bloomburrow Play Booster Box\b/);
   assert.match(box, /href="\/au\/type\/play-booster-boxes"/);
 });
 

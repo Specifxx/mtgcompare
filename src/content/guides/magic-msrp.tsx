@@ -1,5 +1,6 @@
 // Guide (US only): Magic MSRP. The US list prices Wizards of the Coast set for Nauctis (src/content/nauctis.ts) and Star Trek (src/content/star-trek.ts, each with its source),
 // and the cheapest open listing of each product at US stores and TCGplayer today.
+import { Fragment } from "react";
 import { money } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
 import { longDate, STAR_TREK_CHECKED, STAR_TREK_PRODUCTS, starTrekLine, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
@@ -7,7 +8,7 @@ import { NAUCTIS_CHECKED, NAUCTIS_MSRP, WIZARDS_COLLECTING_NAUCTIS } from "../na
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
 import { faqSection } from "./kit-more";
-import { GuideBody, guideHref, Lede, LiveBlock, Prose, StackTable, whereText, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, OnDay, Prose, StackTable, whereText, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 
 const GUIDE = GUIDE_BY_SLUG.get("magic-msrp")!;
 
@@ -16,11 +17,30 @@ export const MSRP_NOTE = `MSRP is Wizards of the Coast's US list price, from ${W
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const priced = STAR_TREK_PRODUCTS.filter((p) => p.msrpUsCents != null);
   const cheapest = (name: string) => (data.rows.named ?? []).find((p) => starTrekLine(p.name)?.name === name) ?? null;
+  // The opening's three: what most readers mean by "the MSRP", where a US listing gives today's price to set beside it.
+  const told = ["Play Booster", "Collector Booster", "Bundle"].flatMap((name) => {
+    const x = priced.find((p) => p.name === name);
+    const p = x && cheapest(name);
+    return x && p ? [{ name, msrp: x.msrpUsCents!, now: p.lowestPriceCents! }] : [];
+  });
   return {
     intro: (
       <Lede>
-        Wizards of the Coast sets a US list price (MSRP) for each product of a set. Stores set their own prices. Here are the MSRPs Wizards set for Nauctis (out 5 February
-        2027) and for Star Trek, the Star Trek ones against the cheapest listing at US stores and TCGplayer today.
+        {told.length ? (
+          <>
+            US list prices (MSRP) for the Star Trek set:{" "}
+            {told.map((x, i) => (
+              <Fragment key={x.name}>
+                {i ? ", " : ""}
+                {x.name} <strong>{money(x.msrp, "US")}</strong>
+              </Fragment>
+            ))}
+            . Cheapest listings
+            <OnDay iso={data.checked} />: {told.map((x) => money(x.now, "US")).join(", ")}.{" "}
+          </>
+        ) : null}
+        For Nauctis, out 5 February 2027: {NAUCTIS_MSRP[0].name} {money(NAUCTIS_MSRP[0].msrpUsCents, "US")}, {NAUCTIS_MSRP[1].name}{" "}
+        {money(NAUCTIS_MSRP[1].msrpUsCents, "US")}. Wizards of the Coast sets the list price of each product of a set; each store sets its own price.
       </Lede>
     ),
     sections: [

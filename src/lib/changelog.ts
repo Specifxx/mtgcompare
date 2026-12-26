@@ -20,6 +20,11 @@ export function changeDate(iso: string): string {
 export const fromVisitors = (list: readonly Change[]) => list.filter((c) => c.from);
 
 export const CHANGES: readonly Change[] = [
+  { date: "2026-12-26", what: "Every guide and blog post opens with its answer right under its title: today's price, the country and the day we checked. The author line and the contents come after it." },
+  {
+    date: "2026-12-26",
+    what: "The Star Trek and Reality Fracture chase card posts show what each set's most valuable cards sell for on TCGplayer. They still said that we have no card prices, though every card has had its own price page since 17 November.",
+  },
   { date: "2026-12-23", what: "Several guides said no booster box was in stock while more than a hundred stores had one. They list the boxes again, keep pre-orders apart, and work out the price per pack from the packs each box really holds." },
   { date: "2026-12-22", what: "The compare, cheapest packs, box worth, release dates and older sets pages open with their answer: today's price, who has it and the day we checked." },
   { date: "2026-12-22", what: "The Black Friday and Cyber Monday pages open with two of the day's deals and their prices, before the number of deals." },

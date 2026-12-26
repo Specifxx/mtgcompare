@@ -5,7 +5,7 @@ import type { RegionInfo } from "@/lib/regions";
 import { money } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NoneYet, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, NoneYet, OnDay, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { faqSection, SetLink } from "./kit-more";
 import { playVsCollector } from "./more-data";
 import Link from "@/components/Link";
@@ -20,16 +20,25 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const lo = ratios.length ? Math.min(...ratios) : null;
   const hi = ratios.length ? Math.max(...ratios) : null;
   const times = (x: number) => `${x.toFixed(1)}×`;
+  // The opening's set: the newest one that is out.
+  const lead = pairs.find((x) => x.releaseDate <= data.today) ?? pairs[0] ?? null;
   return {
     intro: (
       <Lede>
-        {pairs.length && lo != null && hi != null ? (
+        {lead && lo != null && hi != null ? (
           <>
-            Across the {pairs.length} sets with both boxes in stock at {storesPhrase(r)} today, a Collector Booster costs <strong>{times(lo)} to {times(hi)}</strong> what a Play
-            Booster does, bought by the box. Here is each set side by side.
+            For {lead.name}, a Play Booster costs <strong>{m(lead.play!.perPack)}</strong> and a Collector Booster <strong>{m(lead.collector!.perPack)}</strong>, bought by the box in{" "}
+            {r.inName}
+            <OnDay iso={data.checked} />.{" "}
+            {pairs.length > 1 ? (
+              <>
+                Across the {pairs.length} newest sets with both boxes open at {storesPhrase(r)}, a Collector Booster costs {times(lo)} to {times(hi)} what a Play Booster does.{" "}
+              </>
+            ) : null}
+            Below is each set side by side.
           </>
         ) : (
-          <>A Collector Booster box holds 12 premium packs; a Play Booster box 30 or 36 packs to play with. Here is what a pack of each costs, set by set, at {storesPhrase(r)} today.</>
+          <>A Collector Booster box holds 12 premium packs; a Play Booster box 30 or 36 packs to play with. Below is what a pack of each costs, set by set, at {storesPhrase(r)} today.</>
         )}
       </Lede>
     ),

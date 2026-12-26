@@ -260,7 +260,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
             </li>
           ))}
         </ul>
-        <InfoTip>MTG Compare compares sealed product, not single cards, so these are searches of live graded listings, not prices we checked.</InfoTip>
+        <InfoTip>We don’t check the prices of graded cards: these are searches of live listings.</InfoTip>
         <div className="mt-6">
           <EbayStrip region={r.region} context="chase" placement="price-watch" search={{ kind: "card", query: "" }} />
         </div>

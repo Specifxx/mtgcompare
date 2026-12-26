@@ -7,7 +7,7 @@ import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Decisions, FactRows, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, Note, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { Decisions, FactRows, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, Note, OnDay, productHref, Prose, StackTable, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, SetLink } from "./kit-more";
 import { cheapestBySet } from "./more-data";
 
@@ -40,7 +40,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   });
   const judged = rows.filter((x) => x.c);
   const wins = judged.filter((x) => x.gap < x.c!.lowestPriceCents!);
-  const lead = judged[0] ?? null;
+  const lead = judged.find((x) => x.releaseDate <= data.today) ?? judged[0] ?? null;
   const n = giftProducts.length;
   const giftHref = typeHref(r, "gift-bundle");
   const bundleHref = typeHref(r, "bundle");
@@ -48,17 +48,27 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        A Gift Bundle is the regular Bundle with <strong>one Collector Booster added</strong> and a different foil promo card. In recent sets both hold 9 Play
-        Boosters and the same basic lands. So the choice comes down to one sum: is the extra you pay less than a Collector Booster on its own?{" "}
         {lead ? (
           <>
-            For {lead.name}, the newest set with all three in stock at {storesPhrase(r)} today, the Gift Bundle is{" "}
-            {lead.gap >= 0 ? <strong>{m(lead.gap)} more</strong> : <strong>{m(-lead.gap)} less</strong>} than the Bundle, and a loose Collector Booster is{" "}
-            <strong>{m(lead.c!.lowestPriceCents!)}</strong>.
+            For {lead.name}, the Gift Bundle costs{" "}
+            {lead.gap === 0 ? (
+              <strong>the same as</strong>
+            ) : (
+              <>
+                <strong>{m(Math.abs(lead.gap))}</strong> {lead.gap > 0 ? "more" : "less"} than
+              </>
+            )}{" "}
+            the Bundle in {r.inName}
+            <OnDay iso={data.checked} />, and a loose Collector Booster, the pack it adds, is <strong>{m(lead.c!.lowestPriceCents!)}</strong>:{" "}
+            {lead.gap < lead.c!.lowestPriceCents!
+              ? "the Gift Bundle is the cheaper way to get one"
+              : lead.gap > lead.c!.lowestPriceCents!
+                ? "the Bundle and a loose pack come to less"
+                : "both ways cost the same"}
+            .{" "}
           </>
-        ) : (
-          <>Today’s prices in {r.inName} are below.</>
-        )}
+        ) : null}
+        A Gift Bundle is the regular Bundle with one Collector Booster added and a different foil promo card. In recent sets both hold 9 Play Boosters and the same basic lands.
       </Lede>
     ),
     sections: [

@@ -1,13 +1,19 @@
 // The two booster-box posts: the cheapest boxes in stock in each market, and the dearest. Built from the stores' live listings.
 import Link from "@/components/Link";
 import { FAMILY } from "@/content/families";
+import { moneyAnywhere, plural } from "@/lib/format";
+import { REGION_LIST } from "@/lib/regions";
 import type { PostData } from "../data";
 import {
+  AndList,
+  atText,
   ByMarket,
   Lede,
   MarketsBlock,
   NoFx,
+  OnDay,
   Prose,
+  UsLink,
   type PostOutline,
 } from "../kit";
 
@@ -33,12 +39,33 @@ const KINDS = () => (
 
 export const cheapest = {
   outline(data: PostData): PostOutline {
+    // The rows are cheapest first in each market.
+    const us = data.boxes.find((c) => c.market === "US");
+    const abroad = REGION_LIST.flatMap((r) => {
+      const p = data.boxes.find((c) => c.market === r.market);
+      return p && r.market !== "US"
+        ? [`${moneyAnywhere(p.lowestPriceCents, r.market)} in ${r.inName}`]
+        : [];
+    });
     return {
       intro: (
         <Lede>
-          The cheapest Magic: The Gathering booster boxes in stock today, market
-          by market, from the stores we compare. A box’s price per pack shows
-          where its pack count is certain.
+          {us && (
+            <>
+              The cheapest Magic booster box in stock in the US
+              <OnDay iso={data.checked} /> is{" "}
+              <UsLink p={us}>{us.name}</UsLink>:{" "}
+              <strong>{moneyAnywhere(us.lowestPriceCents, "US")}</strong>,{" "}
+              {atText(us)}.{" "}
+            </>
+          )}
+          {abroad.length > 0 && (
+            <>
+              The cheapest box costs <AndList items={abroad} />.{" "}
+            </>
+          )}
+          Below: the eight cheapest boxes of each market, with the price per
+          pack where the pack count is certain.
         </Lede>
       ),
       sections: [
@@ -79,13 +106,34 @@ export const cheapest = {
 
 export const dearest = {
   outline(data: PostData): PostOutline {
+    // One shop's odd price is no answer to "the dearest box": three stores have to have it, where any box has that many.
+    const us = data.boxes.filter((c) => c.market === "US");
+    const backed = us.filter((c) => c.inStockStores >= 3);
+    const [top, next] = backed.length ? backed : us;
+    const stores = (p: { inStockStores: number }) =>
+      p.inStockStores > 0 ? plural(p.inStockStores, "store") : "TCGplayer";
     return {
       intro: (
         <Lede>
-          The most expensive Magic: The Gathering booster boxes in stock today,
-          in each of the seven markets we compare, at each one’s cheapest store
-          price. Most of the top end is Collector Booster boxes and boxes of
-          older sets.
+          {top && (
+            <>
+              The dearest Magic booster box{" "}
+              {backed.length ? "several US stores have" : "in the US"} in stock
+              <OnDay iso={data.checked} /> costs{" "}
+              <strong>{moneyAnywhere(top.lowestPriceCents, "US")}</strong>:{" "}
+              <UsLink p={top}>{top.name}</UsLink> ({stores(top)}).{" "}
+              {next && (
+                <>
+                  Next: <UsLink p={next}>{next.name}</UsLink>,{" "}
+                  <strong>{moneyAnywhere(next.lowestPriceCents, "US")}</strong>{" "}
+                  ({stores(next)}).{" "}
+                </>
+              )}
+            </>
+          )}
+          Below: the most expensive booster boxes in stock in each of seven
+          markets, at each one’s cheapest store price. Most of the top end is
+          Collector Booster boxes and boxes of older sets.
         </Lede>
       ),
       sections: [

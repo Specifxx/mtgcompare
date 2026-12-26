@@ -2,9 +2,11 @@
 // The calendar counts are src/lib/sets.ts's (what the site itself lists); the live blocks are the dearest boxes in stock in every
 // market and the Star Trek products open today. No value talk, no forecast of a price: what has happened, and what is dated.
 import Link from "@/components/Link";
-import { SETS } from "@/lib/sets";
+import { longDate, STAR_TREK_DATES } from "@/content/star-trek";
+import { moneyAnywhere } from "@/lib/format";
+import { SET_BY_CODE, SETS } from "@/lib/sets";
 import type { PostData } from "../data";
-import { ByMarket, Lede, MarketsBlock, NoFx, Prose, StackTable, type PostOutline } from "../kit";
+import { AndList, ByMarket, Lede, MarketsBlock, NoFx, OnDay, Prose, StackTable, UsLink, type PostOutline } from "../kit";
 
 const YEARS = ["2022", "2023", "2024", "2025", "2026"] as const;
 
@@ -19,14 +21,25 @@ function calendar() {
 export const universesBeyond = {
   outline(data: PostData): PostOutline {
     const cal = calendar();
+    const [first, last] = [cal[0], cal[cal.length - 1]];
+    const licensed = (code: string | null) => SET_BY_CODE.get(code ?? "")?.series === "Universes Beyond";
+    // The dearest box in the US that three stores have, so that no single shop's odd price is the answer.
+    const top = data.boxes.find((c) => c.market === "US" && c.inStockStores >= 3);
+    const out = data.today >= STAR_TREK_DATES.release;
+    const after = SETS.filter((s) => s.series === "Universes Beyond" && s.releaseDate > data.today && s.code !== "trk").sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0];
     return {
       intro: (
         <Lede>
-          Four years ago a Magic: The Gathering set was, almost always, a Magic story. In 2026 more than half of the sets in our release
-          calendar are licensed worlds: Teenage Mutant Ninja Turtles, Marvel Super Heroes, The Hobbit and, on 13 November, Star Trek.
-          This post counts how that happened year by year, looks at what it did to the sealed shelf (the dearest boxes in stock today
-          are below, market by market), and lays out what is already dated for the next twelve months. Dates are English release dates
-          from our calendar; the live blocks show today&rsquo;s store listings.
+          In {first.y}, {first.ub} of {first.total} Magic sets was a licensed world; in {last.y}, {last.ub} of {last.total}.{" "}
+          {top && licensed(top.setCode) && (
+            <>
+              The dearest box in US stores
+              <OnDay iso={data.checked} />, <strong>{moneyAnywhere(top.lowestPriceCents, "US")}</strong>, is one too:{" "}
+              <UsLink p={top}>{top.name}</UsLink>.{" "}
+            </>
+          )}
+          The licensed sets of {last.y} are <AndList items={last.names} />. Below: the count year by year, the dearest boxes in each market, and
+          what is dated next.
         </Lede>
       ),
       sections: [
@@ -101,13 +114,21 @@ export const universesBeyond = {
         },
         {
           id: "star-trek",
-          title: "Star Trek, 13 November: what is open for pre-order today",
+          title: out ? "Star Trek: what is in stock today" : "Star Trek, 13 November: what is open for pre-order today",
           body: (
             <>
               <Prose>
                 <p>
-                  The next licensed set is Magic: The Gathering | Star Trek, out in English on 13 November 2026 with prerelease events from
-                  6 November. Here is every Star Trek product the stores we compare have open today, cheapest first in each market. Our{" "}
+                  {out
+                    ? `Magic: The Gathering | Star Trek came out in English on ${longDate(STAR_TREK_DATES.release)}. `
+                    : `The next licensed set is Magic: The Gathering | Star Trek, out in English on ${longDate(STAR_TREK_DATES.release)}. `}
+                  {out && after && (
+                    <>
+                      The next licensed set in our calendar is <Link href={`/us/preorders/${after.slug}`}>{after.name}</Link>, on{" "}
+                      {longDate(after.releaseDate)}.{" "}
+                    </>
+                  )}
+                  Here is every Star Trek product the stores we compare have open today, cheapest first in each market. Our{" "}
                   <Link href="/blog/magic-star-trek-release-date-products">release date and products</Link> post has what each one holds, and{" "}
                   <Link href="/blog/star-trek-mtg-chase-cards">the chase cards</Link> post lists every mythic rare.
                 </p>

@@ -8,14 +8,16 @@ import {
   type FamilyKey,
   type MarketCard,
 } from "@/content/families";
-import { money } from "@/lib/format";
+import { money, moneyAnywhere, plural } from "@/lib/format";
 import { REGION_LIST, regionOfMarket } from "@/lib/regions";
 import { SET_BY_CODE } from "@/lib/sets";
 import type { PostData } from "../data";
 import {
+  AndList,
   Lede,
   MarketsBlock,
   NoFx,
+  OnDay,
   Prose,
   StackTable,
   type PostOutline,
@@ -23,13 +25,42 @@ import {
 
 export const whereToBuy = {
   outline(data: PostData): PostOutline {
+    // The first four markets that have one: a list of seven would push the day out of the opening.
+    const from = REGION_LIST.flatMap((r) => {
+      const p = data.boxes.find((c) => c.market === r.market);
+      return p
+        ? [`${moneyAnywhere(p.lowestPriceCents, r.market)} in ${r.inName}`]
+        : [];
+    }).slice(0, 4);
+    const checked = data.counts.reduce((n, c) => n + c.stores, 0);
+    const best = (data.stores.US ?? []).slice(0, 3).map((s) => (
+      <Link
+        key={s.store}
+        href={`/us/stores/${s.store}`}
+        prefetch={false}
+        className="font-semibold text-brand underline-offset-2 hover:underline"
+      >
+        {s.name}
+      </Link>
+    ));
     return {
       intro: (
         <Lede>
-          MTG Compare reads the Magic sealed listings of independent stores in
-          seven markets, about every six hours. Here is how many stores each market
-          has, how much is in stock there today, and which stores carry the
-          most.
+          {from.length > 0 && (
+            <>
+              A Magic Play Booster box costs from <AndList items={from} />
+              <OnDay iso={data.checked} />.{" "}
+            </>
+          )}
+          MTG Compare reads the sealed listings of{" "}
+          {checked > 0 ? plural(checked, "store") : "independent stores"} in
+          seven markets, about every six hours.{" "}
+          {best.length > 0 && (
+            <>
+              The best-stocked in the US today{" "}
+              {best.length > 1 ? "are" : "is"} <AndList items={best} />.
+            </>
+          )}
         </Lede>
       ),
       sections: [
@@ -198,14 +229,31 @@ function SetTable({
 
 export const cheaperAbroad = {
   outline(data: PostData): PostOutline {
+    const box = setLines(data.boxes, "play-box");
+    const from = (box?.lines ?? []).flatMap(({ market, p }) =>
+      p
+        ? [
+            `${moneyAnywhere(p.lowestPriceCents, market)} in ${regionOfMarket(market)!.inName}`,
+          ]
+        : [],
+    );
     return {
       intro: (
         <Lede>
-          The same Magic booster box sells at very different numbers in
-          different markets, but the currencies differ too. Here is one box of
-          the same set in every market we compare, each at its cheapest store
-          price in its own currency, and what to add before you decide to import
-          one.
+          {box && from.length > 0 ? (
+            <>
+              {box.name} Play Booster boxes
+              <OnDay iso={data.checked} /> cost from <AndList items={from} />,
+              each at its cheapest store.{" "}
+            </>
+          ) : (
+            <>
+              The same Magic booster box sells at very different numbers in
+              different markets, but the currencies differ too.{" "}
+            </>
+          )}
+          For one box, postage and import tax usually outweigh a gap in the
+          sticker price.
         </Lede>
       ),
       sections: [

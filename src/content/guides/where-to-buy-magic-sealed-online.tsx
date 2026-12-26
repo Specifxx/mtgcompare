@@ -1,20 +1,47 @@
 // Guide: where to buy Magic sealed online. The region's stores with the most in stock today (StoreStat), how much of each type is
 // open here, and what to check before ordering.
+import { Fragment } from "react";
 import Link from "@/components/Link";
-import { money } from "@/lib/format";
+import { money, plural } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
+import { storesInMarket } from "@/lib/stores";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { Checklist, GuideBody, Lede, LiveBlock, NoneYet, Prose, StackTable, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { AndList, Checklist, GuideBody, Lede, LiveBlock, NoneYet, OnDay, Prose, StackTable, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 
 const GUIDE = GUIDE_BY_SLUG.get("where-to-buy-magic-sealed-online")!;
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
+  const box = data.rows["play-box"]?.[0] ?? null;
+  const most = data.stores.slice(0, 3);
   return {
     intro: (
       <Lede>
-        Magic sealed product is sold online by independent game stores as well as the big retailers. MTG Compare reads {r.adjective} stores’ own listings{" "}
-        {r.market === "US" ? "and TCGplayer " : ""}and puts their prices side by side, in {r.currency}. Here’s who has the most in stock today.
+        MTG Compare puts {plural(storesInMarket(r.market).length, `${r.adjective} store`)}
+        {r.market === "US" ? " and TCGplayer" : ""} side by side, in {r.currency}
+        {box ? (
+          <>
+            : a Magic Play Booster box costs from <strong>{money(box.lowestPriceCents, r.market)}</strong>
+            <OnDay iso={data.checked} />
+          </>
+        ) : null}
+        .{" "}
+        {most.length ? (
+          <>
+            The stores with the most in stock are{" "}
+            <AndList
+              items={most.map((s) => (
+                <Fragment key={s.store}>
+                  <Link href={`/${r.region}/stores/${s.store}`} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                    {s.name}
+                  </Link>{" "}
+                  ({s.inStock.toLocaleString("en")} products)
+                </Fragment>
+              ))}
+            />
+            .
+          </>
+        ) : null}
       </Lede>
     ),
     sections: [

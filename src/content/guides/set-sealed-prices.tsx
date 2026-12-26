@@ -4,16 +4,18 @@
 // list of its own: the product kinds, their counts and their prices all come from what stores list today, and the set-specific
 // prose in `about` says only what is certain about that set.
 import type { ReactNode } from "react";
+import { AnswerLead } from "@/components/AnswerLine";
 import Link from "@/components/Link";
+import { setAnswer } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
 import { money, plural } from "@/lib/format";
 import { perPackCents } from "@/lib/packs";
 import type { RegionInfo } from "@/lib/regions";
-import { formatRelease, isPreorderSet } from "@/lib/release";
+import { formatRelease } from "@/lib/release";
 import { SET_BY_CODE } from "@/lib/sets";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG, type GuideSlug } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, OnDay, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection, packsOfCard, SetLink } from "./kit-more";
 
 export interface SetGuideSpec {
@@ -78,7 +80,7 @@ export function byTypeOf(products: readonly ProductCardData[]): { type: string; 
   return [...acc.values()].sort((a, b) => orderOf(a.type) - orderOf(b.type) || a.type.localeCompare(b.type));
 }
 
-export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideData, now: Date = new Date()): GuideOutline {
+export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideData): GuideOutline {
   const set = SET_BY_CODE.get(spec.code);
   const all = data.byType?.set ?? [];
   const counts = data.sets?.[spec.code];
@@ -87,7 +89,6 @@ export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideDa
   const types = byTypeOf(all);
   const low = all[0] ?? null;
   const m = (c: number) => money(c, r.market);
-  const pre = isPreorderSet(spec.code, now);
   const name = set?.name ?? spec.short;
   const released = set ? formatRelease(set.releaseDate) : null;
   const upcoming = !!set && set.releaseDate > data.today;
@@ -98,17 +99,19 @@ export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideDa
       <Lede>
         {low ? (
           <>
-            {storesPhrase(r)} have <strong>{plural(open, `${spec.short} sealed product`)}</strong> open today
-            {listed > open ? <> (of {listed} listed)</> : null}, across {plural(types.length, "kind")}. The cheapest is{" "}
+            <AnswerLead parts={setAnswer(spec.short, r, all, upcoming, data.checked)} />
+            {storesPhrase(r)} have <strong>{plural(open, `${spec.short} sealed product`)}</strong> open{listed > open ? <> (of {listed} listed)</> : null}, from{" "}
+            <strong>{m(low.lowestPriceCents!)}</strong> for{" "}
             <Link href={productHref(r, low)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
               {low.name}
-            </Link>{" "}
-            at <strong>{m(low.lowestPriceCents!)}</strong>, in {r.currency} before shipping.{released ? (upcoming ? <> {name} comes out in English on {released}; stores are taking pre-orders.</> : <> {name} was released in English on {released}{pre ? " and is on pre-order" : ""}.</>) : null}
+            </Link>
+            .{released ? (upcoming ? <> {name} comes out in English on {released}; stores are taking pre-orders.</> : <> {name} came out in English on {released}.</>) : null}
           </>
         ) : (
           <>
-            {name} sealed product
-            {released ? <> (English release {released})</> : null}: none is in stock at {storesPhrase(r)} right now. The tables below fill in as soon as a store lists one.
+            No {name} sealed product is {upcoming ? "on pre-order" : "in stock"} at {storesPhrase(r)}
+            <OnDay iso={data.checked} />
+            {released ? <> (English release {released})</> : null}. The tables below fill in as soon as a store lists one.
           </>
         )}
       </Lede>

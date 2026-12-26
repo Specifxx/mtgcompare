@@ -1,10 +1,11 @@
 // Guide: Secret Lair drops explained. What a drop is (only what is certain: Wizards sells them direct for a set window, and stores
 // resell them), and the region's cheapest and dearest open drops today, with how many are open (more-data.ts openOfType).
+import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
 import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, Prose, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, OnDay, productHref, Prose, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection } from "./kit-more";
 
 const GUIDE = GUIDE_BY_SLUG.get("secret-lair-drops-explained")!;
@@ -16,8 +17,18 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        A Secret Lair drop is a small, themed set of Magic cards that Wizards of the Coast sells directly, for a set window, through its Secret Lair store. Stores sell them
-        too: {storesPhrase(r)} have <strong>{plural(n, "Secret Lair drop")}</strong> open today{cheap[0] ? <>, from {money(cheap[0].lowestPriceCents, r.market)}</> : null}.
+        {cheap[0] ? (
+          <>
+            Secret Lair drops start at <strong>{money(cheap[0].lowestPriceCents, r.market)}</strong> in {r.inName}
+            <OnDay iso={data.checked} />, for{" "}
+            <Link href={productHref(r, cheap[0])} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+              {cheap[0].name}
+            </Link>
+            .{" "}
+          </>
+        ) : null}
+        A drop is a small, themed set of Magic cards that Wizards of the Coast sells directly, for a set window, through its Secret Lair store. Stores sell them too:{" "}
+        {storesPhrase(r)} have <strong>{plural(n, "Secret Lair drop")}</strong> open.
       </Lede>
     ),
     sections: [

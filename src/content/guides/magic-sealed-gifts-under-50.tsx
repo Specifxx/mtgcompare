@@ -1,10 +1,12 @@
 // Guide: Magic sealed gifts under $50. Per gift type, the region's open products under a round cap in its own currency (more-data.ts
 // GIFT_CAP: never a conversion), dearest first under it. No "best" claim: these are what is in stock, by price.
+import { Fragment } from "react";
+import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
-import { money } from "@/lib/format";
+import { money, plural } from "@/lib/format";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, Note, SetGroup, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, Lede, LiveBlock, Note, OnDay, productHref, SetGroup, storesPhrase, typeHref, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { CardTable, faqSection } from "./kit-more";
 import { GIFT_CAP, GIFT_TYPES } from "./more-data";
 import { xmasOrderBySection } from "./xmas-order-by";
@@ -25,11 +27,31 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const cap = money(GIFT_CAP[r.market], r.market);
   const by = data.byType ?? {};
   const shown = GIFT_TYPES.filter((t) => by[t]?.length);
+  // The opening's two: of each kind the product the most stores have, then the two most stocked of those.
+  const picks = shown
+    .map((t) => by[t]!.reduce((a, p) => (p.inStockStores > a.inStockStores ? p : a)))
+    .sort((a, b) => b.inStockStores - a.inStockStores)
+    .slice(0, 2);
   return {
     intro: (
       <Lede>
-        Magic sealed product in stock at {storesPhrase(r)} today for <strong>{cap} or less</strong>: Bundles, Commander decks, starter kits and packs, the most each kind gets
-        you under the cap first.
+        {picks.length ? (
+          <>
+            Magic gifts for <strong>{cap} or less</strong> in {r.inName}
+            <OnDay iso={data.checked} />:{" "}
+            {picks.map((p, i) => (
+              <Fragment key={p.slug}>
+                {i ? " or " : ""}
+                <Link href={productHref(r, p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                  {p.name}
+                </Link>{" "}
+                (<strong>{money(p.lowestPriceCents, r.market)}</strong>, {p.inStockStores > 0 ? plural(p.inStockStores, "store") : "TCGplayer"})
+              </Fragment>
+            ))}
+            .{" "}
+          </>
+        ) : null}
+        Below: Bundles, Commander decks, starter kits and packs in stock at {storesPhrase(r)} today, the most each kind gets you under {picks.length ? "the cap" : cap} first.
       </Lede>
     ),
     sections: [

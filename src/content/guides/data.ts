@@ -2,12 +2,13 @@
 // (the page is force-dynamic and kept by the CDN for a day). Every read is one market, selects only what a card shows and is capped
 // after the filter that decides, never before it. The reads themselves are src/content/live.ts's, shared with the blog.
 import { prisma } from "@/lib/db";
-import { cardSelect, OPEN, productPage, toCard, type ProductCardData } from "@/lib/data";
+import { cardSelect, OPEN, productPage, toCard, upcomingCodes, type ProductCardData } from "@/lib/data";
 import type { Market, RegionInfo } from "@/lib/regions";
 import { familyIn, lastCheckedIn, topStores, type FamilyKey, type StoreRow } from "../live";
 import type { GuideSlug } from "./index";
 import { BOX_LABELS, GIFT_CAP, GIFT_TYPES, PER_PACK_TYPES, cardsFor, openCount, openOfSets, openOfType, setCountsOf, wrapFor, type Wrap } from "./more-data";
 import { readTop } from "@/lib/cards";
+import { nextSet } from "@/lib/hub-copy";
 import { cheapestStoreOffer } from "@/lib/preorder-copy";
 import { blackFridayCheck, type BfCheck } from "@/lib/black-friday-check";
 import { readPriceHistory, typicalPrice } from "@/lib/price-history";
@@ -85,7 +86,7 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "is-a-collector-booster-box-worth-it": [["collector-box", 6], ["collector-pack", 3], ["play-box", 2]],
   "how-to-preorder-magic-sets": [],
   "how-to-avoid-resealed-magic-products": [["play-box", 3], ["collector-box", 3]],
-  "where-to-buy-magic-sealed-online": [],
+  "where-to-buy-magic-sealed-online": [["play-box", 1]],
   "magic-msrp": [],
   "magic-boxing-day-sales-2026": [],
   "magic-after-christmas-sales-2026": [],
@@ -186,8 +187,8 @@ async function boxingData(market: RegionInfo["market"]): Promise<Pick<GuideData,
 }
 
 async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: string): Promise<Partial<GuideData>> {
-  const types = async (labels: readonly string[], take: number, order: "asc" | "desc" = "asc", extra: Record<string, unknown> = {}) =>
-    Object.fromEntries(await Promise.all(labels.map(async (l) => [l, await openOfType(market, l, take, order, extra)] as const)));
+  const types = async (labels: readonly string[], take: number, order: "asc" | "desc" = "asc", extra: Record<string, unknown> = {}, without: readonly string[] = []) =>
+    Object.fromEntries(await Promise.all(labels.map(async (l) => [l, await openOfType(market, l, take, order, extra, without)] as const)));
   // The set sealed price guides: the set's open products (cheapest first) and its listed/open counts.
   const setOf = async (code: string): Promise<Partial<GuideData>> => ({ byType: { set: await openOfSets(market, [code], 400) }, sets: await setCountsOf(market, [code]) });
   const counts = async (labels: readonly string[]) => Object.fromEntries(await Promise.all(labels.map(async (l) => [l, await openCount(market, l)] as const)));
@@ -208,8 +209,13 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return { byType: { cheapest: cheap, dearest: dear }, openByType: await counts(["Secret Lair Drop"]) };
     }
     case "magic-sealed-gifts-under-50":
-      // Dearest first under the cap: the most a gift of that kind gets for the money, in the region's own currency.
-      return { byType: await types(GIFT_TYPES, 4, "desc", { lte: GIFT_CAP[market] }) };
+      // Dearest first under the cap: the most a gift of that kind gets for the money, in the region's own currency. Never a set that is
+      // not out yet (23 Dec 2026: the US list opened with a Bundle that ships in April).
+      return { byType: await types(GIFT_TYPES, 4, "desc", { lte: GIFT_CAP[market] }, upcomingCodes(today)) };
+    case "how-to-preorder-magic-sets": {
+      const next = nextSet(new Date(`${today}T00:00:00Z`));
+      return { byType: { next: next ? await openOfSets(market, [next.code], 200) : [] } };
+    }
     case "magic-release-dates-preorder-calendar":
       return { sets: await setCountsOf(market, calendarSets(today).map((x) => x.code)) };
     case "magic-sealed-market-wrap": {

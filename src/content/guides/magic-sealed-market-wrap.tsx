@@ -2,6 +2,8 @@
 // weekMoves): a product's cheapest in-stock price on the history's last day against seven days before, at 2+ stores on both days.
 // With no history file, or under eight days of it, the page says so and shows no numbers: nothing is estimated.
 // Wording avoids the history claims copy-rules.ts bans ("dropped", "was $…"): "lower than seven days ago", two dated columns.
+import { AnswerLead } from "@/components/AnswerLine";
+import { movesAnswer } from "@/lib/answer-lines";
 import type { RegionInfo } from "@/lib/regions";
 import { money } from "@/lib/format";
 import { formatRelease } from "@/lib/release";
@@ -10,15 +12,19 @@ import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
 import { GuideBody, Lede, LiveBlock, NextLinks, NoneYet, ProductTh, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { faqSection } from "./kit-more";
-import type { WeekMove } from "./more-data";
+import { NO_WRAP, type WeekMove } from "./more-data";
 
 const GUIDE = GUIDE_BY_SLUG.get("magic-sealed-market-wrap")!;
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
-  const w = data.wrap ?? { through: null, from: null, days: 0, lower: [], higher: [], compared: 0 };
+  const w = data.wrap ?? NO_WRAP;
   const cards = new Map((data.cards ?? []).map((c) => [c.slug, c] as const));
   const ready = !!w.through && !!w.from && w.days >= 8;
   const m = (c: number) => money(c, r.market);
+  const biggest = (moves: WeekMove[]) => {
+    const x = moves.find((y) => cards.has(y.slug));
+    return x ? { name: cards.get(x.slug)!.name, before: x.before, after: x.after, pct: x.pct } : null;
+  };
   const table = (moves: WeekMove[], caption: string) => {
     const rows = moves.filter((x) => cards.has(x.slug));
     if (!rows.length) return <NoneYet>No product moved by 5% or more this week.</NoneYet>;
@@ -39,8 +45,9 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       <Lede>
         {ready ? (
           <>
-            The week to {formatRelease(w.through!)} in Magic sealed at {storesPhrase(r)}: of {w.compared} products in stock at two or more stores on both days,{" "}
-            <strong>{w.lower.length}</strong> moved lower by 5% or more and <strong>{w.higher.length}</strong> moved higher, from our daily snapshots.
+            <AnswerLead parts={movesAnswer(r, biggest(w.lower), biggest(w.higher), w.through)} />
+            Of {w.compared.toLocaleString("en")} products in stock at two or more stores on both days, <strong>{w.down || "none"}</strong> were lower by 5% or more and <strong>{w.up || "none"}</strong> higher, from
+            our daily snapshots of {storesPhrase(r)}.
           </>
         ) : (
           <>

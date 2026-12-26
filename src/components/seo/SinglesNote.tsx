@@ -1,6 +1,6 @@
 // "Looking for MTG card prices?": the short answer for the searches that still find MTG Compare by its singles past ("mtg card
-// prices", "magic card prices"). Since 2026-10-21 the site compares sealed product only (CLAUDE.md); this says so plainly and sends
-// the reader to the sealed pages and guides that answer what they can do here. Static: no read. On the landing page and every
+// prices", "magic card prices"). The card price list came back on 2026-11-17 (TCGplayer's market price, lib/cards.ts), so it comes
+// first; what we compare from store to store is sealed product, and the guides that price it follow. Static: no read. On every
 // region's guides index.
 import Link from "@/components/Link";
 import { guideHref } from "@/content/guides/kit";
@@ -17,12 +17,15 @@ export function SinglesNote({ r, className = "page mt-14" }: { r: RegionInfo; cl
           Looking for MTG card prices?
         </h2>
         <p className="mt-2">
-          MTG Compare compares <strong className="text-ink">sealed Magic: The Gathering product</strong>, not single cards: booster boxes, Collector Booster boxes, Bundles,
-          Commander decks and packs, across independent stores in {r.inName} and six other regions. Single cards, graded cards and store-made bundles are left out, so every
-          product page compares the same factory-sealed item from store to store.
-        </p>
-        <p className="mt-2">
-          If you are pricing a set rather than one card, these answer it with today’s prices:{" "}
+          Our{" "}
+          <Link href="/card-prices" prefetch={false} className={A}>
+            card price list
+          </Link>{" "}
+          has TCGplayer’s market price for Magic cards, set by set, and you can{" "}
+          <Link href="/card-prices/search" prefetch={false} className={A}>
+            search for one card
+          </Link>
+          . What we compare from store to store, in {r.inName} and six other regions, is <strong className="text-ink">sealed product</strong>:{" "}
           <Link href={guideHref(r, "mtg-booster-box-prices")} prefetch={false} className={A}>
             MTG booster box prices
           </Link>
@@ -38,7 +41,7 @@ export function SinglesNote({ r, className = "page mt-14" }: { r: RegionInfo; cl
           <Link href={guideHref(r, "cheapest-way-to-buy-magic-packs")} prefetch={false} className={A}>
             the cheapest way to buy packs
           </Link>
-          . Or go straight to{" "}
+          . Or go to the{" "}
           <Link href={sectionHref(r.region, "boosterBoxes")} prefetch={false} className={A}>
             booster boxes in stock in {r.inName}
           </Link>
