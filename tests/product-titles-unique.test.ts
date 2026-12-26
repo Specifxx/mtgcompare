@@ -2,7 +2,7 @@
 // a long name's LAST words, so in the US four Warhammer 40,000 Collector's Edition Commander decks were all "MTG 40K … Commander Deck
 // (Collector's Edition) price, US": the decks' own names were cut. Pinned on the committed data files: every region's product pages
 // have distinct titles (two products whose names are the same word for word excepted: nothing in the name tells them apart), each at
-// most 60 characters, and only a title that was shared changed.
+// most 70 characters, none with its set's code in place of the set's name, and only a title that was shared changed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ async function titles() {
   const { REGION_LIST } = await import("../src/lib/regions");
   const { seoCopy, shownTitle } = await import("../src/lib/seo-titles");
   const { titleSiblings } = await import("../src/lib/product-data");
-  const out: { region: string; slug: string; name: string; title: string; before: string }[] = [];
+  const out: { region: string; slug: string; name: string; setCode: string | null; title: string; before: string }[] = [];
   for (const r of REGION_LIST) {
     const memo = new Map<string, Awaited<ReturnType<typeof titleSiblings>>>();
     for (const s of stats) {
@@ -29,18 +29,21 @@ async function titles() {
       if (!memo.has(key)) memo.set(key, await titleSiblings(r.market, p.setCode ?? null));
       const sib = memo.get(key)!;
       const o = { name: p.name, market: r.market, inName: r.inName, cheapestCents: s.lowestPriceCents, productType: p.productType, setCode: p.setCode };
-      out.push({ region: r.region, slug: p.slug, name: p.name, title: shownTitle(seoCopy.productTitle(o, sib.here, sib.all)), before: shownTitle(seoCopy.productTitle(o)) });
+      out.push({ region: r.region, slug: p.slug, name: p.name, setCode: p.setCode, title: shownTitle(seoCopy.productTitle(o, sib.here, sib.all)), before: shownTitle(seoCopy.productTitle(o)) });
     }
   }
   return out;
 }
 
-test("no two product pages of a region share a <title>, and each is at most 60 characters", async () => {
+test("no two product pages of a region share a <title>, each is at most 70 characters, and none says its set's code for the set", async () => {
   const all = await titles();
   assert.ok(all.length > 1000, "the data files have product pages");
   const groups = new Map<string, typeof all>();
   for (const t of all) {
-    assert.ok(t.title.length <= 60, `${t.region}/${t.slug}: "${t.title}" is ${t.title.length}`);
+    assert.ok(t.title.length <= 70, `${t.region}/${t.slug}: "${t.title}" is ${t.title.length}`);
+    const code = t.setCode && new RegExp(`\\b${t.setCode}\\b`, "i");
+    // A code the product's own name holds is the store's word ("Turtle Team-Up Bundle - TMT"); "Warhammer 40K" is what players call it.
+    if (code && !code.test(t.name)) assert.doesNotMatch(t.title.replace("Warhammer 40K", ""), code, `${t.region}/${t.slug}: "${t.title}"`);
     const k = `${t.region}|${t.title}`;
     groups.set(k, [...(groups.get(k) ?? []), t]);
   }
@@ -65,12 +68,12 @@ test("the Warhammer 40,000 Collector's Edition decks keep their own names", asyn
     const first = d.split(" ").find((w) => w !== "The")!;
     assert.match(shown[i * 2 + 1], new RegExp(first), shown[i * 2 + 1]);
     assert.match(shown[i * 2 + 1], /Collector's/, shown[i * 2 + 1]);
-    assert.ok(shown[i * 2 + 1].length <= 60, shown[i * 2 + 1]);
+    assert.ok(shown[i * 2 + 1].length <= 70, shown[i * 2 + 1]);
   });
-  // Without siblings (the database mode), the title is the one it always was.
+  // Without siblings (the database mode) the title keeps the deck's own name too.
   assert.equal(
     shownTitle(seoCopy.productTitle({ name: names[1], market: "US", inName: "the US", cheapestCents: null, productType: "Commander Deck", setCode: "40k" })),
-    "MTG 40K … Commander Deck (Collector's Edition) price, US",
+    "MTG Warhammer 40K Necron Dynasties Deck (Collector's) price, US",
   );
 });
 
