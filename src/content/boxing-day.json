@@ -1,0 +1,15 @@
+{
+  "game": "Magic",
+  "poster": [657852,706138,692960,706142,675603],
+  "lights": ["110 70 230","255 168 66","20 140 150"],
+  "items": [
+    {"id":692960,"name":"The Hobbit Play Booster Box","slug":"the-hobbit-play-booster-box","r":{"US":[115,"1st Capital Gaming",121.99],"CA":[189.99,"Chonky Collectibles",179.99],"UK":[129.95,"Collectors Kingdom",129.95],"EU":[125,"Don Mazo",125],"AU":[197.95,"The Combat Company",197.95],"NZ":[299.99,"Razorleaf",299.99]}},
+    {"id":706138,"name":"Star Trek Play Booster Box","slug":"star-trek-play-booster-box","r":{"US":[104.95,"Geekery Games",90],"CA":[145,"Collect Edition",139.99],"UK":[119,"Chester Le Geek",99.95],"EU":[102.95,"Freakcorp",99.9],"AU":[198,"Fluke & Box",220],"NZ":[259.99,"PlayX",300]}},
+    {"id":675603,"name":"Marvel Super Heroes Play Booster Box","slug":"marvel-super-heroes-play-booster-box","r":{"US":[99.99,"Hoard It All",89.99],"CA":[149.99,"PVP Shoppe",149.95],"UK":[100,"Elemental",99.95],"EU":[99.95,"Dragoncard",89.99],"AU":[199.95,"Tabletop Commons",219.99],"NZ":[299.99,"TCG Collector NZ",289]}},
+    {"id":657852,"name":"Teenage Mutant Ninja Turtles Collector Booster Box","slug":"teenage-mutant-ninja-turtles-collector-booster-box","r":{"US":[434.99,"Toynado Alley",413.99],"CA":[479.99,"Carlito's Boardgame Cafe",589.99],"UK":[329.95,"Retro Gamer Bros",300],"EU":[345,"Freakcorp",345],"AU":[599.99,"The Card Cave",599.99],"NZ":[799.99,"Goblin Games",750]}},
+    {"id":706142,"name":"Star Trek Collector Booster Box","slug":"star-trek-collector-booster-box","r":{"US":[369,"Zenith TCG",359.99],"CA":[439.99,"Carlito's Boardgame Cafe",499.99],"UK":[389.95,"Retro Gamer Bros",379.95],"EU":[359,"SpellNexus",399],"AU":[599,"Spellroo Gaming",599],"NZ":[789.99,"PlayX",799]}},
+    {"id":692966,"name":"The Hobbit Bundle","slug":"the-hobbit-bundle","r":{"US":[44.99,"GuuBuu Hobby",38.95],"CA":[79.95,"Invasion Inc",69.95],"UK":[39.99,"Neo Cards",46.99],"EU":[39,"Zillerstore",44.64],"AU":[74.95,"The Combat Company",74.95],"NZ":[99,"Goblin Games",110]}},
+    {"id":621115,"name":"Marvel's Spider-Man Bundle","slug":"marvels-spider-man-bundle","r":{"US":[59.49,"Triad Group",35],"CA":[66.37,"Dungeon Comics and Cards",66.37],"UK":[41.99,"Seventh City",41.99],"EU":[34.99,"CardyX",49.9],"AU":[55,"General Games",60],"NZ":[75,"TCG Collector NZ",90]}},
+    {"id":706154,"name":"Star Trek Beam Me Up Bundle","slug":"star-trek-beam-me-up-bundle","r":{"US":[99.99,"Pandemonium Books",99.99],"CA":[127.99,"Carlito's Boardgame Cafe",140],"UK":[79.99,"Travelling Man",79.95],"EU":[74.99,"Moon-Shadow Store",79.99],"AU":[139.95,"Gameology",144.95],"NZ":[179.99,"TCG Collector NZ",179]}}
+  ]
+}
