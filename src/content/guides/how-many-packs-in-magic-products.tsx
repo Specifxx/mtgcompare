@@ -5,11 +5,12 @@ import Link from "@/components/Link";
 import type { RegionInfo } from "@/lib/regions";
 import { packsFor } from "@/lib/packs";
 import { SETS, type MtgSet } from "@/lib/sets";
-import { FAMILY } from "../families";
+import { money } from "@/lib/format";
+import { FAMILY, perPackOf } from "../families";
 import { STAR_TREK_PRODUCTS, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, linesOf, LiveBlock, Note, PriceTable, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
+import { GuideBody, guideHref, leadOf, Lede, linesOf, LiveBlock, Note, OnDay, PriceTable, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline } from "./kit";
 import { faqSection, SetLink } from "./kit-more";
 
 const GUIDE = GUIDE_BY_SLUG.get("how-many-packs-in-magic-products")!;
@@ -59,12 +60,35 @@ export function playEraSets(today: string): (MtgSet & { playBox: number; collect
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const sets = playEraSets(data.today);
+  // The counts come first; then what the cheapest box of each kind makes a pack cost, only where its count is certain.
+  const priced = ([["Play Booster box", "play-box"], ["Collector Booster box", "collector-box"]] as const).flatMap(([label, key]) => {
+    const { low, now, pre } = leadOf(data.rows[key] ?? [], data.today);
+    const pack = low && perPackOf(low);
+    return low?.lowestPriceCents != null && pack != null ? [{ label, now, pre, box: money(low.lowestPriceCents, r.market), pack: money(pack, r.market) }] : [];
+  });
   return {
     intro: (
       <Lede>
         A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong> packs. A <strong>Play Booster box</strong> holds{" "}
         <strong>30</strong> in every set from Aetherdrift (February 2025) on and <strong>36</strong> in the sets before it. A <strong>Bundle</strong> holds{" "}
-        <strong>9</strong> Play Boosters since February 2024; older Bundles usually held 8 or 10 packs. Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.
+        <strong>9</strong> Play Boosters since February 2024; older Bundles usually held 8 or 10 packs.{" "}
+        {priced.length > 0 ? (
+          <>
+            In {r.inName}<OnDay iso={data.checked} />,{" "}
+            {priced.map((x, i) => (
+              <span key={x.label}>
+                {i > 0 && " and "}
+                the cheapest {x.label}{x.now} is {x.box} (<strong>{x.pack} a pack</strong>{x.pre})
+              </span>
+            ))}
+            .{" "}
+            <Link href={`/${r.region}/cheapest-packs`} prefetch={false} className="font-semibold text-brand hover:underline">
+              Compare every set by price per pack →
+            </Link>
+          </>
+        ) : (
+          <>Here is the count set by set, and what a pack costs in each at {storesPhrase(r)} today.</>
+        )}
       </Lede>
     ),
     sections: [
