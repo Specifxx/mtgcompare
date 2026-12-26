@@ -5955,3 +5955,20 @@ Owner, 26 Dec: posts must link to "a Boxing Day like landing page … very nice,
   `public/bd26/` are drawn once for this page, like the other share pictures; product pages still hotlink theirs.
 
 Same day (owner: "make each thumbnail a different graphic rather than a standard one"): this site's link picture is its own drawing (`public/bd26/link.jpg`), under a new file name so no app keeps the first one. Never reuse another site's.
+
+## 2026-12-26: a product's title names its set, never the set's code
+
+241 of the 1,589 US product pages (1,117 of 5,703 over the seven regions) were titled like "MTG LTR Collector Booster Box price, US": past 60
+characters the set's name gave way to its code, so a search for "Lord of the Rings" or "Nauctis" found no such word in the title. The change was
+ready on 22 December and waited for the end of the title freeze after Google's December update.
+
+- **A product's title may run to 70 characters**, as on DexCompare; every other page's stays at 60. Google may cut the last word or two ("price, US").
+- **Shortened a step at a time** (`baseProductTitle`): the whole name; the set as players say it (`SPOKEN_NAME`: "Lord of the Rings", "Baldur's
+  Gate"; a set the import found brings its own, "Nauctis"); no "Edition", no dash, "Deck" for "Commander Deck"; then "<set> … <the product's own
+  name>". The deck's own name and its print ("Collector's") always stay. "Warhammer 40K" is what players call that set, not a code.
+- A Secret Lair's title keeps the drop's words whole while 70 characters hold them and is never cut inside a word.
+- A kind word said twice in a row is said once ("Jumpstart Jumpstart Booster Box", `saidOnce`). Titles only: the page's heading is unchanged.
+- No address, sitemap date, canonical, heading or text changed. No two pages of a region share a title (`tests/product-titles-unique.test.ts`).
+- **Read on 19 January:** Google clicks and position of `/us/p/nauctis-the-sunken-realm-collector-booster-box` (123 views, 3 clicks, position 15 in
+  the 90 days to 19 December) and of the Lord of the Rings, Avatar and Final Fantasy boxes. The flat sitemap went live a day earlier: judge the titles
+  on position and clicks per view, not on pages indexed.
