@@ -6006,3 +6006,10 @@ byline and the contents, not a word of the answer. It reads the guides and posts
   the sale in season). "How Universes Beyond took over" wrote of Star Trek as still to come; its text follows the date now.
 - **Read about 9 January:** how often ChatGPT's index reads the guides and posts and ChatGPT opens them, against 273 and 13 on 22 December.
   Undo: draw `outline.intro` at the head of `GuideBody` and of the blog article again instead of under the h1.
+
+## 2026-12-26 · The pack count guide leads on to today's price per pack
+
+Google's AI answers showed `/us/guides/how-many-packs-in-magic-products` 134 times in four weeks (26 Nov to 23 Dec) and nobody opened it;
+`/us/cheapest-packs` got 13 clicks from 570. The guide's opening keeps the counts first, then says what the cheapest Play and Collector
+Booster box cost a pack that day and links to the list of every set by price per pack. A box whose count is not certain is not named
+(`perPackOf`). The address, title and headings are unchanged. Read about 23 January.

@@ -276,6 +276,13 @@ test("a guide opens with today's answer: a price and its day inside the 200 char
   assert.deepEqual(missing, []);
 });
 
+test("the pack count guide gives the counts first, then what a pack costs by the box and the way to every set's price (2026-12-26)", () => {
+  const intro = drawn(GUIDE_MODULES["how-many-packs-in-magic-products"].outline(REGIONS.us, stockedFixture("how-many-packs-in-magic-products")).intro);
+  assert.match(intro.slice(0, 60), /^A Collector Booster box holds 12 packs/);
+  assert.match(intro, /on 21 Oct 2026 ?, the cheapest Play Booster box( in stock)? is \$149\.99 \( ?\$5\.00 a pack/);
+  assert.match(intro, /Compare every set by price per pack/);
+});
+
 test("an opening leads with what a store can send today, and says so when only a pre-order is open (2026-12-26)", () => {
   const out = { ...card("Reality Fracture Bundle", 5499, 7), releaseDate: "2026-10-02" };
   const next = { ...card("Star Trek Bundle", 4999, 9, false, "trk"), releaseDate: "2026-11-13" };
