@@ -663,7 +663,7 @@ export default async function ProductPage({ params }: { params: { region: string
         {/* The big photo: desktops only (a phone gets the thumbnail beside the name, so the price is in the first screen). */}
         {/* On the paper plate, as the phone's thumbnail and every product card (design system v2): a store photo's white ground
             blends in instead of sitting as a white box in a dark square (design pass 2026-12-16, DexCompare's markup). */}
-        <div className="plate relative hidden aspect-square items-center justify-center !rounded-2xl lg:sticky lg:top-[calc(var(--hdr)+1.5rem)] lg:flex">
+        <div className="plate pp-photo relative hidden aspect-square items-center justify-center !rounded-2xl lg:sticky lg:top-[calc(var(--hdr)+1.5rem)] lg:flex">
           {img ? (
             <picture>
               <source media="(max-width: 1023.98px)" srcSet={NOTHING} />
@@ -677,10 +677,10 @@ export default async function ProductPage({ params }: { params: { region: string
         <div className="min-w-0">
           <div className="ph-top flex items-start gap-4">
             {img && (
-              <div className="plate flex h-24 w-24 shrink-0 items-center justify-center p-1.5 lg:hidden">
+              <div className="plate pp-photo flex h-28 w-28 shrink-0 items-center justify-center p-1.5 lg:hidden">
                 <picture>
                   <source media="(min-width: 1024px)" srcSet={NOTHING} />
-                  <img src={img.small} alt={p.name} width={96} height={96} fetchPriority="high" decoding="async" className="h-[84px] w-[84px] object-contain" />
+                  <img src={img.small} alt={p.name} width={100} height={100} fetchPriority="high" decoding="async" className="h-[100px] w-[100px] object-contain" />
                 </picture>
               </div>
             )}

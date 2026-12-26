@@ -5896,6 +5896,17 @@ immediately enter the dashboard, and then within the dashboard, they have the op
   RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
 - A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
 
+## 2026-12-25: Product, set and guide pages: the photo leads
+
+Bill, 25 Dec: "Now we've got to focus on our other pages ... So yeah, we got to redesign all the other pages of our websites now
+that we got the homepage right."
+
+- **Product page.** The photo stands on a lit plate with a soft shadow, and is larger beside the name on phones. The price card is unchanged.
+- **Set page.** Rebuilt with the lists earlier today (the set's products fanned beside its title).
+- **Guide page.** The heading runs the width of the page with the guide's own products (`GUIDE_PHOTOS`) fanned beside it on wide screens.
+- **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
+- Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
 ## 2026-12-25: One set's stores no longer load every store price
 
 The pre-order pages ask how many stores list a set (`setStoreReach`: offers `where product.setCode`). The files reader narrowed a read
