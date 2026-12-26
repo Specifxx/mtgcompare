@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-25T20:39:07.624Z",
+ "generatedAt": "2026-12-26T01:02:36.044Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,6 +198,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Star Trek Commander Deck - Klingon Fury",
+   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
+   "cents": 2975,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
+   "refCents": 5499,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
    "cents": 3795,
@@ -249,20 +263,6 @@
    "refCents": 18200,
    "refLabel": "median store price",
    "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11595,
-   "refLabel": "median store price",
-   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -436,13 +436,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Marvel Super Heroes - Prerelease Pack",
-   "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-prerelease-pack",
-   "cents": 2995,
+   "title": "Dominaria United Draft Booster Pack",
+   "url": "https://mtgcompare.app/ca/p/dominaria-united-draft-booster-pack",
+   "cents": 599,
    "currency": "CAD",
-   "store": "Bootown's Games and Hobbies",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675610_in_1000x1000.jpg",
-   "refCents": 4995,
+   "store": "Event Horizon Hobbies CA",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
+   "refCents": 999,
    "refLabel": "median store price",
    "savingPct": 40
   },
