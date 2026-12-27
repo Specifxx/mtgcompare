@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-27T00:33:28.919Z",
+ "generatedAt": "2026-12-27T10:07:24.971Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -214,13 +214,13 @@
    "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
-   "cents": 2926,
+   "cents": 2992,
    "currency": "USD",
    "store": "Vault Game Store",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
    "refCents": 5499,
    "refLabel": "median store price",
-   "savingPct": 47
+   "savingPct": 46
   },
   {
    "kind": "deal",
@@ -414,7 +414,7 @@
    "currency": "CAD",
    "store": "L'Atelier TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706150_in_1000x1000.jpg",
-   "refCents": 7995,
+   "refCents": 7999,
    "refLabel": "median store price",
    "savingPct": 44
   },
@@ -550,13 +550,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 14050,
+   "cents": 13800,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 33
+   "savingPct": 34
   },
   {
    "kind": "deal",

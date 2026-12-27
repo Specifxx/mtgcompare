@@ -142,6 +142,8 @@ export const PLACEMENTS = [
   "product-sold", // "See recent eBay sales" under the product page's price history: eBay's own sold listings (owner, 2026-12-07)
   "goes-with", // gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this" under the price table, this set's case, box or bundle on TCGplayer
   "guide-box", // gb1 (lib/xp.ts, owner 2026-12-21): "Open the set" on a set guide, the set's case then box on TCGplayer
+  "tcgplayer-suggest", // sg1 (lib/suggest-panel.ts, owner 2026-12-27): the "Suggested for you" panel, US visitors
+  "ebay-suggest", // the same panel outside the US: a search of the visitor's own eBay
   "ebay-bubble", // the deals bubble's eBay half (owner, 2026-12-21: 50/50 eBay and TCGplayer; lib/deals-bubble.ts bubbleStore)
   "tcgplayer-bubble", // pb1 (lib/deals-bubble.ts, owner 2026-12-19): the phone deals bubble's sheet, tested against the takeover
   "tcgplayer-takeover", // the takeover test's TCGplayer arm (lib/ebay-takeover.ts TAKEOVER_NETWORK, version 4, owner 2026-12-15)
@@ -157,6 +159,7 @@ export const PLACEMENTS = [
   "tcgplayer-strip-quickview-single",
   "tcgplayer-takeover-single",
   "tcgplayer-bubble-single",
+  "tcgplayer-suggest-single",
 ] as const;
 export type Placement = (typeof PLACEMENTS)[number];
 
