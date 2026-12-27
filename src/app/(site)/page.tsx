@@ -81,7 +81,7 @@ export default async function Landing() {
   // The default region's ten, from the public data files: the server HTML is already filled. The banner's TCGplayer half (the
   // newest sets' sealed products, from the same files); its eBay half is fetched in the browser.
   const [initialPicks, tcgTiles, line] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => [])]);
-  // Boxing Day and Boxing Week (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
+  // Boxing Day (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
   const us = REGIONS[X_DEFAULT_REGION];
   const push = boxingPush();
   // Boxing Day per region (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all

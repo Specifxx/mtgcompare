@@ -42,7 +42,7 @@ export default async function RegionLayout({ children, params }: { children: Rea
       {/* ONE navigation since 2026-11-13 (owner: "we're making things too complicated"): the header. The sidebar that repeated its
           menus down the left of every desktop page is gone; the page is one centred column. */}
       <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
-        {/* The rails' tiles reach the phone TCGplayer strip that InlineAds draws under 1440px (owner, 2026-12-08). */}
+        {/* The rails' tiles reach the phone TCGplayer strip that InlineAds draws (owner, 2026-12-08). */}
         <RailTilesProvider tiles={rail}>
         {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
         <PhoneTopAd region={r.region} tiles={rail} className="mt-3" />

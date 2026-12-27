@@ -18,7 +18,7 @@ import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
 import { useRailTiles } from "./RailTiles";
 
 /** OFF for good (owner, 2026-12-21: "The top banner ad … adds nothing … we probably should just get rid of it completely"; a visitor's
- *  phone showed a search bar and 21 things to tap before any product). Not moved: phones keep the price rows' paid links. */
+ *  phone showed a search bar and 21 things to tap before any product). Since 2026-12-27 phones see the one in-page block below the content (InlineAds.tsx). */
 export const PHONE_TOP_ON = false;
 const TOP: Placement = "phone-tcg-top";
 /** The strip's height on a phone: padding 16 + head 20 + gap 6 + row 74. */

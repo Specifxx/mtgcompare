@@ -1014,6 +1014,10 @@ export default async function ProductPage({ params }: { params: { region: string
           </div>
         </section>
       )}
+      {/* The page's one ad block, right after the prices and their chart, where a shopper decides (owner, 2026-12-27: "smarter ad
+          placements"): this set's own products first. It sat at the very end of the page until then. Below the chart, not above it, so it
+          never touches the "Goes with this" row of the gw1 test (to 4 Jan). Never above the prices. */}
+      <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" about={set} />
       {/* What it actually sold for (owner, 2026-12-07): the question a price history raises for a collector or a reseller, answered by
           eBay's own sold listings. One tagged text link with its Ad tag, under the chart and below the price table, never a price of ours. */}
       <XpShow id="s1" arm="on">
@@ -1154,8 +1158,6 @@ export default async function ProductPage({ params }: { params: { region: string
 
       {/* Remembered in this browser only, for the region home's "Recently viewed" (components/Recent.tsx). */}
       <RecentTracker region={r.region} slug={p.slug} />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" />
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
       {/* GEO (Bill, 18 Dec 2026): the questions the page answers in its visible FAQ, as FAQPage, so answer engines can quote them. */}
       {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(faq)) }} />}

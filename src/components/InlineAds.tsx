@@ -11,7 +11,8 @@ import type { Region } from "@/lib/regions";
 import { useListings } from "./EbayStrip";
 import { EbayMark } from "./EbayMark";
 import { OutboundLink } from "./OutboundLink";
-import { GUTTER_MIN } from "./GutterAds";
+import { GUTTER_ADS_ON, GUTTER_MIN } from "./GutterAds";
+import { PHONE_TOP_ON } from "./PhoneTopAd";
 import { useRailTiles } from "./RailTiles";
 import { interleave } from "./AdDock";
 import { CORE_QUIET } from "@/lib/core-quiet";
@@ -138,7 +139,7 @@ function Empty({ loading, href, retailer, placement, label, btn }: { loading: bo
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): 23 clicking visitors in 14 days out of 41,525, A$16.61 in 30 days, under the bar (2 clicks per 100 viewers, or A$20 a week outside a sale). DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = false;
 
-export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string; boxing?: boolean; /** The home pages' one block (owner, 2026-12-25: "ads are there on the homepage"). */ home?: boolean }) {
+export function InlineAds(props: { region: Region; tiles: TcgplayerTile[]; className?: string; boxing?: boolean; about?: AdAbout | null; /** The home pages' one block (owner, 2026-12-25: "ads are there on the homepage"). */ home?: boolean }) {
   // The Boxing Day block (owner, 2026-12-25: "more ads … we dont want to miss it") draws its pair while the other mounts stay off.
   if (props.boxing || props.home) return <InlineAdsOn {...props} />;
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds {...props} /> : null;
@@ -236,13 +237,15 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
 //   • SEALED products on TCGplayer, most popular first: the rails' own tiles (`railTcgplayerTiles`, handed down by RailTilesProvider),
 //     else the mount's own tiles where no provider sits above; up to PHONE_TCG_MAX, scrolling sideways, and a "Shop TCGplayer" button.
 //   • Small "Ad" pill; rel sponsored through OutboundLink, placement `phone-tcg`, so its clicks read on their own (read 22 Dec).
-//   • Not a pop-up, never pinned to the screen, no prompt. The server HTML holds an empty box of its exact height, hidden from GUTTER_MIN up by CSS, so
-//     nothing moves (CLS 0) and wide windows (which have the rails) never draw it. TCGplayer only, no other marketplace.
+//   • Not a pop-up, never pinned to the screen, no prompt. The server HTML holds an empty box of its exact height, so nothing moves (CLS 0); while the
+//     rails are on, windows from GUTTER_MIN up have those instead. TCGplayer only, no other marketplace.
 export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
 const PHONE: Placement = "phone-tcg";
-/** Hidden where the rails show: the same width as GUTTER_MIN (a literal, so Tailwind's scanner sees the class; tests pin them equal). */
-export const PHONE_TCG_HIDE = CORE_QUIET ? "min-[1440px]:hidden" : "max-md:hidden min-[1440px]:hidden";
+/** Hidden only where another ad block really draws: from GUTTER_MIN while the rails are on, on phones while the top strip is on. Both went off
+ *  on 21 Dec 2026 but this strip still gave way to them, so phones and wide windows had no in-page ad (found 2026-12-27). Literals, so
+ *  Tailwind's scanner sees the classes. A function: PhoneTopAd imports this file, so its flag is not ready while the file loads. */
+export const phoneTcgHide = () => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1440px]:hidden" : ""].filter(Boolean).join(" ");
 export const PHONE_TCG_UNTIL = GUTTER_MIN;
 
 /** The strip's tiles: the given sealed tiles in their order (most popular first), up to PHONE_TCG_MAX, placement phone-tcg; none under two. Pure. */
@@ -258,14 +261,24 @@ export function phoneTcgTiles(tiles: TcgplayerTile[], region: Region): Tile[] {
   }));
 }
 
-function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles: TcgplayerTile[]; className?: string }) {
+/** Whose page a mount is on. Its tiles are that set's own products first (lib/data.ts setTcgplayerTiles), so they lead there instead of the
+ *  rails' general list, and the headline names the set once ABOUT_MIN of them really are from it (owner, 2026-12-27: "smarter ad placements"). */
+export type AdAbout = { slug: string; name: string };
+export const ABOUT_MIN = 3;
+export function phoneTcgHeadline(tiles: TcgplayerTile[], about?: AdAbout | null): string {
+  const own = about ? tiles.slice(0, PHONE_TCG_MAX).filter((t) => t.set === about.slug).length : 0;
+  return about && own >= ABOUT_MIN ? about.name : "Popular sealed and singles";
+}
+
+function PhoneTcgAds({ region, tiles, className = "", about }: { region: Region; tiles: TcgplayerTile[]; className?: string; about?: AdAbout | null }) {
   const rail = useRailTiles();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const items = phoneTcgTiles(rail && rail.length >= 2 ? rail : tiles, region);
+  const source = !about && rail && rail.length >= 2 ? rail : tiles;
+  const items = phoneTcgTiles(source, region);
   if (!mounted) {
     return (
-      <div data-inline-ad aria-hidden="true" className={`${className} ${PHONE_TCG_HIDE}`}>
+      <div data-inline-ad aria-hidden="true" className={`${className} ${phoneTcgHide()}`}>
         <div className="h-[286px] sm:h-[300px]" />
         {/* mt-2 as the note below has: 8px short of the drawn block until 2026-12-09, so the footer moved 8px on hydration. */}
         <div className="mt-2 h-[15px]" />
@@ -276,7 +289,7 @@ function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles:
   const us = region === "us";
   const search = tcgplayerSearchUrl("", region, PHONE);
   return (
-    <div data-inline-ad data-ad={PHONE} className={`${className} ${PHONE_TCG_HIDE}`}>
+    <div data-inline-ad data-ad={PHONE} className={`${className} ${phoneTcgHide()}`}>
       <Banner
         label="Ad: popular sealed and singles on TCGplayer"
         brand={
@@ -284,7 +297,7 @@ function PhoneTcgAds({ region, tiles, className = "" }: { region: Region; tiles:
             TCG<span className="text-[#1f6fe5]">player</span>
           </span>
         }
-        headline="Popular sealed and singles"
+        headline={phoneTcgHeadline(source, about)}
         sub={us ? "Most popular first" : "Most popular · in US$"}
         cta={
           <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={PHONE} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">

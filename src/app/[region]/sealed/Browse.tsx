@@ -6,6 +6,7 @@ import { BrowseGrid } from "@/components/BrowseGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageFan } from "@/components/home/PageFan";
 import { EbayStrip } from "@/components/EbayStrip";
+import { InlineAds } from "@/components/InlineAds";
 import { pageHref } from "@/components/Pagination";
 import { marketPage } from "@/lib/browse-data";
 import { compactCard } from "@/lib/compact";
@@ -99,6 +100,8 @@ export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
           strip={page === 1 ? <EbayStrip region={r.region} context="sealed" placement="listings-browse" search={{ kind: "sealed", query: "" }} /> : undefined}
         />
       </div>
+      {/* One TCGplayer block under the list, never above the results (owner, 2026-12-27); this list had none at any width. */}
+      <InlineAds region={r.region} tiles={[]} className="mt-10" />
     </div>
   );
 }
