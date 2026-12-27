@@ -67,11 +67,11 @@ test("the one block draws at every width while the rails and the top strip are o
   assert.match(s, /GUTTER_ADS_ON \? "min-\[1440px\]:hidden" : ""/);
 });
 
-test("product pages put it right under the price table, set pages after the products, the sealed list under its results", () => {
+test("product pages put it right after the prices and their chart, set pages after the products, the sealed list under its results", () => {
   const p = read("src/app/[region]/p/[slug]/page.tsx");
   assert.equal(p.match(/<InlineAds /g)?.length, 1, "one block");
   const at = p.indexOf("<InlineAds ");
-  assert.ok(at > p.indexOf('<Section id="prices"') && at < p.indexOf('id="history"'), "between the prices and the price history");
+  assert.ok(at > p.indexOf('id="history"') && at < p.indexOf('aria-labelledby="about-h"'), "after the prices and the chart, before the reading matter");
   assert.match(p, /<InlineAds [^>]*about=\{set\}/);
   const s = read("src/app/[region]/sets/[set]/page.tsx");
   assert.equal(s.match(/<InlineAds /g)?.length, 1, "one block");

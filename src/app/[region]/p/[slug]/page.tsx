@@ -1001,9 +1001,6 @@ export default async function ProductPage({ params }: { params: { region: string
           </p>
         )}
       </Section>
-      {/* The page's one ad block, right under the price table, where a shopper decides (owner, 2026-12-27: "smarter ad placements"): this
-          set's own products first. It sat at the very end of the page until then. Never above the prices. */}
-      <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" about={set} />
       {/* Price history moved under the price table (2026-12-06, owner: the rows first; the chart is secondary). */}
       {best && optionLink}
       {best && caseLink}
@@ -1017,6 +1014,10 @@ export default async function ProductPage({ params }: { params: { region: string
           </div>
         </section>
       )}
+      {/* The page's one ad block, right after the prices and their chart, where a shopper decides (owner, 2026-12-27: "smarter ad
+          placements"): this set's own products first. It sat at the very end of the page until then. Below the chart, not above it, so it
+          never touches the "Goes with this" row of the gw1 test (to 4 Jan). Never above the prices. */}
+      <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" about={set} />
       {/* What it actually sold for (owner, 2026-12-07): the question a price history raises for a collector or a reseller, answered by
           eBay's own sold listings. One tagged text link with its Ad tag, under the chart and below the price table, never a price of ours. */}
       <XpShow id="s1" arm="on">
