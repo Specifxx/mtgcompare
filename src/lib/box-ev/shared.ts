@@ -61,3 +61,10 @@ export function boxOdds(p: number): string {
 }
 
 export const KIND_LABEL: Record<BoxKind, string> = { play: "Play Booster Box", collector: "Collector Booster Box" };
+
+/** What someone typed as a price, in cents, or null: "$159.99", "159,99" and "1,200" all read; nonsense and zero don't. */
+export function typedPrice(text: string): number | null {
+  const t = text.replace(/[^\d.,]/g, "").replace(/,(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
+  const n = Number.parseFloat(t);
+  return Number.isFinite(n) && n > 0 && n < 100_000 ? Math.round(n * 100) : null;
+}
