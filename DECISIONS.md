@@ -6027,3 +6027,19 @@ not, so the page gives the set's dates and says that. It says nothing about what
 The box price on `/<region>/box-value/<set>` is a field now. It opens on the cheapest US price as before; typing the price a reader was offered
 re-runs the verdict, the share of boxes that beat it and the line in the chart. Nothing is stored and the server's HTML is unchanged. Competing
 value calculators all let you do this (owner, 27 Dec: copy the good parts).
+
+## 2026-12-27 · "Suggested for you": the pop-up comes back friendly, with no timer, and minimises to the side (test sg1)
+
+Owner, 27 Dec: pop-ups may be good after all, without a timer, "more friendly, like, you know, suggested products for you", and "something
+that like people can minimize off to the side" on phone and PC. No earlier pop-up was ever compared with its absence on total earnings, so
+this one is.
+
+- `lib/suggest-panel.ts` (rules, storage, the test's dates) and `components/SuggestPanel.tsx` are the same files on RiftCompare, DexCompare,
+  MTG Compare and TCG Prices; `components/SuggestedForYou.tsx` is each site's own tiles: the sets this browser opened first, then what is
+  popular. The list of what was opened stays in the browser. US visitors get TCGplayer, everyone else their own eBay.
+- It opens itself once a visit, never on the visit's first page, never on top of one of the page's own buy buttons (it waits as a tab until
+  the button has scrolled away), never while typing or beside another prompt, never for Premium members. No timer, no backdrop, no scroll lock. Minimised or
+  scrolled past, it is a tab on the right edge; closed, it is gone for the visit; "Don't show again" is for good.
+- Test sg1 (`sg1p` phones, `sg1d` desktops), 29 Dec to 11 Jan, half the visitors get nothing. Both arms are counted from the visit's second page.
+  It is judged on buy clicks and estimated earnings of the whole visit, never on the panel's own clicks: earlier pop-ups mostly moved sales
+  from the price rows. After 11 Jan nobody sees it unless the test is won. `?sfy=1` shows it at any time, uncounted.
