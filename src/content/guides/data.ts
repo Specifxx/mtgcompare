@@ -7,6 +7,7 @@ import type { Market, RegionInfo } from "@/lib/regions";
 import { familyIn, lastCheckedIn, topStores, type FamilyKey, type StoreRow } from "../live";
 import type { GuideSlug } from "./index";
 import { BOX_LABELS, GIFT_CAP, GIFT_TYPES, PER_PACK_TYPES, cardsFor, openCount, openOfSets, openOfType, setCountsOf, wrapFor, type Wrap } from "./more-data";
+import { ROTATING_CODES } from "./rotation";
 import { readTop } from "@/lib/cards";
 import { nextSet } from "@/lib/hub-copy";
 import { cheapestStoreOffer } from "@/lib/preorder-copy";
@@ -129,6 +130,7 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "foundations-mtg-sealed-prices": [],
   "magic-the-gathering-set-timeline": [],
   "best-magic-sets-to-buy": [],
+  "mtg-standard-rotation-2027": [],
   "best-mtg-booster-boxes-to-buy": [],
   "magic-black-friday-2026": [["play-box", 4], ["collector-box", 3], ["bundle", 3], ["commander", 3]],
 };
@@ -284,6 +286,8 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return { byType: await types(["Gift Bundle", "Bundle", "Collector Booster Pack"], 80) };
     case "magic-draft-night-vs-play-booster-box":
       return { byType: await types(["Draft Night", "Play Booster Box", "Play Booster Pack"], 80) };
+    case "mtg-standard-rotation-2027":
+      return { byType: { leaving: await openOfSets(market, ROTATING_CODES, 400) } };
     case "best-magic-sets-to-buy":
       return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200) };
     case "best-mtg-booster-boxes-to-buy":

@@ -6013,3 +6013,11 @@ Google's AI answers showed `/us/guides/how-many-packs-in-magic-products` 134 tim
 `/us/cheapest-packs` got 13 clicks from 570. The guide's opening keeps the counts first, then says what the cheapest Play and Collector
 Booster box cost a pack that day and links to the list of every set by price per pack. A box whose count is not certain is not named
 (`perPackOf`). The address, title and headings are unchanged. Read about 23 January.
+
+## 2026-12-27 · A guide to the 2027 Standard rotation
+
+`/guides/mtg-standard-rotation-2027` (owner's pick from the daily ideas): the seven sets that leave Standard with Nauctis and today's cheapest
+box, Collector box and Bundle of each. The sets and the trigger are Wizards' announcement of 12 October 2026; the dates are its Nauctis
+article (prerelease from 29 January, Arena 2 February, stores 5 February). Several sites print one rotation day; Wizards' two articles do
+not, so the page gives the set's dates and says that. It says nothing about what prices will do. The text turns to the past tense on
+5 February 2027. The Big Score has no row: it had no box of its own.
