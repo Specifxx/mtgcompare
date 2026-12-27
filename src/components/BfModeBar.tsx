@@ -124,7 +124,7 @@ export function BfModeBar({
   if (closed) return null;
   const offer = shown.kind === "offer" ? shown : null;
   const last = lastChance && !offer;
-  const usSale = us && (offer?.phase === "boxingDay" || offer?.phase === "afterChristmas");
+  const usSale = us && offer?.phase === "boxingDay";
   const chip = last ? "Cyber Monday · last day" : offer ? offer.event?.label ?? (usSale ? `${US_PUSH_LABEL} sales` : OFFER_PHASE_LABEL[offer.phase]) : BF_PHASE_LABEL[shown.kind === "bf" ? shown.phase : "blackFriday"];
   const chipShort = offer ? offer.event?.label ?? (usSale ? US_PUSH_LABEL : OFFER_PHASE_SHORT[offer.phase]) : chip;
   const link = offer

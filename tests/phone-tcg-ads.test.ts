@@ -21,17 +21,17 @@ test("the strip keeps the rails' order (most popular first), up to eight, placem
 });
 
 test("it hands over to the rails at exactly their width, is TCGplayer only, labelled, sponsored and never floats", async () => {
-  const { PHONE_TCG_UNTIL, PHONE_TCG_HIDE, PHONE_TCG_ON } = await import("../src/components/InlineAds");
-  const { GUTTER_MIN } = await import("../src/components/GutterAds");
+  const { PHONE_TCG_UNTIL, phoneTcgHide, PHONE_TCG_ON } = await import("../src/components/InlineAds");
+  const { GUTTER_ADS_ON, GUTTER_MIN } = await import("../src/components/GutterAds");
   assert.equal(PHONE_TCG_ON, true);
   assert.equal(PHONE_TCG_UNTIL, GUTTER_MIN);
   const { CORE_QUIET } = await import("../src/lib/core-quiet");
-  // Core update quiet mode (2026-12-11): phones get the lower strip back while the top strip is off.
-  assert.equal(PHONE_TCG_HIDE, CORE_QUIET ? `min-[${GUTTER_MIN}px]:hidden` : `max-md:hidden min-[${GUTTER_MIN}px]:hidden`);
+  const { PHONE_TOP_ON } = await import("../src/components/PhoneTopAd");
+  assert.equal(phoneTcgHide(), [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? `min-[${GUTTER_MIN}px]:hidden` : ""].filter(Boolean).join(" "));
   const s = code("src/components/InlineAds.tsx");
   const strip = s.slice(s.indexOf("function PhoneTcgAds"));
   assert.match(strip, /useRailTiles\(\)/, "the rails' own sealed picks");
-  assert.match(strip, /PHONE_TCG_HIDE/);
+  assert.match(strip, /phoneTcgHide\(\)/);
   assert.match(strip, /placement=\{PHONE\}/);
   assert.match(strip, /rel=\{REL_SPONSORED\}/);
   assert.match(strip, /Ad\. \{AFFILIATE_NOTE_SHORT\}/);
@@ -58,4 +58,35 @@ test("phones see the strip at the top, in the first screen, not below the conten
   const landing = code("src/app/(site)/page.tsx");
   assert.ok(landing.indexOf("<PhoneTopAd") > -1 && landing.indexOf("<PhoneTopAd") < landing.indexOf("<Hero\n"), "above the hero");
   assert.match(read("src/lib/affiliate.ts"), /"phone-tcg-top"/);
+});
+
+// 27 Dec 2026 (owner: "smarter ad placements"): the one block sits where people decide, with the page's own set first, at every width.
+test("the one block draws at every width while the rails and the top strip are off, and hides only where one of them shows", () => {
+  const s = read("src/components/InlineAds.tsx");
+  assert.match(s, /PHONE_TOP_ON && !CORE_QUIET \? "max-md:hidden" : ""/);
+  assert.match(s, /GUTTER_ADS_ON \? "min-\[1440px\]:hidden" : ""/);
+});
+
+test("product pages put it right under the price table, set pages after the products, the sealed list under its results", () => {
+  const p = read("src/app/[region]/p/[slug]/page.tsx");
+  assert.equal(p.match(/<InlineAds /g)?.length, 1, "one block");
+  const at = p.indexOf("<InlineAds ");
+  assert.ok(at > p.indexOf('<Section id="prices"') && at < p.indexOf('id="history"'), "between the prices and the price history");
+  assert.match(p, /<InlineAds [^>]*about=\{set\}/);
+  const s = read("src/app/[region]/sets/[set]/page.tsx");
+  assert.equal(s.match(/<InlineAds /g)?.length, 1, "one block");
+  assert.ok(s.indexOf("<InlineAds ") > s.indexOf('<Section id="products"') && s.indexOf("<InlineAds ") < s.indexOf('aria-labelledby="about-set"'));
+  assert.match(s, /<InlineAds [^>]*about=\{s\}/);
+  const b = read("src/app/[region]/sealed/Browse.tsx");
+  assert.equal(b.match(/<InlineAds /g)?.length, 1, "one block");
+  assert.ok(b.indexOf("<InlineAds ") > b.indexOf("<BrowseGrid"), "never above the results");
+});
+
+test("the headline names the set only when at least three of its tiles really are from it", async () => {
+  const { phoneTcgHeadline } = await import("../src/components/InlineAds");
+  const own = (i: number) => ({ ...tile(i), set: "my-set" });
+  const about = { slug: "my-set", name: "My Set" };
+  assert.equal(phoneTcgHeadline([own(1), own(2), own(3), tile(4)], about), "My Set");
+  assert.equal(phoneTcgHeadline([own(1), own(2), tile(3), tile(4)], about), "Popular sealed and singles");
+  assert.equal(phoneTcgHeadline([own(1), own(2), own(3)]), "Popular sealed and singles");
 });

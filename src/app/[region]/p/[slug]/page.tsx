@@ -1001,6 +1001,9 @@ export default async function ProductPage({ params }: { params: { region: string
           </p>
         )}
       </Section>
+      {/* The page's one ad block, right under the price table, where a shopper decides (owner, 2026-12-27: "smarter ad placements"): this
+          set's own products first. It sat at the very end of the page until then. Never above the prices. */}
+      <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" about={set} />
       {/* Price history moved under the price table (2026-12-06, owner: the rows first; the chart is secondary). */}
       {best && optionLink}
       {best && caseLink}
@@ -1154,8 +1157,6 @@ export default async function ProductPage({ params }: { params: { region: string
 
       {/* Remembered in this browser only, for the region home's "Recently viewed" (components/Recent.tsx). */}
       <RecentTracker region={r.region} slug={p.slug} />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" />
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
       {/* GEO (Bill, 18 Dec 2026): the questions the page answers in its visible FAQ, as FAQPage, so answer engines can quote them. */}
       {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(faq)) }} />}

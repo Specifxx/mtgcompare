@@ -277,6 +277,10 @@ export default async function SetPage({ params }: { params: { region: string; se
         </Section>
       )}
 
+      {/* The page's one TCGplayer block, after the products and cards and before the reading matter (owner, 2026-12-27: "smarter ad
+          placements"), this set's own products first. It sat at the very end of the page until then. */}
+      <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" about={s} />
+
       {/* The weekly price-drops email, one field (components/WeeklyDropsBox.tsx, 2026-11-12). */}
       {weeklyBoxLive() && <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="set" className="mt-10 max-w-2xl" buttonClassName="btn-primary min-h-11" />}
 
@@ -329,8 +333,6 @@ export default async function SetPage({ params }: { params: { region: string; se
           {next && <SetLink r={r} s={next} dir="next" />}
         </nav>
       )}
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds region={r.region} tiles={tcgTiles} className="mt-8" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
     </div>
   );

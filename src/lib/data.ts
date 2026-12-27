@@ -725,7 +725,8 @@ export function boxFirstTiles(tiles: readonly TcgplayerTile[], take = 10): Tcgpl
 
 /** A set's TCGplayer tiles, topped up with the newest sets' so a small set still gets a full strip (no product twice). */
 export async function setTcgplayerTiles(setCode: string | null, exclude?: string, take = 10): Promise<TcgplayerTile[]> {
-  const own = setCode ? await tcgplayerTiles({ setCode, exclude, take }) : [];
+  const setSlug = setCode ? SET_BY_CODE.get(setCode)?.slug : undefined;
+  const own = setCode ? (await tcgplayerTiles({ setCode, exclude, take })).map((t) => (setSlug ? { ...t, set: setSlug } : t)) : [];
   const sealed = own.length >= take ? own : [...own, ...(await tcgplayerTiles({ exclude, take: take * 2 })).filter((t) => !own.some((o) => o.slug === t.slug))].slice(0, take);
   // One in three a single (owner, 2026-12-19): this set's chase cards first, then the hottest sets'.
   const slug = setCode ? SET_BY_CODE.get(setCode)?.slug ?? null : null;

@@ -8,9 +8,11 @@ test("the Boxing Day block runs from Christmas Eve in Australia to New Year's Ev
   assert.equal(boxingPush(Date.parse("2026-12-20T00:00:00Z")), null);
   assert.equal(boxingPush(Date.parse("2026-12-23T12:00:00Z"))?.label, "Boxing Day"); // 24 Dec in Kiribati/NZ already
   assert.equal(boxingPush(Date.parse("2026-12-25T09:00:00Z"))?.label, "Boxing Day");
-  assert.equal(boxingPush(Date.parse("2026-12-29T00:00:00Z"))?.label, "Boxing Week");
+  assert.equal(boxingPush(Date.parse("2026-12-27T09:00:00Z"))?.label, "Boxing Day"); // still the 26th in Honolulu
+  assert.equal(boxingPush(Date.parse("2026-12-27T10:00:00Z")), null); // over everywhere: the default look (owner, 2026-12-27)
+  assert.equal(boxingPush(Date.parse("2026-12-29T00:00:00Z")), null);
   assert.equal(boxingPush(Date.parse("2027-01-03T00:00:00Z")), null);
-  assert.equal(boxingPush(Date.parse("2026-12-29T00:00:00Z"))?.year, 2026);
+  assert.equal(boxingPush(Date.parse("2026-12-26T00:00:00Z"))?.year, 2026);
 });
 
 test("the block is in the page, labelled, on its own placements, and never invents a price", () => {

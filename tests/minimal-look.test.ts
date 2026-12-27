@@ -221,8 +221,8 @@ test("type and set pages: the products first, the reading matter under them", as
   assert.match(type, /<h1 className="[^"]*">\s*\{name\} in \{r\.inName\}\s*<\/h1>/, "the same headline");
   assert.equal(type.split("{TYPE_ABOUT[t.slug]}").length - 1, 1, "the intro is on the page once");
   assert.doesNotMatch(type, /line-clamp-2 leading-7|More about \{t\.plural\}|Less about \{t\.plural\}/, "no clamped intro above the grid");
-  // A set page: the header on the page's own ground, the products, then the price per pack, the ad block and About.
-  const set = inOrder("app/[region]/sets/[set]/page.tsx", ["<Breadcrumbs", '<section aria-labelledby="set-title">', '<h1 id="set-title"', '<Section id="products"', '<Section id="per-pack"', 'aria-labelledby="about-set"', "<p>{setDescription(s, r, products)}</p>", "<InlineAds", "jsonLd(ld)"]);
+  // A set page: the header on the page's own ground, the products, then the price per pack, the ad block (before the reading matter since 2026-12-27) and About.
+  const set = inOrder("app/[region]/sets/[set]/page.tsx", ["<Breadcrumbs", '<section aria-labelledby="set-title">', '<h1 id="set-title"', '<Section id="products"', '<Section id="per-pack"', "<InlineAds", 'aria-labelledby="about-set"', "<p>{setDescription(s, r, products)}</p>", "jsonLd(ld)"]);
   assert.equal((set.match(/<InlineAds/g) ?? []).length, 1, "one ad block");
   // As a crawler reads a type page: one h1, the products before the fold, the fold closed with its words in the HTML.
   setup();

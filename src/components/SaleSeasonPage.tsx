@@ -63,7 +63,7 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
   const us = r.market === "US";
   const [deals, checked, msrp] = await Promise.all([getDeals(r.market), lastCheckedAt(r.market), us ? belowMsrpUS(8) : Promise.resolve([] as ProductCardData[])]);
   const best = deals.length ? Math.max(...deals.map(dealPct)) : null;
-  // Boxing Day and Boxing Week (owner, 2026-12-25): the bold band and its TCGplayer and eBay tiles lead this page too.
+  // Boxing Day (owner, 2026-12-25): the bold band and its TCGplayer and eBay tiles lead this page too.
   const push = slug === "boxing-day" ? boxingPush() : null;
   const tiles: TcgplayerTile[] = push ? await tcgplayerTiles({ take: 12, minCents: FEATURE_MIN_USD_CENTS }).catch(() => []) : [];
   // Under its own recent typical price (lib/price-history.ts): only products with a week or more of daily snapshots here.
