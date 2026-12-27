@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-26T19:29:26.020Z",
+ "generatedAt": "2026-12-27T00:33:28.919Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -184,15 +184,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "NZ",
-   "title": "Avatar: The Last Airbender Play Booster Box",
-   "url": "https://mtgcompare.app/nz/p/avatar-the-last-airbender-play-booster-box",
-   "cents": 26000,
+   "title": "Marvel's Spider-Man Bundle",
+   "url": "https://mtgcompare.app/nz/p/marvels-spider-man-bundle",
+   "cents": 7500,
    "currency": "NZD",
-   "store": "Nova Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648643_in_1000x1000.jpg",
-   "refCents": 38450,
+   "store": "TCG Collector NZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/621115_in_1000x1000.jpg",
+   "refCents": 11200,
    "refLabel": "median store price",
-   "savingPct": 32
+   "savingPct": 33
   },
   {
    "kind": "deal",
@@ -214,13 +214,13 @@
    "region": "US",
    "title": "Star Trek Commander Deck - Klingon Fury",
    "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury",
-   "cents": 2957,
+   "cents": 2926,
    "currency": "USD",
    "store": "Vault Game Store",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706169_in_1000x1000.jpg",
    "refCents": 5499,
    "refLabel": "median store price",
-   "savingPct": 46
+   "savingPct": 47
   },
   {
    "kind": "deal",
@@ -235,20 +235,6 @@
    "refCents": 6999,
    "refLabel": "median store price",
    "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Kaldheim Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
-   "cents": 499,
-   "currency": "USD",
-   "store": "Funtime Toys and Gifts",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
-   "refCents": 900,
-   "refLabel": "median store price",
-   "savingPct": 45
   },
   {
    "kind": "deal",
@@ -277,6 +263,20 @@
    "refCents": 18200,
    "refLabel": "median store price",
    "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Secret Lair Drop: Secret Lair x The Hobbit: Over the Edge of the Wild - Traditional Foil Edition",
+   "url": "https://mtgcompare.app/us/p/secret-lair-drop-secret-lair-x-the-hobbit-over-the-edge-of-the-wild-traditional-foil-editi",
+   "cents": 2799,
+   "currency": "USD",
+   "store": "Triad Cards and Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/711015_in_1000x1000.jpg",
+   "refCents": 4500,
+   "refLabel": "median store price",
+   "savingPct": 38
   },
   {
    "kind": "deal",
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 14000,
+   "cents": 14050,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
