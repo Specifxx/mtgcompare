@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "at": "2026-12-27T20:18:52Z",
+ "site": "mtgcompare",
+ "kind": "suggest-store",
+ "page": "/contact",
+ "product": null,
+ "store": "TCG Nerd Castle",
+ "storeUrl": "tcgnerdcastle.com",
+ "region": "UK",
+ "shown": null,
+ "actual": null,
+ "issue": null,
+ "note": "TCG Nerd Castle ships from Stoke-on-Trent, UK. Sealed MTG stock includes booster boxes, packs and prerelease products. https://tcgnerdcastle.com/collections/sealed-products",
+ "key": "suggest-store|tcgnerdcastle.com||uk",
+ "ref": "DP0JBW"
+}
