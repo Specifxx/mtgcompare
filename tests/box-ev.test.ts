@@ -4,7 +4,7 @@ import { BOX_ODDS } from "../src/content/box-odds";
 import type { CardRow } from "../src/lib/cards";
 import { boxEv, cardChances, histogram, notCounted, packEv, pickCards, quantile, resolveBooster, rng, shareAtLeast, simulate, slotEvs } from "../src/lib/box-ev/model";
 import { resolveSetBoxes } from "../src/lib/box-ev/load";
-import { asBooster, boxOdds } from "../src/lib/box-ev/shared";
+import { asBooster, boxOdds, typedPrice } from "../src/lib/box-ev/shared";
 import { boxView, pullName } from "../src/lib/box-ev/view";
 import { cheapestBox } from "../src/lib/box-ev/page-data";
 import type { BoosterOdds } from "../src/lib/box-ev/types";
@@ -153,3 +153,10 @@ for (const odds of BOX_ODDS) {
     }
   });
 }
+
+test("a typed box price reads the way people write one", () => {
+  assert.equal(typedPrice("$159.99"), 15999);
+  assert.equal(typedPrice("159,99"), 15999);
+  assert.equal(typedPrice("1,200"), 120000);
+  for (const x of ["", "abc", "0", "-"]) assert.equal(typedPrice(x), null);
+});

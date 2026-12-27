@@ -4,12 +4,12 @@
 //
 // Everything is worked out from Wizards' published odds and TCGplayer's US$ market prices that the server sent (lib/box-ev): the
 // average box, a 2,000-box simulation (seeded, so the server's HTML and the browser agree and nothing moves on load), the box
-// price line, where the value sits and the best pulls. The reader's two controls (which box; which cards count) only re-run the
+// price line, where the value sits and the best pulls. The reader's controls (which box; which cards count; the price they were offered) only re-run the
 // sums. No prompt, no pop-up, nothing stored, no request.
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import Link from "@/components/Link";
 import { boxEv, histogram, quantile, shareAtLeast, simulate, slotEvs } from "@/lib/box-ev/model";
-import { asBooster, boxOdds, KIND_LABEL, type BoxView } from "@/lib/box-ev/shared";
+import { asBooster, boxOdds, KIND_LABEL, typedPrice, type BoxView } from "@/lib/box-ev/shared";
 import type { BoxKind } from "@/lib/box-ev/types";
 
 export interface BoxPrice {
@@ -141,6 +141,7 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
   const kinds = boxes.map((b) => b.kind);
   const [kind, setKind] = useState<BoxKind>(kinds[0]);
   const [floor, setFloor] = useState<number>(DEFAULT_FLOOR);
+  const [typed, setTyped] = useState("");
   // A product page links its own box: "#collector" opens on the Collector Booster Box (the page is one cached copy, so the choice
   // rides in the hash, never the query).
   useEffect(() => {
@@ -154,11 +155,13 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
   const evAll = useMemo(() => boxEv(booster, 0), [booster]);
   const sim = useMemo(() => simulate(booster, SIM_BOXES, SEED, floor), [booster, floor]);
   const slots = useMemo(() => slotEvs(booster, floor).sort((a, b) => b.box - a.box), [booster, floor]);
-  const price = prices[kind]?.us ?? null;
+  const store = prices[kind]?.us ?? null;
+  const own = typedPrice(typed);
+  const price = own ?? store?.cents ?? null;
   const local = prices[kind]?.local ?? null;
-  const beat = price ? shareAtLeast(sim, price.cents) : null;
-  const diff = price ? ev - price.cents : null;
-  const ratio = price ? ev / price.cents : null;
+  const beat = price != null ? shareAtLeast(sim, price) : null;
+  const diff = price != null ? ev - price : null;
+  const ratio = price != null ? ev / price : null;
   const good = diff != null && diff >= 0;
   const slotMax = Math.max(...slots.map((s) => s.box), 1);
   const floorLabel = floor ? `cards worth ${usd(floor, true)} or more` : "every card";
@@ -173,6 +176,7 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
             options={kinds.map((k) => ({ value: k, label: k === "play" ? "Play Booster Box" : "Collector Booster Box" }))}
             onChange={(k) => {
               setKind(k);
+              setTyped("");
               try {
                 history.replaceState(null, "", `#${k}`);
               } catch {
@@ -197,7 +201,7 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
               {price && diff != null && (
                 <span className={`tabular inline-flex items-center rounded-full px-2.5 py-1 text-sm font-bold ${good ? "bg-open-soft text-open" : "bg-stale-soft text-stale"}`}>
                   {good ? "+" : "−"}
-                  {usd(Math.abs(diff), true)} vs the box
+                  {usd(Math.abs(diff), true)} vs {own != null ? "your price" : "the box"}
                 </span>
               )}
             </div>
@@ -205,17 +209,17 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
               {price ? (
                 good ? (
                   <>
-                    On average the cards are worth <strong className="text-ink">{pctText(ratio!)}</strong> of what the box costs, counting {floorLabel}. That&rsquo;s before
+                    On average the cards are worth <strong className="text-ink">{pctText(ratio!)}</strong> of {own != null ? "your price" : "what the box costs"}, counting {floorLabel}. That&rsquo;s before
                     selling fees and the time it takes.
                   </>
                 ) : (
                   <>
-                    On average the cards are worth <strong className="text-ink">{pctText(ratio!)}</strong> of what the box costs, counting {floorLabel}. Open it for the fun
+                    On average the cards are worth <strong className="text-ink">{pctText(ratio!)}</strong> of {own != null ? "your price" : "what the box costs"}, counting {floorLabel}. Open it for the fun
                     of it; buy singles if you want particular cards.
                   </>
                 )
               ) : (
-                <>Counting {floorLabel}, at TCGplayer&rsquo;s market prices. No US store has the box in stock right now, so there&rsquo;s no price to set it against.</>
+                <>Counting {floorLabel}, at TCGplayer&rsquo;s market prices. No US store has the box in stock right now, so type the price you were offered.</>
               )}
             </p>
             <div className="mt-5">
@@ -229,12 +233,26 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
 
           <dl className="grid grid-cols-2 gap-3 self-start sm:gap-4">
             <div className="rounded-xl border border-line bg-raised p-4">
-              <dt className="text-xs font-semibold text-muted">Box price (US)</dt>
-              <dd className="tabular mt-1 text-2xl font-bold text-ink">{price ? usd(price.cents) : "—"}</dd>
-              {price && (
+              <dt className="text-xs font-semibold text-muted">
+                <label htmlFor={`${id}-price`}>Your box price (US$)</label>
+              </dt>
+              <dd className="mt-1 flex items-center gap-1 text-2xl font-bold text-ink">
+                <span aria-hidden="true">$</span>
+                <input
+                  id={`${id}-price`}
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder={store ? (store.cents / 100).toFixed(2) : "0.00"}
+                  className="tabular min-h-11 w-full min-w-0 rounded-md bg-transparent px-1 font-bold outline-none placeholder:text-ink"
+                />
+              </dd>
+              <dd className="text-xs text-muted">{store ? "The cheapest in stock, until you type yours." : "Type a price to check it."}</dd>
+              {store && (
                 <dd className="mt-1 text-xs">
-                  <Link href={price.href} className="font-semibold text-brand-strong underline-offset-2 hover:underline">
-                    {price.stores > 1 ? `Compare ${price.stores} stores →` : "See the price →"}
+                  <Link href={store.href} className="font-semibold text-brand-strong underline-offset-2 hover:underline">
+                    {store.stores > 1 ? `Compare ${store.stores} stores →` : "See the price →"}
                   </Link>
                 </dd>
               )}
@@ -276,7 +294,7 @@ export function BoxWorth({ setName, boxes, prices }: BoxWorthProps) {
           </h2>
           <p className="mt-1 text-sm text-muted">Each bar is how many simulated boxes landed at that value. The average hides how often a box falls short.</p>
           <div className="mt-6">
-            <Distribution sorted={sim} price={price?.cents ?? null} ev={ev} />
+            <Distribution sorted={sim} price={price} ev={ev} />
           </div>
         </section>
 

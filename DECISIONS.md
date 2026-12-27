@@ -6021,3 +6021,9 @@ box, Collector box and Bundle of each. The sets and the trigger are Wizards' ann
 article (prerelease from 29 January, Arena 2 February, stores 5 February). Several sites print one rotation day; Wizards' two articles do
 not, so the page gives the set's dates and says that. It says nothing about what prices will do. The text turns to the past tense on
 5 February 2027. The Big Score has no row: it had no box of its own.
+
+## 2026-12-27 · Box worth takes the reader's own price
+
+The box price on `/<region>/box-value/<set>` is a field now. It opens on the cheapest US price as before; typing the price a reader was offered
+re-runs the verdict, the share of boxes that beat it and the line in the chart. Nothing is stored and the server's HTML is unchanged. Competing
+value calculators all let you do this (owner, 27 Dec: copy the good parts).
