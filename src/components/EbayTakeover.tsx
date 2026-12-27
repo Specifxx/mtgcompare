@@ -119,7 +119,7 @@ function tcgTiles(region: Region, path: string): TakeoverTile[] {
 }
 
 /** The region the visitor picked (RegionSwitcher and RegionSuggest keep it in their own browser), or null. */
-function savedRegion(): Region | null {
+export function savedRegion(): Region | null {
   try {
     return parseRegion(localStorage.getItem("mtg-region"));
   } catch {
