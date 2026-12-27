@@ -252,6 +252,7 @@ function stockedFixture(slug: GuideSlug): GuideData {
       ...Object.fromEntries(KINDS.map(([type]) => [type, all.filter((p) => p.productType === type)])),
       cheapest: all.filter((p) => p.productType === "Secret Lair Drop"),
       next: of("trk", "Star Trek"),
+      leaving: of("blb", "Bloomburrow"),
       ub: of("hob", "The Hobbit"),
       set: own ? of(own.code, own.name).sort((a, b) => a.lowestPriceCents! - b.lowestPriceCents!) : [],
     },
@@ -281,6 +282,16 @@ test("the pack count guide gives the counts first, then what a pack costs by the
   assert.match(intro.slice(0, 60), /^A Collector Booster box holds 12 packs/);
   assert.match(intro, /on 21 Oct 2026 ?, the cheapest Play Booster box( in stock)? is \$149\.99 \( ?\$5\.00 a pack/);
   assert.match(intro, /Compare every set by price per pack/);
+});
+
+test("the rotation guide names the seven sets Wizards named, forecasts nothing, and turns to the past once Nauctis is out (2026-12-27)", () => {
+  const { intro, sections } = GUIDE_MODULES["mtg-standard-rotation-2027"].outline(REGIONS.us, stockedFixture("mtg-standard-rotation-2027"));
+  const page = [drawn(intro), ...sections.map((x) => drawn(x.body))].join(" ");
+  for (const s of ["Wilds of Eldraine", "The Lost Caverns of Ixalan", "Murders at Karlov Manor", "Outlaws of Thunder Junction", "The Big Score", "Bloomburrow", "Duskmourn: House of Horror"]) assert.ok(drawn(intro).includes(s), s);
+  assert.doesNotMatch(page, /will (rise|fall|go up|drop|cost more|cost less)|investment/i);
+  assert.match(drawn(intro), /^Seven sets leave Standard/);
+  const later = GUIDE_MODULES["mtg-standard-rotation-2027"].outline(REGIONS.us, { ...stockedFixture("mtg-standard-rotation-2027"), today: "2027-02-05" });
+  assert.match(drawn(later.intro), /^Seven sets left Standard/);
 });
 
 test("an opening leads with what a store can send today, and says so when only a pre-order is open (2026-12-26)", () => {

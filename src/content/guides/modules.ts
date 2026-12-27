@@ -50,6 +50,7 @@ import * as identifyRare from "./how-to-identify-rare-magic-cards";
 import * as fdnPrices from "./foundations-mtg-sealed-prices";
 import * as timeline from "./magic-the-gathering-set-timeline";
 import { afterChristmas, boxingDay } from "./boxing-day-sales";
+import * as rotation2027 from "./mtg-standard-rotation-2027";
 import * as bestSets from "./best-magic-sets-to-buy";
 import * as bestBoxes from "./best-mtg-booster-boxes-to-buy";
 
@@ -102,6 +103,7 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "foundations-mtg-sealed-prices": fdnPrices,
   "magic-the-gathering-set-timeline": timeline,
   "best-magic-sets-to-buy": bestSets,
+  "mtg-standard-rotation-2027": rotation2027,
   "best-mtg-booster-boxes-to-buy": bestBoxes,
   "magic-boxing-day-sales-2026": boxingDay,
   "magic-after-christmas-sales-2026": afterChristmas,

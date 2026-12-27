@@ -66,6 +66,7 @@ export type GuideSlug =
   | "foundations-mtg-sealed-prices"
   | "magic-the-gathering-set-timeline"
   | "best-magic-sets-to-buy"
+  | "mtg-standard-rotation-2027"
   | "mtg-draft-booster-box-prices"
   | "mtg-jumpstart-box-prices"
   | "magic-bundle-vs-gift-bundle"
@@ -714,6 +715,17 @@ export const GUIDES: readonly Guide[] = [
     kicker: "Every set",
     published: D8,
     updated: D8,
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: SEALED_EBAY,
+  },
+  {
+    slug: "mtg-standard-rotation-2027",
+    title: "MTG Standard rotation 2027: sets leaving, box prices",
+    description: "Seven Magic sets leave Standard when Nauctis arrives in early 2027. Which ones, the dates from Wizards, and today's cheapest box of each.",
+    kicker: "Standard rotation",
+    published: "2026-12-27",
+    updated: "2026-12-27",
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: SEALED_EBAY,
