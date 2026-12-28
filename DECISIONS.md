@@ -6153,3 +6153,15 @@ The owner asked for more partners. Cold pitches to shops have brought no paying 
 owner reading their own store page was offered a badge to paste and never told the Spotlight exists. The badge section now ends with two sentences
 and a link to `/advertise#store-spotlight`, the same on RiftCompare, DexCompare, MTG Compare, OP Compare and TCG Prices. Existing pages only: no pop-up,
 no email, and the order of stores never changes. Read it by visits to `/advertise` and applications in the inbox.
+
+## 2026-12-28 · "We found this cheaper": a region's real finds, picked in the browser
+
+Owner: "if we can tailor ads for them, that slide into the page, or have like something like, we found this product on eBay for you for much cheaper".
+`lib/cheaper-find.ts` holds the rules and `/api/cheaper/<region>` the list, for the "Suggested for you" panel. It gets no pop-up of its own.
+
+- **What counts.** A real listing at least 10% and 2.00 under the cheapest of two or more shops with it in stock, in the shops' own currency, never a
+  pre-order, never under 75% of the shops' median. eBay must state its postage, which is counted, and must beat TCGplayer too. TCGplayer: US only.
+- **One shop alone is no yardstick.** Without that rule the largest "savings" were all against a single very dear shop, and some were another product.
+- **Nothing about the visitor is sent.** /privacy says the products a browser opened never leave it. So everybody in a region gets the same list from
+  the CDN (six hours), and the browser puts what it opened first, then the same sets.
+- **How many (28 Dec):** US 70, AU 5, UK 4, CA 2, EU 0, none in NZ, SG and AE (shops and eBay there use different currencies). Where there is no real find the panel shows its usual suggestions: never an estimate in its place.
