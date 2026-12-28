@@ -103,7 +103,7 @@ date: a fact we are not sure of is left out.
   repo). A page carries at most ONE link to another site of ours, in the footer, to `/our-sites` (brand names, one URL each).
   **The one exception (owner, 2026-12-17: "our flagship website should have some really, really strong links to each other"):** the
   flagship card sites (DexCompare, MTG Compare, RiftCompare, OP Compare, TCG Prices) carry ONE thin row of 2-4 sister links under the
-  home page's hero (`FlagshipSisters`, `tests/flagship-sisters.test.ts`): home pages only, card side only, plain followed links,
+  home page's hero (`FlagshipSisters`, `tests/flagship-sisters.test.ts`): home pages only, card side only, `rel="nofollow"` since 2026-12-28 (one site per game in Google),
   event `cross_site_click` {from, to}. Never on product, set, browse or guide pages.
   A contextual link from a guide to another game is allowed when it is natural; a block repeated on every page is not.
 
