@@ -13,6 +13,12 @@ export function StoreBadgeBox({ html, storeName, className = "card mt-8 p-5" }: 
       <pre className="mt-3 select-all overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-line p-3 text-xs">
         <code>{html}</code>
       </pre>
+      {/* The paid half of the same reader (2026-12-28): a shop owner on their own page was never told the Spotlight exists. */}
+      <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
+        Want more of these shoppers? The Store spotlight puts {storeName} and a line of your own under the price table, marked as an ad,
+        on the products you have in stock, for shoppers in your market. New stores get their first four weeks free.{" "}
+        <a href="/advertise#store-spotlight" className="font-semibold text-brand hover:underline">See how it works</a>
+      </p>
     </section>
   );
 }
