@@ -6077,3 +6077,14 @@ products and mostly link to each other, and Google has taken most of them out wh
 - **Links between our own sites are `nofollow`** (the sister row under the home hero, the footer cluster and `/our-sites`). They look and work the same for people. Rift Compare's change waits for
   February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
 - This site itself stays in Google as it is: it is the one site for its game.
+
+## 2026-12-28 · "Suggested for you" gives way to buy buttons at every width
+
+Asked by the ExCo before test sg1 starts: the panel must not cover the best-price button. Measured on built sites by scrolling product pages:
+the card only looked for buy buttons at the moment it opened, so a short scroll brought them under it up to 1440px wide and on phones (from
+1840px it stands beside the page and covered none), and the small tab lay on price rows' buttons at 1280px and on phones.
+
+- A card that opened itself becomes the tab as soon as a buy button is under it, and it opens only with none just below the screen either
+  (`CLEAR_BELOW`). The tab hides while it would lie on one. A card the visitor opened stays until they minimise it or, on a phone, scroll on.
+- After: no buy button covered at 390, 1280, 1440 or 1920px on RiftCompare, DexCompare, MTG Compare and TCG Prices. The price is that the
+  card shows less on pages full of prices, on phones above all; sg1 counts both arms alike, so its result stays fair.
