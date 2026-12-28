@@ -668,7 +668,7 @@ export const GUIDES: readonly Guide[] = [
     description: "Nauctis: The Sunken Realm pre-orders: Play Booster box, Collector box, Bundle, or a regular or Premium Commander deck? Today's cheapest store price for each.",
     kicker: "Nauctis",
     published: D6,
-    updated: "2026-12-25",
+    updated: "2026-12-28",
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
     ebay: { heading: "Nauctis MTG sealed on eBay", query: "MTG Nauctis sealed" },

@@ -6057,3 +6057,13 @@ The owner, 27 Dec: "boxing day is now over so the sites should now go back to de
   right after the prices and their chart (product; the chart keeps it apart from the gw1 test's "Goes with this" row) or the products (set). Never above prices or content, never beside a buy button, never floating.
 - **Kept off:** the top banner, the side rails and the eBay strips. Tags are unchanged (`phone-tcg`), so clicks compare by date: before 27 Dec
   against after. No A/B test.
+
+## 2026-12-28 · Nauctis guide: what the boxes cost when pre-orders opened, and now
+
+The owner picked this from the daily ideas ("All"). The guide gave today's price only, while the usual question about a pre-order is
+whether it has come down.
+
+- One section, US only: TCGplayer's market price on the day it first priced each product and on 27 Dec 2026, beside today's cheapest store
+  (live). The figures are dated records in `src/content/nauctis.ts`, from TCG Prices' daily reads by TCGplayer id.
+- It says the rise as well as the fall (the box went back up in early December; the Secret Lair Bundle is dearer), and it forecasts nothing.
+- No new page; address, title and description are unchanged.

@@ -26,3 +26,15 @@ export const NAUCTIS_MSRP: readonly { name: string; holds: string; msrpUsCents: 
   { name: "Commander Deck", holds: "a 100-card deck, one of four", msrpUsCents: 4999 },
   { name: "Premium Edition Commander Deck", holds: "the same deck with every card in foil", msrpUsCents: 7999 },
 ];
+
+/**
+ * TCGplayer's US market price (its average of recent sales) when it first priced each pre-order and on 27 December 2026, in cents.
+ * Dated records, never updated in place: TCG Prices reads them daily (Specifxx/tcgcompare, data/history/24947.json).
+ */
+export const NAUCTIS_TCG_READ = "2026-12-27";
+export const NAUCTIS_TCG_PRICES: readonly { slug: string; name: string; first: string; firstUsCents: number; readUsCents: number }[] = [
+  { slug: "nauctis-the-sunken-realm-play-booster-box", name: "Play Booster box", first: "2026-11-18", firstUsCents: 17994, readUsCents: 12076 },
+  { slug: "nauctis-the-sunken-realm-collector-booster-box", name: "Collector Booster box", first: "2026-11-18", firstUsCents: 49994, readUsCents: 41266 },
+  { slug: "nauctis-the-sunken-realm-bundle", name: "Bundle", first: "2026-11-18", firstUsCents: 7995, readUsCents: 5894 },
+  { slug: "nauctis-the-sunken-realm-secret-lair-bundle", name: "Secret Lair Bundle", first: "2026-11-19", firstUsCents: 14713, readUsCents: 17878 },
+];

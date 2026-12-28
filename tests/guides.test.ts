@@ -606,6 +606,17 @@ test("the Nauctis guide explains the renamed packs everywhere, and prints Wizard
   assert.doesNotMatch(uk, /57\.99/);
 });
 
+test("the Nauctis guide shows its dated TCGplayer prices beside today's cheapest store, in the US only, and forecasts nothing", () => {
+  const box = { ...typed("Nauctis: The Sunken Realm Play Booster Box", "Play Booster Box", 11495, "nau"), slug: "nauctis-the-sunken-realm-play-booster-box" };
+  const data = { ...emptyGuideData("2026-12-28"), byType: { set: [box] } };
+  const us = text(renderGuide("nauctis-mtg-which-product-to-buy", "us", data));
+  assert.match(us, /\$179\.94 on 18 Nov(ember)? 2026 to \$120\.76 on 27 Dec(ember)? 2026\s*, 33% less/);
+  assert.match(us, /\$114\.95/);
+  assert.match(us, /records, not a forecast/);
+  assert.equal(findBannedCopy(us), null);
+  assert.doesNotMatch(text(renderGuide("nauctis-mtg-which-product-to-buy", "uk", emptyGuideData("2026-12-28"))), /179\.94|come down/);
+});
+
 test("the pack count guide answers how many packs a Bundle holds, era by era", () => {
   const t = text(renderGuide("how-many-packs-in-magic-products", "us", emptyGuideData("2026-12-25")));
   assert.match(t, /How many packs are in a Magic Bundle\?/);
