@@ -70,7 +70,7 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   const W = measuredW ?? FALLBACK_W;
-  const H = compact ? 180 : 220;
+  const H = compact ? (W < 420 ? 110 : 140) : 220;
   const ok = (values.length >= MIN_DAYS && pricedLocal >= 2) || pricedRef >= MIN_DAYS;
 
   useEffect(() => {

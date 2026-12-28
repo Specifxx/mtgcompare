@@ -74,12 +74,11 @@ test("the slides sell the free account: no price, no Premium, nothing the copy r
     assert.doesNotMatch(c, /premium|\$|€|£|\d+%/i, c);
   }
   assert.match(src, /prefers-reduced-motion/);
-  // One promo banner on the home page: the giveaway strip while the giveaway is open, the slides after it (2026-11-26).
+  // The home pages carry the giveaway as one small sign in the hero (owner, 2026-12-28), never the slides.
   for (const f of ["src/app/(site)/page.tsx", "src/app/[region]/page.tsx"]) {
     const page = read(f);
-    assert.match(page, /<GiveawayStrip surface="home" fallback=\{<SignInSlides surface="home" variant="banner" \/>\} \/>/, f);
-    assert.equal((page.match(/<SignInSlides/g) ?? []).length, 1, f);
-    assert.equal((page.match(/<GiveawayStrip/g) ?? []).length, 1, f);
+    assert.equal((page.match(/<GiveawaySign \/>/g) ?? []).length, 1, f);
+    assert.doesNotMatch(page, /<SignInSlides/, f);
   }
 });
 

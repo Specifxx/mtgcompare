@@ -7,25 +7,31 @@ import { thumb } from "@/lib/images";
 // words of 2026-11-13. Top to bottom on a lit stage: the words and the search, the hand of today's most popular products (HeroHand), the six
 // ways in on a glass bar. At most one small pill above the headline. The motion is CSS only (globals.css, `show:start`): no script here.
 
+/** How many cards fall through the stage on a wide window (a phone draws three). */
+export const RAIN = 8;
+
 /** Each part's place in the entrance (globals.css .rise: 70ms apart). */
 export const riseAt = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Hero({ children, hand, ways, foot, art = [] }: { children: ReactNode; hand: ReactNode; ways: ReactNode; foot?: ReactNode; art?: (string | null | undefined)[] }) {
-  const cards = art.filter((a): a is string => Boolean(a)).slice(0, 4);
+export function Hero({ children, hand, ways, foot, sign, ad, art = [] }: { children: ReactNode; hand: ReactNode; ways: ReactNode; foot?: ReactNode; /** The giveaway's small sign, top right. */ sign?: ReactNode; /** The two products for sale (HomeAds.tsx HeroAd). */ ad?: ReactNode; art?: (string | null | undefined)[] }) {
+  const cards = art.filter((a): a is string => Boolean(a)).slice(0, RAIN);
   return (
     <section className="hero hero-full">
-      {/* The stage: a chase card's own art as the light, the four of them in the air at the sides. All decorative. */}
+      {/* The stage: a chase card's own art as the light, and cards falling through it at every depth (owner, 2026-12-28: "the falling
+          cards and … the gradients … blur and unblurred"). All decorative; phones draw three of them, and reduced motion holds them still. */}
       <div className="show-stage" aria-hidden="true">
         {cards[0] && <img src={thumb(cards[0], 200)!} alt="" aria-hidden="true" width={286} height={400} decoding="async" className="show-glow" />}
         <div className="show-beam" />
         <div className="show-floor" />
-        <div>
+        <div className="show-rain">
           {cards.map((c) => (
-            <img key={c} src={c} alt="" aria-hidden="true" width={190} height={265} loading="lazy" decoding="async" className="show-float" />
+            <img key={c} src={c} alt="" aria-hidden="true" width={190} height={265} loading="lazy" decoding="async" className="show-drop" />
           ))}
         </div>
       </div>
+      {sign}
       <div className="hero-in">{children}</div>
+      {ad}
       {hand}
       {ways}
       {foot}

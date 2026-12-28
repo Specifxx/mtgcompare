@@ -6126,6 +6126,64 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
 
+## 2026-12-28 · The middle search box suggests as you type (owner)
+
+"the middle search bar should also have that suggestions effect as the top search bar". The front page's big box was a plain form that only
+opened the results page. It is now the header's own box (`SoftHeroSearchBox`, the same component a region home has used all along): photos,
+prices and stock as you type, in the visitor's region. Without script it is still a plain form to `/<region>/sealed?q=…`.
+
+## 2026-12-28 · Quick view: the ad listings first (owner)
+
+"why did they add listings at the very bottom of the quick view now? They should be at the very, very top ... we should do like the ad
+listings, then we should have the price history, and then we have the price rows ... for TCG Player it can be on the left side, under the
+image of the product, and then the eBay live ad listing should be on the actual right side."
+
+- **Computer:** left, the photo, name, cheapest price, then TCGplayer's listings (this product first, then its set). Right, up to eight eBay
+  live listings, four in view, then a shorter price history, then every store's price.
+- **Phone:** the same in one column: photo beside name and cheapest price, eBay, TCGplayer, history, rows.
+- The cheapest price is one line beside the name, the same winner the table crowns; TCGplayer's US$ is never compared with another currency.
+- A block with no listing is not drawn. No new eBay calls, no Amazon in the ad blocks. The same order on every site.
+- Reverses, for the quick view only: 22 December (eBay under the photo, the rows first) and 17 November (history below the rows). Paid
+  clicks on Dex, MTG and Rift fell from 55% of buy clicks (11-17 Dec) to 19-23% (26-27 Dec).
+
+## 2026-12-28 · Ads right under the hero, falling cards, a small giveaway sign, and "Suggested for you" for everyone (owner)
+
+"let's also move the ad positions to the very, very top ... browse on eBay, browse on TCG Player ... like right under the hero", "maybe we can
+have some ads in the hero somewhere that actually look really really cool". Of the hero: "I like more of like the falling cards and like the
+gradients ... blur and unblurred kind of effect. And it should cover more of the side of the hero." Of the giveaway: "just like a very small
+section on the top right of the hero". Of the pop-up: "let's bring back the pop-up ads for non-premium users". Newer than, and in place of, the
+rule that nothing paid sits above a home page's own content (19 Nov, 21 Dec).
+
+- **`HomeAds.tsx` (drawn by `HomeAdsKit.tsx` and `home-ads.css`, the same two files on DexCompare and MTG Compare).** `BrowseAds` right under every
+  home page's hero: "Browse Magic on TCGplayer" and "Live Magic listings on eBay", four to six real products each. `HeroAd` inside the hero:
+  one product of each shop in a display case at either side from 1200px, one slim strip under that; never over the words, the search or a button.
+  TCGplayer stays in US$. eBay shows the listings the import already holds, with the seller's price; with none, tagged searches with no price.
+  No new eBay call, no Amazon, browser only, heights held. Placements `home-browse-*`, `home-hero-*` (DEPLOY.md). The banners lower down stay.
+- **The hero.** The hand of today's most popular products falls in blurred and sharpens as it settles, and spreads across the page; up to eight chase
+  cards fall slowly behind it at different depths (three on a phone) and two soft lights breathe. Scrolling lets it all drift apart and out of
+  focus. Transform, opacity and filter only, no script, a still picture under reduced motion.
+- **The giveaway** is a small sign at the hero's top right (`GiveawaySign`): the prize while a round is open, "see who won" after it, nothing
+  between rounds. The wide band is gone from the home pages, and with it the sign-in slides that filled in for it.
+- **"Suggested for you"** ends its half-and-half test (sg1, before it had a result to read) and shows to every visitor who isn't Premium, TCGplayer
+  and eBay taking turns in every market. Its rules stand: no timer, no backdrop, never on the page a visit starts on, never while typing, never
+  over a buy button, one prompt a visit, no Amazon, nothing in the server's HTML.
+- Titles, descriptions, headings, addresses and structured data are unchanged. `tests/home-ads.test.ts`, `tests/suggest-panel.test.ts`.
+
+## 2026-12-28 · "See what's moving before you buy": one moving section in place of three (owner)
+
+"more scroll animations where it's shifting between the movers, vanishing stock, price gaps", "have all of that inside the see what's moving
+before you buy", and of the boxes that led the page: it "doesn't draw people in".
+
+- **`HomeMoving` on every home page, right under the ads.** Up to six boards of four real products side by side: Movers, Vanishing stock and Price
+  gaps (the prepared Gold files), Biggest savings (/deals), Price drops (/price-moves) and Back in stock (/back-in-stock). As the page scrolls the next
+  board slides into focus. Tabs, arrow keys and swipes work, and the visitor's first choice stops the shifting. Nothing is pinned, nothing runs on
+  a timer, and under reduced motion they are plain tabs. A board with fewer than two real products is not drawn.
+- **What it replaced:** the Premium block and "What changed this week", whose rows are now boards here. Free visitors read two rows of each Gold
+  tool as before, then "Full lists with Premium". There is no board of rising single cards: this site's home reads sealed products only.
+- **The in-stock products moved down, not out.** The region home's "In stock today" sits under the guides and the landing page's grid near the foot,
+  with every link they had. Every row of the new section is a real link in the server's HTML too.
+- No new query or price: only what the page already read, and on the landing page each region's own deals (read before only in the sale season). `tests/home-moving.test.ts`.
+
 ## 2026-12-28 · Reasons to come back: your account (owner)
 
 "I want to focus a lot on retention on dex compare and mtg compare now ... make our accounts like better ... have more incentive for people to

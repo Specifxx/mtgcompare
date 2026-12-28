@@ -303,9 +303,11 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
   assert.doesNotMatch(hero, /HeroCards|SoftHeroCards|ProductCard|ProductGrid|HomeRegionGrid|LandingAds|\{initialPicks\}/, "no products and no ad in the hero");
   for (const f of ["components/home/HeroCards.tsx", "components/home/SoftHeroCards.tsx"]) assert.ok(!existsSync(new URL(`../src/${f}`, import.meta.url)), `${f} is gone`);
   // No "Continue to <region>" step (owner, 2026-10-28): the search, then the shortcuts in the visitor's region.
-  assert.match(page, /<form\s+id="landing-search"\s+action=\{`\/\$\{X_DEFAULT_REGION\}\/sealed`\}\s+method="get"/);
-  assert.match(page, /<\/form>[\s\S]*<RegionChips [^>]*\/>/);
-  assert.match(page, /ways=\{<SoftWaysIn formId="landing-search" links=\{HERO_LINKS\} \/>\}/);
+  // The middle search box is the header's, suggestions and all (owner, 2026-12-28), and still a plain GET form without script.
+  assert.match(page, /<SoftHeroSearchBox \/>[\s\S]*<RegionChips [^>]*\/>/);
+  assert.match(src("components/HeaderNav.tsx"), /SoftHeroSearchBox\(\) \{\s*return <SearchBox region=\{useSoftRegion\(\)\} size="lg" \/>/);
+  assert.match(src("components/SearchBox.tsx"), /action=\{`\/\$\{region\}\/sealed`\}\s+method="get"[\s\S]*name="q"/);
+  assert.match(page, /ways=\{<SoftWaysIn links=\{HERO_LINKS\} \/>\}/);
   // Six ways in: four product types, deals and pre-orders. The "Coming soon" block that sat on this page left on 2026-11-13 (the owner
   // had asked for it short, not unreachable): pre-orders are the sixth tile, one tap from the hero.
   const ways = page.slice(page.indexOf("const HERO_LINKS"), page.indexOf("];", page.indexOf("const HERO_LINKS")));
@@ -320,11 +322,11 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
       ["releases", "Pre-orders", "calendar"],
     ],
   );
-  // The page's ONE ad block (the eBay + TCGplayer banner pair) after the products (2026-11-19).
+  // The two ad cards under the hero (owner, 2026-12-28; home-ads.test.ts), then the banner pair below the moving prices, never above them.
   assert.match(page, /<HomeRegionGrid initial=\{initialPicks\} \/>/);
   assert.ok(page.indexOf("</Hero>") < page.indexOf("<HomeRegionGrid"), "the products come after the hero, not in it");
-  assert.ok(page.indexOf("<LandingAds") > page.indexOf("<HomeRegionGrid"), "the ad block follows the products, never under the hero (owner, 2026-11-19)");
-  assert.equal((page.match(/<LandingAds/g) ?? []).length, 1, "one ad block");
+  assert.ok(page.indexOf("<LandingAds") > page.indexOf("<HomeMoving"), "the banner pair follows the page's own content");
+  assert.equal((page.match(/<LandingAds/g) ?? []).length, 1, "one banner pair");
   // What moved to /about, the guides index and the region homes stays off the landing page.
   assert.doesNotMatch(page, /FAQPage|faqJsonLd|GuideCard|MarketReport|SuggestedTypeLinks|EbayStrip|AdSlot/);
   // The minimal look (2026-11-13): no paragraph on how stores are ranked (the footer of every page says it and links /about), no
@@ -338,7 +340,6 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
   const soft = src("components/home/SoftWaysIn.tsx");
   assert.match(soft, /^"use client";/);
   assert.doesNotMatch(soft, /> Continue to \{|Choose your region <span/);
-  assert.match(soft, /setAttribute\("action", `\/\$\{region\}\/sealed`\)/);
   assert.match(soft, /retargetHref\(l\.href, region\)/);
   const suggest = src("components/RegionSuggest.tsx");
   assert.doesNotMatch(suggest, /> Continue to \{|Choose your region <span/);

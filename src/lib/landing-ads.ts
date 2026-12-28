@@ -20,5 +20,5 @@ export function landingGutterTiles(): Promise<TcgplayerTile[]> {
   return railTcgplayerTiles(30).then((t) => withSingles(boxFirstTiles(t, 20), hotSingleTiles(t)));
 }
 
-/** The four chase cards in the air at the sides of the full-screen hero (components/home/Hero.tsx, owner 2026-12-25): decoration, no link. */
-export const heroArt = (): (string | null)[] => hotSingleTiles([]).slice(0, 4).map((t) => thumb(t.imageUrl, 400));
+/** The chase cards that fall through the full-screen hero (components/home/Hero.tsx, RAIN; owner 2026-12-25 and 28): decoration, no link. */
+export const heroArt = (): (string | null)[] => hotSingleTiles([]).slice(0, 8).map((t) => thumb(t.imageUrl, 400));

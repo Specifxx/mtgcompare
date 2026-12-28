@@ -109,6 +109,14 @@ export function SoftSearchBox() {
   return <SearchBox key={region} region={region} size="sm" />;
 }
 
+/**
+ * The landing page's big middle search box: the same box as a region home's, with the same suggestions as the header's (owner,
+ * 2026-12-28), for the visitor's region. Not keyed by it, so a region found while someone is typing never clears their words.
+ */
+export function SoftHeroSearchBox() {
+  return <SearchBox region={useSoftRegion()} size="lg" />;
+}
+
 /** The header's region button on a page with no region: shows the visitor's, and a pick switches the page in place. */
 export function SoftRegionSwitcher() {
   return <RegionSwitcher region={useSoftRegion()} compact soft />;

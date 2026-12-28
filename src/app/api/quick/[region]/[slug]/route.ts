@@ -79,7 +79,13 @@ export async function GET(_req: Request, { params }: { params: { region: string;
       caseLine,
       ebay: { slug: p.slug, query: ebayQuery(p.name, tcgplayer), floor, packs: rowPacks(type?.key, packs), context: `item:${p.slug}` },
       ads: {
-        tcg: tiles.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-strip-quickview", t)) })),
+        // This product's own TCGplayer listing leads (owner, 2026-12-28), then the set's.
+        tcg: [
+          ...(tcgplayer && p.imageUrl && offerStock(tcgplayer) === "open"
+            ? [{ slug: p.slug, name: p.name, imageUrl: thumb(p.imageUrl, 120) ?? p.imageUrl, priceCents: tcgplayer.priceCents, href: tcgplayerAffiliateUrl(tcgplayer.url, region, "tcgplayer-strip-quickview") }]
+            : []),
+          ...tiles.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-strip-quickview", t)) })),
+        ],
         tcgSearch: tcgplayerSearchUrl(p.name, region, "tcgplayer-strip-quickview"),
       },
       preorder: pre,
