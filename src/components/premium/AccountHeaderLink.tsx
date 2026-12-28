@@ -40,5 +40,5 @@ export function AccountHeaderLink({ className = "" }: { className?: string }) {
 }
 
 /** "Premium" in the header for everyone who is not a member yet (owner, 2026-11-19: "premium should also be visible"; 2026-12-15: "make
- * the premium button more visible … like Rift Compare and Dex Compare"): the gold pill at EVERY width. Where the row is tight (`word`
- * hides the label) it is the gold star alone, still a 36px target with its own name. Plain link, no pop-up. */
+ * the premium button more visible … like Rift Compare and Dex Compare"): plain text since 2026-12-28 ("more subtle"). Where the row is tight (`word`
+ * hides the label) it is the star alone, still a 36px target with its own name. Plain link, no pop-up. */

@@ -6111,3 +6111,17 @@ came from people who wrote to us first. So the four main card sites (RiftCompare
   company inbox gets it. `tests/use-our-prices.test.ts`.
 - The contact page's line that we keep no price history was out of date and is gone.
 - **Not linked from the box:** `/prices.json`. Its US price can be TCGplayer's (`lib/alert-feed.ts`), so it is not a shop-only sample.
+
+## 2026-12-28 · Premium, quieter (owner)
+
+"i feel like premium has too much now and looks way too flashy. I want it more subtle and the same vibe as mtgstocks". Newer than, and in
+place of, the gradients, medals and graphics of 25 Dec. The same change on every site.
+
+- **Header:** plain "Premium" text with a small arrow. The menu is one column of about ten names, a line, then "See Premium plans". The other
+  tools are one press away, on the plan page, the dashboard and along the top of every tool.
+- **Plan page:** a headline, two lines, the billing switch and four flat cards. Only Gold has a solid button. The full comparison is folded under
+  the cards, and the questions are down to four. The art, the photo fan, the ribbon, the medals and "What's inside" are gone.
+- **Home page:** one tool, two real rows and two faded ones, one button. No tabs.
+- **Dashboard:** a plain heading, and the tools as a list of names.
+- **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
+- Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.

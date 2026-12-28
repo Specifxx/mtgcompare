@@ -11,7 +11,6 @@ export const PLAN_SITE = {
   name: "MTG Compare",
   headline: "Know when to buy, and when to wait",
   subline: "Daily price tools, alerts and collection tracking for sealed Magic, built from the real prices of independent stores.",
-  independence: "We don't sell Magic cards. Comparing prices stays free for everyone.",
   plansHref: "/premium",
   toolHref: (id: string, region?: string) => inRegion(`/:r/premium/${id}`, region),
   dataUrl: (market: string) => `/api/gold/${market}`,
@@ -29,7 +28,7 @@ export const PLAN_SITE = {
   bullets: {
     bronze: ["Compare prices at every store", "Your collection, valued today", "25 price alerts", "Top rows of every Premium tool"],
     silver: ["200 price alerts, one tap each", "Best Basket: the store plan for your list", "Market Insights, under-market filters, saved views", "A year of collection value, with export", "No pop-up ads"],
-    gold: ["Everything in Silver", "Movers Board and Momentum Score", "Vanishing Stock and Price Gaps", "Floor Finder, Steady Climbers, Budget Risers", "Set Heat and Store Match-up", "CSV download of every list"],
+    gold: ["Everything in Silver", "Every price move, by day, week or month", "What is selling out, and what is at its lowest", "Stores priced well below the rest", "CSV download of every list"],
     diamond: ["Everything in Gold", "Your prices ranked against every rival", "Stock Gaps: what you should be selling", "Refreshed after every price import", "Verified mark on your store"],
   },
   compare: [
