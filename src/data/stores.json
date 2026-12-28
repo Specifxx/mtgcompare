@@ -6238,6 +6238,17 @@
     ]
   },
   {
+    "key": "tcgnerdcastle",
+    "name": "TCG Nerd Castle",
+    "base": "https://tcgnerdcastle.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "sealed-products"
+    ]
+  },
+  {
     "key": "theboardgamehut",
     "name": "The Board Game Hut",
     "base": "https://theboardgamehut.co.uk",
