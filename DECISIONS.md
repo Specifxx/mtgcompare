@@ -6148,3 +6148,18 @@ rule that nothing paid sits above a home page's own content (19 Nov, 21 Dec).
   and eBay taking turns in every market. Its rules stand: no timer, no backdrop, never on the page a visit starts on, never while typing, never
   over a buy button, one prompt a visit, no Amazon, nothing in the server's HTML.
 - Titles, descriptions, headings, addresses and structured data are unchanged. `tests/home-ads.test.ts`, `tests/suggest-panel.test.ts`.
+
+## 2026-12-28 · "See what's moving before you buy": one moving section in place of three (owner)
+
+"more scroll animations where it's shifting between the movers, vanishing stock, price gaps", "have all of that inside the see what's moving
+before you buy", and of the boxes that led the page: it "doesn't draw people in".
+
+- **`HomeMoving` on every home page, right under the ads.** Up to six boards of four real products side by side: Movers, Vanishing stock and Price
+  gaps (the prepared Gold files), Biggest savings (/deals), Price drops (/price-moves) and Back in stock (/back-in-stock). As the page scrolls the next
+  board slides into focus. Tabs, arrow keys and swipes work, and the visitor's first choice stops the shifting. Nothing is pinned, nothing runs on
+  a timer, and under reduced motion they are plain tabs. A board with fewer than two real products is not drawn.
+- **What it replaced:** the Premium block and "What changed this week", whose rows are now boards here. Free visitors read two rows of each Gold
+  tool as before, then "Full lists with Premium". There is no board of rising single cards: this site's home reads sealed products only.
+- **The in-stock products moved down, not out.** The region home's "In stock today" sits under the guides and the landing page's grid near the foot,
+  with every link they had. Every row of the new section is a real link in the server's HTML too.
+- No new query or price: only what the page already read, and on the landing page each region's own deals (read before only in the sale season). `tests/home-moving.test.ts`.

@@ -320,11 +320,11 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
       ["releases", "Pre-orders", "calendar"],
     ],
   );
-  // The page's ONE ad block (the eBay + TCGplayer banner pair) after the products (2026-11-19).
+  // The two ad cards under the hero (owner, 2026-12-28; home-ads.test.ts), then the banner pair below the moving prices, never above them.
   assert.match(page, /<HomeRegionGrid initial=\{initialPicks\} \/>/);
   assert.ok(page.indexOf("</Hero>") < page.indexOf("<HomeRegionGrid"), "the products come after the hero, not in it");
-  assert.ok(page.indexOf("<LandingAds") > page.indexOf("<HomeRegionGrid"), "the ad block follows the products, never under the hero (owner, 2026-11-19)");
-  assert.equal((page.match(/<LandingAds/g) ?? []).length, 1, "one ad block");
+  assert.ok(page.indexOf("<LandingAds") > page.indexOf("<HomeMoving"), "the banner pair follows the page's own content");
+  assert.equal((page.match(/<LandingAds/g) ?? []).length, 1, "one banner pair");
   // What moved to /about, the guides index and the region homes stays off the landing page.
   assert.doesNotMatch(page, /FAQPage|faqJsonLd|GuideCard|MarketReport|SuggestedTypeLinks|EbayStrip|AdSlot/);
   // The minimal look (2026-11-13): no paragraph on how stores are ranked (the footer of every page says it and links /about), no

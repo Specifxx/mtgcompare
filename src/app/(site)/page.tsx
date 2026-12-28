@@ -12,7 +12,7 @@ import { RegionChips } from "@/components/RegionChips";
 import { homeLine } from "@/lib/home-line";
 import { regionPicks } from "@/lib/picks";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
-import { HomePeek } from "@/components/plans/HomePeek";
+import { HomeMoving } from "@/components/home/HomeMoving";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { homeGuides } from "@/content/guides/home";
 import { DEFAULT_OG_IMAGE, breadcrumbJsonLd, jsonLd } from "@/lib/seo";
@@ -80,16 +80,15 @@ export default async function Landing() {
   const [railTiles, gutterTiles] = await Promise.all([landingRailTiles().catch(() => []), landingGutterTiles().catch(() => [])]);
   // The default region's ten, from the public data files: the server HTML is already filled. The banner's TCGplayer half (the
   // newest sets' sealed products, from the same files); its eBay half is fetched in the browser.
-  const [initialPicks, tcgTiles, line] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => [])]);
+  const [initialPicks, tcgTiles, line, regionDeals] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => []), Promise.all(REGION_LIST.map((x) => dealsInMarket(x.market, { take: 24 }).catch(() => [])))]);
   // Boxing Day (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
   const us = REGIONS[X_DEFAULT_REGION];
   const push = boxingPush();
   // Boxing Day per region (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all
   // regions"): one band per region from its own stores; the visitor's is shown (SoftRegionSlot). The dearer deals first; when fewer
   // than three clear the feature floor, the rest follow, so the band still shows.
-  const boxingDeals = push ? await Promise.all(REGION_LIST.map((x) => dealsInMarket(x.market, { take: 24 }).catch(() => []))) : [];
   const boxingBy = REGION_LIST.map((x, i) => {
-    const all = boxingDeals[i] ?? [];
+    const all = regionDeals[i] ?? [];
     const worthy = all.filter((p) => featureWorthy(p.lowestPriceCents, x.market));
     const top = rankCards(priciestFirst(worthy.length >= 3 ? worthy : [...worthy, ...all.filter((p) => !worthy.includes(p))], x.market, (p) => (p.medianOpenCents ?? 0) - (p.lowestPriceCents ?? 0))).slice(0, 8);
     return { r: x, all, top };
@@ -144,16 +143,9 @@ export default async function Landing() {
       <SoftBrowseAds tiles={railTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-4 max-md:hidden" />
-      {/* The products, straight under the hero (owner, 2026-11-13: "the product's very easy to access"): ten of the region's most
-          stocked. The paragraph on how stores are ranked and the "Coming soon" block that sat above them are gone: the footer says
-          how the ranking works and links /about; pre-orders are the hero's sixth tile, and the next set's hub is in the Deals menu on
-          every page and is the region home's pill and tab. Everything here is server-rendered. */}
-      <div className="home-shelf reveal mt-6 sm:mt-10">
-        <HomeRegionGrid initial={initialPicks} />
-      </div>
-      <div className="home-new page mt-6">
-        <NewCardsStrip />
-      </div>
+      {/* The one section of moving prices, in the visitor's region (owner, 2026-12-28: "have all of that inside the see what's moving before you
+          buy"), in the place of the products grid (now below the guides) and the Premium block. */}
+      <HomeMoving data={Object.fromEntries(REGION_LIST.map((x, i) => [x.region, { deals: rankCards(regionDeals[i] ?? []) }]))} className="page mt-8 sm:mt-10" />
       {push && (
         <div className="page mt-8 max-w-5xl">
           <SoftRegionSlot slots={boxingSlots("rest")} />
@@ -169,14 +161,18 @@ export default async function Landing() {
         </RailTilesProvider>
       </div>
 
-      {/* The look inside Premium: today's first rows readable, the rest blurred (owner, 2026-12-25), after the products and the ad block. */}
-      <div className="page">
-        <HomePeek region={X_DEFAULT_REGION} market={REGIONS[X_DEFAULT_REGION].market} />
-      </div>
-
       {/* Guides and price analysis, right after the products and the one ad block (owner, 2026-12-20). */}
       <div className="page">
         <HomeGuides r={REGIONS[X_DEFAULT_REGION]} guides={homeGuides(X_DEFAULT_REGION)} />
+      </div>
+
+      {/* The region's ten most stocked, below the moving prices since 2026-12-28 (owner: boxes first "doesn't draw people in"). Everything here
+          is server-rendered. */}
+      <div className="home-shelf reveal mt-16 sm:mt-24">
+        <HomeRegionGrid initial={initialPicks} />
+      </div>
+      <div className="home-new page mt-6">
+        <NewCardsStrip />
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ href: "/", label: SITE_NAME }])) }} />

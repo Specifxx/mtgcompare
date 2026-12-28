@@ -7,6 +7,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
 import { BrowseAds, HeroAd } from "@/components/HomeAds";
+import { BROWSE_MAX } from "@/lib/home-ads";
 import { Ago } from "@/components/Ago";
 import { AnswerParts } from "@/components/AnswerLine";
 import { RecentlyViewed } from "@/components/Recent";
@@ -22,8 +23,7 @@ import { Tabs, type Tab } from "@/components/Tabs";
 import { Folds } from "@/components/Fold";
 import { homeRails, regionOverview, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
-import { HomeChanged } from "@/components/home/HomeChanged";
-import { HomePeek } from "@/components/plans/HomePeek";
+import { HomeMoving } from "@/components/home/HomeMoving";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { backInStockData, priceMovesData } from "@/lib/stock-data";
 import { homeGuides } from "@/content/guides/home";
@@ -97,7 +97,7 @@ export default async function RegionHome({ params }: { params: { region: string 
     setCountsGrouped(r.market),
     typeLabelsInMarket(r.market),
     tcgplayerTiles({ take: 12, minCents: FEATURE_MIN_USD_CENTS }).catch(() => []),
-    // What changed this week (components/home/HomeChanged.tsx, 2026-12-22): the same reads as /price-moves and /back-in-stock.
+    // The price drops and restocks of "See what's moving" (components/home/HomeMoving.tsx): the same reads as /price-moves and /back-in-stock.
     priceMovesData(r.market).catch(() => null),
     backInStockData(r.market, 12).catch(() => null),
   ]);
@@ -253,6 +253,8 @@ export default async function RegionHome({ params }: { params: { region: string 
       : []),
   ];
 
+  // The banners lower down start where the row under the hero stopped, so a visitor sees other products there.
+  const lowerTiles = [...tcgTiles.slice(BROWSE_MAX), ...tcgTiles.slice(0, BROWSE_MAX)];
   return (
     <div>
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its deals and ad tiles stay lower. */}
@@ -331,31 +333,28 @@ export default async function RegionHome({ params }: { params: { region: string 
       {/* The page places its own ad block (below): none above the footer. */}
       <NoPreFooter />
       <div className="home-flow page">
+        {/* The one section of moving prices (owner, 2026-12-28: "have all of that inside the see what's moving before you buy"), in the place
+            of the boxes shelf, the Premium block and "What changed this week". */}
+        <HomeMoving region={r.region} data={{ [r.region]: { deals: deals.length >= 2 ? deals : allDeals, drops: moves?.enough ? moves.down : [], backs: back?.enough ? back.items : [] } }} className="mt-8 sm:mt-10" />
+        <NewCardsStrip className="home-new mt-6" />
+
+        {/* The second pair of banners, under the section above. */}
+        <InlineAds region={r.region} tiles={lowerTiles} className="mt-10" home={!push} />
+
+        {/* Guides and price analysis, the second block (owner, 2026-12-20: guides "very easily accessible" on the home page). */}
+        <HomeGuides r={r} guides={homeGuides(r.region)} />
+
+        {/* What is in stock, by kind: below the moving prices since 2026-12-28 (owner: boxes first "doesn't draw people in"). Every product
+            link it always had stays in the HTML. */}
         {overview.products === 0 ? (
           <div className="home-shelf mt-10">
             <Empty actions={[{ href: `/${other.region}`, label: `MTG Compare ${other.name}` }]}>We&rsquo;re still reading {r.adjective} stores for the first time. Check back shortly.</Empty>
           </div>
         ) : (
-          <Section title="In stock today" className="home-shelf reveal mt-8 sm:mt-12">
+          <Section title="In stock today" className="home-shelf reveal mt-16 sm:mt-24">
             <Tabs tabs={shelf} label={`In stock in ${r.inName} today`} />
           </Section>
         )}
-
-        <NewCardsStrip className="home-new mt-6" />
-
-        {/* The ads sit under the in-stock shelf, never above the page's own content (2026-11-19, core-update quality pass). */}
-        <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" home={!push} />
-
-        {/* The look inside Premium: today's first rows readable, the rest blurred (owner, 2026-12-25), after the products and the ad block. */}
-        <div className="mt-10 sm:mt-16">
-          <HomePeek region={r.region} market={r.market} />
-        </div>
-
-        {/* Guides and price analysis, the second block (owner, 2026-12-20: guides "very easily accessible" on the home page). */}
-        <HomeGuides r={r} guides={homeGuides(r.region)} />
-
-        {/* What a returning visitor missed: price drops and restocks (owner, 2026-12-22). */}
-        <HomeChanged r={r} drops={moves?.enough ? moves.down : []} backs={back?.enough ? back.items : []} />
 
         {latestSets.length > 0 && (
           <Section title="Latest sets" href={`/${r.region}/sets`} linkLabel="All sets" className="reveal mt-16 sm:mt-24">

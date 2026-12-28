@@ -15,7 +15,7 @@ test("no gradient but the fade over a locked list, and nothing moves by itself",
 });
 
 test("no medals, drawings or photos on the plans, the menu or the dashboard", () => {
-  for (const f of ["PlanPage.tsx", "PremiumMenu.tsx", "PremiumPeek.tsx", "ToolPage.tsx", "MemberHome.tsx"]) {
+  for (const f of ["PlanPage.tsx", "PremiumMenu.tsx", "ToolPage.tsx", "MemberHome.tsx"]) {
     assert.doesNotMatch(read(f), /HeroArt|Medal|PlanIcon|pl-fan|photos=/, f);
   }
 });

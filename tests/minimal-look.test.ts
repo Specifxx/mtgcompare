@@ -17,11 +17,8 @@ import { headerNavItems } from "../src/components/Header";
 import { Tabs } from "../src/components/Tabs";
 import { Hero, HeroPill, WaysIn, riseAt } from "../src/components/home/Hero";
 import { jsonLdBlocks, validateJsonLd } from "./helpers/jsonld";
-import { GOLD_TOOLS } from "../src/lib/plans";
 
-// The look inside Premium shows the first tool with rows today, so its heading is a tool's name that can change from one day to the next.
-const LOOK_INSIDE = "the look inside Premium";
-const outline = (h: string) => (GOLD_TOOLS.some((t) => t.name === h) ? LOOK_INSIDE : h);
+const MOVING = "See what's moving before you buy";
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -120,10 +117,10 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
   assert.doesNotMatch(src("components/Fold.tsx"), /^"use client"|useState|onClick/m, "a native <details>: no script");
 });
 
-test("the region home in order: hero, the two ad banners, the shelf, the sets, the weekly email, the folds; nothing the owner cut", () => {
-  const page = inOrder("app/[region]/page.tsx", ["<Hero\n", "</Hero>", "<Tabs tabs={shelf}", "<InlineAds", "<HomeGuides", "<HomeChanged", 'title="Latest sets"', "<WeeklyDropsBox", "<Folds", "<MarketReport", "<SetIndex", "</Folds>", "<RecentlyViewed"]);
+test("the region home in order: hero, its ads, the moving prices, the ad banners, the guides, the shelf, the sets, the weekly email, the folds; nothing the owner cut", () => {
+  const page = inOrder("app/[region]/page.tsx", ["<Hero\n", "</Hero>", "<BrowseAds", "<HomeMoving", "<InlineAds", "<HomeGuides", "<Tabs tabs={shelf}", 'title="Latest sets"', "<WeeklyDropsBox", "<Folds", "<MarketReport", "<SetIndex", "</Folds>", "<RecentlyViewed"]);
   const hero = page.slice(page.indexOf("<Hero\n"), page.indexOf("</Hero>"));
-  assert.doesNotMatch(hero, /ProductCard|ProductGrid|HeroCards|ComingSoon|EbayStrip|InlineAds/, "no ad in the hero");
+  assert.doesNotMatch(hero, /ProductCard|ProductGrid|HeroCards|ComingSoon|EbayStrip|InlineAds/, "its two products for sale are HeroAd's only (owner, 2026-12-28; home-ads.test.ts)");
   assert.match(hero, /<h1 className="hero-h1 hero-h1-long rise-solid">\s*Compare MTG booster box, bundle &amp; Commander deck prices in <span className="text-brand">\{r\.inName\}<\/span>/, "the same headline");
   assert.match(hero, /<SearchBox region=\{r\.region\} size="lg" \/>/);
   // What left the page (each still a page of its own, in the header's menus or the footer): the featured cards in the hero, the type
@@ -152,7 +149,10 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
     // The shelf: at least the two product lines, all of their products in the HTML whichever tab is chosen.
     const tabs = [...html.matchAll(/role="tab"[^>]*>([^<]+)/g)].map((m) => m[1]);
     // Boxes and cases first (owner, 2026-12-18), then Most popular (owner, 2026-11-20).
-    assert.deepEqual(tabs.slice(0, 4), ["Boxes and cases", "Most popular", "Play booster boxes", "Collector boxes"], region);
+    // The moving prices' boards come first (owner, 2026-12-28; home-moving.test.ts), then the shelf's lists.
+    const at = tabs.indexOf("Boxes and cases");
+    assert.ok(at >= 2, `${region}: the moving boards lead`);
+    assert.deepEqual(tabs.slice(at, at + 4), ["Boxes and cases", "Most popular", "Play booster boxes", "Collector boxes"], region);
     const panels = html.split('role="tabpanel"').slice(1);
     assert.equal(panels.length, tabs.length);
     for (const [i, p] of panels.entries()) {
@@ -161,9 +161,8 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
       assert.ok((p.slice(0, until).match(new RegExp(`href="/${region}/p/`, "g")) ?? []).length >= 1, `${region}: the "${tabs[i]}" list is in the HTML`);
     }
     // The outline: the shelf, the sets, then the reading matter (folded), by their own headings.
-    // "What changed this week" (owner, 2026-12-22) sits between the guides and the sets, only in a week with three changes or more.
-    const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]).trim()).filter((t) => t !== "What changed this week").map(outline);
-    assert.deepEqual(h2.slice(0, 5), ["In stock today", LOOK_INSIDE, "Guides & price analysis", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
+    const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]).replace(/&#x27;/g, "'").trim());
+    assert.deepEqual(h2.slice(0, 5), [MOVING, "Guides & price analysis", "In stock today", "Latest sets", "Magic sealed prices today: booster boxes, bundles and Commander decks"], region);
     assert.equal(h2.at(-1), `Every set and product type in ${REGIONS[region].inName}`);
     const folds = [...html.matchAll(/<details class="fold" data-fold="([^"]+)"/g)].map((m) => m[1]);
     for (const id of ["report-h", "regions-compared-h", "every-set-h"]) assert.ok(folds.includes(id), `${region}: the ${id} fold`);
@@ -177,10 +176,11 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
     for (const d of docs) assert.deepEqual(validateJsonLd(d), []);
     const types = docs.flatMap((d) => (Array.isArray(d) ? d : [d])).map((d) => (d as { "@type"?: string })["@type"]);
     assert.deepEqual(types, ["BreadcrumbList"], `${region}: the JSON-LD the page had before, no more and no less`);
-    // "What changed this week" is built from the daily price history, so it may say what the history backs (copy-rules.ts); the rest may not.
-    const changed = /<section[^>]*>(?:(?!<\/section>)[\s\S])*data-home-changed(?:(?!<\/section>)[\s\S])*<\/section>/.exec(html)?.[0] ?? "";
-    const rest = changed ? html.replace(changed.slice(changed.lastIndexOf("<section")), " ") : html;
-    assert.equal(findBannedCopy(text(changed.slice(changed.lastIndexOf("<section"))), { history: true }), null, `${region}: what changed`);
+    // The moving section is built from the daily price history, so it may say what the history backs (copy-rules.ts); the rest may not.
+    const moving = /<section[^>]*data-home-moving[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    assert.ok(moving, `${region}: the moving section is in the HTML`);
+    assert.equal(findBannedCopy(text(moving), { history: true }), null, `${region}: what is moving`);
+    const rest = html.replace(moving, " ");
     assert.equal(findBannedCopy(text(rest)), null, `${region}: "${findBannedCopy(text(rest))}"`);
     // Ads: none in the server HTML (the one block is drawn in the browser into a box of its height), never in the hero or the header.
     assert.doesNotMatch(html, /data-ad="listings|ebay\.[a-z.]+\//i, `${region}: no eBay unit in the server HTML`);
