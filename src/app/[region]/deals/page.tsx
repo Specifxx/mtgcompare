@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
@@ -142,30 +143,32 @@ export default async function DealsPage({ params }: { params: { region: string }
 
       {/* In-page links: one per section that has deals, then the per-pack ranking (and, in the US, below MSRP). */}
       {deals.length > 0 && (
-        <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
-          {thin && perPack && (
-            <a href="#per-pack" className="chip min-h-10">
-              Cheapest per pack
-            </a>
-          )}
-          {sections
-            .filter((s) => s.deals.length > 0)
-            .map((s) => (
-              <a key={s.section.id} href={`#${s.section.id}`} className="chip min-h-10">
-                {s.section.title} <span className="tabular text-muted">{s.deals.length}</span>
+        <MoreRow>
+          <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
+            {thin && perPack && (
+              <a href="#per-pack" className="chip min-h-10">
+                Cheapest per pack
               </a>
-            ))}
-          {!thin && perPack && (
-            <a href="#per-pack" className="chip min-h-10">
-              Cheapest per pack
-            </a>
-          )}
-          {msrp.length > 0 && (
-            <a href="#below-msrp" className="chip min-h-10">
-              Below US MSRP <span className="tabular text-muted">{msrp.length}</span>
-            </a>
-          )}
-        </nav>
+            )}
+            {sections
+              .filter((s) => s.deals.length > 0)
+              .map((s) => (
+                <a key={s.section.id} href={`#${s.section.id}`} className="chip min-h-10">
+                  {s.section.title} <span className="tabular text-muted">{s.deals.length}</span>
+                </a>
+              ))}
+            {!thin && perPack && (
+              <a href="#per-pack" className="chip min-h-10">
+                Cheapest per pack
+              </a>
+            )}
+            {msrp.length > 0 && (
+              <a href="#below-msrp" className="chip min-h-10">
+                Below US MSRP <span className="tabular text-muted">{msrp.length}</span>
+              </a>
+            )}
+          </nav>
+        </MoreRow>
       )}
 
       {thin && (

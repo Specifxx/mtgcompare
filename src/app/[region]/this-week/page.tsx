@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
@@ -79,20 +80,22 @@ export default async function ThisWeekPage({ params }: { params: { region: strin
         </p>
         <p className="mt-3 leading-7 text-muted">{digestCopy.intro(r)}</p>
       </header>
-      <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
-        <a href="#releasing-soon" className="chip min-h-10">
-          <Icon name="calendar" size={16} /> Releasing soon
-        </a>
-        <a href="#just-released" className="chip min-h-10">
-          Just released
-        </a>
-        <a href="#deals" className="chip min-h-10">
-          <Icon name="tag" size={16} /> Cheaper today
-        </a>
-        <a href="#new" className="chip min-h-10">
-          New on MTG Compare
-        </a>
-      </nav>
+      <MoreRow>
+        <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
+          <a href="#releasing-soon" className="chip min-h-10">
+            <Icon name="calendar" size={16} /> Releasing soon
+          </a>
+          <a href="#just-released" className="chip min-h-10">
+            Just released
+          </a>
+          <a href="#deals" className="chip min-h-10">
+            <Icon name="tag" size={16} /> Cheaper today
+          </a>
+          <a href="#new" className="chip min-h-10">
+            New on MTG Compare
+          </a>
+        </nav>
+      </MoreRow>
 
       <Section id="releasing-soon" title="Releasing soon" kicker={`Next ${SOON_DAYS} days`} href={`/${r.region}/releases`} linkLabel="Release calendar">
         {soon.length ? (

@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { isPreorderSet } from "@/lib/release";
 import Link from "@/components/Link";
 import { notFound, redirect } from "next/navigation";
@@ -182,15 +183,17 @@ export default async function TypePage({ params }: { params: { region: string; t
 
       <nav aria-label="Other product types" className="mt-5">
         {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
-        <ul className="scroller type-row">
-          {siblings.map((x) => (
-            <li key={x.slug}>
-              <Link href={`/${r.region}/type/${x.slug}`} prefetch={false} className="type-pill">
-                <TypeArt type={x.slug} /> {x.plural}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <MoreRow>
+          <ul className="scroller type-row">
+            {siblings.map((x) => (
+              <li key={x.slug}>
+                <Link href={`/${r.region}/type/${x.slug}`} prefetch={false} className="type-pill">
+                  <TypeArt type={x.slug} /> {x.plural}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </MoreRow>
       </nav>
 
       {/* "In stock only", on by default (components/StockFilter): the sold-out list is in the HTML, hidden until the filter is off. */}
