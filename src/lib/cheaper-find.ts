@@ -24,6 +24,8 @@ export const CHEAPER = {
   LIST: 80,
   /** A listing older than this is not offered, whatever a cache still holds. */
   MAX_AGE_MS: 36 * 3600_000,
+  /** Finds that open the panel, before its usual suggestions. */
+  LEAD: 3,
 } as const;
 
 export interface CheaperFind {
@@ -132,6 +134,26 @@ export function orderFinds(finds: readonly CheaperFind[], seen: readonly string[
 /** "33% under the cheapest shop, postage included" / "12% under the cheapest shop, before postage". */
 export function cheaperNote(f: Pick<CheaperFind, "savePct" | "postageCents">): string {
   return `${f.savePct}% under the cheapest shop, ${f.postageCents == null ? "before postage" : "postage included"}`;
+}
+
+/** What a find says in the panel's narrow row: "15% under shops", and what its price says about shipping. */
+export function findLine(f: Pick<CheaperFind, "savePct" | "postageCents">): { note: string; ship: string } {
+  return { note: `${f.savePct}% under shops`, ship: f.postageCents == null ? "+ shipping" : "shipped" };
+}
+
+/**
+ * The panel's list with this visitor's finds in front (`finds` as orderFinds gives them), a product or listing never twice, and the line
+ * under its title: it speaks of what they viewed only when the first find is that very product, or one of its set. Pure.
+ */
+export function withFinds<T extends { key: string; href: string }>(finds: readonly (CheaperFind & { why: FindWhy })[], rest: readonly T[], tile: (f: CheaperFind) => T): { items: T[]; lead?: string } {
+  const top = finds.filter((f) => f.imageUrl).slice(0, CHEAPER.LEAD);
+  if (!top.length) return { items: [...rest] };
+  const keys = new Set(top.map((f) => f.slug));
+  const hrefs = new Set(top.map((f) => f.href));
+  return {
+    items: [...top.map(tile), ...rest.filter((t) => !keys.has(t.key) && !hrefs.has(t.href))],
+    lead: { opened: "What you viewed, for less", set: "Like what you viewed, for less", popular: "Found under the shops' prices" }[top[0].why],
+  };
 }
 
 const lists = new Map<string, Promise<CheaperFind[]>>();
