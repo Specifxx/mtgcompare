@@ -6088,3 +6088,17 @@ the card only looked for buy buttons at the moment it opened, so a short scroll 
   (`CLEAR_BELOW`). The tab hides while it would lie on one. A card the visitor opened stays until they minimise it or, on a phone, scroll on.
 - After: no buy button covered at 390, 1280, 1440 or 1920px on RiftCompare, DexCompare, MTG Compare and TCG Prices. The price is that the
   card shows less on pages full of prices, on phones above all; sg1 counts both arms alike, so its result stays fair.
+
+## 2026-12-28 · A box for people who want our prices
+
+The owner's card, 28 Dec: "Yes, add the box". The paid data offer on TCG Prices had been seen by a few dozen people, while the real interest
+came from people who wrote to us first. So the four main card sites (RiftCompare, DexCompare, MTG Compare, OP Compare) now ask.
+
+- **Where:** one form at `/advertise#use-our-prices`, with a link from the footer and the contact page. No new page, no sitemap entry, no pop-up.
+- **What it offers:** a free sample for a visible credit link, or a price the person names (owner: "whatever price they want to pay"). The
+  owner approves any price before we answer; the form says nothing is agreed until then.
+- **What we may hand over:** only shop prices we collected ourselves. Never eBay, TCGplayer or Amazon figures, never visitor data.
+- **How:** it posts to RiftCompare's `/api/sister-ads/enquiry` with `kind: "data"` (same origins, limit and honeypot). Nothing is stored; the
+  company inbox gets it. `tests/use-our-prices.test.ts`.
+- The contact page's line that we keep no price history was out of date and is gone.
+- **Not linked from the box:** `/prices.json`. Its US price can be TCGplayer's (`lib/alert-feed.ts`), so it is not a shop-only sample.

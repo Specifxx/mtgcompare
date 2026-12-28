@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
 import { SpotlightSignup } from "@/components/advertise/SpotlightSignup";
+import { UseOurPrices } from "@/components/advertise/UseOurPrices";
 import { adSite } from "@/lib/advertise/packages";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -24,6 +25,8 @@ export default function AdvertisePage() {
       <AdvertiseKit site="mtg" contactEmail={CONTACT_EMAIL} origin={SITE_URL} />
       <div className="adv" style={{ ["--adv-accent" as string]: adSite("mtg")?.accent }}>
         <SpotlightSignup contactEmail={CONTACT_EMAIL} />
+        {/* People who want our shop prices for their own site or app (owner, 2026-12-28). */}
+        <UseOurPrices contactEmail={CONTACT_EMAIL} siteName={SITE_NAME} />
       </div>
     </div>
   );
