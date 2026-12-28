@@ -2124,11 +2124,20 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
    too since 2026-12-22 (beside a 300px column its rows' buttons were cut off). */
 @media (max-width: 1023.98px) {
   .qv-head { display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: .75rem; align-content: start; min-height: 6.75rem; padding-right: 3.75rem; }
-  .qv-head > .plate { grid-row: span 4; max-width: none; align-self: start; }
+  .qv-head > .plate { grid-row: span 5; max-width: none; align-self: start; }
   .qv-head > .plate img { padding: .35rem; }
   .qv-head > *:not(.plate) { grid-column: 2; }
   .qv-head > p:first-of-type { margin-top: 0; }
   .qv-head > h2 { font-size: 1.05rem; }
+}
+
+/* The quick view's eBay listings (owner, 2026-12-28: first thing on the right, all of them in view): four across the column on a computer,
+   square photos so the price history and the first price rows still show under them. */
+.qv-ebay ul a > span:first-child { aspect-ratio: 1; }
+@media (min-width: 1024px) {
+  .qv-ebay ul > li { flex: 0 0 calc((100% - 1.5rem) / 4); }
+  .qv-ebay ul > li > a { width: 100%; }
+  .qv-ebay > div > div > div:first-child { padding-right: 2.75rem; }
 }
 
 /* winter-wt1:start (the same block on DexCompare, MTG Compare and TCG Prices).

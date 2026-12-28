@@ -4,7 +4,6 @@ import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
-import { Icon } from "@/components/Icon";
 import { SoftSideAds } from "@/components/SideAds";
 import { SoftGutterAds } from "@/components/GutterAds";
 import { HomeRegionGrid } from "@/components/HomeRegionGrid";
@@ -25,6 +24,7 @@ import { SoftHeroHand } from "@/components/home/SoftHeroHand";
 import { HomeLine } from "@/components/home/HomeLine";
 import { FlagshipSisters } from "@/components/FlagshipSisters";
 import { SoftWaysIn } from "@/components/home/SoftWaysIn";
+import { SoftHeroSearchBox } from "@/components/HeaderNav";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { heroArt, landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
@@ -113,7 +113,7 @@ export default async function Landing() {
       <Hero
         art={heroArt()}
         hand={<SoftHeroHand initial={initialPicks.slice(0, HAND)} />}
-        ways={<SoftWaysIn formId="landing-search" links={HERO_LINKS} />}
+        ways={<SoftWaysIn links={HERO_LINKS} />}
       >
         <div className="max-md:hidden">
           <ChristmasGifts />
@@ -125,15 +125,9 @@ export default async function Landing() {
         <HomeLine initial={line}>
           {SITE_NAME} reads {STORES.length} stores in {REGION_LIST.length} regions. Free, no sign-up.
         </HomeLine>
-        {/* The 404's search markup: a plain GET form, so it works without script. SoftWaysIn points it at the visitor's region. */}
+        {/* The header's search with its suggestions, big, for the visitor's region (owner, 2026-12-28). Without script it is a plain GET form. */}
         <div className="hero-search rise" style={riseAt(2)}>
-          <form id="landing-search" action={`/${X_DEFAULT_REGION}/sealed`} method="get" role="search" className="flex items-center gap-2 border p-1.5">
-            <Icon name="search" size={20} className="shrink-0 text-faint" />
-            <input name="q" type="search" placeholder="Search a set or product" aria-label="Search sealed products" className="min-w-0 flex-1 bg-transparent py-1.5 outline-none placeholder:text-faint" />
-            <button type="submit" className="btn-primary min-h-11 px-6">
-              Search
-            </button>
-          </form>
+          <SoftHeroSearchBox />
         </div>
         {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
             any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}

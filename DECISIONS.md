@@ -6125,3 +6125,23 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-28 · The middle search box suggests as you type (owner)
+
+"the middle search bar should also have that suggestions effect as the top search bar". The front page's big box was a plain form that only
+opened the results page. It is now the header's own box (`SoftHeroSearchBox`, the same component a region home has used all along): photos,
+prices and stock as you type, in the visitor's region. Without script it is still a plain form to `/<region>/sealed?q=…`.
+
+## 2026-12-28 · Quick view: the ad listings first (owner)
+
+"why did they add listings at the very bottom of the quick view now? They should be at the very, very top ... we should do like the ad
+listings, then we should have the price history, and then we have the price rows ... for TCG Player it can be on the left side, under the
+image of the product, and then the eBay live ad listing should be on the actual right side."
+
+- **Computer:** left, the photo, name, cheapest price, then TCGplayer's listings (this product first, then its set). Right, up to eight eBay
+  live listings, four in view, then a shorter price history, then every store's price.
+- **Phone:** the same in one column: photo beside name and cheapest price, eBay, TCGplayer, history, rows.
+- The cheapest price is one line beside the name, the same winner the table crowns; TCGplayer's US$ is never compared with another currency.
+- A block with no listing is not drawn. No new eBay calls, no Amazon in the ad blocks. The same order on every site.
+- Reverses, for the quick view only: 22 December (eBay under the photo, the rows first) and 17 November (history below the rows). Paid
+  clicks on Dex, MTG and Rift fell from 55% of buy clicks (11-17 Dec) to 19-23% (26-27 Dec).

@@ -1059,10 +1059,16 @@ export function MiniSealedAds({
   tcgSearchHref,
   floor = null,
   large = false,
+  most = 4,
+  note = true,
   className = "",
 }: {
   region: Region;
   context: string;
+  /** The most eBay tiles drawn (the quick view, where they are the first thing on the right, asks for eight). */
+  most?: number;
+  /** False where the page says "affiliate links" itself (the quick view, once, under the price rows). */
+  note?: boolean;
   /** The product's price floor (ebayFloorFor): a listing priced far under the stores' median is left out of the strip, not shown beside it. */
   floor?: PriceFloor | null;
   tcg: MiniTcgTile[];
@@ -1081,7 +1087,7 @@ export function MiniSealedAds({
     const c = i.price.currency === REGIONS[region]?.currency ? listingCents(i.price.value) : null;
     return c == null || ebayMayBeBest(c, floor);
   };
-  const items = state.status === "ready" ? state.a.items.filter(sane).slice(0, 4) : null;
+  const items = state.status === "ready" ? state.a.items.filter(sane).slice(0, most) : null;
   const usd = (cents: number) => (region === "us" ? money(cents, "US") : `US${money(cents, "US")}`);
   const searchAll = ebaySearchUrl(ebayQuery, region, ebayPlacement);
   const linkClass = "text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline";
@@ -1155,10 +1161,63 @@ export function MiniSealedAds({
           ))}
         </MiniRow>
       )}
-      <p className="text-xs leading-tight text-muted">
-        Affiliate link: as an eBay Partner Network affiliate, {SITE_NAME} earns from qualifying purchases — at no extra cost to you.
-        {region !== "us" && tcg.length >= 3 ? " TCGplayer prices are in US$." : ""}
-      </p>
+      {note && (
+        <p className="text-xs leading-tight text-muted">
+          Affiliate link: as an eBay Partner Network affiliate, {SITE_NAME} earns from qualifying purchases — at no extra cost to you.
+          {region !== "us" && tcg.length >= 3 ? " TCGplayer prices are in US$." : ""}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The quick view's TCGplayer listings (owner, 2026-12-28: "for TCG Player it can be on the left side where, like, under the image of the
+ * product"): this product first, then its set's, each with TCGplayer's own US$ price. A column of rows under the photo on a computer, one
+ * sideways row on a phone. Nothing at all when TCGplayer has none of them.
+ */
+export function QuickTcgListings({ region, tiles, searchHref, placement, className = "" }: { region: Region; tiles: MiniTcgTile[]; searchHref: string; placement: Placement; className?: string }) {
+  if (!tiles.length) return null;
+  const usd = (cents: number) => (region === "us" ? money(cents, "US") : `US${money(cents, "US")}`);
+  return (
+    <div data-ad={placement} role="group" aria-label="Ad: TCGplayer" className={`min-w-0 ${className}`}>
+      <div className="mb-1.5 flex flex-wrap items-center gap-x-2 whitespace-nowrap">
+        <span className="text-sm font-black tracking-tight">
+          TCG<span className="text-[#1f6fe5]">player</span>
+        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings</span>
+        {searchHref && (
+          <OutboundLink href={searchHref} rel={REL_SPONSORED} retailer="TCGplayer" placement={placement} className="ml-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+            See all →
+          </OutboundLink>
+        )}
+      </div>
+      <ul role="list" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+        {tiles.slice(0, 5).map((t) => (
+          <li key={t.slug} className="w-56 shrink-0 lg:w-full">
+            <OutboundLink
+              href={t.href}
+              rel={REL_SPONSORED}
+              retailer="TCGplayer"
+              placement={placement}
+              title={`${t.name} · ${usd(t.priceCents)}`}
+              className="flex h-full items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2.5 transition-colors hover:border-[#1f6fe5]/60 hover:bg-raised"
+            >
+              <span className="block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
+                <img src={t.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-xs leading-tight text-muted">{t.name}</span>
+                <span className="mt-0.5 block whitespace-nowrap text-sm font-extrabold tabular text-ink">{usd(t.priceCents)}</span>
+              </span>
+              <span className="shrink-0 text-xs font-semibold text-[#1f6fe5]" aria-hidden>
+                View
+              </span>
+              <span className="sr-only">, on TCGplayer</span>
+            </OutboundLink>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

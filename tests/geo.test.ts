@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as React from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { regionFromAcceptLanguage, regionFromCountry, REGION_LIST } from "../src/lib/regions";
 import { GET } from "../src/app/api/geo/route";
@@ -46,7 +47,7 @@ test("/api/geo: the header first, then the language; private and uncached", asyn
 test("the landing page: the region grid's server HTML has every region link and reserved slots; nothing redirects", async () => {
   process.env.PUBLIC_DATA_MODE = "files";
   const { default: Landing } = await import("../src/app/(site)/page");
-  const html = renderToStaticMarkup(await Landing());
+  const html = renderToStaticMarkup(React.createElement(AppRouterContext.Provider, { value: { push() {}, prefetch() {} } as never }, await Landing()));
   assert.match(html, /data-home-grid=""/);
   for (const r of REGION_LIST) assert.match(html, new RegExp(`href="/${r.region}"`), r.region);
   const grid = html.slice(html.indexOf("data-home-grid"));

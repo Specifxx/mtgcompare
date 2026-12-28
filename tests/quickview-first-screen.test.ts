@@ -1,5 +1,5 @@
-// The quick view's first screen (owner, 2026-12-20: it must show other stores, never only eBay and TCGplayer above a fold). Measured on
-// phones, a tablet and computers in DECISIONS.md, 2026-12-22; what those measurements rest on is pinned here.
+// The quick view's order is the owner's (2026-12-28: the ad listings first, then the price history, then the price rows), after a week of the
+// 22 December order with the ads under the rows, when paid clicks fell. Other stores still show in the rows. DECISIONS.md, 2026-12-28.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,24 +13,34 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "u
 const qv = read("src/components/QuickView.tsx");
 const css = read("src/app/globals.css");
 
-test("below lg the price rows come first: the eBay strip, the Compare button, Amazon's picks and the history all follow them", () => {
-  const order = (mark: string) => {
-    const at = qv.indexOf(mark);
-    assert.ok(at > 0, mark);
-    return Number(/order-(\d)[^]*$/.exec(qv.slice(0, at).split("<div className=").pop() ?? "")?.[1]);
-  };
-  assert.match(qv, /<div className="order-1 flex shrink-0 flex-col[^"]*">/, "the cheapest price and the rows");
-  assert.ok(qv.indexOf("{cheapest && (") > qv.indexOf('className="order-1') && qv.indexOf("<OfferRowsWithEbay") > qv.indexOf("{cheapest && ("));
-  assert.equal(order("<MiniSealedAds"), 2);
-  assert.equal(order("<CompareButton"), 2);
-  assert.match(qv, /variant="quickview" className="order-3 /);
-  assert.equal(order("<PriceHistoryTwoLine"), 3);
+const left = qv.slice(qv.indexOf('<div className="contents lg:block'), qv.indexOf('<div className="contents lg:flex'));
+const right = qv.slice(qv.indexOf('<div className="contents lg:flex'));
+
+test("on the right: eBay's live listings, then the price history, then the price rows, and Amazon's picks after them", () => {
+  const at = ["<MiniSealedAds", "<PriceHistoryTwoLine", "<OfferRowsWithEbay", "<AmazonAccessories"].map((m) => right.indexOf(m));
+  assert.ok(at.every((n) => n > 0) && at.every((n, i) => i === 0 || n > at[i - 1]), at.join());
+  assert.match(right, /most=\{8\}/);
+  assert.doesNotMatch(left, /<MiniSealedAds|<OfferRowsWithEbay/);
 });
 
-test("from lg the eBay strip is in the photo's column, never above the rows", () => {
-  const left = qv.slice(qv.indexOf('<div className="contents lg:block'), qv.indexOf('<div className="contents lg:flex'));
-  assert.match(left, /<MiniSealedAds/);
-  assert.doesNotMatch(left, /<OfferRowsWithEbay/);
+test("on the left: the photo, the name, the cheapest price, then TCGplayer's listings", () => {
+  const at = ["<h2", "<CheapestLine", "<QuickTcgListings", "<CompareButton"].map((m) => left.indexOf(m));
+  assert.ok(at.every((n) => n > 0) && at.every((n, i) => i === 0 || n > at[i - 1]), at.join());
+});
+
+test("a phone keeps that order in one column", () => {
+  const order = (mark: string) => Number([...qv.slice(0, qv.indexOf(mark)).matchAll(/order-(\d)/g)].pop()?.[1]);
+  assert.equal(order("<MiniSealedAds"), 1);
+  assert.match(left, /<QuickTcgListings[^>]*order-2/);
+  assert.equal(order("<PriceHistoryTwoLine"), 3);
+  assert.equal(order("<OfferRowsWithEbay"), 4);
+  assert.equal(order("<CompareButton"), 5);
+});
+
+test("a listing block with nothing in it is not drawn, and this product's own TCGplayer listing leads", () => {
+  const strip = read("src/components/EbayStrip.tsx");
+  assert.match(strip.slice(strip.indexOf("export function QuickTcgListings")), /if \(!tiles\.length\) return null;/);
+  assert.match(read("src/app/api/quick/[region]/[slug]/route.ts"), /offerStock\(tcgplayer\) === "open"[\s\S]*slug: p\.slug[\s\S]*\.\.\.tiles\.map/);
 });
 
 test("two columns only from lg: beside a 300px photo a tablet's rows had their buttons cut off at the edge", () => {

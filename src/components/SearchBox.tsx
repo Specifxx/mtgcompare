@@ -569,6 +569,9 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
   return (
     <form
       ref={formRef}
+      // Before the script loads (or without it) this is a plain search form: /<region>/sealed?q=…
+      action={`/${region}/sealed`}
+      method="get"
       role="search"
       aria-label={big ? "Search sealed products" : "Header search"}
       onSubmit={(e) => {
@@ -582,6 +585,7 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
       <Icon name="search" size={big ? 20 : 16} className="text-faint" />
       <input
         ref={inputRef}
+        name="q"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
