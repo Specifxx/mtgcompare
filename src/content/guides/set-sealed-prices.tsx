@@ -39,6 +39,8 @@ export interface SetGuideSpec {
    * edition open is left out. Says nothing about what the Premium Edition holds.
    */
   premiumDecks?: boolean;
+  /** A set's own extra sections, after the which and deck sections (Nauctis: then and now). */
+  extra?: (r: RegionInfo, data: GuideData) => GuideOutline["sections"];
 }
 
 
@@ -157,6 +159,7 @@ export function setGuideOutline(spec: SetGuideSpec, r: RegionInfo, data: GuideDa
       },
       ...(spec.which ? [whichSection(spec, r, data, cheapestOf, m)] : []),
       ...(spec.premiumDecks ? premiumDeckSection(spec, r, data, all, m) : []),
+      ...(spec.extra?.(r, data) ?? []),
       {
         id: "cheapest",
         title: `The cheapest ${spec.short} sealed products in ${r.inName}`,

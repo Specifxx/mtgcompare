@@ -1,10 +1,70 @@
 // Guide: which Nauctis product to buy (MTG-2, 2026-11-10). The shared set guide (set-sealed-prices.tsx) with its "which" section, and
 // what Wizards changed in the packs from this set on (src/content/nauctis.ts, 2026-12-25).
 import type { RegionInfo } from "@/lib/regions";
-import { money } from "@/lib/format";
-import { NAUCTIS_MSRP, WIZARDS_BOOSTERS_2027, WIZARDS_COLLECTING_NAUCTIS } from "../nauctis";
+import Link from "@/components/Link";
+import { dayMonthYear, money } from "@/lib/format";
+import { NAUCTIS_MSRP, NAUCTIS_TCG_PRICES, NAUCTIS_TCG_READ, WIZARDS_BOOSTERS_2027, WIZARDS_COLLECTING_NAUCTIS } from "../nauctis";
 import type { GuideData } from "./data";
+import { LiveBlock, productHref, Prose, StackTable } from "./kit";
 import { setGuideBody, setGuideOutline, type SetGuideSpec } from "./set-sealed-prices";
+
+/** "Has the price of a Nauctis box come down?" (2026-12-28): two dated TCGplayer prices beside today's cheapest store. US only: the records are US prices. */
+function thenAndNow(r: RegionInfo, data: GuideData) {
+  if (r.market !== "US") return [];
+  const today = new Map((data.byType?.set ?? []).map((p) => [p.slug, p]));
+  const usd = (c: number) => money(c, "US");
+  const box = NAUCTIS_TCG_PRICES[0];
+  const pct = Math.round((1 - box.readUsCents / box.firstUsCents) * 100);
+  return [
+    {
+      id: "then-and-now",
+      title: "Has the price of a Nauctis box come down?",
+      live: true,
+      body: (
+        <>
+          <Prose>
+            <p>
+              <strong>
+                Yes: a Nauctis Play Booster box went from {usd(box.firstUsCents)} on {dayMonthYear(box.first)} to {usd(box.readUsCents)} on {dayMonthYear(NAUCTIS_TCG_READ)}
+              </strong>
+              , {pct}% less, by TCGplayer&rsquo;s market price (what recent buyers paid). Most of that came in the first eight days: it reached $116.27 on 26 November, rose to
+              $143.17 on 4 December and was near $121 from 17 to 27 December. The Secret Lair Bundle went the other way.
+            </p>
+          </Prose>
+          <LiveBlock r={r} checked={data.checked}>
+            <StackTable
+              caption="Nauctis pre-order prices in the US, first priced and now"
+              head={["Product", "First TCGplayer price", `TCGplayer, ${dayMonthYear(NAUCTIS_TCG_READ)}`, "Cheapest store today"]}
+              rows={NAUCTIS_TCG_PRICES.map((x) => {
+                const p = today.get(x.slug);
+                return {
+                  key: x.slug,
+                  th: <span className="font-semibold">{x.name}</span>,
+                  cells: [
+                    <span key="f">
+                      {usd(x.firstUsCents)} <span className="text-xs text-faint">{dayMonthYear(x.first)}</span>
+                    </span>,
+                    <span key="r">{usd(x.readUsCents)}</span>,
+                    p ? (
+                      <Link key="s" href={productHref(r, p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
+                        {usd(p.lowestPriceCents!)}
+                      </Link>
+                    ) : (
+                      <span key="s" className="text-faint">None open</span>
+                    ),
+                  ],
+                };
+              })}
+            />
+          </LiveBlock>
+          <Prose>
+            <p>These are records, not a forecast: nobody knows what a box will cost on release day, 5 February 2027.</p>
+          </Prose>
+        </>
+      ),
+    },
+  ];
+}
 
 const SPEC: SetGuideSpec = {
   slug: "nauctis-mtg-which-product-to-buy",
@@ -14,6 +74,7 @@ const SPEC: SetGuideSpec = {
   focus: ["Commander Deck", "Prerelease Pack"],
   which: true,
   premiumDecks: true,
+  extra: thenAndNow,
   faqs: [
     {
       q: "Is a Nauctis Booster Box the same as a Play Booster Box?",
