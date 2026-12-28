@@ -6146,3 +6146,10 @@ a week, against 20% with neither).
 - **"I own this" tapped signed out** is finished after they sign in and come back, within two hours.
 - **No new email.** The weekly value email is the shared service's own, off until the member switches it on.
 - **Read:** `since_visit` {k: shown, click, watch, own, error}. No split test: too few members for one to tell us anything.
+
+## 2026-12-28 · A shop's own page tells its owner about the Store spotlight
+
+The owner asked for more partners. Cold pitches to shops have brought no paying customer; the shops that were interested wrote to us first. A shop
+owner reading their own store page was offered a badge to paste and never told the Spotlight exists. The badge section now ends with two sentences
+and a link to `/advertise#store-spotlight`, the same on RiftCompare, DexCompare, MTG Compare, OP Compare and TCG Prices. Existing pages only: no pop-up,
+no email, and the order of stores never changes. Read it by visits to `/advertise` and applications in the inbox.
