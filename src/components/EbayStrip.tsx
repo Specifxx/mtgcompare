@@ -1204,7 +1204,7 @@ export function QuickTcgListings({ region, tiles, searchHref, placement, classNa
               className="flex h-full items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2.5 transition-colors hover:border-[#1f6fe5]/60 hover:bg-raised"
             >
               <span className="block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
-                <img src={t.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                <img src={t.imageUrl} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-xs leading-tight text-muted">{t.name}</span>
