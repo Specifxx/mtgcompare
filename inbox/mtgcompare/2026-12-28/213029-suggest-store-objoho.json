@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "at": "2026-12-28T21:30:29Z",
+ "site": "mtgcompare",
+ "kind": "suggest-store",
+ "page": "/list-your-store",
+ "product": null,
+ "store": "CRG Games",
+ "storeUrl": "crggamesllc.com",
+ "region": "US",
+ "shown": null,
+ "actual": null,
+ "issue": "owner",
+ "note": "Store owner request. Platform: shopify. https://crggamesllc.com/collections/booster-packs\n\nCRG Games has been in business across the major platforms for more than 7 years. Running our own site for about 5. Our specialty is a wide and deep pool of MTG booster packs spanning Magic's history. We aim to be under market price across the board and move several thousand booster packs per month. We serve the US and Canada with an ever increasing inventory.",
+ "key": "suggest-store|crggamesllc.com||us",
+ "ref": "OBJOHO"
+}
