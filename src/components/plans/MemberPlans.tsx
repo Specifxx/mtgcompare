@@ -16,8 +16,7 @@ import { signOut, type MemberInfo } from "./plan-adapter";
 // visitor's own clock decides after the first paint, and the prices change with the note.
 export const PREMIUM_RISE_CUTOVER_MS = Date.UTC(2026, 11, 31, 13, 0, 0);
 
-export function MemberPlans({ photos, region, views, extra }: {
-  photos: { src: string; name: string }[];
+export function MemberPlans({ region, views, extra }: {
   region?: string;
   /** A member's own pages on this site, watches first, such as their watch list. */
   views: { href: string; label: string }[];
@@ -61,7 +60,6 @@ export function MemberPlans({ photos, region, views, extra }: {
       embedded={!!m}
       member={m}
       silver={risen ? SILVER_NEXT : SILVER_NOW}
-      photos={photos}
       region={region}
       guarantee={MONEY_BACK_LINE}
       note={!risen && (!member || pass) ? (
@@ -82,7 +80,7 @@ export function MemberPlans({ photos, region, views, extra }: {
           <button type="button" onClick={signOut}>Sign out</button>
         </div>
       )}
-      {member ? <MemberHome photos={photos} region={region} views={views} welcome={welcome} extra={extra?.(true)} plans={plans} /> : <>{extra?.(false)}{plans()}</>}
+      {member ? <MemberHome region={region} views={views} welcome={welcome} extra={extra?.(true)} plans={plans} /> : <>{extra?.(false)}{plans()}</>}
     </div>
   );
 }

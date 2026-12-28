@@ -3,7 +3,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SitePlans } from "@/components/premium/SitePlans";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
-import { planPhotos } from "@/lib/plan-photos";
 
 // MTG Compare Premium (owner, 2026-12-25: Bronze, Silver, Gold and Diamond, one page of plans; DECISIONS.md). Static; the browser asks
 // the shared Premium service who is signed in. Every price, the cheapest row, the collection and the deals stay free. Premium never
@@ -20,7 +19,7 @@ export default function PremiumPage() {
     <div className="page py-6 sm:py-8">
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { label: "Premium" }]} />
       <div className="mt-4">
-        <SitePlans photos={planPhotos()} />
+        <SitePlans />
       </div>
       <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">
         Free for everyone: price alerts and the weekly biggest-drops email. Premium does not change which stores are shown or in what order. Questions?{" "}

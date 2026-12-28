@@ -1765,17 +1765,6 @@ header {
   border-bottom: 1px solid rgb(var(--line)) !important;
   box-shadow: none !important;
 }
-header a[href="/premium"] {
-  background: transparent !important;
-  color: rgb(var(--ink)) !important;
-  border: 1px solid rgb(var(--line)) !important;
-  box-shadow: none !important;
-  border-radius: var(--v2-r-sm) !important;
-  font-weight: 600 !important;
-}
-header a[href="/premium"]::first-letter { color: #e7b341; }
-/* The header pill is inline-flex, where ::first-letter does not apply: colour its star directly, as DexCompare's amber star (2026-12-15). */
-header a[href="/premium"] > span[aria-hidden] { color: #e7b341; }
 header a[href="/account"] {
   background: rgb(var(--ink)) !important;
   color: rgb(var(--bg)) !important;
