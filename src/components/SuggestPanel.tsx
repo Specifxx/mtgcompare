@@ -16,6 +16,8 @@ export interface SuggestItem {
   store: SuggestStore;
   /** Already formatted, in the seller's own currency; null: the link is a search. */
   price?: string | null;
+  /** A real listing under the shops' prices (lib/cheaper-find.ts): how far under, and what the price says about shipping. */
+  find?: { note: string; ship: string };
 }
 
 /**
@@ -42,7 +44,7 @@ export interface SuggestPanelProps {
   path: string;
   /** The page's number in the visit (1 = landing). */
   view: number;
-  load: () => Promise<{ items: SuggestItem[]; personal: boolean }>;
+  load: () => Promise<{ items: SuggestItem[]; personal: boolean; /** In place of the line under the title. */ lead?: string }>;
   /** Takes the visit's one prompt; false: another prompt had it, so this starts minimised. */
   claim: () => boolean;
   /** The site's own outbound link (its buy-click tracking); a plain tagged <a> without it. */
@@ -92,7 +94,7 @@ function buyButtonIn(left: number, top: number, bottom: number): boolean {
 function overBuyButton(lift: number): boolean {
   const phone = window.innerWidth <= SUGGEST.PHONE_MAX_W;
   const bottom = window.innerHeight - REST - lift;
-  return buyButtonIn(phone ? 0 : window.innerWidth - 372, bottom - (phone ? 186 : 306), window.innerHeight + SUGGEST.CLEAR_BELOW);
+  return buyButtonIn(phone ? 0 : window.innerWidth - 372, bottom - (phone ? 194 : 340), window.innerHeight + SUGGEST.CLEAR_BELOW);
 }
 
 /** The card or tab as it stands lies on a buy button. Read from its size, not its place: it may be sliding in or out. */
@@ -139,6 +141,7 @@ function footBarTop(self: HTMLElement | null): number | null {
 export function SuggestPanel(p: SuggestPanelProps) {
   const [items, setItems] = useState<SuggestItem[]>([]);
   const [personal, setPersonal] = useState(false);
+  const [lead, setLead] = useState<string>();
   const [mode, setMode] = useState<SuggestMode>("off");
   const [lift, setLift] = useState(0);
   const [dark, setDark] = useState(false);
@@ -173,6 +176,7 @@ export function SuggestPanel(p: SuggestPanelProps) {
       if (dead || list.length < SUGGEST.MIN) return;
       setItems(list);
       setPersonal(got.personal);
+      setLead(got.lead);
       const show = () => {
         if (dead) return;
         if (document.visibilityState !== "visible" || typing() || interrupted()) {
@@ -275,7 +279,7 @@ export function SuggestPanel(p: SuggestPanelProps) {
     say("open");
   };
   const pick = (i: number) => {
-    say("click", String(i + 1), items[i].store);
+    say("click", `${i + 1}${items[i].find ? "-find" : ""}`, items[i].store);
     try {
       p.onPick?.(i);
     } catch {
@@ -309,7 +313,7 @@ export function SuggestPanel(p: SuggestPanelProps) {
             <div className="sfy-title">
               <p className="sfy-h">Suggested for you</p>
               <p className="sfy-sub">
-                <span className="sfy-ad">Ad</span> {personal ? "Like what you viewed" : "Popular right now"}
+                <span className="sfy-ad">Ad</span> {lead ?? (personal ? "Like what you viewed" : "Popular right now")}
               </p>
             </div>
             <button type="button" className="sfy-btn" data-sfy-focus aria-label="Minimise to the side" title="Minimise" onClick={() => minimise("button")}>
@@ -342,8 +346,9 @@ export function SuggestPanel(p: SuggestPanelProps) {
                   <span className="sfy-info">
                     <span className="sfy-name">{t.name}</span>
                     <span className="sfy-buy">
-                      {t.price ? <b className="sfy-price">{t.price}</b> : <b className="sfy-find">See price</b>} <span className="sfy-shop">on {t.store === "ebay" ? "eBay" : "TCGplayer"}</span>
+                      {t.price ? <b className="sfy-price">{t.price}</b> : <b className="sfy-find">See price</b>} <span className="sfy-shop">on {t.store === "ebay" ? "eBay" : "TCGplayer"}{t.find ? `, ${t.find.ship}` : ""}</span>
                     </span>
+                    {t.find ? <span className="sfy-less">{t.find.note}</span> : null}
                   </span>
                 </>
               );
@@ -380,8 +385,8 @@ export function SuggestPanel(p: SuggestPanelProps) {
 
 // Transform and opacity only, none with prefers-reduced-motion.
 const CSS = `
-.sfy{--b:#fff;--i:#14181f;--m:#5b6472;--l:#e6e9ee;--h:#f4f6f9;position:fixed;right:0;left:0;z-index:60;display:flex;justify-content:flex-end;pointer-events:none;color:var(--i);font:inherit;line-height:1.3;-webkit-font-smoothing:antialiased;transition:transform .22s ease,opacity .18s ease}
-.sfy-dark{--b:#1b1f27;--i:#f2f4f8;--m:#a6afbd;--l:#313743;--h:#262b35}
+.sfy{--b:#fff;--i:#14181f;--m:#5b6472;--l:#e6e9ee;--h:#f4f6f9;--g:#0b7a43;position:fixed;right:0;left:0;z-index:60;display:flex;justify-content:flex-end;pointer-events:none;color:var(--i);font:inherit;line-height:1.3;-webkit-font-smoothing:antialiased;transition:transform .22s ease,opacity .18s ease}
+.sfy-dark{--b:#1b1f27;--i:#f2f4f8;--m:#a6afbd;--l:#313743;--h:#262b35;--g:#5fd39a}
 .sfy-aside{opacity:0;visibility:hidden;transform:translate3d(40px,0,0)}
 .sfy *{box-sizing:border-box}
 .sfy p,.sfy ul{margin:0;padding:0}
@@ -412,6 +417,7 @@ const CSS = `
 .sfy-price{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--i)}
 .sfy-find{font-size:13px;font-weight:600;color:var(--i)}
 .sfy-shop{flex-basis:100%;white-space:nowrap}
+.sfy-less{font-size:12px;font-weight:600;color:var(--g)}
 .sfy .sfy-next{display:none}
 .sfy .sfy-fine{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 14px;font-size:12px;color:var(--m)}
 .sfy .sfy-fine button{white-space:nowrap;min-height:32px;padding:0 8px;text-decoration:underline;text-underline-offset:2px}

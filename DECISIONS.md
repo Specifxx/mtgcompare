@@ -6223,3 +6223,14 @@ Owner: "if we can tailor ads for them, that slide into the page, or have like so
 - **Nothing about the visitor is sent.** /privacy says the products a browser opened never leave it. So everybody in a region gets the same list from
   the CDN (six hours), and the browser puts what it opened first, then the same sets.
 - **How many (28 Dec):** US 70, AU 5, UK 4, CA 2, EU 0, none in NZ, SG and AE (shops and eBay there use different currencies). Where there is no real find the panel shows its usual suggestions: never an estimate in its place.
+
+## 2026-12-28 · "Suggested for you" opens with the finds under the shops' prices (owner)
+
+The owner's "we found this product on eBay for you for much cheaper", in the panel that already exists: no second pop-up, no new prompt.
+
+- **Up to three finds go first** (`withFinds`, `lib/cheaper-find.ts`): what this browser opened, then the same sets, then the largest savings. The
+  panel's usual suggestions follow, no product twice. With no find in the region the panel is unchanged.
+- **Each find says what it rests on:** its price, "on eBay, shipped" (postage counted) or "on TCGplayer, + shipping", and "15% under shops", which is
+  measured against the cheapest of two or more shops. The line under the title says "What you viewed, for less" only when the first find is that
+  product. No "clearance" or "steal": a gap between two sellers is not a sale.
+- The choice is made in the browser, as /privacy promises. Clicks read as `suggest` {k: click, v: …:<place>-find}.

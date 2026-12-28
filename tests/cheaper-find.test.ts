@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CHEAPER, cheaperFind, cheaperNote, findIsFresh, orderFinds, type CheaperInput, type CheaperListing } from "../src/lib/cheaper-find";
+import { CHEAPER, cheaperFind, cheaperNote, findIsFresh, findLine, orderFinds, withFinds, type CheaperInput, type CheaperListing } from "../src/lib/cheaper-find";
 
 const AT = "2026-12-28T06:00:00.000Z";
 const NOW = Date.parse("2026-12-28T12:00:00.000Z");
@@ -64,4 +64,18 @@ test("what this visitor opened comes first, then its sets, then the largest savi
 test("the request names a region and nothing the visitor opened (/privacy)", () => {
   const src = readFileSync("src/lib/cheaper-find.ts", "utf8");
   assert.deepEqual(src.match(/fetch\([^)]*\)/g), ["fetch(`/api/cheaper/${region}`)"]);
+});
+
+test("the panel opens with this visitor's finds, its usual suggestions after them, nothing twice", () => {
+  const find = (slug: string, savePct: number) => ({ ...cheaperFind(input({ slug, listings: [ebay("165.00")] }))!, slug, savePct, imageUrl: "https://x.example/a.jpg", href: `https://e.example/${slug}` });
+  const finds = [find("a-box", 40), find("b-box", 30), find("c-box", 20), find("foundations-play-box", 12)];
+  const rest = [{ key: "a-box", href: "t1" }, { key: "ebay-9", href: "https://e.example/b-box" }, { key: "z-box", href: "t2" }];
+  const tile = (f: { slug: string; href: string }) => ({ key: f.slug, href: f.href });
+  const got = withFinds(orderFinds(finds, ["foundations-play-box"], "/us", NOW), rest, tile);
+  assert.deepEqual(got.items.map((t) => t.key), ["foundations-play-box", "a-box", "b-box", "z-box"]);
+  assert.equal(got.lead, "What you viewed, for less");
+  assert.equal(withFinds(orderFinds(finds, [], "/us", NOW), rest, tile).lead, "Found under the shops' prices", "never claims a reason it does not have");
+  assert.deepEqual(withFinds([], rest, tile), { items: rest });
+  assert.deepEqual(findLine({ savePct: 15, postageCents: 0 }), { note: "15% under shops", ship: "shipped" });
+  assert.equal(findLine({ savePct: 15, postageCents: null }).ship, "+ shipping");
 });

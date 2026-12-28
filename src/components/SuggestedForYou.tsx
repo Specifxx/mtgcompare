@@ -8,9 +8,10 @@ import { useRef } from "react";
 import { REL_SPONSORED, TCGPLAYER_RETAILER, ebayRetailerForHref, ebaySearchUrl, tcgplayerAffiliateUrl, tilePlacement } from "@/lib/affiliate";
 import { isSingle, remix } from "@/lib/ad-singles";
 import { tcgAdPrice } from "@/lib/ad-price";
-import { acceptResponse, formatPrice, listingsUrl, parseRegion, type AcceptedItem } from "@/lib/ebay-context";
+import { acceptResponse, formatMoney, formatPrice, listingsUrl, parseRegion, type AcceptedItem } from "@/lib/ebay-context";
 import { getTcgPool } from "@/lib/ebay-takeover";
 import { thumb } from "@/lib/images";
+import { findLine, loadFinds, orderFinds, withFinds } from "@/lib/cheaper-find";
 import { claimPromptSlot } from "@/lib/prompt-slot";
 import type { Region } from "@/lib/regions";
 import { mixStores, suggestOrder, withoutThisPage } from "@/lib/suggest-panel";
@@ -18,7 +19,7 @@ import { track } from "@/lib/track";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { savedRegion } from "./EbayTakeover";
 import { OutboundLink } from "./OutboundLink";
-import { SuggestPanel, useSuggest } from "./SuggestPanel";
+import { SuggestPanel, useSuggest, type SuggestItem } from "./SuggestPanel";
 
 /** The visitor's own eBay's sealed listings, as already imported: our CDN-held route, never eBay itself. */
 const listings = new Map<Region, Promise<AcceptedItem[]>>();
@@ -46,6 +47,8 @@ export function titleSlug(title: string): string {
 function Suggested() {
   const path = usePathname() ?? "/";
   const region: Region = parseRegion(path.split("/")[1]) ?? savedRegion() ?? "us";
+  // On the US site "$" is US$ already.
+  const usd = (price: string) => (region === "us" ? price.replace(/^US\$/, "$") : price);
   const s = useSuggest(path);
   // Which of the loaded tiles are single cards, for their own placement (lib/ad-singles.ts).
   const singles = useRef(new Set<string>());
@@ -58,7 +61,7 @@ function Suggested() {
       view={s.view}
       claim={() => claimPromptSlot("suggest")}
       load={async () => {
-        const live = await loadListings(region);
+        const [live, finds] = await Promise.all([loadListings(region), loadFinds(region)]);
         const rows = withoutThisPage(getTcgPool(), path).filter((t) => t.imageUrl);
         singles.current = new Set(rows.filter(isSingle).map((t) => t.slug));
         const sealed = suggestOrder(rows.filter((t) => !isSingle(t)), s.seen);
@@ -72,9 +75,20 @@ function Suggested() {
         const mine = suggestOrder(live.map((i) => ({ ...i, slug: titleSlug(i.title) })), s.seen);
         // A search shows the product after the one TCGplayer's turn shows, so the pair is never the same box twice.
         const ebay = mine.items.length
-          ? mine.items.map((i) => ({ key: `ebay-${i.id}`, href: i.href, image: i.imageUrl, name: i.title, price: (region === "us" ? formatPrice(i.price).replace(/^US\$/, "$") : formatPrice(i.price)) as string | null }))
+          ? mine.items.map((i) => ({ key: `ebay-${i.id}`, href: i.href, image: i.imageUrl, name: i.title, price: usd(formatPrice(i.price)) as string | null }))
           : sealed.items.slice(1).map((t) => ({ key: t.slug, href: ebaySearchUrl(t.name, region, "ebay-suggest"), image: thumb(t.imageUrl, 400) ?? t.imageUrl, name: t.name, price: null }));
-        return { personal: sealed.personal || mine.personal, items: mixStores(tcg, ebay) };
+        // A real listing under the shops' prices goes first, what this browser opened before anything else (lib/cheaper-find.ts).
+        const usual: SuggestItem[] = mixStores(tcg, ebay);
+        const led = withFinds(orderFinds(finds, s.seen, path, Date.now()), usual, (f) => ({
+          key: f.slug,
+          href: f.href,
+          image: thumb(f.imageUrl, 400) ?? f.imageUrl,
+          name: f.name,
+          store: f.venue,
+          price: usd(formatMoney((f.totalCents / 100).toFixed(2), f.currency)),
+          find: findLine(f),
+        }));
+        return { ...led, personal: sealed.personal || mine.personal };
       }}
       renderLink={(t, _i, className, children) => {
         const ebay = t.store === "ebay";
