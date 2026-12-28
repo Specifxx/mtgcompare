@@ -31,9 +31,10 @@ test("sister strip: two to four card-side sister sites, each linked to its own h
   }
 });
 
-test("sister strip: plain followed links with a cross_site_click {from, to} event, the same for everyone", () => {
+test("sister strip: links Google does not count (owner, 2026-12-28), with a cross_site_click {from, to} event, the same for everyone", () => {
   const src = readFileSync(join(ROOT, "src/components/FlagshipSisters.tsx"), "utf8");
-  assert.doesNotMatch(src, /nofollow|sponsored|utm_/);
+  assert.match(src, /href=\{s\.href\}\s+rel="nofollow"/);
+  assert.doesNotMatch(src, /sponsored|utm_/);
   assert.match(src, /"cross_site_click", \{ from: SISTER_FROM, to: s\.to \}/);
   const code = src.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
   assert.doesNotMatch(code, /premium|isMember|useMember/i, "Premium members see it too");

@@ -3,8 +3,8 @@
 // "Also play Magic? MTG Compare": the flagship card sites point at each other near the top of the home page (owner, 2026-12-17:
 // "our flagship website should have some really, really strong links to each other … near the top"; DECISIONS.md). One thin row
 // of chips under the hero (one sideways row on a phone), home page only: never product, set or browse pages, where a sitewide
-// block reads as a link network. The card-game side of the network only (never Scent, KaeYoung or another non-card site), plain
-// followed links to each site's home, shown to every visitor alike. A click sends `cross_site_click` {from, to}, read per site
+// block reads as a link network. The card-game side of the network only (never Scent, KaeYoung or another non-card site), links
+// to each site's home that Google does not count (rel nofollow; owner, 2026-12-28), shown to every visitor alike. A click sends `cross_site_click` {from, to}, read per site
 // pair on 31 Dec 2026. The same component (own picks) is on DexCompare, MTG Compare, RiftCompare, OP Compare and TCG Prices.
 import { track } from "@/lib/track";
 
@@ -35,7 +35,7 @@ export function FlagshipSisters({ className = "" }: { className?: string }) {
       {SISTER_LINKS.map((s) => (
         <a
           key={s.to}
-          href={s.href}
+          href={s.href} rel="nofollow"
           className="chip min-h-9 shrink-0 whitespace-nowrap"
           onClick={() => {
             try {

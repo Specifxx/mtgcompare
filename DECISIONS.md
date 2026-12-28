@@ -6067,3 +6067,13 @@ whether it has come down.
   (live). The figures are dated records in `src/content/nauctis.ts`, from TCG Prices' daily reads by TCGplayer id.
 - It says the rise as well as the fall (the box went back up in early December; the Secret Lair Bundle is dearer), and it forecasts nothing.
 - No new page; address, title and description are unchanged.
+
+## 2026-12-28 · Links to our other sites stop counting for Google
+
+The owner's card, 28 Dec: "Yes, one site per game" (YGO, SWU, Fab, Gundam cards and release-date product pages hidden from Google only;
+links between our sites stop counting; all stay open, and it can be undone). Why: a dozen of our sites carry the same prices of the same
+products and mostly link to each other, and Google has taken most of them out whole. That this is the cause is our best reading, not proven.
+
+- **Links between our own sites are `nofollow`** (the sister row under the home hero, the footer cluster and `/our-sites`). They look and work the same for people. Rift Compare's change waits for
+  February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
+- This site itself stays in Google as it is: it is the one site for its game.
