@@ -7,16 +7,19 @@ import { ProfileCard, type ProfileData } from "@/components/account/ProfileCard"
 import { writeAvatarCache } from "@/components/account/avatars";
 import { MemberRewards } from "@/components/account/MemberRewards";
 import { loadWatches, readStored, untilLine, writeStored, PREMIUM_PRICE_LINE, trackPremium, type StoredPremium, type Watch } from "@/lib/premium-member";
-import { formatMoney, readVault, totalsByMarket, valueItems, type PriceFile, type VaultItem } from "@/lib/vault";
+import { startVaultSync } from "@/lib/vault-sync";
+import { formatMoney, onVaultChange, readVault, totalsByMarket, valueItems, type PriceFile, type VaultItem } from "@/lib/vault";
 import { giveawayCall } from "@/components/giveaway/GiveawayEnter";
-import { GiveawayWatchPicks } from "@/components/giveaway/GiveawayWatchPicks";
+import { JustLooked } from "@/components/account/JustLooked";
+import { SinceLastVisit } from "@/components/account/SinceLastVisit";
 import type { Me } from "@/components/giveaway/GiveawayPanel";
 import { BellArt, BoxesArt, ChevronArt, GiftArt, StarArt, UsersArt } from "./art";
 
 // THE PROFILE PAGE (owner, 2026-11-22: "nice profile pages"). /account once signed in: who you are, then everything the account holds
 // on this site at a glance, each tile a door to its page: the collection's value today, the price alerts, the giveaway points (with
 // today's check-in and the invite link right here), and Premium. Then the first steps a new account hasn't taken yet.
-// Everything is read in the browser: the collection from this browser (lib/vault.ts, valued from the static /prices.json), the alerts
+// Everything is read in the browser: the collection from this browser (lib/vault.ts, kept with the
+// account by lib/vault-sync.ts, valued from the static /prices.json), the alerts
 // and the points from RiftCompare's shared account API with this site's token. A part that can't be read says so; it never guesses.
 
 type Load<T> = { s: "loading" } | { s: "error" } | { s: "ok"; v: T };
@@ -97,6 +100,16 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
   const [editSignal, setEditSignal] = useState(0);
   const [marked, setMarked] = useState<Record<string, boolean>>({});
 
+  const readItems = useCallback(() => {
+    const mine = readVault();
+    setItems(mine);
+    if (mine.length)
+      fetch("/prices.json", { credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: PriceFile | null) => setPrices(j))
+        .catch(() => setPrices(null));
+  }, []);
+
   // Everything the tiles and the first steps read, again whenever the member comes back to this tab (they set an alert or added
   // something in another tab), so a step ticks itself without a reload.
   const refresh = useCallback(() => {
@@ -111,15 +124,9 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
       setWatches(r.kind === "ok" ? { s: "ok", v: r.watches } : { s: "error" });
     });
     if (S.giveaway) giveawayCall({}).then((m) => setGw(m.error && !m.signedIn ? { s: "error" } : { s: "ok", v: m }));
-    const mine = readVault();
-    setItems(mine);
-    if (mine.length)
-      fetch("/prices.json", { credentials: "omit" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j: PriceFile | null) => setPrices(j))
-        .catch(() => setPrices(null));
+    readItems();
     setMarked(readSteps());
-  }, []);
+  }, [readItems]);
 
   useEffect(() => {
     trackPremium("profile_view", { premium: member });
@@ -128,6 +135,12 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, [member, refresh]);
+
+  // The collection is kept with the account: a new phone shows it here without opening the collection first.
+  useEffect(() => {
+    startVaultSync();
+    return onVaultChange(readItems);
+  }, [readItems]);
 
   const top = useMemo(() => {
     const t = totalsByMarket(valueItems(items, prices));
@@ -175,6 +188,8 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
 
   return (
     <div className="mx-auto max-w-3xl">
+      {/* First on the page: it answers the number they tapped in the header. */}
+      {watches.s !== "loading" ? <SinceLastVisit items={items} watches={alerts} /> : null}
       <ProfileCard info={info} onProfile={setProfile} editSignal={editSignal} />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -211,7 +226,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
         />
       </div>
 
-      {watches.s === "ok" && alerts.length === 0 ? <GiveawayWatchPicks surface="profile" /> : null}
+      {watches.s === "ok" ? <JustLooked token={info.t} items={items} watches={alerts} onWatch={refresh} /> : null}
 
       {giveawayOpen && me && (
         <section className="card mt-4 p-5 sm:p-6" aria-labelledby="gw-h">

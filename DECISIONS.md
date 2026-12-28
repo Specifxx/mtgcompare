@@ -6125,3 +6125,24 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-28 · Reasons to come back: your account (owner)
+
+"I want to focus a lot on retention on dex compare and mtg compare now ... make our accounts like better ... have more incentive for people to
+come back and keep using our website." On phones about 30% of this site's visitors have been here before, about as many as on RiftCompare (22%).
+The gap is in accounts: few members here have anything set up, and members who watch or own something come back far more often (58% and 56% after
+a week, against 20% with neither).
+
+- **The collection follows the member.** It was in one browser only. It is now kept with the account by RiftCompare's service, as on TCG Prices
+  (`lib/vault-sync.ts`; site key `mtg` in TCGEmpire's `STASH_SITES`, which must be live first: until then the page says it is saved on this device).
+- **"Since you last looked"** (`lib/since-visit.ts`, `account/SinceLastVisit.tsx`): what fell, came back in stock or rose on the products a member
+  opened, watches or owns. The browser remembers the price it last showed and compares it with the region's cached price list. Nothing is sent.
+  At least 3% and 50 cents; a fall past 70% is left out as a likely wrong listing.
+- **A small number on the header's account button** for members, because returning visitors land on the home and product pages, almost never on
+  /account. It counts good news only, reads the list when the browser is idle, at most every six hours, and only if an earlier visit left a price.
+  Never a pop-up, never for a signed-out visitor.
+- **"You were looking at these"** on the account page (`account/JustLooked.tsx`): one tap to watch a price or say "I own this" on what they just
+  opened. With nothing opened, a member with no alert gets today's popular picks.
+- **"I own this" tapped signed out** is finished after they sign in and come back, within two hours.
+- **No new email.** The weekly value email is the shared service's own, off until the member switches it on.
+- **Read:** `since_visit` {k: shown, click, watch, own, error}. No split test: too few members for one to tell us anything.

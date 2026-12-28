@@ -1157,7 +1157,7 @@ export default async function ProductPage({ params }: { params: { region: string
       )}
 
       {/* Remembered in this browser only, for the region home's "Recently viewed" (components/Recent.tsx). */}
-      <RecentTracker region={r.region} slug={p.slug} />
+      <RecentTracker region={r.region} slug={p.slug} id={p.id} name={heading} img={thumb(p.imageUrl, 200)} cents={here?.lowestPriceCents ?? null} />
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
       {/* GEO (Bill, 18 Dec 2026): the questions the page answers in its visible FAQ, as FAQPage, so answer engines can quote them. */}
       {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(faq)) }} />}

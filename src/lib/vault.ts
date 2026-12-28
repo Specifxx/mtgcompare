@@ -1,8 +1,8 @@
 // MY COLLECTION (competitor scan, 2026-11-08: Collectr and PriceCharting keep visitors coming back with "what is my
 // collection worth today"). The same file in every Compare Empire site that has a /prices.json; port fixes by hand.
 //
-// A visitor marks products they own; the list lives in THIS BROWSER ONLY (localStorage `ce_vault_v1`): no account,
-// no server, no database, nothing stored about anyone. /collection values it from the site's static /prices.json
+// A visitor marks products they own; the list lives in this browser (localStorage `ce_vault_v1`) and, signed in,
+// with their account (vault-sync.ts, since 2026-12-28). /collection values it from the site's static /prices.json
 // (lib/price-api.ts: the cheapest in-stock store price per market, never eBay, never converted), so no function of
 // ours runs. Each item keeps the market it was added in, and the price there when added, so the page can say what
 // the collection is worth today, the change since the items were added, and the change since the visitor last looked
@@ -264,6 +264,31 @@ export function writeDays(days: DayTotal[]): void {
     store()?.setItem(VAULT_DAYS_KEY, JSON.stringify(days));
   } catch {
     /* full or blocked */
+  }
+}
+
+const PENDING_KEY = "ce_vault_pending_v1";
+/** An emailed sign-in link can take a while, and may open in another tab. */
+export const PENDING_MS = 2 * 60 * 60 * 1000;
+
+/** "I own this" tapped while signed out: remembered so the product is added once they are back, signed in. */
+export function writePendingOwn(key: string, now = Date.now()): void {
+  try {
+    store()?.setItem(PENDING_KEY, JSON.stringify({ key, t: now }));
+  } catch {
+    /* they tap again */
+  }
+}
+
+/** True once, on the page whose product was tapped, within PENDING_MS. */
+export function takePendingOwn(key: string, now = Date.now()): boolean {
+  try {
+    const v = JSON.parse(store()?.getItem(PENDING_KEY) || "null") as { key?: unknown; t?: unknown } | null;
+    if (!v || v.key !== key) return false;
+    store()?.removeItem(PENDING_KEY);
+    return typeof v.t === "number" && now - v.t < PENDING_MS;
+  } catch {
+    return false;
   }
 }
 
