@@ -1,63 +1,96 @@
 "use client";
-// MTG Compare's tiles for "Suggested for you" (components/SuggestPanel.tsx; rules and test sg1 in lib/suggest-panel.ts, owner
-// 2026-12-27). The page's own TCGplayer ad pool (components/TakeoverTcgFeed.tsx, 1 single card to 2 sealed), the sets this visitor
-// opened first, never the product whose page this is. US: TCGplayer's own price through the usual tagged link. Elsewhere: a tagged
-// search of the visitor's own eBay for the same product, with no price of ours.
+// MTG Compare's tiles for "Suggested for you" (components/SuggestPanel.tsx; rules in lib/suggest-panel.ts, owner 2026-12-27 and 28: every
+// visitor who isn't Premium, TCGplayer and eBay together). The sets this visitor opened first, never the product whose page this is.
+// TCGplayer: the page's own ad pool (components/TakeoverTcgFeed.tsx, 1 single card to 2 sealed), its US price, always in US$. eBay: the
+// sealed listings the daily import holds for the visitor's own eBay, with their prices; with none, tagged searches with no price of ours.
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { TCGPLAYER_RETAILER, ebayRetailer, ebaySearchUrl, tcgplayerAffiliateUrl, tilePlacement } from "@/lib/affiliate";
+import { REL_SPONSORED, TCGPLAYER_RETAILER, ebayRetailerForHref, ebaySearchUrl, tcgplayerAffiliateUrl, tilePlacement } from "@/lib/affiliate";
 import { isSingle, remix } from "@/lib/ad-singles";
 import { tcgAdPrice } from "@/lib/ad-price";
-import { parseRegion } from "@/lib/ebay-context";
-import { getTcgPool, type TcgPoolTile } from "@/lib/ebay-takeover";
+import { acceptResponse, formatPrice, listingsUrl, parseRegion, type AcceptedItem } from "@/lib/ebay-context";
+import { getTcgPool } from "@/lib/ebay-takeover";
+import { thumb } from "@/lib/images";
 import { claimPromptSlot } from "@/lib/prompt-slot";
 import type { Region } from "@/lib/regions";
-import { SUGGEST, suggestOrder, withoutThisPage } from "@/lib/suggest-panel";
+import { mixStores, suggestOrder, withoutThisPage } from "@/lib/suggest-panel";
 import { track } from "@/lib/track";
-import { xpArm, xpSeen } from "@/lib/xp";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { savedRegion } from "./EbayTakeover";
+import { OutboundLink } from "./OutboundLink";
 import { SuggestPanel, useSuggest } from "./SuggestPanel";
 
-const TEST = { arm: (id: string) => xpArm(id), seen: (id: string) => xpSeen(id, Date.now(), true) };
+/** The visitor's own eBay's sealed listings, as already imported: our CDN-held route, never eBay itself. */
+const listings = new Map<Region, Promise<AcceptedItem[]>>();
+function loadListings(region: Region): Promise<AcceptedItem[]> {
+  let p = listings.get(region);
+  if (!p) {
+    p = fetch(listingsUrl(region, "sealed"), { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => acceptResponse(body, Date.now(), 3)?.items ?? [])
+      .catch(() => []);
+    listings.set(region, p);
+  }
+  return p;
+}
+/** A listing's title as a slug that starts with its set, so the sets a visitor opened can lead ("MTG Foundations Play Box" → "foundations-play-box"). */
+export function titleSlug(title: string): string {
+  return title
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^(?:-|magic|mtg|the-gathering|tcg|trading|card|game|new|sealed|english|universes-beyond)+(?=-)-*/, "")
+    .replace(/^-|-$/g, "");
+}
 
 function Suggested() {
   const path = usePathname() ?? "/";
   const region: Region = parseRegion(path.split("/")[1]) ?? savedRegion() ?? "us";
-  const s = useSuggest(path, TEST);
-  // The tiles as last loaded, so a click knows whether it was a single card (its own placement, lib/ad-singles.ts).
-  const shown = useRef<TcgPoolTile[]>([]);
+  const s = useSuggest(path);
+  // Which of the loaded tiles are single cards, for their own placement (lib/ad-singles.ts).
+  const singles = useRef(new Set<string>());
   if (!s) return null;
-  const ebay = region !== "us";
   return (
     <SuggestPanel
       key={path}
       site="mtg"
-      store={ebay ? "ebay" : "tcgplayer"}
       path={path}
       view={s.view}
       claim={() => claimPromptSlot("suggest")}
       load={async () => {
+        const live = await loadListings(region);
         const rows = withoutThisPage(getTcgPool(), path).filter((t) => t.imageUrl);
+        singles.current = new Set(rows.filter(isSingle).map((t) => t.slug));
         const sealed = suggestOrder(rows.filter((t) => !isSingle(t)), s.seen);
-        // eBay's half is sealed only, as every eBay strip is (lib/ad-singles.ts).
-        shown.current = (ebay ? sealed.items : remix(rows, () => sealed.items)).slice(0, SUGGEST.MAX);
-        return {
-          personal: sealed.personal,
-          items: shown.current.map((t) => ({
-            key: t.slug,
-            href: ebay ? ebaySearchUrl(t.name, region, "ebay-suggest") : tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-suggest", t)),
-            image: t.imageUrl,
-            name: t.name,
-            price: ebay ? null : tcgAdPrice(t.priceCents, region),
-          })),
-        };
+        const tcg = remix(rows, () => sealed.items).map((t) => ({
+          key: t.slug,
+          href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-suggest", t)),
+          image: thumb(t.imageUrl, 400) ?? t.imageUrl,
+          name: t.name,
+          price: tcgAdPrice(t.priceCents, region) as string | null,
+        }));
+        const mine = suggestOrder(live.map((i) => ({ ...i, slug: titleSlug(i.title) })), s.seen);
+        // A search shows the product after the one TCGplayer's turn shows, so the pair is never the same box twice.
+        const ebay = mine.items.length
+          ? mine.items.map((i) => ({ key: `ebay-${i.id}`, href: i.href, image: i.imageUrl, name: i.title, price: (region === "us" ? formatPrice(i.price).replace(/^US\$/, "$") : formatPrice(i.price)) as string | null }))
+          : sealed.items.slice(1).map((t) => ({ key: t.slug, href: ebaySearchUrl(t.name, region, "ebay-suggest"), image: thumb(t.imageUrl, 400) ?? t.imageUrl, name: t.name, price: null }));
+        return { personal: sealed.personal || mine.personal, items: mixStores(tcg, ebay) };
       }}
-      onPick={(i) =>
-        ebay
-          ? track("buy_click", { retailer: ebayRetailer(region), placement: "ebay-suggest" })
-          : track("buy_click", { retailer: TCGPLAYER_RETAILER, placement: tilePlacement("tcgplayer-suggest", shown.current[i]) })
-      }
+      renderLink={(t, _i, className, children) => {
+        const ebay = t.store === "ebay";
+        return (
+          <OutboundLink
+            href={t.href}
+            rel={REL_SPONSORED}
+            retailer={ebay ? ebayRetailerForHref(t.href, region) : TCGPLAYER_RETAILER}
+            placement={ebay ? "ebay-suggest" : singles.current.has(t.key) ? "tcgplayer-suggest-single" : "tcgplayer-suggest"}
+            title={t.price ? `${t.name} · ${t.price}` : `${t.name} on eBay`}
+            className={className}
+          >
+            {children}
+          </OutboundLink>
+        );
+      }}
       onEvent={(k, v) => track("suggest", { k, v })}
     />
   );
