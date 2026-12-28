@@ -1475,26 +1475,12 @@ html[data-bottomnav] [data-dock-stack] { translate: 0 calc(-1 * var(--bn-space) 
   .home-shelf [role="tabpanel"] > p.text-muted {
     display: none;
   }
-  /* The products come before the giveaway and the card-prices line: the same blocks, the phone's order only. Everything after
-     the products (the ad block included) keeps its place after them. */
   .home-flow {
     display: flex;
     flex-direction: column;
   }
   .home-flow > * {
     min-width: 0;
-  }
-  .home-flow > .home-give {
-    order: 1;
-  }
-  .home-flow > .home-give:not(:empty) {
-    margin-top: 2rem;
-  }
-  .home-flow > .home-new {
-    order: 2;
-  }
-  .home-flow > .home-shelf ~ * {
-    order: 3;
   }
 }
 
@@ -1945,24 +1931,9 @@ table .btn-primary, table .btn-tcg {
 .home-flow > * {
   min-width: 0;
 }
-.home-flow > .home-give {
-  order: 1;
-}
-.home-flow > .home-new {
-  order: 2;
-}
-.home-flow > .home-shelf ~ * {
-  order: 3;
-}
 @media (min-width: 640px) {
-  .home-flow > .home-give:not(:empty) {
-    margin-top: 2.5rem;
-  }
   .home-flow > .home-shelf.mb-16 {
     margin-bottom: 0;
-  }
-  .home-flow > .home-give.page:not(:empty) {
-    margin-bottom: 3rem;
   }
   .home-flow > .home-new {
     padding-top: 1.5rem;
@@ -2502,17 +2473,30 @@ main header:not([class*="border-b"]) { background: none !important; border-botto
     radial-gradient(42% 60% at 10% 24%, rgb(var(--show-2) / 0.42), transparent 72%),
     radial-gradient(40% 56% at 92% 30%, rgb(var(--show-3) / 0.32), transparent 72%),
     radial-gradient(70% 40% at 50% 20%, rgb(var(--bg) / 0.62), transparent 78%); }
+/* Two soft lights that come and go behind the falling cards. */
+.show-beam::before, .show-beam::after { content: ""; position: absolute; inset: -10%; opacity: 0.6; }
+.show-beam::before { background: radial-gradient(28% 46% at 22% 58%, rgb(var(--show-1) / 0.36), transparent 72%), radial-gradient(24% 40% at 72% 12%, rgb(var(--show-2) / 0.4), transparent 72%); }
+.show-beam::after { background: radial-gradient(28% 46% at 80% 62%, rgb(var(--show-1) / 0.32), transparent 72%), radial-gradient(26% 40% at 30% 8%, rgb(var(--show-3) / 0.42), transparent 72%); }
 /* The table under the boxes: a surface that catches the light. */
-.show-floor { position: absolute; inset: auto -10% 0; height: 30%; background: radial-gradient(50% 100% at 50% 0%, rgb(var(--show-edge) / 0.14), transparent 72%); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.show-floor { position: absolute; inset: auto -10% 0; height: 30%; background: radial-gradient(50% 100% at 50% 0%, rgb(var(--show-edge) / 0.14), transparent 72%); -webkit-mask-image: linear-gradient(transparent, #000 40%, transparent); mask-image: linear-gradient(transparent, #000 40%, transparent); }
 :root[data-theme="light"] .show-floor { background: radial-gradient(50% 100% at 50% 0%, rgb(30 40 90 / 0.14), transparent 72%); }
-/* Four chase cards in the air at the sides, out of focus with distance. Wide windows only: nothing narrower downloads them. */
-.show-float { display: none; }
-@media (min-width: 1200px) {
-  .show-float { display: block; position: absolute; width: clamp(120px, 11vw, 190px); height: auto; border-radius: 4.6% / 3.3%; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 50px -20px rgb(0 0 0 / 0.7); }
-  .show-float:nth-of-type(1) { left: 3%; top: 15%; rotate: -14deg; }
-  .show-float:nth-of-type(2) { right: 3%; top: 12%; rotate: 13deg; }
-  .show-float:nth-of-type(3) { left: 13%; top: 3%; width: 7vw; rotate: 9deg; filter: blur(3px); opacity: 0.6; }
-  .show-float:nth-of-type(4) { right: 14%; top: 2%; width: 7vw; rotate: -11deg; filter: blur(3px); opacity: 0.6; }
+/* Cards falling through the light, at every depth: the near ones large and out of focus, the far ones small. --x is where, --y where each hangs
+   when nothing moves (reduced motion, an old browser). They keep to the sides; the two over the middle are small, dim and always soft. */
+.show-rain { position: absolute; inset: 0; }
+.show-drop { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: auto; aspect-ratio: 5 / 7; object-fit: cover; margin-left: calc(var(--s) / -2); rotate: var(--r); border-radius: 4.6% / 3.3%; filter: blur(var(--b, 0)); opacity: var(--o, 0.9); }
+.show-drop:nth-child(1) { --x: 5%; --y: 40%; --s: clamp(150px, 15vw, 250px); --r: -16deg; --b: 7px; --o: 0.72; --d: 17s; --at: -7s; }
+.show-drop:nth-child(2) { --x: 95%; --y: 52%; --s: clamp(150px, 15vw, 250px); --r: 14deg; --b: 7px; --o: 0.72; --d: 19s; --at: -15s; }
+.show-drop:nth-child(3) { --x: 21%; --y: 20%; --s: clamp(64px, 6.5vw, 104px); --r: 12deg; --o: 0.8; --d: 24s; --at: -4s; }
+.show-drop:nth-child(4) { --x: 79%; --y: 30%; --s: clamp(64px, 6.5vw, 104px); --r: -13deg; --o: 0.8; --d: 27s; --at: -17s; }
+.show-drop:nth-child(5) { --x: 16%; --y: 66%; --s: clamp(90px, 9vw, 150px); --r: 8deg; --b: 1px; --o: 0.85; --d: 21s; --at: -16s; }
+.show-drop:nth-child(6) { --x: 86%; --y: 8%; --s: clamp(90px, 9vw, 150px); --r: -8deg; --b: 1px; --o: 0.85; --d: 22s; --at: -2s; }
+.show-drop:nth-child(7) { --x: 38%; --y: 70%; --s: 5vw; --r: -20deg; --b: 4px; --o: 0.2; --d: 30s; --at: -11s; }
+.show-drop:nth-child(8) { --x: 62%; --y: 6%; --s: 5vw; --r: 18deg; --b: 4px; --o: 0.2; --d: 33s; --at: -25s; }
+@media (max-width: 1023.98px) {
+  .show-drop:nth-child(n + 4) { display: none; }
+  .show-drop:nth-child(1) { --s: 34vw; --x: 3%; --b: 5px; }
+  .show-drop:nth-child(2) { --s: 34vw; --x: 97%; --b: 5px; }
+  .show-drop:nth-child(3) { --s: 15vw; --x: 88%; --y: 12%; --b: 3px; --o: 0.4; }
 }
 
 /* The words: centred on the stage. */
@@ -2527,10 +2511,16 @@ main header:not([class*="border-b"]) { background: none !important; border-botto
 .hero-full .hero-pill { margin-bottom: 0.875rem; }
 .hero-full .xmas-pill-row { justify-content: center !important; }
 
-/* 2. The hand: five real products, each on its own lit card. --i runs -2..2 from the left, --a is its distance from the middle. */
-.show-hand { --w: clamp(150px, min(17vw, 28svh), 250px); position: relative; z-index: 10; flex: none; width: 100%; height: calc(var(--w) * 1.5); margin: auto 0; padding: 0; list-style: none; perspective: 1500px; perspective-origin: 50% 20%; }
-.show-hand > li { position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); z-index: calc(5 - var(--a)); transform-origin: 50% 130%;
-  transform: translate3d(calc(var(--i) * var(--w) * 0.7), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -70px)) rotateY(calc(var(--i) * -13deg)) rotateZ(calc(var(--i) * 5deg)); }
+/* 2. The landing: five real products, fallen across the whole width, each its own card. --i runs -2..2 from the left, --a is its distance
+   from the middle; the ones further out hang a little higher and further away. */
+.show-hand { --w: clamp(150px, min(15vw, 21svh), 250px); --gap: 19.25vw; position: relative; z-index: 4; flex: none; width: 100%; height: calc(var(--w) * 1.52); margin: auto 0; padding: 0; list-style: none; }
+.show-hand > li { --k: calc(1 - var(--a) * 0.07); position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); z-index: calc(5 - var(--a));
+  transform: translate3d(calc(var(--i) * var(--gap)), var(--dy, 0px), 0) rotate(var(--tilt, 0deg)) scale(var(--k)); }
+.show-hand > li:nth-child(1) { --dy: -8%; --tilt: -7deg; }
+.show-hand > li:nth-child(2) { --dy: 5%; --tilt: 4deg; }
+.show-hand > li:nth-child(3) { --dy: 0%; --tilt: -1.5deg; }
+.show-hand > li:nth-child(4) { --dy: 6%; --tilt: -5deg; }
+.show-hand > li:nth-child(5) { --dy: -8%; --tilt: 6deg; }
 .show-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.125rem; color: #14161c; background: radial-gradient(90% 60% at 50% 24%, #fff 30%, #eef1f7 72%, #d9deea);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5) inset, 0 2px 3px rgb(0 0 0 / 0.4), 0 22px 30px -12px rgb(0 0 0 / 0.55), 0 60px 70px -30px rgb(0 0 0 / 0.7);
   transition: translate 0.45s var(--show-ease), scale 0.45s var(--show-ease); }
@@ -2557,8 +2547,12 @@ main header:not([class*="border-b"]) { background: none !important; border-botto
   .hero-full { min-height: calc(100svh - var(--hdr) - 4.5rem); }
   .hero-full .hero-in { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
   .hero-full .hero-search { margin-top: 1.125rem; }
-  .show-hand { --w: 44vw; height: calc(var(--w) * 1.62); }
-  .show-hand > li { transform: translate3d(calc(var(--i) * var(--w) * 0.56), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -60px)) rotateY(calc(var(--i) * -14deg)) rotateZ(calc(var(--i) * 6deg)); }
+  /* A phone: the same five, three deep, so every photo and price is in view. */
+  .show-hand { --w: min(37vw, 24svh); --gap: 17.5vw; height: calc(var(--w) * 2.02); }
+  .show-hand > li { --k: calc(1 - var(--a) * 0.14); transform-origin: 50% 0; }
+  .show-hand > li:nth-child(1), .show-hand > li:nth-child(5) { --dy: 34%; z-index: 4; }
+  .show-hand > li:nth-child(2), .show-hand > li:nth-child(4) { --dy: 0%; z-index: 3; }
+  .show-hand > li:nth-child(3) { --dy: 28%; }
   .hero-full > .ways .way { flex-direction: column !important; gap: 0.125rem !important; font-size: 0.75rem; text-align: center !important; }
   .hero-full > .ways .way-icon { width: 1.375rem; height: 1.375rem; }
 }
@@ -2588,24 +2582,28 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
   .page-fan img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 9%; mix-blend-mode: multiply; }
 }
 
-/* The giveaway: the prize lit on its own stage, in the open. */
-.home-flow > .home-give { order: 1; }
-.home-give > :first-child { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; border: 0; padding: clamp(1.25rem, 3vw, 2.25rem); color: #fff;
-  background: radial-gradient(60% 130% at 10% 40%, rgb(232 176 74 / 0.5), transparent 62%), radial-gradient(60% 120% at 94% 0%, rgb(var(--show-g) / 0.7), transparent 66%), linear-gradient(120deg, #2a1d10, #16192c 55%, #0d1426) !important;
-  box-shadow: 0 0 0 1px rgb(255 226 160 / 0.22) inset, 0 30px 50px -34px rgb(0 0 0 / 0.9) !important; }
-.home-give > :first-child::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: conic-gradient(from 200deg at 11% 46%, transparent 0 8%, rgb(255 236 190 / 0.13) 11%, transparent 15% 24%, rgb(255 236 190 / 0.1) 28%, transparent 33% 46%, rgb(255 236 190 / 0.12) 50%, transparent 55% 100%); }
-.home-give .text-brand-strong { color: #ffd98a; }
-.home-give .bg-brand-soft { background: rgb(255 255 255 / 0.12); }
-.home-give .text-muted, .home-give .text-ink { color: rgb(255 255 255 / 0.86); }
-.home-give li { color: #fff; background: rgb(255 255 255 / 0.12); }
-.home-give img { width: clamp(5.5rem, 12vw, 9.5rem); height: auto; aspect-ratio: 1; box-shadow: 0 28px 34px -14px rgb(0 0 0 / 0.8); }
-.home-give :is(.gw-title, .font-display) { font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; }
-.home-give .btn-primary { background-image: linear-gradient(180deg, #ffe6ac, #e5ab45) !important; color: #201404 !important; }
+/* The giveaway: one small sign at the hero's top right (components/giveaway/GiveawaySign.tsx; owner, 2026-12-28). */
+.gw-sign { position: absolute; z-index: 7; top: 0.875rem; right: max(1rem, 3.2vw); display: inline-flex; align-items: center; gap: 0.5rem; max-width: calc(100% - 2rem); min-height: 2.25rem; padding: 0.25rem 0.875rem 0.25rem 0.625rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; color: rgb(var(--ink)); background: rgb(var(--surface) / 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgb(var(--ink) / 0.14); transition: box-shadow 0.15s ease; }
+.gw-sign:hover { box-shadow: 0 0 0 1px rgb(var(--ink) / 0.4); }
+.gw-sign svg { flex: none; color: rgb(var(--brand)); }
+.gw-sign span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 1199.98px) {
+  .gw-sign { position: relative; top: auto; right: auto; align-self: flex-end; flex: none; margin: 0.625rem 0.75rem 0; max-width: calc(100% - 1.5rem); }
+  .gw-sign::after { content: ""; position: absolute; inset: -0.25rem 0; }
+  .hero-full .gw-sign + .hero-in { padding-top: 0.75rem !important; }
+}
 
 /* 5. Motion. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The deal: each product slides up from the table into the hand, the middle one first. */
-  .show-card { animation: show-deal 0.9s calc(var(--a) * 90ms + 60ms) var(--show-ease) backwards; }
+  /* The fall: each product drops in from above, out of focus until it settles, the outer ones from higher. The words are in front of them. */
+  .show-card { animation: show-fall calc(0.95s + var(--a) * 0.16s) calc(var(--a) * 110ms + 40ms) var(--show-ease) backwards; }
+  .show-drop { top: 0; animation: show-rain var(--d) var(--at) linear infinite; }
+  .show-beam::before, .show-beam::after { animation: show-breathe 15s ease-in-out infinite alternate; }
+  .show-beam::after { animation-duration: 19s; animation-delay: -8s; }
+  @media (min-width: 1024px) {
+    /* The two mid-depth pairs come into focus as they pass, and leave it again. */
+    .show-drop:nth-child(n + 3):nth-child(-n + 6) { animation-name: show-rain-focus; }
+  }
   @media (hover: hover) and (pointer: fine) {
     .show-card:hover { translate: 0 -6%; scale: 1.05; }
     .show-hand > li:hover { z-index: 9; }
@@ -2618,8 +2616,8 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
     .show-card::after { animation: show-sheen linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
     .hero-full .hero-in { animation: show-words linear both !important; animation-timeline: --hero !important; animation-range: exit-crossing 0% exit-crossing 90% !important; }
     .show-glow { animation: show-swell linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
-    .show-float { animation: show-float linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 100%; }
-    .show-float:nth-of-type(n + 3) { --fly: -9vh; }
+    .show-rain, .show-beam { animation: show-part linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
+    .show-beam { animation-name: show-dusk; }
 
     /* Below it: a heading slides in, products are dealt up from the page one after another. A grid's items follow their own way in;
        a sideways row's follow the section's, because inside a scroller "in view" means the scroller. */
@@ -2628,21 +2626,24 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
     :is(.pc-link, .set-tile, .hg-link) { transform-origin: 50% 100%; animation: show-tile linear both; animation-timeline: view(); animation-range: entry 0 entry 15rem; }
     :is(.pc-link, .set-tile, .hg-link):nth-child(2n), li:nth-child(2n) > :is(.pc-link, .set-tile, .hg-link) { animation-range: entry 2rem entry 18rem; }
     .scroller :is(.pc-link, .set-tile, .hg-link) { animation: none; }
-    .home-give { animation: show-rise linear both; animation-timeline: view(); animation-range: entry 0 entry 20rem; }
-    .home-give img { animation: show-tilt linear both; animation-timeline: view(); animation-range: cover; }
   }
 }
-@keyframes show-deal { from { transform: translateY(70%) rotate(calc(var(--i, 0) * -9deg)); } }
-@keyframes show-open { to { transform: translate3d(calc(var(--i) * var(--w) * 1.08), calc(var(--w) * -0.08 + var(--a) * var(--w) * 0.03), calc(var(--a) * 30px)) rotateY(calc(var(--i) * 9deg)) rotateZ(calc(var(--i) * 2deg)); } }
+@keyframes show-fall { from { transform: translateY(calc(-18svh - var(--a) * 24svh)) rotate(calc(var(--i, 0) * -10deg + 8deg)) scale(1.18); filter: blur(16px); } 65% { filter: blur(0); } }
+@keyframes show-rain { from { transform: translateY(-50svh) rotate(-14deg); } to { transform: translateY(112svh) rotate(16deg); } }
+@keyframes show-rain-focus { from { transform: translateY(-40svh) rotate(-22deg); filter: blur(12px); } 30%, 62% { filter: blur(0); } to { transform: translateY(108svh) rotate(20deg); filter: blur(12px); } }
+@keyframes show-breathe { from { opacity: 0.25; transform: translate3d(-3%, 0, 0) scale(0.96); } to { opacity: 1; transform: translate3d(3%, 0, 0) scale(1.08); } }
+/* Scrolling on: the products keep falling, the outer ones faster and out of focus; the rain passes the other way. */
+@keyframes show-open { to { transform: translate3d(calc(var(--i) * var(--gap) * 1.12), calc(6svh + var(--a) * 13svh), 0) rotate(calc(var(--tilt, 0deg) + var(--i) * 9deg)) scale(calc(var(--k) + var(--a) * 0.1)); filter: blur(calc(var(--a) * 4px)); } }
+@keyframes show-part { to { transform: translateY(-24svh) scale(1.12); opacity: 0.35; } }
+@keyframes show-dusk { to { transform: translateY(12svh) scale(1.15); opacity: 0.45; } }
 @keyframes show-sheen { from { background-position: 100% 0; } to { background-position: -30% 0; } }
 @keyframes show-words { to { transform: translateY(7svh) scale(0.95); } }
 @keyframes show-swell { to { transform: translateX(-50%) translateY(18%) scale(7.6, 4.2); } }
-@keyframes show-float { to { transform: translateY(var(--fly, -26vh)) rotate(10deg); } }
 /* 1rem, the page's own margin on a phone: any more and the whole page could be pushed sideways. */
 @keyframes show-slide { from { transform: translateX(1rem); } }
 @keyframes show-tile { from { transform: perspective(900px) translateY(3.25rem) rotateX(-20deg) scale(0.94); } }
-@keyframes show-rise { from { transform: translateY(4rem) scale(0.95); } }
-@keyframes show-tilt { from { transform: perspective(700px) rotateY(-28deg) rotate(-5deg); } to { transform: perspective(700px) rotateY(22deg) rotate(4deg); } }
+/* The long headline stays clear of the display cases at its sides. */
+@media (min-width: 1200px) { .hero.hero-full .hero-h1.hero-h1-long { font-size: clamp(2.375rem, 3.6vw, 3.5rem) !important; } }
 /* show:end */
 
 /* join:start (owner, 2026-12-25: the solid colour block beside the sign-in form is "annoying … too bright … it should be a lighter color, even
@@ -2808,3 +2809,4 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
 .more-row[data-open] > :first-child { flex-wrap: wrap; overflow: visible; margin-inline: 0 !important; padding-inline: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
 .more-row[data-open] > .more-btn { margin-top: .625rem; }
 .more-row[data-open] > .more-btn svg { transform: rotate(180deg); }
+

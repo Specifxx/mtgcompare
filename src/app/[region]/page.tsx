@@ -5,8 +5,8 @@ import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import Link from "@/components/Link";
 import { cache } from "react";
 import type { Metadata } from "next";
-import { SignInSlides } from "@/components/account/SignInSlides";
-import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
+import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
+import { BrowseAds, HeroAd } from "@/components/HomeAds";
 import { Ago } from "@/components/Ago";
 import { AnswerParts } from "@/components/AnswerLine";
 import { RecentlyViewed } from "@/components/Recent";
@@ -259,6 +259,8 @@ export default async function RegionHome({ params }: { params: { region: string 
       {push && <BoxingDayDeals part="band" r={r} push={push} deals={deals.length ? deals : allDeals.slice(0, 8)} total={allDeals.length} capped={allDeals.length >= 24} tiles={tcgTiles} href={`/${r.region}/boxing-day`} className="page mt-3" />}
       <Hero
         art={heroArt()}
+        sign={<GiveawaySign />}
+        ad={<HeroAd region={r.region} tiles={tcgTiles} />}
         hand={<HeroHand region={r.region} items={popular.map((p) => ({ slug: p.slug, name: p.name, img: p.imageUrl, cents: p.lowestPriceCents }))} />}
         ways={<WaysIn links={ways} label={`Popular pages in ${r.inName}`} />}
       >
@@ -316,6 +318,8 @@ export default async function RegionHome({ params }: { params: { region: string 
           <span className="max-[479px]:basis-full">checked {overview.lastChecked ? <><Ago iso={overview.lastChecked.toISOString()} initial={timeAgo(overview.lastChecked)} /> (<span data-checked-date="">{dayMonthYear(overview.lastChecked)}</span>)</> : "every six hours"}</span>
         </p>
       </Hero>
+      {/* The ads right under the hero, the page's full width (owner, 2026-12-28: "the very, very top … right under the hero"). */}
+      <BrowseAds region={r.region} tiles={tcgTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-3 max-md:hidden" />
       {/* Boxing Day (24-26 Dec; owner, 2026-12-25): the bold deals block with its TCGplayer and eBay tiles, under the hero. */}
@@ -326,16 +330,7 @@ export default async function RegionHome({ params }: { params: { region: string 
       )}
       {/* The page places its own ad block (below): none above the footer. */}
       <NoPreFooter />
-      {/* One column (home-flow), so a phone can show the products before the giveaway and the card-prices line (globals.css, "The
-          phone's home page, tidied", 2026-11-26): the same blocks in the same order in the HTML, the phone's order only. */}
       <div className="home-flow page">
-        {/* The giveaway, while it is open (owner, 2026-11-22: "feature it on our homepage"). */}
-        <div className="home-give">
-          {/* While it is open (owner, 2026-11-26) the giveaway strip is the home page's one promo banner, signed in or out, with the
-            check-in and the invite link; the sign-in slides come back once it closes. */}
-        <GiveawayStrip surface="home" fallback={<SignInSlides surface="home" variant="banner" />} />
-        </div>
-        <NewCardsStrip className="home-new mt-6" />
         {overview.products === 0 ? (
           <div className="home-shelf mt-10">
             <Empty actions={[{ href: `/${other.region}`, label: `MTG Compare ${other.name}` }]}>We&rsquo;re still reading {r.adjective} stores for the first time. Check back shortly.</Empty>
@@ -345,6 +340,8 @@ export default async function RegionHome({ params }: { params: { region: string 
             <Tabs tabs={shelf} label={`In stock in ${r.inName} today`} />
           </Section>
         )}
+
+        <NewCardsStrip className="home-new mt-6" />
 
         {/* The ads sit under the in-stock shelf, never above the page's own content (2026-11-19, core-update quality pass). */}
         <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" home={!push} />

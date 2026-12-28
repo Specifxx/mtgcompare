@@ -18,6 +18,7 @@ import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { THEME_BOOT_SCRIPT, TH1_IN } from "@/lib/theme";
 import { REGION_BOOT_SCRIPT } from "@/lib/regions";
 import "./globals.css";
+import "@/components/home-ads.css";
 import "@/components/plans/plans.css";
 import "@/components/plans/member.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.

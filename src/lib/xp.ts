@@ -173,13 +173,8 @@ export const XP_TESTS: readonly XpTest[] = [
   //    lib/deals-bubble.ts bubbleStore; event v `<site>:b3-<store>`, placement ebay-bubble): the arms and goals are unchanged.
   { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
   { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
-  // sg1p / sg1d REVENUE + RETENTION (owner, 2026-12-27: "maybe the pop-up ads are actually a good thing … we probably shouldn't put a
-  //    timer on that, and we should make it more friendly, like … suggested products for you"): the "Suggested for you" panel
-  //    (lib/suggest-panel.ts) against nothing. "hold" (the control) gets none; "suggest" gets it from the visit's 2nd page. sg1p is read
-  //    on phones (under 768px), sg1d on desktops. Exposure: the visit's 2nd page on an allowed path, both arms. Goal: paid clicks per
-  //    visit, guard buy, then tcg, deep and back; ships only if the WHOLE visit earns more. SEQUENTIAL (TCGEmpire experiments.ts).
-  { id: "sg1p", arms: ["hold", "suggest"], start: "2026-12-29T00:00:00Z", end: "2027-01-12T00:00:00Z" },
-  { id: "sg1d", arms: ["hold", "suggest"], start: "2026-12-29T00:00:00Z", end: "2027-01-12T00:00:00Z" },
+  // sg1p / sg1d CLOSED 28 Dec 2026 by the owner, the day before they started ("bring back the pop-up ads for non-premium users"): the
+  //    "Suggested for you" panel (lib/suggest-panel.ts) shows to every visitor who isn't Premium. Its `suggest` events still count it.
   // gw1 REVENUE (owner, 2026-12-21, idea 4 of the 21 Dec growth ideas, "Ok go"): under the product page's price table, "Goes with
   //    this": this set's case, booster box or bundle in stock on TCGplayer (cases first, 2 to 4 of them), each with TCGplayer's price as
   //    its button, labelled Ad (on), against none (off, the holdout). An extra product offered, not a click moved: the table, its order

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { SignInSlides } from "@/components/account/SignInSlides";
 import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
-import { GiveawayStrip } from "@/components/giveaway/GiveawayStrip";
+import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
+import { SoftBrowseAds, SoftHeroAd } from "@/components/HomeAds";
 import { Icon } from "@/components/Icon";
 import { SoftSideAds } from "@/components/SideAds";
 import { SoftGutterAds } from "@/components/GutterAds";
@@ -102,9 +102,6 @@ export default async function Landing() {
     <div className="home-flow">
       {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
       <PhoneTopAd region={X_DEFAULT_REGION} tiles={gutterTiles} className="mt-3" />
-      <div className="home-new page pt-4">
-        <NewCardsStrip />
-      </div>
       {/* The hero (owner, 2026-11-13: "get rid of the products on the hero"; it reverses the 2026-11-08 featured cards): the words,
           the search, the region row and six ways in, centred. Same h1, same search form. Nothing else lives here: no stat chips, no
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}
@@ -112,6 +109,8 @@ export default async function Landing() {
       {push && <SoftRegionSlot slots={boxingSlots("band", "page mt-3")} />}
       <Hero
         art={heroArt()}
+        sign={<GiveawaySign />}
+        ad={<SoftHeroAd tiles={railTiles} />}
         hand={<SoftHeroHand initial={initialPicks.slice(0, HAND)} />}
         ways={<SoftWaysIn formId="landing-search" links={HERO_LINKS} />}
       >
@@ -141,21 +140,19 @@ export default async function Landing() {
           <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
         </div>
       </Hero>
+      {/* The ads right under the hero, the page's full width (owner, 2026-12-28: "the very, very top … right under the hero"). */}
+      <SoftBrowseAds tiles={railTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-4 max-md:hidden" />
-      {/* The giveaway, while it is open (owner, 2026-11-22: "feature it on our homepage"). */}
-      <div className="home-give page">
-        {/* While it is open (owner, 2026-11-26) the giveaway strip is the home page's one promo banner, signed in or out, with the
-            check-in and the invite link; the sign-in slides come back once it closes. */}
-        <GiveawayStrip surface="home" fallback={<SignInSlides surface="home" variant="banner" />} />
-      </div>
-
       {/* The products, straight under the hero (owner, 2026-11-13: "the product's very easy to access"): ten of the region's most
           stocked. The paragraph on how stores are ranked and the "Coming soon" block that sat above them are gone: the footer says
           how the ranking works and links /about; pre-orders are the hero's sixth tile, and the next set's hub is in the Deals menu on
           every page and is the region home's pill and tab. Everything here is server-rendered. */}
       <div className="home-shelf reveal mt-6 sm:mt-10">
         <HomeRegionGrid initial={initialPicks} />
+      </div>
+      <div className="home-new page mt-6">
+        <NewCardsStrip />
       </div>
       {push && (
         <div className="page mt-8 max-w-5xl">
