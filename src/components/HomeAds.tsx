@@ -42,6 +42,12 @@ function useEbayTiles(region: Region, placement: Placement, tiles: readonly Tcgp
   return { ref, waiting: state.status === "idle", live, search: sealed.map((t) => ebaySearchTile(t, region, placement)) };
 }
 
+/** Boxes, bundles and packs before cases: nobody is met by a US$1,000 case first, and a cut-off name would hide that it is one. */
+const casesLast = <T,>(rows: readonly T[], name: (row: T) => string): T[] => {
+  const isCase = (row: T) => /\bcase\b/i.test(name(row));
+  return [...rows.filter((row) => !isCase(row)), ...rows.filter(isCase)];
+};
+
 const linkFor = (region: Region, tcg: Placement, ebay: Placement): AdLink =>
   function A({ shop, href, placement, className, label, children }) {
     return (
@@ -56,13 +62,13 @@ export function BrowseAds({ region, tiles }: { region: Region; tiles: TcgplayerT
   const A = useMemo(() => linkFor(region, BROWSE_TCG, BROWSE_EBAY), [region]);
   if (CORE_QUIET) return null;
   // eBay's first listing is in the hero, so its row starts at the next one.
-  const rest = e.live.slice(1);
+  const rest = casesLast(e.live.slice(1), (t) => t.name);
   const tcg: AdSide = {
     title: `Browse ${GAME} on TCGplayer`,
     sub: region === "us" ? "Market prices today" : "Prices in US$",
     cta: "Shop TCGplayer",
     href: tcgplayerSearchUrl("", region, BROWSE_TCG),
-    tiles: tiles.slice(0, BROWSE_MAX).map((t) => tcgTile(t, region, BROWSE_TCG)),
+    tiles: casesLast(tiles, (t) => t.name).slice(0, BROWSE_MAX).map((t) => tcgTile(t, region, BROWSE_TCG)),
   };
   const ebay: AdSide = {
     title: `Live ${GAME} listings on eBay`,

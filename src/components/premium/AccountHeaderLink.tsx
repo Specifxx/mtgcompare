@@ -24,17 +24,40 @@ export function AccountHeaderLink({ className = "" }: { className?: string }) {
     window.addEventListener("acct-avatar", read);
     return () => window.removeEventListener("acct-avatar", read);
   }, [who]);
+  // How many prices fell or came back since they last looked (lib/since-visit.ts, 2026-12-28): the reason to open the account, on every
+  // page a returning member lands on. Read when the browser is idle; it asks for nothing unless an earlier visit left something to compare.
+  const [news, setNews] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return setNews(0);
+    let live = true;
+    const count = () => {
+      import("@/lib/since-visit").then((m) => m.countChanges()).then((n) => live && setNews(n), () => {});
+    };
+    const idle = typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(count, { timeout: 4000 }) : window.setTimeout(count, 2000);
+    const onShown = () => import("@/lib/since-visit").then((m) => live && setNews(m.readSince().tally?.n ?? 0), () => {});
+    window.addEventListener("ce-since-change", onShown);
+    return () => {
+      live = false;
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+      window.removeEventListener("ce-since-change", onShown);
+    };
+  }, [signedIn]);
   const showPic = !!pic && (!!pic.pick || !!pic.photo);
   return (
     <a
       href="/account"
-      aria-label={signedIn ? (v.status === "member" ? "My account (Premium)" : "My account") : "Sign in or create a free account"}
+      aria-label={signedIn ? `My account${v.status === "member" ? " (Premium)" : ""}${news ? `, ${news === 1 ? "1 price" : `${news} prices`} better since you last looked` : ""}` : "Sign in or create a free account"}
       data-account-link
       className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold transition sm:px-3.5 ${signedIn ? "border border-line bg-surface text-ink hover:border-ink/30" : "bg-brand text-brand-ink shadow-sm hover:brightness-110"} ${className}`}
     >
 {showPic ? <Avatar pick={pic!.pick} photo={pic!.photo} who={pic!.handle || pic!.who} size={22} className="-ml-1" /> : <svg aria-hidden viewBox="0 0 20 20" className={`h-4 w-4 fill-none stroke-current ${signedIn ? "" : "min-[340px]:max-[390px]:hidden"}`} strokeWidth="1.7"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.1 3.2-4.8 6.2-4.8s5.4 1.7 6.2 4.8" strokeLinecap="round" /></svg>}
       {signedIn ? <span className="hidden xl:inline">Account</span> : <span className="hidden whitespace-nowrap min-[340px]:inline">Sign in</span>}
-      {v.status === "member" && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-bg" />}
+      {news > 0 ? (
+        <span aria-hidden data-account-news className="absolute -right-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-brand px-1 text-[11px] font-bold leading-none text-brand-ink ring-2 ring-bg">
+          {news > 9 ? "9+" : news}
+        </span>
+      ) : v.status === "member" && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-bg" />}
     </a>
   );
 }

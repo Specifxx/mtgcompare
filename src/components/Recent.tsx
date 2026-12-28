@@ -5,6 +5,7 @@ import type { ProductCardData } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
 import { loadIndex } from "@/lib/index-client";
 import type { Region } from "@/lib/regions";
+import { clearSince, noteSeen } from "@/lib/since-visit";
 
 type Rail = (typeof import("./ProductRail"))["ProductRail"];
 
@@ -18,6 +19,9 @@ type Rail = (typeof import("./ProductRail"))["ProductRail"];
 //     (lib/index-client.ts, the CDN-cached JSON the search box uses: no request of its own when the index is already loaded). It
 //     renders nothing until it knows there is something to show, so it only ever goes at the END of a page's content, where
 //     appearing late moves nothing the visitor is looking at.
+//
+// The prices those products showed are kept beside the list (lib/since-visit.ts), so an account can say what moved since. Same
+// terms: in this browser, sent nowhere, gone with "Clear".
 //
 // This module stays small (the product page loads it for the tracker): the rail's cards (ProductRail, ProductCard and what they
 // import) and the index's expander load only when there is a list to show.
@@ -79,11 +83,12 @@ export function clearRecent(region: Region, storage: RecentStorage | null = brow
   }
 }
 
-/** Product page: remember this visit. Renders nothing. */
-export function RecentTracker({ region, slug }: { region: Region; slug: string }) {
+/** Product page: remember this visit, and the price it showed (lib/since-visit.ts: "since you last looked"). Renders nothing. */
+export function RecentTracker({ region, slug, id, name, img, cents }: { region: Region; slug: string; id: string; name: string; img: string | null; cents: number | null }) {
   useEffect(() => {
     rememberRecent(region, slug);
-  }, [region, slug]);
+    noteSeen({ r: region, slug, id, n: name, img, c: cents });
+  }, [region, slug, id, name, img, cents]);
   return null;
 }
 
@@ -139,6 +144,7 @@ export function RecentlyViewed({ region, exclude }: { region: Region; exclude?: 
           type="button"
           onClick={() => {
             clearRecent(region);
+            clearSince();
             setCards([]);
           }}
           className="inline-flex min-h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-brand-strong hover:bg-raised"

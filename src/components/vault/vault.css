@@ -39,3 +39,30 @@
 .ce-vault-name a:hover { text-decoration: underline; }
 .ce-vault-price { display: grid; justify-items: end; font-weight: 800; }
 :where(.ce-vault-empty) { display: grid; gap: 0.75rem; justify-items: start; margin-top: 1.5rem; padding: 1.25rem; border-radius: 1rem; border: 1px dashed color-mix(in srgb, currentColor 25%, transparent); }
+
+/* Saved to the account (VaultAccount.tsx, 2026-12-28): the sync line and the weekly email switch. */
+.ce-vault-sync { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; opacity: 0.85; }
+.ce-vault-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: color-mix(in srgb, currentColor 45%, transparent); flex: none; }
+.ce-vault-sync.is-ok .ce-vault-dot { background: #16a34a; box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 22%, transparent); }
+.ce-vault-sync.is-warn .ce-vault-dot { background: #d97706; }
+.ce-vault-sync.is-busy .ce-vault-dot { background: var(--cart-accent); animation: ce-vault-pulse 1.2s ease-in-out infinite; }
+@keyframes ce-vault-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .ce-vault-sync.is-busy .ce-vault-dot { animation: none; } }
+.ce-vault-weekly { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; padding: 1rem 1.25rem; border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent); transition: border-color 0.2s, background-color 0.2s; }
+.ce-vault-weekly.is-on { border-color: color-mix(in srgb, var(--cart-accent) 55%, transparent); background: color-mix(in srgb, var(--cart-accent) 6%, transparent); }
+.ce-vault-weekly-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; color: var(--cart-accent);
+  background: color-mix(in srgb, var(--cart-accent) 14%, transparent); }
+.ce-vault-weekly-body { min-width: 0; }
+.ce-vault-weekly h2 { margin: 0; font-size: 0.95rem; font-weight: 800; }
+.ce-vault-weekly p { margin: 0.15rem 0 0; font-size: 0.85rem; line-height: 1.45; }
+.ce-vault-error { color: #dc2626; font-weight: 700; }
+.ce-vault-switch { position: relative; width: 3rem; height: 1.75rem; border-radius: 999px; border: 0; padding: 0; cursor: pointer; flex: none;
+  background: color-mix(in srgb, currentColor 22%, transparent); transition: background-color 0.2s; }
+.ce-vault-switch[aria-checked="true"] { background: var(--cart-accent); }
+.ce-vault-switch:disabled { cursor: progress; opacity: 0.6; }
+.ce-vault-switch:focus-visible { outline: 2px solid var(--cart-accent); outline-offset: 3px; }
+.ce-vault-knob { position: absolute; top: 0.2rem; left: 0.2rem; width: 1.35rem; height: 1.35rem; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.2s cubic-bezier(.3,.7,.4,1); }
+.ce-vault-switch[aria-checked="true"] .ce-vault-knob { transform: translateX(1.25rem); }
+@media (prefers-reduced-motion: reduce) { .ce-vault-knob, .ce-vault-switch, .ce-vault-weekly { transition: none; } }

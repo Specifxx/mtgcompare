@@ -6183,3 +6183,43 @@ before you buy", and of the boxes that led the page: it "doesn't draw people in"
 - **The in-stock products moved down, not out.** The region home's "In stock today" sits under the guides and the landing page's grid near the foot,
   with every link they had. Every row of the new section is a real link in the server's HTML too.
 - No new query or price: only what the page already read, and on the landing page each region's own deals (read before only in the sale season). `tests/home-moving.test.ts`.
+
+## 2026-12-28 · Reasons to come back: your account (owner)
+
+"I want to focus a lot on retention on dex compare and mtg compare now ... make our accounts like better ... have more incentive for people to
+come back and keep using our website." On phones about 30% of this site's visitors have been here before, about as many as on RiftCompare (22%).
+The gap is in accounts: few members here have anything set up, and members who watch or own something come back far more often (58% and 56% after
+a week, against 20% with neither).
+
+- **The collection follows the member.** It was in one browser only. It is now kept with the account by RiftCompare's service, as on TCG Prices
+  (`lib/vault-sync.ts`; site key `mtg` in TCGEmpire's `STASH_SITES`, which must be live first: until then the page says it is saved on this device).
+- **"Since you last looked"** (`lib/since-visit.ts`, `account/SinceLastVisit.tsx`): what fell, came back in stock or rose on the products a member
+  opened, watches or owns. The browser remembers the price it last showed and compares it with the region's cached price list. Nothing is sent.
+  At least 3% and 50 cents; a fall past 70% is left out as a likely wrong listing.
+- **A small number on the header's account button** for members, because returning visitors land on the home and product pages, almost never on
+  /account. It counts good news only, reads the list when the browser is idle, at most every six hours, and only if an earlier visit left a price.
+  Never a pop-up, never for a signed-out visitor.
+- **"You were looking at these"** on the account page (`account/JustLooked.tsx`): one tap to watch a price or say "I own this" on what they just
+  opened. With nothing opened, a member with no alert gets today's popular picks.
+- **"I own this" tapped signed out** is finished after they sign in and come back, within two hours.
+- **No new email.** The weekly value email is the shared service's own, off until the member switches it on.
+- **Read:** `since_visit` {k: shown, click, watch, own, error}. No split test: too few members for one to tell us anything.
+
+## 2026-12-28 · A shop's own page tells its owner about the Store spotlight
+
+The owner asked for more partners. Cold pitches to shops have brought no paying customer; the shops that were interested wrote to us first. A shop
+owner reading their own store page was offered a badge to paste and never told the Spotlight exists. The badge section now ends with two sentences
+and a link to `/advertise#store-spotlight`, the same on RiftCompare, DexCompare, MTG Compare, OP Compare and TCG Prices. Existing pages only: no pop-up,
+no email, and the order of stores never changes. Read it by visits to `/advertise` and applications in the inbox.
+
+## 2026-12-28 · "We found this cheaper": a region's real finds, picked in the browser
+
+Owner: "if we can tailor ads for them, that slide into the page, or have like something like, we found this product on eBay for you for much cheaper".
+`lib/cheaper-find.ts` holds the rules and `/api/cheaper/<region>` the list, for the "Suggested for you" panel. It gets no pop-up of its own.
+
+- **What counts.** A real listing at least 10% and 2.00 under the cheapest of two or more shops with it in stock, in the shops' own currency, never a
+  pre-order, never under 75% of the shops' median. eBay must state its postage, which is counted, and must beat TCGplayer too. TCGplayer: US only.
+- **One shop alone is no yardstick.** Without that rule the largest "savings" were all against a single very dear shop, and some were another product.
+- **Nothing about the visitor is sent.** /privacy says the products a browser opened never leave it. So everybody in a region gets the same list from
+  the CDN (six hours), and the browser puts what it opened first, then the same sets.
+- **How many (28 Dec):** US 70, AU 5, UK 4, CA 2, EU 0, none in NZ, SG and AE (shops and eBay there use different currencies). Where there is no real find the panel shows its usual suggestions: never an estimate in its place.
