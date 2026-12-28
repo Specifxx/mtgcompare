@@ -1,5 +1,6 @@
 "use client";
 
+import { MoreRow } from "@/components/MoreRow";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { ProductCardData } from "@/lib/data";
@@ -418,9 +419,11 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   return (
     <div>
       {/* The product types, each with its own small drawing, above the bar at every width: the first choice most shoppers make. */}
-      <div className="scroller type-row" role="group" aria-label="Product type" onFocusCapture={ensureIndex} onPointerDownCapture={ensureIndex}>
-        {typeChips()}
-      </div>
+      <MoreRow>
+        <div className="scroller type-row" role="group" aria-label="Product type" onFocusCapture={ensureIndex} onPointerDownCapture={ensureIndex}>
+          {typeChips()}
+        </div>
+      </MoreRow>
       {/* One bar for every width: on a phone a single sticky row (search + Filters), at md the full panel in the page, and from lg the
           full panel sticky. It sticks just under the header (--hdr, globals.css), so the input is never hidden behind it. */}
       <div

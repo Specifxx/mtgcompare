@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { PackBudget } from "@/components/PackBudget";
 import { packSteps } from "@/lib/pack-budget";
 import Link from "@/components/Link";
@@ -105,16 +106,18 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
         <>
           <Answer r={r} row={best} />
           <PackBudget key={r.region} steps={steps} market={r.market} region={r.region} currency={r.currency} />
-          <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
-            <a href="#top-10" className="chip min-h-10">
-              Top 10
-            </a>
-            {groups.map((g) => (
-              <a key={g.type} href={`#${g.info?.slug ?? g.type}`} className="chip min-h-10">
-                {g.info?.plural ?? g.type}
+          <MoreRow>
+            <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
+              <a href="#top-10" className="chip min-h-10">
+                Top 10
               </a>
-            ))}
-          </nav>
+              {groups.map((g) => (
+                <a key={g.type} href={`#${g.info?.slug ?? g.type}`} className="chip min-h-10">
+                  {g.info?.plural ?? g.type}
+                </a>
+              ))}
+            </nav>
+          </MoreRow>
           <Section id="top-10" title="Top 10 across every product type" kicker="Cheapest per pack first">
             <PackTable r={r} rows={leaders.top10} showType caption={`The ten cheapest Magic products per booster pack in ${r.inName} today`} />
             {us && <p className="mt-3 text-xs text-muted">{RRP_NOTE}</p>}

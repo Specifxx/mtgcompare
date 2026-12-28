@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -76,16 +77,18 @@ export default async function SetsPage({ params }: { params: { region: string } 
       <ListFilter target="set-list" label="Filter sets" placeholder="Filter sets: name, series or year" />
 
       <nav aria-label="Series" className="mt-6">
-        <ul className="scroller -mx-4 gap-2 px-4 scroll-px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
-          {groups.map((g) => (
-            <li key={g.series}>
-              <a href={`#${slugify(g.series)}`} className="chip min-h-10 whitespace-nowrap">
-                {g.series}
-                <span className="text-xs text-muted">{g.sets.length}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <MoreRow>
+          <ul className="scroller -mx-4 gap-2 px-4 scroll-px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
+            {groups.map((g) => (
+              <li key={g.series}>
+                <a href={`#${slugify(g.series)}`} className="chip min-h-10 whitespace-nowrap">
+                  {g.series}
+                  <span className="text-xs text-muted">{g.sets.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </MoreRow>
       </nav>
 
       <div id="set-list">
