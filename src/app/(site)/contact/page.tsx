@@ -71,9 +71,8 @@ export default function Contact() {
       <div className="prose-dex mt-8">
         <h2 id="press">Press and data questions</h2>
         <p>
-          Happy to explain how the counts on the site are produced, or what a region&rsquo;s stores are asking for a product today. We keep no
-          price history and no stock history — every figure is about now (<Link href="/about#freshness">freshness</Link>) — so we cannot answer
-          &ldquo;what was it last month&rdquo;.
+          Happy to explain how the counts on the site are produced, or what a region&rsquo;s stores are asking for a product today. Want our
+          shop prices for your own site, app or story? <Link href="/advertise#use-our-prices">Ask for a free sample or name your price</Link>.
         </p>
 
         <h2 id="privacy">Privacy requests</h2>
