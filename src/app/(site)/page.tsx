@@ -12,6 +12,8 @@ import { RegionChips } from "@/components/RegionChips";
 import { homeLine } from "@/lib/home-line";
 import { regionPicks } from "@/lib/picks";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
+import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import { HomeMoving } from "@/components/home/HomeMoving";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { homeGuides } from "@/content/guides/home";
@@ -84,6 +86,7 @@ export default async function Landing() {
   const [initialPicks, tcgTiles, line, regionDeals] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => []), Promise.all(REGION_LIST.map((x) => dealsInMarket(x.market, { take: 24 }).catch(() => [])))]);
   // Boxing Day (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
   const us = REGIONS[X_DEFAULT_REGION];
+  const [tries, stories] = await Promise.all([heroTries(X_DEFAULT_REGION), homeStories(REGION_LIST.map((x) => x.region))]);
   const push = boxingPush();
   // Boxing Day per region (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all
   // regions"): one band per region from its own stores; the visitor's is shown (SoftRegionSlot). The dearer deals first; when fewer
@@ -128,6 +131,7 @@ export default async function Landing() {
         {/* The header's search with its suggestions, big, for the visitor's region (owner, 2026-12-28). Without script it is a plain GET form. */}
         <div className="hero-search rise" style={riseAt(2)}>
           <SoftHeroSearchBox />
+          <SearchTries words={tries} />
         </div>
         {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
             any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
@@ -139,6 +143,8 @@ export default async function Landing() {
       <SoftBrowseAds tiles={railTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-4 max-md:hidden" />
+      {/* What the site does, shown as the page scrolls (owner, 2026-12-29), before the prices themselves. */}
+      <HomeStory stories={stories} className="page mt-10 sm:mt-16" />
       {/* The one section of moving prices, in the visitor's region (owner, 2026-12-28: "have all of that inside the see what's moving before you
           buy"), in the place of the products grid (now below the guides) and the Premium block. */}
       <HomeMoving data={Object.fromEntries(REGION_LIST.map((x, i) => [x.region, { deals: rankCards(regionDeals[i] ?? []) }]))} className="page mt-8 sm:mt-10" />

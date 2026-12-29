@@ -24,6 +24,8 @@ import { Tabs, type Tab } from "@/components/Tabs";
 import { Folds } from "@/components/Fold";
 import { homeRails, regionOverview, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
+import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import { HomeMoving } from "@/components/home/HomeMoving";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { backInStockData, priceMovesData } from "@/lib/stock-data";
@@ -104,6 +106,7 @@ export default async function RegionHome({ params }: { params: { region: string 
   ]);
   // The hero's line: the most wanted Play Booster Box here at its cheapest store, from the shelf's own ranking.
   const line = await homeLine(r, boxes).catch(() => []);
+  const [tries, stories] = await Promise.all([heroTries(r.region), homeStories([r.region])]);
   // The soonest upcoming set with a pre-order page: the hero's pill and the pre-order tab's "see all" go there.
   const preorderGuide = openPreorderGuides(undefined, r.region)[0] ?? null;
   const storeCount = storesInMarket(r.market).length;
@@ -300,6 +303,7 @@ export default async function RegionHome({ params }: { params: { region: string 
         </p>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox region={r.region} size="lg" />
+          <SearchTries words={tries} />
         </div>
         {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
             any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
@@ -335,6 +339,8 @@ export default async function RegionHome({ params }: { params: { region: string 
       {/* The page places its own ad block (below): none above the footer. */}
       <NoPreFooter />
       <div className="home-flow page">
+        {/* What the site does, shown as the page scrolls (owner, 2026-12-29), before the prices themselves. */}
+        <HomeStory stories={stories} only={r.region} className="mt-10 sm:mt-16" />
         {/* The one section of moving prices (owner, 2026-12-28: "have all of that inside the see what's moving before you buy"), in the place
             of the boxes shelf, the Premium block and "What changed this week". */}
         <HomeMoving region={r.region} data={{ [r.region]: { deals: deals.length >= 2 ? deals : allDeals, drops: moves?.enough ? moves.down : [], backs: back?.enough ? back.items : [] } }} className="mt-8 sm:mt-10" />
