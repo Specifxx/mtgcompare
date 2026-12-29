@@ -48,7 +48,7 @@ const PRICE_DATASET = {
   "@type": "Dataset",
   "@id": `${SITE_URL}${PRICE_API_PATH}#dataset`,
   name: "MTG Compare sealed price file",
-  description: `The cheapest in-stock store price for each Magic: The Gathering sealed product MTG Compare compares, per region (${REGION_LIST.map((r) => r.short).join(", ")}), in that region's own currency, with a link to each product's comparison page. Store prices only: never eBay and never converted between currencies. Rebuilt with each release.`,
+  description: `The cheapest in-stock store price for each Magic: The Gathering sealed product MTG Compare compares, per region (${REGION_LIST.map((r) => r.short).join(", ")}), in that region's own currency, with a link to each product's comparison page. Independent store prices only: never TCGplayer, eBay or Amazon, and never converted between currencies. Rebuilt with each release.`,
   url: `${SITE_URL}/widgets#price-data`,
   creator: { "@id": ORG_ID },
   publisher: { "@id": ORG_ID },

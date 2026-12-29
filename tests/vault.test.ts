@@ -5,7 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { addItem, itemKey, lastLook, parseVault, recordDay, setItemQty, shareText, sinceAdded, totalsByMarket, valueItems, type PriceFile, type VaultItem } from "../src/lib/vault";
 
-// My collection (competitor scan, 2026-11-08): kept in the browser, valued from /prices.json, never converted.
+// My collection (competitor scan, 2026-11-08): kept in the browser, valued from /collection-prices.json, never converted.
 const base = { id: "p1", name: "Box", href: "/us/p/box", market: "US", currency: "USD", addedCents: 10000 };
 
 test("adding twice raises the quantity; qty 0 removes", () => {
@@ -49,12 +49,12 @@ test("stored lists are untrusted: malformed rows are dropped", () => {
   assert.equal(parseVault(JSON.stringify([{ ...base, qty: 5000, addedAt: "" }]))[0].qty, 99);
 });
 
-test("the collection page is a static, noindex shell that reads only /prices.json and the cards' CDN-cached set prices", () => {
+test("the collection page is a static, noindex shell that reads only /collection-prices.json and the cards' CDN-cached set prices", () => {
   const page = fs.readFileSync("src/app/(site)/collection/page.tsx", "utf8");
   assert.match(page, /export const dynamic = "force-static";/);
   assert.match(page, /index: false/);
   const view = fs.readFileSync("src/components/vault/VaultView.tsx", "utf8");
-  assert.deepEqual(view.match(/get\([`"][^`"]+[`"]/g), ['get("/prices.json"', "get(`/api/cards/prices/${s}`"]);
+  assert.deepEqual(view.match(/get\([`"][^`"]+[`"]/g), ['get("/collection-prices.json"', "get(`/api/cards/prices/${s}`"]);
   assert.equal(view.match(/fetch\(/g)?.length, 1);
 });
 

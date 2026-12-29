@@ -19,7 +19,7 @@ import { BellArt, BoxesArt, ChevronArt, GiftArt, StarArt, UsersArt } from "./art
 // on this site at a glance, each tile a door to its page: the collection's value today, the price alerts, the giveaway points (with
 // today's check-in and the invite link right here), and Premium. Then the first steps a new account hasn't taken yet.
 // Everything is read in the browser: the collection from this browser (lib/vault.ts, kept with the
-// account by lib/vault-sync.ts, valued from the static /prices.json), the alerts
+// account by lib/vault-sync.ts, valued from the static /collection-prices.json), the alerts
 // and the points from RiftCompare's shared account API with this site's token. A part that can't be read says so; it never guesses.
 
 type Load<T> = { s: "loading" } | { s: "error" } | { s: "ok"; v: T };
@@ -104,7 +104,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
     const mine = readVault();
     setItems(mine);
     if (mine.length)
-      fetch("/prices.json", { credentials: "omit" })
+      fetch("/collection-prices.json", { credentials: "omit" })
         .then((r) => (r.ok ? r.json() : null))
         .then((j: PriceFile | null) => setPrices(j))
         .catch(() => setPrices(null));
