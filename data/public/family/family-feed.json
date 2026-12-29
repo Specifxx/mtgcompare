@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-29T10:44:16.500Z",
+ "generatedAt": "2026-12-29T17:50:53.634Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -464,20 +464,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "EU",
-   "title": "Teenage Mutant Ninja Turtles Bundle",
-   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-bundle",
-   "cents": 2999,
-   "currency": "EUR",
-   "store": "The Dragoncard",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657856_in_1000x1000.jpg",
-   "refCents": 5990,
-   "refLabel": "median store price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "EU",
    "title": "Star Trek Commander Deck - Federation Fleet (Collector's Edition)",
    "url": "https://mtgcompare.app/eu/p/star-trek-commander-deck-federation-fleet-collectors-edition",
    "cents": 6989,
@@ -513,6 +499,20 @@
    "store": "MANA VORTEX SHOP",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675619_in_1000x1000.jpg",
    "refCents": 3699,
+   "refLabel": "median store price",
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "EU",
+   "title": "Teenage Mutant Ninja Turtles Bundle",
+   "url": "https://mtgcompare.app/eu/p/teenage-mutant-ninja-turtles-bundle",
+   "cents": 2999,
+   "currency": "EUR",
+   "store": "The Dragoncard",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657856_in_1000x1000.jpg",
+   "refCents": 5599,
    "refLabel": "median store price",
    "savingPct": 46
   },
