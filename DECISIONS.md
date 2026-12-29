@@ -6301,6 +6301,14 @@ dynamic visual way", and "some suggestions in the search bar for people to click
 - Counted as `home_moving` `story:step:N`, `story:open` and `story:try:N`. The shared files are the same on every site; `story-site.tsx` and
   `HomeStory.tsx` are each site's own. `tests/price-story.test.ts`.
 
+## 2026-12-29 · The scroll story sits after the ads and the products (owner)
+
+"the scroll through demo should come after and all the ads and everything should still be the main focus on the homepage"
+
+- `HomeStory` moves from right under the hero to below the ads, the moving prices, the product rows and the guides, just above the page's closing
+  text and questions. This replaces the place given in the entry above. The story itself and the searches under the search box are unchanged.
+- Never put it above an ad, a price row or a product row again. `tests/home-story-place.test.ts`.
+
 ## 2026-12-29 · Amazon's API is shared out by buy clicks (owner)
 
 Bill: "We should give the API based on the ratio of buy clicks a site gets." Every site shares one Amazon allowance per country, and
