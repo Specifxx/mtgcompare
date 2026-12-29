@@ -27,6 +27,9 @@ export const TALLY_MS = 6 * 60 * 60 * 1000;
 export const SHOWN_MS = 24 * 60 * 60 * 1000;
 /** A price nobody has looked at for this long says nothing about "last time". */
 export const SEEN_TTL_MS = 60 * 24 * 60 * 60 * 1000;
+/** A link to another market's page moves the visitor to their own within a second or two (lib/region-boot.ts); the page they passed
+ *  through was not looked at, so it must not list the product twice. */
+const BOUNCE_MS = 10 * 1000;
 /** A visitor's products sit in one region, sometimes two; never load more indexes than that. */
 const MAX_REGIONS = 2;
 
@@ -135,7 +138,8 @@ export function withNoted(s: SinceState, item: Seen): SinceState {
   const k = seenKey(item);
   const before = s.seen.find((x) => seenKey(x) === k);
   const wasNews = !!before && !!isMove(before.c, item.c);
-  return { ...s, seen: [item, ...s.seen.filter((x) => seenKey(x) !== k)].slice(0, SEEN_MAX), tally: wasNews ? null : s.tally };
+  const passedThrough = (x: Seen) => x.slug === item.slug && x.r !== item.r && item.t - x.t < BOUNCE_MS;
+  return { ...s, seen: [item, ...s.seen.filter((x) => seenKey(x) !== k && !passedThrough(x))].slice(0, SEEN_MAX), tally: wasNews ? null : s.tally };
 }
 
 /** The products to compare: everything remembered, plus watched and owned ones this browser has no price for yet (from today). */
