@@ -66,6 +66,7 @@ export type GuideSlug =
   | "foundations-mtg-sealed-prices"
   | "magic-the-gathering-set-timeline"
   | "best-magic-sets-to-buy"
+  | "magic-2026-sets-ranked-by-box-price"
   | "mtg-standard-rotation-2027"
   | "mtg-draft-booster-box-prices"
   | "mtg-jumpstart-box-prices"
@@ -718,6 +719,17 @@ export const GUIDES: readonly Guide[] = [
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: SEALED_EBAY,
+  },
+  {
+    slug: "magic-2026-sets-ranked-by-box-price",
+    title: "Every 2026 Magic set, ranked by box price",
+    description: "The seven Magic: The Gathering sets of 2026 by what a sealed booster box costs today, what moved since Halloween, and the 2027 release dates so far.",
+    kicker: "2026 in review",
+    published: "2026-12-29",
+    updated: "2026-12-29",
+    regions: ["us"],
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: { heading: "2026 Magic booster boxes on eBay", query: "MTG play booster box 2026" },
   },
   {
     slug: "mtg-standard-rotation-2027",

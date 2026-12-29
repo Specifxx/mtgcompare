@@ -151,6 +151,7 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
                 { href: guideHref(r, "play-booster-vs-collector-booster-vs-bundle"), label: "Play Booster vs Collector Booster vs Bundle", icon: "arrow-right" as const },
                 { href: guideHref(r, "best-magic-product-for-beginners"), label: "The best first product for a new player", icon: "arrow-right" as const },
                 { href: guideHref(r, "magic-the-gathering-set-timeline"), label: "Every Magic set in release order", icon: "calendar" as const },
+                ...(r.region === "us" ? [{ href: guideHref(r, "magic-2026-sets-ranked-by-box-price"), label: "Every 2026 set, ranked by box price", icon: "tag" as const }] : []),
               ]}
             />
           </>
