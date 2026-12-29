@@ -136,7 +136,7 @@ test("registry: unique slugs, ISO editorial dates, descriptions ≤ 160, titles 
 });
 
 const BOXING_DAY = "magic-boxing-day-sales-2026"; // Australia, the UK, Canada and New Zealand; the US reads "after-Christmas"
-const US_ONLY = ["magic-msrp", "magic-after-christmas-sales-2026"];
+const US_ONLY = ["magic-2026-sets-ranked-by-box-price", "magic-msrp", "magic-after-christmas-sales-2026"];
 const AU_ONLY = ["best-commander-precons-australia", "where-to-buy-mtg-booster-boxes-australia"];
 test("the MSRP and after-Christmas guides are US-only, the two Australian guides AU-only, Boxing Day in the four countries that shop it; every other guide is in all seven regions", () => {
   assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get("magic-msrp")!), ["us"]);

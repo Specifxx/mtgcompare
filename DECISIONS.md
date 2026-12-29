@@ -6259,3 +6259,13 @@ whenever TCGplayer was the cheapest. People reuse this file on their own sites, 
 - `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
   does not change. It is for our own pages: not open to other origins and not advertised.
 - The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
+
+## 2026-12-29 · The year in boxes: a guide with moving blocks (owner)
+
+Bill asked for "2026 in review, what to look for in 2027" guides with scroll animations on every site.
+
+- `/us/guides/magic-2026-sets-ranked-by-box-price`: a live table of the seven 2026 sets, then frozen US shop prices of 31 October and 29 December from
+  `data/public/store-history.json` (independent stores only), then the 2027 dates Wizards has given. US only: seven copies of one comparison add nothing.
+- The moving blocks are `src/lib/story.ts` + `src/styles/story.css`: plain HTML and CSS scroll timelines, no script. All text is in the page and readable
+  with motion off; only transforms and, on a computer, blur move, and nothing moves for a reader who asked for less motion.
+- No forecast of any price: the page says what happened and what is announced.
