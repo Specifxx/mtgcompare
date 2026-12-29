@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-29T03:39:47.115Z",
+ "generatedAt": "2026-12-29T10:44:16.500Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -214,13 +214,13 @@
    "region": "US",
    "title": "Marvel Super Heroes Bundle",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
-   "cents": 3795,
+   "cents": 3695,
    "currency": "USD",
    "store": "Poke-Collect",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
    "refCents": 6999,
    "refLabel": "median store price",
-   "savingPct": 46
+   "savingPct": 47
   },
   {
    "kind": "deal",
@@ -408,6 +408,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
+   "title": "Dominaria Draft Booster Pack",
+   "url": "https://mtgcompare.app/ca/p/dominaria-draft-booster-pack",
+   "cents": 699,
+   "currency": "CAD",
+   "store": "Card Dynasty",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/158425_in_1000x1000.jpg",
+   "refCents": 1249,
+   "refLabel": "median store price",
+   "savingPct": 44
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
    "title": "Secret Lair Seeing Visions",
    "url": "https://mtgcompare.app/ca/p/magic-the-gathering-secret-lair-seeing-visions",
    "cents": 3499,
@@ -431,20 +445,6 @@
    "refCents": 6050,
    "refLabel": "median store price",
    "savingPct": 41
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
-   "title": "Dominaria United Draft Booster Pack",
-   "url": "https://mtgcompare.app/ca/p/dominaria-united-draft-booster-pack",
-   "cents": 599,
-   "currency": "CAD",
-   "store": "Event Horizon Hobbies CA",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/275432_in_1000x1000.jpg",
-   "refCents": 999,
-   "refLabel": "median store price",
-   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -550,7 +550,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13150,
+   "cents": 13300,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
