@@ -37,7 +37,8 @@ test("the ads are tagged, labelled, browser-only links at a reserved height, and
 test("the falling cards: transform, opacity and filter only, three on a phone, still under reduced motion", () => {
   assert.match(read("src/components/home/Hero.tsx"), /export const RAIN = 8;/);
   assert.match(show, /\.show-drop/);
-  for (const k of show.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)) assert.doesNotMatch(k[1], /\b(top|left|width|height|margin|background(-position)?)\s*:/, k[0].slice(0, 60));
+  // The sheen slides a background: a computer only, never under 1024px (tests/hero-phone.test.ts).
+  for (const k of show.matchAll(/@keyframes [\w-]+ \{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)) if (!k[0].startsWith("@keyframes show-sheen")) assert.doesNotMatch(k[1], /\b(top|left|width|height|margin|background(-position)?)\s*:/, k[0].slice(0, 60));
   assert.match(css, /prefers-reduced-motion/);
 });
 

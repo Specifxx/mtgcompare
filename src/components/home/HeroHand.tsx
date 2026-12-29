@@ -9,6 +9,8 @@ export interface HandItem {
   name: string;
   img: string | null;
   cents: number | null;
+  /** Independent stores with it in stock, for "lowest of 14 stores". */
+  stores?: number;
 }
 
 export const HAND = 5;
@@ -43,6 +45,12 @@ export function HeroHand({ items, region }: { items: readonly HandItem[]; region
               {p.name}
             </span>
             <span className="show-price">{money(p.cents, r.market)}</span>
+            {!!p.stores && (
+              <span className="show-stores">
+                {p.stores > 1 && <span>lowest of </span>}
+                {p.stores} {p.stores === 1 ? "store" : "stores"}
+              </span>
+            )}
           </Link>
         </li>
       ))}

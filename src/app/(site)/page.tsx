@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CompareTag } from "@/components/home/CompareTag";
 import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
@@ -116,6 +117,7 @@ export default async function Landing() {
         <div className="max-md:hidden">
           <ChristmasGifts />
         </div>
+        <CompareTag>Price comparison site · {STORES.length} stores</CompareTag>
         <h1 className="hero-h1 hero-h1-long rise-solid">
           MTG booster box, bundle &amp; Commander deck prices, <span className="text-brand">cheapest first.</span>
         </h1>
