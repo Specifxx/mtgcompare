@@ -3,9 +3,9 @@
 // (lib/sealed-title.ts identify) reads its title as the SAME product (the same groupKey): ten results, no match, no ASIN;
 // a wrong merge is worse than a missing price, as with the stores. Found ASINs and misses go in
 // data/amazon/asins-<region>.json (ASINs may be stored; prices never are) and ride the publish commit; a miss is retried
-// after 30 days. Without credentials it does nothing; a store whose account has no API access yet (403) ends that region
+// after 3 or 14 days. Without credentials it does nothing; a store whose account has no API access yet (403) ends that region
 // quietly and the next still runs. data/amazon/status-<region>.json says what the last run did.
-//   npx tsx scripts/amazon-asins.ts            searchItems a day: US 400 (owner, 2026-12-10), other regions 100 (owner, 2026-11-19: the allowance is shared); AMAZON_SEARCH_BUDGET can only lower it
+//   npx tsx scripts/amazon-asins.ts            searchItems a day: US 860, other regions 230 (SEARCH_BUDGET; owner, 2026-12-29: the share follows buy clicks); AMAZON_SEARCH_BUDGET can only lower it
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { amazonFor } from "../src/lib/amazon";
@@ -17,7 +17,6 @@ import { identify } from "../src/lib/sealed-title";
 import { regionProducts, type PubProduct } from "./amazon-shared";
 
 const DIR = path.join(process.cwd(), "data", "amazon");
-const RECHECK_MISS_DAYS = 30;
 export const API_REGIONS: Region[] = ["au", "us", "uk", "ca", "eu"];
 
 /** Whether an Amazon title is this product and no other: the classifier files it under the product's own groupKey. */
@@ -32,13 +31,18 @@ export const amazonQuery = (name: string) => {
   return (MTG_WORD.test(t) ? t : `MTG ${t}`).replace(/\s+/g, " ").trim();
 };
 
-/** searchItems calls a region a day: US 400 (owner, 2026-12-10; 100 from 2026-11-19), others 100. The env var can only lower it. */
-export const SEARCH_BUDGET: Partial<Record<Region, number>> = { us: 400 };
+/** searchItems calls a region a run (owner, 2026-12-29: each site's share of the network's Amazon calls is its share of buy clicks; US 400, others 100 before). The env var can only lower it. */
+export const SEARCH_BUDGET: Partial<Record<Region, number>> = { us: 860 };
 export const searchBudget = (r: Region, env: Record<string, string | undefined> = process.env) => {
-  const cap = SEARCH_BUDGET[r] ?? 100;
+  const cap = SEARCH_BUDGET[r] ?? 230;
   const asked = Number(env.AMAZON_SEARCH_BUDGET);
   return env.AMAZON_SEARCH_BUDGET?.trim() && Number.isFinite(asked) && asked >= 0 ? Math.min(cap, asked) : cap;
 };
+
+/** Clicks over 28 days that make a product "hot": its miss is retried after HOT_RECHECK_DAYS, the rest after COLD_RECHECK_DAYS (DexCompare's rule;
+ *  every miss waited 30 days before, so most of the budget was never used). */
+export const HOT_CLICKS = 5;
+export const missRecheckDays = (clicks: number) => (clicks >= HOT_CLICKS ? 3 : 14);
 
 async function region(r: Region) {
   const store = amazonFor(r);
@@ -56,11 +60,12 @@ async function region(r: Region) {
   const known: AsinFile = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
   const products = regionProducts(r);
   const live = new Set(products.map((x) => x.p.slug));
-  const todo = products.filter(({ p }) => {
+  const due = products.filter(({ p, clicks }) => {
     const k = known[p.slug];
     if (k?.asin) return false;
-    return !k || (Date.parse(today) - Date.parse(k.checked)) / 864e5 >= RECHECK_MISS_DAYS;
+    return !k || (Date.parse(today) - Date.parse(k.checked)) / 864e5 >= missRecheckDays(clicks);
   });
+  const todo = [...due.filter(({ p }) => !known[p.slug]), ...due.filter(({ p }) => known[p.slug])];
   const api = await creatorsClient(r, store.tag, creds).catch((e) => {
     console.log(`Amazon ASINs ${r}: ${(e as Error).message} (no Creators API access yet?), skipped.`);
     status({ state: "refused", note: (e as Error).message.slice(0, 120) });

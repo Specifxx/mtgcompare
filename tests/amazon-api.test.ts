@@ -102,18 +102,27 @@ test("a priced Amazon row links Amazon's vended URL unchanged, so the sale count
   assert.equal(amazonVendedUrl("us", "B0199980K4", undefined), null);
 });
 
-test("Amazon searchItems budget: US 400 (owner, 2026-12-10), others 100, the env var only lowers it", async () => {
+test("Amazon searchItems budget: US 860, others 230 (owner, 2026-12-29), the env var only lowers it", async () => {
   const { searchBudget, SEARCH_BUDGET } = await import("../scripts/amazon-asins");
-  assert.equal(SEARCH_BUDGET.us, 400);
-  assert.equal(searchBudget("us", {}), 400);
-  assert.equal(searchBudget("uk" as never, {}), 100);
-  assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "5000" }), 400);
+  assert.equal(SEARCH_BUDGET.us, 860);
+  assert.equal(searchBudget("us", {}), 860);
+  assert.equal(searchBudget("uk" as never, {}), 230);
+  assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "5000" }), 860);
   assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "50" }), 50);
   assert.equal(searchBudget("us", { AMAZON_SEARCH_BUDGET: "0" }), 0);
 });
 
-test("the build's getItems calls are capped at BUILD_CALLS (70), and AMAZON_BUILD_CALLS can only lower it", () => {
+test("Amazon misses: a clicked product is retried in 3 days, the rest in 14; clicked products go first", async () => {
+  const { missRecheckDays } = await import("../scripts/amazon-asins");
+  assert.equal(missRecheckDays(5), 3);
+  assert.equal(missRecheckDays(0), 14);
+  const { demandClicks } = await import("../scripts/amazon-shared");
+  assert.deepEqual(demandClicks("/no/such/file.json"), {});
+  assert.match(readFileSync("scripts/amazon-shared.ts", "utf8"), /b\.clicks - a\.clicks \|\| b\.prices\.length - a\.prices\.length/);
+});
+
+test("the build's getItems calls are capped at BUILD_CALLS (US 70, others 50), and AMAZON_BUILD_CALLS can only lower it", () => {
   const src = readFileSync("scripts/fetch-amazon-prices.ts", "utf8");
-  assert.match(src, /const BUILD_CALLS = 70;/);
-  assert.match(src, /Math\.min\(BUILD_CALLS, Number\(process\.env\.AMAZON_BUILD_CALLS \|\| BUILD_CALLS\)\) \* 10/);
+  assert.match(src, /const BUILD_CALLS = 70;\nconst BUILD_CALLS_OTHER = 50;/);
+  assert.match(src, /Math\.min\(cap, Number\(process\.env\.AMAZON_BUILD_CALLS \|\| cap\)\) \* 10/);
 });
