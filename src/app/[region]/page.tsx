@@ -1,4 +1,5 @@
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
+import { CompareTag } from "@/components/home/CompareTag";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
@@ -263,7 +264,7 @@ export default async function RegionHome({ params }: { params: { region: string 
         art={heroArt()}
         sign={<GiveawaySign />}
         ad={<HeroAd region={r.region} tiles={tcgTiles} />}
-        hand={<HeroHand region={r.region} items={popular.map((p) => ({ slug: p.slug, name: p.name, img: p.imageUrl, cents: p.lowestPriceCents }))} />}
+        hand={<HeroHand region={r.region} items={popular.map((p) => ({ slug: p.slug, name: p.name, img: p.imageUrl, cents: p.lowestPriceCents, stores: p.inStockStores }))} />}
         ways={<WaysIn links={ways} label={`Popular pages in ${r.inName}`} />}
       >
         {/* Where the page sits (and its BreadcrumbList), out of the centred column's way: the hero's top left corner. */}
@@ -279,6 +280,7 @@ export default async function RegionHome({ params }: { params: { region: string 
             </span>
           </HeroPill>
         )}
+        <CompareTag>Price comparison site · {plural(storeCount, `${r.adjective} store`)}</CompareTag>
         <h1 className="hero-h1 hero-h1-long rise-solid">
           Compare MTG booster box, bundle &amp; Commander deck prices in <span className="text-brand">{r.inName}</span>
         </h1>
