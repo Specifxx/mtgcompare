@@ -2959,10 +2959,10 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
 .ps-steps button:focus-visible, .ps-go:focus-visible { outline: 2px solid rgb(var(--ps-brand)); outline-offset: 3px; border-radius: 0.5rem; }
 .ps-go { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; margin-top: 0.4rem; font-size: 1rem; font-weight: 600; color: rgb(var(--ps-brand)); text-underline-offset: 3px; }
 .ps-go:hover { text-decoration: underline; }
-.ps-scene { --rh: 3.35rem; --top: 4.4rem; position: relative; display: grid; place-items: center; min-width: 0; border-radius: 2rem; padding: 2.25rem; overflow: hidden; isolation: isolate;
+.ps-scene { --rh: 3.35rem; --top: 4.4rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-width: 0; border-radius: 2rem; padding: 2.25rem; overflow: hidden; isolation: isolate;
   background: linear-gradient(135deg, rgb(var(--ps-brand) / 0.2), rgb(var(--ps-good) / 0.13) 55%, rgb(var(--ps-brand) / 0.07)); }
 .ps-light { position: absolute; z-index: -1; width: 70%; aspect-ratio: 1; left: -12%; top: -30%; border-radius: 999px; background: radial-gradient(closest-side, rgb(var(--ps-brand) / 0.4), transparent); }
-.ps-screen { width: 100%; max-width: 38rem; border-radius: 1.4rem; padding: 1.1rem; background: rgb(var(--ps-surface)); color: rgb(var(--ps-ink)); box-shadow: 0 0 0 1px rgb(var(--ps-ink) / 0.08), 0 40px 60px -40px rgb(0 0 0 / 0.55); }
+.ps-screen { width: 100%; min-width: 0; max-width: 38rem; border-radius: 1.4rem; padding: 1.1rem; background: rgb(var(--ps-surface)); color: rgb(var(--ps-ink)); box-shadow: 0 0 0 1px rgb(var(--ps-ink) / 0.08), 0 40px 60px -40px rgb(0 0 0 / 0.55); }
 .ps-bar { display: flex; align-items: center; gap: 0.7rem; height: 3rem; border-radius: 999px; padding: 0 1.1rem; color: rgb(var(--ps-muted)); box-shadow: inset 0 0 0 1.5px rgb(var(--ps-line)); }
 .ps-bar svg { flex: none; }
 .ps-typed { position: relative; overflow: hidden; font-size: 1rem; font-weight: 500; white-space: nowrap; color: rgb(var(--ps-ink)); padding-right: 3px; }
@@ -3070,8 +3070,8 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
 }
 @keyframes ps-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes ps-caret { from { transform: translateX(-100%); } to { transform: none; } }
-@keyframes ps-blink { 0% { opacity: 1; } 55% { opacity: 0; } }
-@keyframes ps-rise { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes ps-blink { 55% { visibility: hidden; } }
+@keyframes ps-rise { from { clip-path: inset(0 0 100% 0); transform: translateY(1rem); } to { clip-path: inset(0 0 0 0); } }
 /* Without scripts the prices stand in order, and all four steps can be read. */
 @media (scripting: none) {
   .ps-stage .ps-typed > span, .ps-stage .ps-item, .ps-stage .ps-row, .ps-stage .ps-best, .ps-stage .ps-more { opacity: 1 !important; transform: translateY(calc(var(--to, 0) * var(--rh))); }
