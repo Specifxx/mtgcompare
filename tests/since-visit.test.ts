@@ -57,6 +57,13 @@ test("opening a product remembers its price, newest first, and settles its news"
   assert.equal(s.seen.length, SEEN_MAX);
 });
 
+test("a product passed through on the way to the visitor's own market is kept once, and a market they chose later stays", () => {
+  const us = seen("box", 100_00, NOW);
+  const uk = (t: number): Seen => ({ ...us, r: "uk", c: 90_00, t });
+  assert.deepEqual(withNoted(state(us), uk(NOW + 900)).seen.map((x) => x.r), ["uk"]);
+  assert.deepEqual(withNoted(state(us), uk(NOW + 60_000)).seen.map((x) => x.r), ["uk", "us"]);
+});
+
 test("watched and owned products start from today's price, once, and only where the site has a page", () => {
   const tracked = trackedOf(
     [{ id: "1", name: "Box", href: "/us/p/box", image: null, market: "US", currency: "USD", addedCents: 1, qty: 1, addedAt: "" }, { id: "card:9", name: "Card", href: "/card-prices/set/card", image: null, market: "US", currency: "USD", addedCents: 1, qty: 1, addedAt: "" }],
