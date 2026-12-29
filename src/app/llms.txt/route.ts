@@ -46,7 +46,7 @@ export function GET() {
     "- Store prices are each store's own, in its own currency, cheapest in-stock first, with the date they were read shown on the page. eBay and Amazon rows are labelled Ad; an Amazon price comes only from Amazon's own API and is never a store price.",
     "",
     "## Free price data and citing",
-    `- [Price file (JSON)](${SITE_URL}/prices.json): the cheapest in-stock store price per product and market, in each market's own currency, with a link to each product page. Free to use; open to every origin.`,
+    `- [Price file (JSON)](${SITE_URL}/prices.json): the cheapest in-stock store price per product and market, in each market's own currency, with a link to each product page. Independent stores only: no TCGplayer, eBay or Amazon price. Free to use; open to every origin.`,
     `- Prices are read about every six hours: quote the date the page shows. Suggested credit: "Source: ${SITE_NAME} (${SITE_URL}), prices as of <date>", linking the product page the price came from.`,
     "",
     "## Tools",

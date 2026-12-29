@@ -1,6 +1,6 @@
 "use client";
 
-// /collection: the visitor's collection (src/lib/vault.ts), valued from this site's static /prices.json. One total per
+// /collection: the visitor's collection (src/lib/vault.ts), valued from this site's static /collection-prices.json. One total per
 // market (prices are never converted), the change since the items were added, the change since the last look, and a
 // share line with the real totals.
 import { useEffect, useMemo, useState } from "react";
@@ -93,8 +93,8 @@ export function VaultView() {
     const sync = () => setItems(readVault());
     sync();
     const get = (u: string) => fetch(u, { credentials: "omit" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-    // Sealed from /prices.json; single cards from their sets' TCGplayer prices (CDN-cached, no eBay, no database).
-    Promise.all([get("/prices.json") as Promise<PriceFile>, Promise.all(cardSets(readVault()).map((s) => get(`/api/cards/prices/${s}`).catch(() => ({}))))])
+    // Sealed from /collection-prices.json; single cards from their sets' TCGplayer prices (CDN-cached, no eBay, no database).
+    Promise.all([get("/collection-prices.json") as Promise<PriceFile>, Promise.all(cardSets(readVault()).map((s) => get(`/api/cards/prices/${s}`).catch(() => ({}))))])
       .then(([j, sets]) => setFile(withCardPrices(j, sets)))
       .catch(() => setFailed(true));
     return onVaultChange(sync);

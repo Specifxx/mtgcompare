@@ -4,7 +4,7 @@
 // Instagram story as an image. Where files can't be shared (most desktops) it saves the PNG and copies the link.
 // The same file in every site with My collection (src/lib/vault.ts); port fixes by hand.
 //
-// Only the visitor's own numbers, from their own list and the site's /prices.json: nothing is sent to us. `cardModel`
+// Only the visitor's own numbers, from their own list and the site's /collection-prices.json: nothing is sent to us. `cardModel`
 // is pure (tests); `drawCard` needs a browser.
 
 export interface CardInput {

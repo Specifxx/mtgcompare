@@ -1,8 +1,8 @@
 // MY COLLECTION (competitor scan, 2026-11-08: Collectr and PriceCharting keep visitors coming back with "what is my
-// collection worth today"). The same file in every Compare Empire site that has a /prices.json; port fixes by hand.
+// collection worth today"). The same file in every Compare Empire site that has a /collection-prices.json (or, on the other sites, /prices.json); port fixes by hand.
 //
 // A visitor marks products they own; the list lives in this browser (localStorage `ce_vault_v1`) and, signed in,
-// with their account (vault-sync.ts, since 2026-12-28). /collection values it from the site's static /prices.json
+// with their account (vault-sync.ts, since 2026-12-28). /collection values it from the site's static /collection-prices.json
 // (lib/price-api.ts: the cheapest in-stock store price per market, never eBay, never converted), so no function of
 // ours runs. Each item keeps the market it was added in, and the price there when added, so the page can say what
 // the collection is worth today, the change since the items were added, and the change since the visitor last looked
@@ -18,7 +18,7 @@ export const VAULT_MAX_QTY = 99;
 const MAX_DAYS = 60;
 
 export interface VaultItem {
-  /** the product's id in /prices.json */
+  /** the product's id in /collection-prices.json */
   id: string;
   name: string;
   /** our page for it, e.g. /us/p/<slug> */
@@ -116,7 +116,7 @@ export function setItemQty(items: VaultItem[], key: string, qty: number): VaultI
   return q ? items.map((i) => (itemKey(i) === key ? { ...i, qty: q } : i)) : items.filter((i) => itemKey(i) !== key);
 }
 
-/** Today's price for each item, from the site's /prices.json. */
+/** Today's price for each item, from the site's /collection-prices.json. */
 export function valueItems(items: VaultItem[], file: PriceFile | null): ValuedItem[] {
   const by = new Map((file?.products ?? []).map((p) => [p.id, p.prices ?? {}]));
   return items.map((i) => {

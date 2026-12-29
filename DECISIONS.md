@@ -6247,3 +6247,15 @@ The owner's "we found this product on eBay for you for much cheaper", in the pan
   gradients stand in for them there; the falling cards, their blur-in and the scroll motion stay. A computer is unchanged.
 - Measured on a phone screen with a processor slowed four times: Gundam 13 to 60 frames a second at rest and 26 to 42 while scrolling the hero, Rift 10 to 60
   and 22 to 44. Never put a filter, mask or backdrop blur back on the stage under 1024px: `tests/hero-phone.test.ts`.
+
+## 2026-12-29 · The free price file holds independent stores' prices only (owner)
+
+Bill's yes to making the free price files shop prices only. `/prices.json` said "store prices only", but its US price was TCGplayer's
+whenever TCGplayer was the cheapest. People reuse this file on their own sites, and TCGplayer's prices are not ours to hand on.
+
+- Where TCGplayer sells a product, the file now takes the cheapest independent store from the store-only history (`lib/store-history.ts`).
+  A product only TCGplayer has in the US has no US price there. Other markets are unchanged.
+- The made-up alert items (launch boxes and the like) are out of the file: it lists products only.
+- `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
+  does not change. It is for our own pages: not open to other origins and not advertised.
+- The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
