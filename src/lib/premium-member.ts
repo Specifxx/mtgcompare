@@ -19,7 +19,9 @@ export const PREMIUM_SIGN_IN = "/account";
 export const PREMIUM_STORE_KEY = "mtg_premium_v1";
 /** How long a cached "is a member" answer is trusted before the browser asks again. */
 export const PREMIUM_RECHECK_MS = 60 * 60 * 1000;
-export const PREMIUM_PRICE_LINE = "US$4.99 a month or US$39.99 a year, cancel any time";
+/** What new members pay from 1 January 2027, 00:00 in Sydney (owner, 8 Dec 2026). */
+const RISEN = Date.now() >= Date.UTC(2026, 11, 31, 13, 0, 0);
+export const PREMIUM_PRICE_LINE = `7 days free, then ${RISEN ? "US$5.99 a month or US$49.99" : "US$4.99 a month or US$39.99"} a year, cancel any time`;
 // 30-day money-back guarantee (owner, 2026-12-16; RiftCompare DECISIONS.md "30-day money-back guarantee instead of a trial"):
 // the first monthly or yearly payment of the shared account, refunded on request by email, once per account; passes not covered.
 export const MONEY_BACK_LINE = "30-day money-back guarantee";
@@ -34,6 +36,8 @@ export interface StoredPremium {
   source?: PremiumSource;
   /** Silver, Gold or Diamond (owner, 2026-12-25); left out by an answer from before the levels, which means Silver. */
   level?: PlanLevel;
+  /** False once this account has had its free days (RiftCompare lib/trial-config.ts). */
+  trial?: boolean;
 }
 
 /** "pass" = a one-off Day/Week/Month pass (ends, never renews, no billing to manage); "lifetime" = Founder; else a plan. */
@@ -62,7 +66,7 @@ export function readStored(): StoredPremium | null {
   try {
     const v = JSON.parse(localStorage.getItem(PREMIUM_STORE_KEY) || "null") as Partial<StoredPremium> | null;
     if (!v || typeof v.t !== "string" || !v.t) return null;
-    return { t: v.t, premium: v.premium === true && stillActive(typeof v.until === "string" ? v.until : null), until: typeof v.until === "string" ? v.until : null, source: "source" in v ? parseSource(v.source) : undefined, level: parseLevel(v.level), who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
+    return { t: v.t, premium: v.premium === true && stillActive(typeof v.until === "string" ? v.until : null), until: typeof v.until === "string" ? v.until : null, source: "source" in v ? parseSource(v.source) : undefined, level: parseLevel(v.level), trial: typeof v.trial === "boolean" ? v.trial : undefined, who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
   } catch {
     return null;
   }
@@ -77,7 +81,7 @@ export function writeStored(v: StoredPremium | null): void {
   }
 }
 
-export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string; source: PremiumSource; level?: PlanLevel; renewed?: string } | { kind: "invalid" } | { kind: "error" };
+export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string; source: PremiumSource; level?: PlanLevel; trial?: boolean; renewed?: string } | { kind: "invalid" } | { kind: "error" };
 
 /** Ask RiftCompare what this token is worth right now. "invalid" = sign in again; "error" = could not tell (keep what we had). */
 export async function checkToken(token: string): Promise<CheckResult> {
@@ -89,10 +93,10 @@ export async function checkToken(token: string): Promise<CheckResult> {
       credentials: "omit",
     });
     if (r.status === 401) return { kind: "invalid" };
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string; source?: unknown; level?: unknown; token?: unknown };
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string; source?: unknown; level?: unknown; trial?: unknown; token?: unknown };
     // A sliding session (RiftCompare, 16 Dec 2026): a token over a week old comes back renewed for 60 days; keep the new one.
     const renewed = typeof j.token === "string" ? (tokenFromHash(`#t=${j.token}`) ?? undefined) : undefined;
-    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "", source: parseSource(j.source), level: j.premium === true ? (parseLevel(j.level) ?? "silver") : undefined, renewed } : { kind: "error" };
+    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "", source: parseSource(j.source), level: j.premium === true ? (parseLevel(j.level) ?? "silver") : undefined, trial: typeof j.trial === "boolean" ? j.trial : undefined, renewed } : { kind: "error" };
   } catch {
     return { kind: "error" };
   }
@@ -111,7 +115,7 @@ export async function refreshPremium(force = false): Promise<StoredPremium | nul
     return null;
   }
   if (res.kind === "error") return cur;
-  const next = { t: res.renewed ?? cur.t, premium: res.premium, until: res.until, who: res.who, source: res.source, level: res.level, checkedAt: Date.now() };
+  const next = { t: res.renewed ?? cur.t, premium: res.premium, until: res.until, who: res.who, source: res.source, level: res.level, trial: res.trial, checkedAt: Date.now() };
   writeStored(next);
   return next;
 }
@@ -271,7 +275,7 @@ export async function signInWithCode(code: string): Promise<SignInResult> {
   return keep(j);
 }
 
-/** Open Stripe Checkout for the signed-in member (charged at once, no trial). Returns the URL to go to, or a message. */
+/** Open Stripe Checkout for the signed-in member (the first 7 days are free on a first plan). Returns the URL to go to, or a message. */
 export async function startCheckout(token: string, plan: "monthly" | "annual", tier: PlanLevel = "silver", store?: { storeName: string; storeUrl: string }): Promise<{ url: string } | { message: string; signIn?: boolean }> {
   const { status, j } = await premiumApi("checkout", { token, plan, ...(tier === "silver" ? {} : { tier }), ...store });
   if (j.url) return { url: j.url };

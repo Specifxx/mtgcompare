@@ -58,7 +58,7 @@ export function InsightsGate({ rows, types, total, noun }: { rows: ReactNode[]; 
             and the product-type screen are in Premium Market Insights · {PREMIUM_PRICE_LINE}.
           </span>
           <Link
-            href={upgradeHref("market_insights", pm.status === "free")}
+            href={upgradeHref("market_insights")}
             prefetch={false}
             className="btn-primary min-h-10 px-4"
             onClick={() => {
