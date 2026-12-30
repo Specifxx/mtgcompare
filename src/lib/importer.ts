@@ -7,7 +7,7 @@
 //      nothing it lists is written (a C$ price must never render as US$).
 //   2. Read its configured collections, passing ?country= so a Shopify
 //      Markets store answers in its market's currency (feedCountry in stores.ts).
-//      If those hold fewer than three sealed products on sale, look for others in its sitemap.
+//      If those sell nothing we list, look for others in its sitemap.
 //   3. identify() every title (src/lib/sealed-title.ts) and keep the store's
 //      best listing per product: in stock first, then cheapest, and never below
 //      the product type's price floor.
@@ -27,7 +27,6 @@ import { listingKeyUrl, withShopifyVariant } from "./checkout-link";
 import { prisma } from "./db";
 import {
   findMagicCollections,
-  sellsSealed,
   isMagicCollection,
   readShopifyCollection,
   readWooCategory,
@@ -265,8 +264,10 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
     if (!prev || better(row, prev)) best.set(identity.groupKey, row);
     return true;
   };
-  for (const r of reads) {
-    const strict = !isMagicCollection(r.handle) && !r.handle.startsWith("search:");
+  // Magic collections first: a listing also in "new-arrivals" may leave Magic out of its title there, and is judged once.
+  const isStrict = (r: CollectionRead) => !isMagicCollection(r.handle) && !r.handle.startsWith("search:");
+  for (const r of [...reads].sort((a, b) => Number(isStrict(a)) - Number(isStrict(b)))) {
+    const strict = isStrict(r);
     for (const p of r.products) {
       if (seen.has(p.id)) continue;
       seen.add(p.id);
@@ -287,6 +288,10 @@ export function rowsFromReads(store: StoreConfig, reads: CollectionRead[], leftO
   return [...best.values()];
 }
 
+/** Do these collections sell anything the import would list? A shop's whole catalogue counts as it stands: there is nothing else to look in. */
+const sellsSomething = (store: StoreConfig, reads: CollectionRead[]): boolean =>
+  rowsFromReads(store, reads).some((r) => r.inStock) || reads.some((r) => r.handle === WHOLE_CATALOGUE && r.products.length > 0);
+
 async function readShopifyStore(store: StoreConfig): Promise<{ reads: CollectionRead[]; rediscovered: boolean; error: string | null }> {
   const expected = storeCurrency(store);
   const country = feedCountry(store);
@@ -300,17 +305,10 @@ async function readShopifyStore(store: StoreConfig): Promise<{ reads: Collection
   };
   const reads: CollectionRead[] = [];
   for (const handle of store.collections) reads.push(await read(handle));
-  const sealed = (title: string) => isIdentity(identify(title));
-  const whole = store.collections.includes(WHOLE_CATALOGUE) && reads.some((r) => r.products.length);
-  if (whole || sellsSealed(reads, sealed)) return { reads, rediscovered: false, error: null };
-  // The configured collections are gone, empty or as good as sold out: the store may have renamed them (Shopify answers a gone collection
-  // with an empty one), so look for what it sells now. What the known ones hold is kept, also when the shop turns the search away.
-  let found: CollectionRead[] = [];
-  try {
-    found = await findMagicCollections(store, { answers: reads.some((r) => r.ok), sealed, read });
-  } catch (e) {
-    if (!reads.some((r) => r.ok && r.products.length)) throw e;
-  }
+  if (sellsSomething(store, reads)) return { reads, rediscovered: false, error: null };
+  // Nothing we could list is on sale in the configured collections: the store may have renamed them. Shopify answers a gone collection with
+  // an empty one, and a shop that moves its stock often leaves a sold-out box behind in the old one.
+  const found = await findMagicCollections(store, { answers: reads.some((r) => r.ok), sealed: (title) => isIdentity(identify(title)), read });
   return { reads: [...reads, ...found], rediscovered: found.some((r) => r.products.length), error: null };
 }
 
@@ -324,7 +322,7 @@ async function readWooStore(store: StoreConfig): Promise<{ reads: CollectionRead
     reads.push(await readWooCategory(store.base, slug, ids, MAX_PAGES));
   }
   let rediscovered = false;
-  if (!sellsSealed(reads, (title) => isIdentity(identify(title)))) {
+  if (!sellsSomething(store, reads)) {
     reads.push(await readWooCategory(store.base, "search:magic the gathering", ids, MAX_PAGES));
     rediscovered = true;
   }

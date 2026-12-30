@@ -6,7 +6,7 @@ import { identify, isIdentity } from "../src/lib/sealed-title";
 
 const BOX = ["Play Booster Box", "Collector Booster Box", "Bundle"].map((t) => `Magic: The Gathering - Aetherdrift - ${t}`);
 const SINGLE = ["Lightning Bolt (Foil) [Magic 2011]"];
-const product = (title: string) => ({ id: title, title, url: "https://x.test/products/x", imageUrl: null, currency: null, variants: [] });
+const product = (title: string) => ({ id: title, title, url: "https://x.test/products/x", imageUrl: null, currency: null, variants: [{ priceCents: 15000, available: !title.startsWith("SOLD ") }] });
 
 /** Look for a shop's collections where its sitemap names `listed` and `holds` says what each one sells. Returns the handles asked for, and those with products. */
 async function look(host: string, listed: string[], holds: Record<string, string[]>, opts: { configured?: string[]; answers?: boolean; limitAfter?: number } = {}) {
@@ -81,4 +81,9 @@ test("a shop that turns us away on a guess keeps what it had served; with nothin
   assert.deepEqual(r.found, ["sealed"]);
   assert.equal(r.asked.length, 3);
   await assert.rejects(look("h.test", [], {}, { limitAfter: 1 }), RateLimitedError);
+});
+
+test("a collection of sold-out boxes does not end the search", async () => {
+  const r = await look("i.test", ["mtg-sealed-2024"], { "mtg-sealed-2024": BOX.map((t) => `SOLD ${t}`), "mtg-sealed": BOX });
+  assert.deepEqual(r.found, ["mtg-sealed-2024", "mtg-sealed"]);
 });

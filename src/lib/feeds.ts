@@ -223,30 +223,21 @@ export function rankCollections(handles: string[]): string[] {
 // A shop's Magic stock counts as found at this many sealed products (scripts/probe-stores.ts asks a new shop for the same).
 const FOUND_SEALED = 3;
 
-/**
- * Do the collections we know of still sell a few sealed products? A shop that moves its stock to a new collection often leaves a sold-out
- * product or two (or another game's) in the old one: it answers, it is not empty, and nothing in it can be bought.
- */
-export function sellsSealed(reads: CollectionRead[], sealed: (title: string) => boolean): boolean {
-  const ids = new Set(reads.flatMap((r) => r.products).filter((p) => p.variants.some((v) => v.available) && sealed(p.title)).map((p) => p.id));
-  return ids.size >= FOUND_SEALED;
-}
-
 // Handles Shopify shops commonly give their Magic collection, sealed ones first.
 export const CONVENTIONAL_MAGIC = ["magic-the-gathering-sealed", "mtg-sealed", "magic-the-gathering", "mtg", "magic-sealed", "mtg-sealed-products"];
 
 /**
- * A shop's Magic collections when every one we knew of is empty: it renamed them. First the best its sitemap names; many shops leave
+ * A shop's Magic collections when none we knew of sells anything: it renamed them. First the best its sitemap names; many shops leave
  * collections out of it, so where none of those Magic collections holds a few sealed
  * products the usual handles are asked, up to the first that does.
  * `answers`: the shop served the collections we asked for, only empty. One that served none of them is not asked for guesses.
- * `sealed`: is a title a sealed product we list? A collection of single cards must not end the search.
+ * `sealed`: is a title a sealed product we list? A collection of single cards, or of sold-out boxes, must not end the search.
  */
 export async function findMagicCollections(
   store: { base: string; collections: string[] },
   opts: { answers: boolean; sealed: (title: string) => boolean; read: (handle: string) => Promise<CollectionRead> },
 ): Promise<CollectionRead[]> {
-  const holdsSealed = (r: CollectionRead) => r.ok && new Set(r.products.filter((p) => opts.sealed(p.title)).map((p) => p.id)).size >= FOUND_SEALED;
+  const holdsSealed = (r: CollectionRead) => r.ok && new Set(r.products.filter((p) => p.variants.some((v) => v.available) && opts.sealed(p.title)).map((p) => p.id)).size >= FOUND_SEALED;
   const asked = new Set(store.collections);
   const reads: CollectionRead[] = [];
   for (const handle of rankCollections(await sitemapCollections(store.base)).filter((h) => !asked.has(h)).slice(0, 8)) {

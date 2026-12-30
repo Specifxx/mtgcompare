@@ -38,12 +38,23 @@ test("a shop whose old collection is left with sold-out boxes is looked up again
   assert.deepEqual([r.ok, r.rediscovered, r.inStock], [true, true, 4]);
 });
 
-test("a shop whose collections still sell three sealed products is not asked for more", async () => {
-  const r = await read("fine.test", ["mtg-sealed"], { "mtg-sealed": { titles: BOXES.slice(0, 3) }, "mtg-boosters": { titles: BOXES } });
+test("a shop whose collections still sell something is not asked for more", async () => {
+  const r = await read("fine.test", ["mtg-sealed"], { "mtg-sealed": { titles: BOXES.slice(0, 1) }, "mtg-boosters": { titles: BOXES } });
   assert.deepEqual([r.asked, r.rediscovered], [["mtg-sealed"], false]);
 });
 
-test("a shop that turns the search away keeps what its own collection held", async () => {
-  const r = await read("limit.test", ["mtg-sealed"], { "mtg-sealed": { titles: BOXES.slice(0, 1) }, "mtg-boosters": { titles: BOXES } }, ["mtg-boosters"]);
-  assert.deepEqual([r.ok, r.inStock], [true, 1]);
+test("a shop that sells only another game's decks in its pre-orders is looked up", async () => {
+  const r = await read("other.test", ["pre-orders"], { "pre-orders": { titles: ["hololive OCG Starter Deck - Nakiri Ayame", "Azur Promilia Starter Deck"] }, "mtg-boosters": { titles: BOXES } });
+  assert.deepEqual([r.rediscovered, r.inStock], [true, 4]);
+});
+
+test("a shop that turns the search away is a failed read: its rows of last time are kept", async () => {
+  const r = await read("limit.test", ["mtg-sealed"], { "mtg-sealed": { titles: ["Magic: The Gathering - Foundations - Bundle"], available: false }, "mtg-boosters": { titles: BOXES } }, ["mtg-boosters"]);
+  assert.equal(r.ok, false);
+});
+
+test("a listing in new arrivals and in the Magic collection is read as Magic, whichever is configured first", async () => {
+  const titles = ["Aetherdrift - Bundle", "Aetherdrift - Play Booster Box"];
+  const r = await read("both.test", ["new-arrivals", "magic-the-gathering"], { "new-arrivals": { titles }, "magic-the-gathering": { titles } });
+  assert.equal(r.inStock, 2);
 });
