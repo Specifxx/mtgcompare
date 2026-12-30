@@ -3092,3 +3092,8 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
 .tries button:focus-visible { outline: 2px solid rgb(var(--tries-brand, var(--brand))); outline-offset: 2px; }
 @media (max-width: 767px) { .tries { justify-content: flex-start; margin-inline: -1rem; padding-left: 1rem; } .tries > div { padding-right: 1rem; } .tries button { min-height: 2.75rem; } }
 /* story:end */
+
+/* The item page in the quick view's order (owner, 2026-12-30; app/[region]/p/[slug]/page.tsx): the headings inside the two columns are one
+   size down, and the column gap, not a rule, sets the blocks apart. */
+.page [data-item-page] section > h2, .page [data-item-page] section > div:first-child h2 { font-size: 1.25rem; line-height: 1.75rem; }
+.page [data-item-page] section:has(> h2) { border-top: 0; padding-top: 0; }

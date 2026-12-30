@@ -19,7 +19,7 @@ import { barTestSeen, paidChoice, type BarArm } from "@/lib/bar-test";
 //     eBay's listing only where the card itself shows it (the same useEbayPick, the same `cheaper` rule: never on a pre-order, NZ or SG),
 //     then labelled "Ad", with data-ad;
 //   • sold out: the callout's eBay action (the product's own new listing when there is one, else the eBay search), labelled "Ad".
-// When it shows: only once #best (the card) or #soldout (the callout) has scrolled ABOVE the viewport. When it hides: while the price
+// When it shows: only once #product-head (the photo and name) or #soldout (the callout) has scrolled ABOVE the viewport. When it hides: while the price
 // table (#prices), any other unit ([data-ad]) or the footer is in view (so a phone screen never holds two units), and for the rest of
 // the session once dismissed. Fixed, 64 px plus the safe area, it slides on transform only: nothing on the page moves (CLS 0). Phones
 // only (lg:hidden; the observers do not run from lg). While it shows, the page's scroll-padding-bottom is its height, so a focused element
@@ -44,7 +44,7 @@ export interface BarStore {
 export interface StickyBuyBarProps {
   region: Region;
   /** The element that must scroll away before the bar shows: the best-price card (in stock) or the sold-out callout. */
-  anchor: "best" | "soldout";
+  anchor: "product-head" | "soldout";
   /** In stock: the card's store action. */
   store?: BarStore | null;
   /** The card's (in stock) or the callout's (sold out) eBay pick, or null where the page shows none (pre-order, NZ, SG). */
@@ -187,9 +187,7 @@ function Bar({ anchor, content }: StickyBuyBarProps & { content: Content }) {
     const blockers = new Set<Element>();
     const update = () => setShown(past && blockers.size === 0 && !desk.matches);
 
-    // Phones show #best-phone (the page's first-screen price line) while #best is desktop-only: watch the one that is drawn.
-    const drawn = (el: HTMLElement | null) => (el && el.offsetParent !== null ? el : null);
-    const anchorEl = drawn(document.getElementById(`${anchor}-phone`)) ?? document.getElementById(anchor);
+    const anchorEl = document.getElementById(anchor);
     const anchorIo = new IntersectionObserver((entries) => {
       for (const e of entries) past = !e.isIntersecting && e.boundingClientRect.bottom <= 0;
       update();

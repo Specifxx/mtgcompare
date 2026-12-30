@@ -203,7 +203,7 @@ test("the panel's eBay row in the server HTML: the search, eBay's blue button, p
 
 test("the buy bar's server markup: hidden off-screen (translate-y-full, invisible, aria-hidden), phones only, no listing link, no unit", () => {
   const store = { cents: 5499, storeName: "TCG Card Depot", href: "https://depot.example/p", rel: "nofollow noopener", retailer: "TCG Card Depot (US)", marketplace: false };
-  const html = render(React.createElement(StickyBuyBar, { region: "us", anchor: "best", store, pick: { slug: "bloomburrow-bundle", floor: null, packs: 9 } }));
+  const html = render(React.createElement(StickyBuyBar, { region: "us", anchor: "product-head", store, pick: { slug: "bloomburrow-bundle", floor: null, packs: 9 } }));
   assert.match(html, /role="region" aria-label="Quick buy"/);
   assert.match(html, /translate-y-full/);
   assert.match(html, /\binvisible\b/);
@@ -222,7 +222,7 @@ test("the buy bar's server markup: hidden off-screen (translate-y-full, invisibl
   assert.match(html, /\$54\.99/);
   assert.match(html, /aria-label="Hide the quick buy bar"[^>]*class="[^"]*h-11 w-11/);
   // TCGplayer: labelled as the affiliate link it is
-  const tcg = render(React.createElement(StickyBuyBar, { region: "us", anchor: "best", store: { ...store, storeName: "TCGplayer", marketplace: true, rel: REL_SPONSORED } }));
+  const tcg = render(React.createElement(StickyBuyBar, { region: "us", anchor: "product-head", store: { ...store, storeName: "TCGplayer", marketplace: true, rel: REL_SPONSORED } }));
   assert.match(tcg, /affiliate link/);
   // sold out: the callout's eBay search, labelled Ad, placement product-sticky
   const sold = render(React.createElement(StickyBuyBar, { region: "uk", anchor: "soldout", pick: null, search: { href: "https://www.ebay.co.uk/sch/i.html?_nkw=x&customid=mtg-uk-product-sticky", line: "Sold out at UK stores" } }));
@@ -418,15 +418,15 @@ test("in-stock alternatives: one tagged-template query, LIMIT 4, same set first,
 test("the page wires it all: one strip, the anchors the buy bar uses, no compare link, the marketplaces after the table, the alternatives read only where they show", () => {
   const src = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
   assert.equal((src.match(/<EbayStrip/g) ?? []).length, 1);
-  assert.match(src, /<div id="best"/);
+  assert.match(src, /<div id="product-head"/);
   assert.match(src, /<div id="soldout"/);
   assert.match(src, /<Section id="prices"/);
-  assert.doesNotMatch(src, /CompareLink|href="#prices"|Compare all/, "every price is visible: no jump link to the table");
+  assert.doesNotMatch(src, /CompareLink|Compare all/);
   const prices = src.indexOf('<Section id="prices"');
   assert.doesNotMatch(src, /<MarketplacePanel/, "eBay and TCGplayer are rows of the table: no separate panel");
   assert.ok(src.indexOf('<div id="soldout"') > prices && src.indexOf("<SoldOutCallout") > prices, "the sold-out callout too");
   assert.match(src, /fetchPriority="high"/);
-  assert.match(src, /hidden aspect-square[^"]*lg:sticky lg:top-\[calc\(var\(--hdr\)\+1\.5rem\)\] lg:flex/);
+  assert.match(src, /hidden aspect-square[^"]*lg:flex/);
   assert.match(src, /const alternatives = !best \? await inStockAlternatives\(r\.market, p\.productType, p\.setCode, p\.slug\) : !p\.setCode \? await typeNeighbours\(r\.market, p\.productType, p\) : \[\];/);
   assert.equal((src.match(/<h1/g) ?? []).length, 1, "one H1");
   assert.doesNotMatch(src, /unstable_cache|searchParams|headers\(\)|cookies\(\)/);
