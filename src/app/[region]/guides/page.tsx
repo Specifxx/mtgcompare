@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { SinglesNote } from "@/components/seo/SinglesNote";
@@ -50,6 +51,7 @@ export default function GuidesIndex({ params }: { params: { region: string } }) 
           Plain-English answers to what people ask before they buy Magic: The Gathering sealed product in {r.inName}, with prices from today’s listings at the stores
           we compare.
         </p>
+        <TitleAds />
       </header>
 
       <section aria-labelledby="quick" className="mt-8 rounded-2xl border border-line bg-surface p-4 sm:p-5">

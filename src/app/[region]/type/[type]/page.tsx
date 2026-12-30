@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { isPreorderSet } from "@/lib/release";
 import Link from "@/components/Link";
@@ -171,6 +172,7 @@ export default async function TypePage({ params }: { params: { region: string; t
           </>
         )}
       </p>
+      <TitleAds />
       {perPack.length >= 2 && perPack[0].p.slug !== open[0]?.slug && (
         <Link prefetch={false} href={`/${r.region}/p/${perPack[0].p.slug}`}
           className="mt-2 inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm font-semibold text-ink hover:underline">

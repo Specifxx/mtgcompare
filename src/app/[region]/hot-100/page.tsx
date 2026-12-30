@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AnswerLine } from "@/components/AnswerLine";
@@ -62,6 +63,7 @@ export default async function Hot100Page({ params }: { params: { region: string 
           {SITE_NAME} {n ? hotName(n) : "Hot 100"}
         </h1>
         <AnswerLine parts={movesAnswer(r, named(drops[0]), named(rows[0]), c?.through, "up")} stores={storesInMarket(r.market).length} adjective={r.adjective} />
+        <TitleAds />
       </header>
       {rows.length > 0 && (
         // "Shop the top risers" (boardroom, 2026-11-20): the week's top three as product cards; a click opens the quick view with every

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { PackBudget } from "@/components/PackBudget";
 import { packSteps } from "@/lib/pack-budget";
@@ -100,6 +101,7 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
           {lede.lead} {checked ? <Ago iso={checked.toISOString()} initial={timeAgo(checked)} /> : "every six hours"}
           {lede.tail}
         </p>
+        <TitleAds />
       </header>
 
       {best ? (

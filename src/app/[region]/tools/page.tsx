@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { titleIn } from "@/lib/regional-copy";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
@@ -39,6 +40,7 @@ export default function ToolsIndex({ params }: { params: { region: string } }) {
           Free calculators for buying and selling sealed Magic in {r.inName}. The value checker reads today’s prices at the stores we compare; the fee calculator works
           from the numbers you enter, in {r.currency}, and keep them in your own browser.
         </p>
+        <TitleAds />
       </header>
       <ul role="list" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((t) => (

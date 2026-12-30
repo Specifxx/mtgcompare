@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Ago } from "@/components/Ago";
@@ -6,7 +7,6 @@ import { BrowseGrid } from "@/components/BrowseGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageFan } from "@/components/home/PageFan";
 import { EbayStrip } from "@/components/EbayStrip";
-import { InlineAds } from "@/components/InlineAds";
 import { pageHref } from "@/components/Pagination";
 import { marketPage } from "@/lib/browse-data";
 import { compactCard } from "@/lib/compact";
@@ -75,6 +75,7 @@ export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
         {total.toLocaleString("en")} products across {storesInMarket(r.market).length} {r.adjective} stores
         {r.market === "US" && " and TCGplayer"}, in {r.currency} before shipping.
       </p>
+      <TitleAds />
       {/* A line of its own that never wraps: <Ago> corrects the cached "3 hours ago" in the browser, and a longer or shorter phrase
           inside the paragraph above could change its line count and move the whole page. */}
       {checked && (
@@ -100,8 +101,6 @@ export async function BrowsePage({ r, page }: { r: RegionInfo; page: number }) {
           strip={page === 1 ? <EbayStrip region={r.region} context="sealed" placement="listings-browse" search={{ kind: "sealed", query: "" }} /> : undefined}
         />
       </div>
-      {/* One TCGplayer block under the list, never above the results (owner, 2026-12-27); this list had none at any width. */}
-      <InlineAds region={r.region} tiles={[]} className="mt-10" />
     </div>
   );
 }

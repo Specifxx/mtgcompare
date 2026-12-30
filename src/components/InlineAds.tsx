@@ -12,10 +12,8 @@ import { useListings } from "./EbayStrip";
 import { EbayMark } from "./EbayMark";
 import { OutboundLink } from "./OutboundLink";
 import { GUTTER_ADS_ON, GUTTER_MIN } from "./GutterAds";
-import { PHONE_TOP_ON } from "./PhoneTopAd";
 import { useRailTiles } from "./RailTiles";
 import { interleave } from "./AdDock";
-import { CORE_QUIET } from "@/lib/core-quiet";
 
 // The in-page ad banners (owner, 2026-11-14: "separate, big ad banners for TCGplayer and eBay … at the top of a page, directly under the
 // hero", replacing the one small mixed row of tiles of 2026-11-13). TWO banners side by side from md (stacked on a phone), each its own
@@ -50,10 +48,18 @@ export function inlineOrder<E, T>(ebay: E[], tcg: T[], max = INLINE_MAX): Array<
   return interleave<E | T>([{ items: ebay }, { items: tcg }]).slice(0, max);
 }
 
+/** Whether the page leads with TitleAds (owner, 2026-12-30: "higher up"): it then has no second block below its content. */
+export function useTitleAds(path: string): boolean {
+  const [lead, setLead] = useState(false);
+  useEffect(() => setLead(!!document.querySelector("[data-title-ads]")), [path]);
+  return lead;
+}
+
 /** The banners the region layout draws at the top of every page without a spot of its own. */
 export function LayoutInlineAds({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) {
   const path = usePathname() || "";
-  if (!layoutInlineAdsAllowed(path)) return null;
+  const lead = useTitleAds(path);
+  if (lead || !layoutInlineAdsAllowed(path)) return null;
   return <InlineAds key={`${region}|${path}`} region={region} tiles={tiles} className="mb-6 mt-8" />;
 }
 
@@ -242,22 +248,20 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
 export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
 const PHONE: Placement = "phone-tcg";
-/** Hidden only where another ad block really draws: from GUTTER_MIN while the rails are on, on phones while the top strip is on. Both went off
- *  on 21 Dec 2026 but this strip still gave way to them, so phones and wide windows had no in-page ad (found 2026-12-27). Literals, so
- *  Tailwind's scanner sees the classes. A function: PhoneTopAd imports this file, so its flag is not ready while the file loads. */
-export const phoneTcgHide = () => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1440px]:hidden" : ""].filter(Boolean).join(" ");
+/** Hidden where the rails show, and only while they do. A literal, so Tailwind's scanner sees the class; tests pin it to GUTTER_MIN. */
+export const PHONE_TCG_HIDE: string = GUTTER_ADS_ON ? "min-[1440px]:hidden" : "";
 export const PHONE_TCG_UNTIL = GUTTER_MIN;
 
 /** The strip's tiles: the given sealed tiles in their order (most popular first), up to PHONE_TCG_MAX, placement phone-tcg; none under two. Pure. */
-export function phoneTcgTiles(tiles: TcgplayerTile[], region: Region): Tile[] {
+export function phoneTcgTiles(tiles: TcgplayerTile[], region: Region, placement: Placement = PHONE): Tile[] {
   if (tiles.length < 2) return [];
   return tiles.slice(0, PHONE_TCG_MAX).map((t) => ({
     key: `p${t.slug}`,
-    href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(PHONE, t)),
+    href: tcgplayerAffiliateUrl(t.url, region, tilePlacement(placement, t)),
     img: thumb(t.imageUrl, 400) ?? t.imageUrl,
     title: t.name,
     price: tcgAdPrice(t.priceCents, region),
-    placement: tilePlacement(PHONE, t),
+    placement: tilePlacement(placement, t),
   }));
 }
 
@@ -278,7 +282,7 @@ function PhoneTcgAds({ region, tiles, className = "", about }: { region: Region;
   const items = phoneTcgTiles(source, region);
   if (!mounted) {
     return (
-      <div data-inline-ad aria-hidden="true" className={`${className} ${phoneTcgHide()}`}>
+      <div data-inline-ad aria-hidden="true" className={`${className} ${PHONE_TCG_HIDE}`}>
         <div className="h-[286px] sm:h-[300px]" />
         {/* mt-2 as the note below has: 8px short of the drawn block until 2026-12-09, so the footer moved 8px on hydration. */}
         <div className="mt-2 h-[15px]" />
@@ -289,7 +293,7 @@ function PhoneTcgAds({ region, tiles, className = "", about }: { region: Region;
   const us = region === "us";
   const search = tcgplayerSearchUrl("", region, PHONE);
   return (
-    <div data-inline-ad data-ad={PHONE} className={`${className} ${phoneTcgHide()}`}>
+    <div data-inline-ad data-ad={PHONE} className={`${className} ${PHONE_TCG_HIDE}`}>
       <Banner
         label="Ad: popular sealed and singles on TCGplayer"
         brand={

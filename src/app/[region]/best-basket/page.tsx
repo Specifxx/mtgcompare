@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BestBasketView } from "@/components/basket/BestBasketView";
@@ -28,6 +29,7 @@ export default function BestBasketPage({ params }: { params: { region: string } 
       <p className="page-lead">
         Search for sealed products or start from your shortlist. Compare one checkout with split orders including shipping. Totals are free. Premium shows which stores to buy from.
       </p>
+      <TitleAds />
       <BestBasketView region={r.region} market={r.market} />
     </div>
   );

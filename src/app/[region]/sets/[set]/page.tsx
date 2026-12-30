@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { PageFan } from "@/components/home/PageFan";
 import { ReleaseWatch } from "@/components/premium/ReleaseWatch";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -12,7 +13,6 @@ import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter, setSealedHighlight } from "@/components/Ebay";
 import { EbayStrip } from "@/components/EbayStrip";
-import { InlineAds } from "@/components/InlineAds";
 import { Icon } from "@/components/Icon";
 import { OutboundLink } from "@/components/OutboundLink";
 import { StockFilter } from "@/components/StockFilter";
@@ -173,6 +173,7 @@ export default async function SetPage({ params }: { params: { region: string; se
           </ul>
         </div>
         </div>
+        <TitleAds tiles={tcgTiles} about={s} />
         {(way || pre || us) && (
           // Two fixed columns from sm (the cheapest pack; then the calendar and the labelled TCGplayer link stacked), so no line
           // wraps differently when the web font arrives and nothing below moves.
@@ -276,10 +277,6 @@ export default async function SetPage({ params }: { params: { region: string; se
           <CardTiles cards={topSetCards} />
         </Section>
       )}
-
-      {/* The page's one TCGplayer block, after the products and cards and before the reading matter (owner, 2026-12-27: "smarter ad
-          placements"), this set's own products first. It sat at the very end of the page until then. */}
-      <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" about={s} />
 
       {/* The weekly price-drops email, one field (components/WeeklyDropsBox.tsx, 2026-11-12). */}
       {weeklyBoxLive() && <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="set" className="mt-10 max-w-2xl" buttonClassName="btn-primary min-h-11" />}

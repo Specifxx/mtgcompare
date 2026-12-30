@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -45,6 +46,7 @@ export default async function BoxValueIndex({ params }: { params: { region: stri
           What the cards in an average box are worth against what the box costs, best first. Wizards&rsquo; published pull rates, TCGplayer&rsquo;s US$ card prices, cards
           under {usd(RANK_FLOOR)} counted as nothing.
         </p>
+        <TitleAds />
       </header>
 
       <ol className="mt-8 grid grid-cols-1 gap-3">

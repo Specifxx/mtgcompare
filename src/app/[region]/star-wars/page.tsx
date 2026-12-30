@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -41,6 +42,7 @@ export default async function StarWarsHub({ params }: { params: { region: string
           Lucasfilm and Wizards of the Coast announced Star Wars for Magic on {formatRelease(ANNOUNCED.on)}, with the first set in 2027. No set name, release date, product list or price
           has been announced yet. When stores in {r.inName} open priced pre-orders, this page compares them, and we can email you the day it happens.
         </p>
+        <TitleAds />
       </header>
 
       <section className="mt-6 max-w-2xl" aria-label="Pre-order alert">

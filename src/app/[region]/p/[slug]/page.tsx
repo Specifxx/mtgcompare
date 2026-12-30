@@ -653,11 +653,11 @@ export default async function ProductPage({ params }: { params: { region: string
             {/* The big photo: desktops only (a phone gets the thumbnail beside the name, so the listings are in the first screen). */}
             {/* On the paper plate, as the phone's thumbnail and every product card (design system v2): a store photo's white ground
                 blends in instead of sitting as a white box in a dark square (design pass 2026-12-16, DexCompare's markup). */}
-            <div className="plate pp-photo relative hidden aspect-square items-center justify-center !rounded-2xl lg:mb-4 lg:flex">
+            <div className="plate pp-photo relative hidden h-[220px] items-center justify-center !rounded-2xl lg:mb-4 lg:flex">
               {img ? (
                 <picture>
                   <source media="(max-width: 1023.98px)" srcSet={NOTHING} />
-                  <img src={img.big} alt={p.name} width={900} height={900} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply" />
+                  <img src={img.big} alt={p.name} width={900} height={900} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply" />
                 </picture>
               ) : (
                 <span className="font-display text-2xl font-bold text-[#5c606c]">{p.productType}</span>

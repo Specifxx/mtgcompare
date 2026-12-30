@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { AnswerLead } from "@/components/AnswerLine";
@@ -61,6 +62,7 @@ export default async function OutOfPrintPage({ params }: { params: { region: str
           Booster boxes, bundles and Commander decks released more than {OLDER_MONTHS} months ago (before {formatRelease(olderCutoff(today))}) that {r.adjective} stores still have in stock,
           the sets most stores carry first. Their prices can move a lot; we say nothing about where they will go.
         </p>
+        <TitleAds />
       </header>
       {groups.length ? (
         <div className="mt-8 grid gap-10">

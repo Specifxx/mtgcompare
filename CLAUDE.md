@@ -125,6 +125,12 @@ you have all the price rows, and we still just have eBay and TCG Play at the ver
 names ONE store as the cheapest or the place to buy. Say "From $X · N stores" and link to the rows. Only the rows name stores, with their small tag; a list
 of deals on several products may name each row's store. `tests/no-price-spotlight.test.ts`.
 
+## TCGplayer's listings lead every page (owner, 2026-12-30)
+
+"Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides"; homes "on the sides" too. Wide windows: the two
+side rails (`GutterAds`), on a home page starting under the hero and its shop ads (`lib/use-rail-top.ts`), never following the scroll. Narrower: one strip right
+UNDER the page's title (`TitleAds`), never above it, and then no block below the content. A new list or guide page gets `<TitleAds />`. `tests/phone-tcg-ads.test.ts`.
+
 ## Checks
 
 ```
