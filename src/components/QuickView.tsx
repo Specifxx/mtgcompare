@@ -19,6 +19,7 @@ import { ShareButton } from "./ShareButton";
 import { CompareButton } from "./CompareTwo";
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
 import dynamic from "next/dynamic";
+import { FREE_WINDOW } from "@/lib/history-access";
 import { expandPoints } from "@/lib/price-history-days";
 import { AbContext, abSeen, abVisit } from "@/lib/ab-client";
 import { visitStep } from "@/lib/visit-signals";
@@ -47,6 +48,8 @@ interface Data {
   preorder: boolean;
   /** The price history (change-points) when the product has MIN_DAYS of it here; absent in a response the CDN kept from before. */
   history?: { through: number; pts: [number, number | null, number][] } | null;
+  /** Days of the shops\' own prices we hold: which Premium ranges exist (lib/history-access.ts). */
+  recorded?: number;
   /** TCGplayer's market price as change-points, converted to the region's currency (the chart's dashed line); absent in an older response. */
   tcgHistory?: { through: number; pts: [number, number | null, number][] } | null;
   /** The product page's price alert (2026-11-13); absent in a response the CDN kept from before. */
@@ -261,10 +264,12 @@ export function QuickView() {
             {(got?.history || got?.tcgHistory) && (
               <div className="order-3 shrink-0 max-lg:mx-4 max-lg:mb-3 lg:mb-4">
                 <PriceHistoryTwoLine
-                  values={got.history ? expandPoints(got.history.pts, got.history.through, 400) : []}
-                  tcg={got.tcgHistory ? expandPoints(got.tcgHistory.pts, got.tcgHistory.through, 400) : []}
+                  values={got.history ? expandPoints(got.history.pts, got.history.through, FREE_WINDOW) : []}
+                  tcg={got.tcgHistory ? expandPoints(got.tcgHistory.pts, got.tcgHistory.through, FREE_WINDOW) : []}
                   market={REGIONS[head.region].market}
                   compact
+                  recorded={got.recorded}
+                  slug={got.ebay.slug}
                 />
               </div>
             )}

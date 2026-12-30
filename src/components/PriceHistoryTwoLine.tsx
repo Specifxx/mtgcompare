@@ -1,17 +1,21 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { money, plural } from "@/lib/format";
-import { isoOfDay, MIN_DAYS, type DayValue } from "@/lib/price-history-days";
+import { DEFAULT_RANGE, daysOf, HISTORY_RANGES, isFreeRange, rangesFor, type HistoryRange } from "@/lib/history-access";
+import { expandPoints, isoOfDay, MIN_DAYS, type DayValue } from "@/lib/price-history-days";
 import { formatRelease } from "@/lib/release";
 import { regionOfMarket } from "@/lib/regions";
+import { HistoryOffer, RangeLock, useHistoryGate } from "./premium/HistoryGate";
 
 // The product page's price history, OP Compare's two-line chart (owner, 2026-11-19: "I really really like
 // opcompare's price history where you have the tcgplayer market price as well as the cheapest price locally"): the cheapest in-stock
 // price at the region's stores, one value a day (lib/price-history.ts, solid red), against TCGplayer's market price converted to the
 // region's currency (lib/tcg-market.ts, dashed gold, labelled "converted" outside the US). Now / Low / High and the change read the
-// store line; 7D / 30D / 90D / All tabs only where the history is longer; a hover, touch or arrow-key crosshair reads both lines.
+// store line; a hover, touch or arrow-key crosshair reads both lines.
 // Days with nothing in stock are a gap, said so under the chart. Nothing at all under MIN_DAYS of snapshots of either line (no partial
 // chart). Either line draws alone where the other has no data. The first paint is server SVG at a fixed height, so nothing shifts.
+// WHAT IT SHOWS TO WHOM (owner, 2026-12-30; lib/history-access.ts): the page hands it the last 7 days only. 1D and 7D (the default) are
+// everyone's; 30D, 3M and All are Premium's, fetched from /api/history by a member's browser, and those draw the shops' own prices alone.
 // The quick view uses it too since the quick-view A/B test ended (2026-12-04); PriceHistoryChart is no longer drawn anywhere.
 
 const LOCAL = "#ff6b6b";
@@ -19,13 +23,9 @@ const TCG = "#e9b73a";
 const FALLBACK_W = 640;
 const PAD = { r: 12, t: 12, b: 24 };
 const TIP_W = 230;
-const RANGES = [
-  { key: "7D", days: 7 },
-  { key: "30D", days: 30 },
-  { key: "90D", days: 90 },
-  { key: "All", days: Infinity },
-] as const;
-type RangeKey = (typeof RANGES)[number]["key"];
+/** What /api/history answers: the shops' own daily lows as change-points. */
+type FullHistory = { through: number; pts: [number, number | null, number][] };
+const NO_DAYS: DayValue[] = [];
 
 const shortDay = (d: number) => new Date(d * 86_400_000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -49,7 +49,33 @@ function linePath(ys: (number | null)[], X: (i: number) => number, Y: (v: number
   return d;
 }
 
-export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] }: { values: DayValue[]; market: string; compact?: boolean; tcg?: DayValue[] }) {
+export function PriceHistoryTwoLine({
+  values: freeValues,
+  market,
+  compact = false,
+  tcg: freeTcg = NO_DAYS,
+  recorded = 0,
+  slug,
+}: {
+  /** The last 7 days (lib/history-access.ts FREE_WINDOW), never more: the page is one copy for everybody. */
+  values: DayValue[];
+  market: string;
+  compact?: boolean;
+  tcg?: DayValue[];
+  /** Days of the shops' own prices we hold for it: which longer ranges exist at all. */
+  recorded?: number;
+  /** The product, for a member's full series. */
+  slug?: string;
+}) {
+  const region = regionOfMarket(market);
+  const gate = useHistoryGate<FullHistory>(slug && region ? `/api/history/${region.region}/${slug}` : null);
+  const [range, setRange] = useState<HistoryRange>(DEFAULT_RANGE);
+  const ranges = rangesFor(slug ? recorded : 0);
+  const fullDays = useMemo(() => (gate.full ? expandPoints(gate.full.pts, gate.full.through, 400) : null), [gate.full]);
+  // A longer range draws the member's full series once it is here; until then the 7 days stay on the page.
+  const long = !isFreeRange(range) && fullDays != null;
+  const values = long ? fullDays : freeValues;
+  const tcg = long ? NO_DAYS : freeTcg;
   // One day axis across both lines.
   const axis = useMemo(() => {
     const local = new Map(values.map((v) => [v.day, v]));
@@ -64,14 +90,12 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
   const pricedLocal = values.filter((v) => v.cents != null).length;
   const pricedRef = axis.ref.filter((v) => v != null).length;
   const span0 = axis.days.length;
-  const ranges = RANGES.filter((r) => (r.days === Infinity ? true : span0 > r.days + 1));
-  const [range, setRange] = useState<RangeKey>(span0 > 91 ? "90D" : "All");
   const [hover, setHover] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [measuredW, setMeasuredW] = useState<number | null>(null);
   const W = measuredW ?? FALLBACK_W;
   const H = compact ? (W < 420 ? 110 : 140) : 220;
-  const ok = (values.length >= MIN_DAYS && pricedLocal >= 2) || pricedRef >= MIN_DAYS;
+  const ok = pricedLocal >= 1 || pricedRef >= 2;
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -84,22 +108,60 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
     return () => ro.disconnect();
   }, [ok]);
 
-  if (!ok) return null;
-  const r = RANGES.find((x) => x.key === range)!.days;
+  if (!compact && freeValues.length < MIN_DAYS && freeTcg.length < MIN_DAYS) return null;
+  const since = recorded > 0 && freeValues.length ? shortDay(freeValues[freeValues.length - 1].day - recorded + 1) : null;
+  const heading = (
+    <>
+      <figcaption className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted">Price history ({region?.currency ?? "USD"} · lowest price)</span>
+        <span className="flex gap-1" role="group" aria-label="Date range">
+          {ranges.map((x) => {
+            const locked = !gate.member && !isFreeRange(x.key);
+            return (
+              <button
+                key={x.key}
+                type="button"
+                aria-pressed={range === x.key}
+                aria-label={locked ? `${x.aria}, with Premium` : x.aria}
+                onClick={() => {
+                  if (gate.press(x.key)) setRange(x.key);
+                  setHover(null);
+                }}
+                className={`inline-flex min-h-8 items-center rounded-md px-2 text-xs font-semibold sm:px-2.5 ${range === x.key ? "bg-brand/15 text-brand" : gate.asked === x.key ? "text-ink ring-1 ring-line" : "text-muted hover:text-ink"}`}
+              >
+                {x.key}
+                {locked && <RangeLock />}
+              </button>
+            );
+          })}
+        </span>
+      </figcaption>
+      {gate.asked && <HistoryOffer since={since} onClose={gate.close} />}
+      {gate.failed && <p className="mb-2 text-sm text-muted">The full history did not load. Press the range again.</p>}
+    </>
+  );
+  const frame = compact ? "rounded-xl border border-line p-3" : "card p-4 sm:p-5";
+  const nothing = (
+    <figure className={frame} data-price-history="">
+      {heading}
+      <p className="py-6 text-sm leading-6 text-muted">No store we compare had it in stock in {range === "1D" ? "the last day" : long ? "this time" : "the last 7 days"}.</p>
+    </figure>
+  );
+  if (!ok) return nothing;
+  const r = isFreeRange(range) || long ? daysOf(range) : daysOf(DEFAULT_RANGE);
   const start = r === Infinity ? 0 : Math.max(0, span0 - r - 1);
   const days = axis.days.slice(start);
   const loc = axis.local.slice(start).map((v) => v?.cents ?? null);
   const stores = axis.local.slice(start).map((v) => v?.stores ?? 0);
   const ref = axis.ref.slice(start);
   const n = days.length;
-  const region = regionOfMarket(market);
   const adjective = region?.adjective ?? market;
   const lines = [
-    { label: `Cheapest ${adjective} listing`, color: LOCAL, dashed: false, ys: loc },
+    { label: long ? `Cheapest ${adjective} store` : `Cheapest ${adjective} listing`, color: LOCAL, dashed: false, ys: loc },
     { label: market === "US" ? "TCGplayer market" : "TCGplayer market (converted)", color: TCG, dashed: true, ys: ref },
   ].filter((l) => l.ys.some((v) => v != null));
   const vals = lines.flatMap((l) => l.ys).filter((v): v is number => v != null);
-  if (n < 2 || !vals.length) return null;
+  if (n < 2 || !vals.length) return nothing;
   let lo = Math.min(...vals);
   let hi = Math.max(...vals);
   if (lo === hi) {
@@ -132,6 +194,8 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
   });
   const first = head.ys[iFirst]!;
   const pct = iLast > iFirst && first > 0 ? ((head.ys[iLast]! - first) / first) * 100 : null;
+  // "in 7 days" only where both ends of the range had a price; otherwise the change is given without a length.
+  const over = iFirst === 0 && iLast === n - 1 ? (n - 1 === 1 ? " in 1 day" : ` in ${n - 1} days`) : "";
   const gaps = head === lines.find((l) => l.color === LOCAL) ? loc.filter((v, i) => v == null && axis.local[start + i] != null).length : 0;
 
   function at(clientX: number) {
@@ -145,30 +209,8 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
   const hx = hover != null ? X(hover) : 0;
 
   return (
-    <figure className={compact ? "rounded-xl border border-line p-3" : "card p-4 sm:p-5"} data-price-history="">
-      <figcaption className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className={compact ? "text-xs font-semibold uppercase tracking-wider text-muted" : "text-xs font-semibold uppercase tracking-wider text-muted"}>
-          Price history ({region?.currency ?? "USD"} · lowest price)
-        </span>
-        {ranges.length > 1 && (
-          <span className="flex gap-1" role="group" aria-label="Date range">
-            {ranges.map((x) => (
-              <button
-                key={x.key}
-                type="button"
-                aria-pressed={range === x.key}
-                onClick={() => {
-                  setRange(x.key);
-                  setHover(null);
-                }}
-                className={`inline-flex min-h-8 items-center rounded-md px-2.5 text-xs font-semibold ${range === x.key ? "bg-brand/15 text-brand" : "text-muted hover:text-ink"}`}
-              >
-                {x.key}
-              </button>
-            ))}
-          </span>
-        )}
-      </figcaption>
+    <figure className={frame} data-price-history="" aria-busy={gate.busy || undefined}>
+      {heading}
       {iLast >= 0 && (
         <p className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm tabular">
           {iLast === n - 1 ? (
@@ -182,11 +224,14 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
           )}
           <span className="text-muted">Low {fmt(head.ys[iLo]!)}</span>
           <span className="text-muted">High {fmt(head.ys[iHi]!)}</span>
-          {pct != null && Math.abs(pct) >= 0.05 && (
-            <span className={`font-semibold ${pct > 0 ? "text-up" : "text-down"}`}>
-              {pct > 0 ? "▲" : "▼"} {Math.abs(pct).toFixed(1)}%
-            </span>
-          )}
+          {pct != null &&
+            (Math.abs(pct) >= 0.05 ? (
+              <span className={`font-semibold ${pct > 0 ? "text-up" : "text-down"}`}>
+                {pct > 0 ? "▲" : "▼"} {Math.abs(pct).toFixed(1)}%{over}
+              </span>
+            ) : (
+              over && <span className="text-muted">No change{over}</span>
+            ))}
         </p>
       )}
       <div
@@ -261,7 +306,7 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
       </div>
       {!compact && (
         <p className="mt-3 text-xs leading-5 text-muted">
-          One snapshot a day of the cheapest in-stock price at the stores we compare, excluding shipping.
+          One snapshot a day of the cheapest in-stock price at the {long ? "independent " : ""}stores we compare, excluding shipping.
           {gaps > 0 && ` ${plural(gaps, "day")} with nothing in stock ${gaps === 1 ? "is a gap" : "are gaps"} in the line.`}
           {market !== "US" && lines.some((l) => l.dashed) && " TCGplayer’s market price is its US price at the day’s exchange rate, for reference only."} Today’s prices are in the table above.
         </p>
