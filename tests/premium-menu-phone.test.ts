@@ -28,3 +28,10 @@ test("on a phone the list spans the screen under the bar, scrolls by itself and 
   assert.match(css, /\.pl-menu-panel \{ left: 0; right: 0; width: auto/);
   assert.match(css, /\.pl-menu-all \{ position: sticky/);
 });
+
+test("in the phone menu the word Premium is a link to the page, and only the arrow opens the list (owner, 2026-12-30)", () => {
+  const row = code.slice(code.indexOf("export function PremiumMenuList("));
+  assert.match(row, /<a className="pl-mrow-go" href=\{PLAN_SITE\.plansHref\}/);
+  assert.ok(row.indexOf("pl-mrow-go") < row.indexOf("<details"), "beside the list, never inside its summary");
+  assert.match(css, /\.pl-mrow-go \{[^}]*inset: 0 56px auto 0/);
+});

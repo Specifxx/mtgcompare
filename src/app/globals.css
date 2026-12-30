@@ -2352,9 +2352,9 @@ table thead th {
 .menu-group[open] > summary > svg { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { .menu-group > summary > svg { transition: none; } }
 /* The Premium row is one of them: the same height, size, inset and line. */
-.pl-mlist:has(+ .menu-group) { border-bottom: 1px solid rgb(var(--line)); }
-.pl-mlist:has(+ .menu-group) > summary { min-height: 3.5rem; padding-inline: 0.5rem; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }
-.pl-mlist:has(+ .menu-group) > summary > svg { width: 20px; height: 20px; }
+.pl-mrow:has(+ .menu-group) { border-bottom: 1px solid rgb(var(--line)); }
+.pl-mrow:has(+ .menu-group) summary, .pl-mrow:has(+ .menu-group) > .pl-mrow-go { min-height: 3.5rem; padding-inline: 0.5rem; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }
+.pl-mrow:has(+ .menu-group) summary > svg { width: 20px; height: 20px; }
 
 /* 6. A price row on a phone: the store, its price and stock on the left, its button on the right, so twice as many stores fit on a
    screen. The row's own web address showed three letters there; it stays where it says something (a note such as "US$, ships from the

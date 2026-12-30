@@ -633,7 +633,7 @@ test("the Nauctis card gallery: every picture is in the HTML, no leaked name is 
   const g = launchGallery("nauctis", NAUCTIS_CARD_SETS)!;
   assert.ok(g.cards.length >= 28);
   assert.equal(new Set(g.cards.map((c) => c.id)).size, g.cards.length);
-  assert.ok(g.cards.every((c) => c.img.startsWith("https://cards.scryfall.io/")));
+  assert.ok(g.cards.every((c) => c.img?.startsWith("https://cards.scryfall.io/")));
   assert.ok(g.cards.some((c) => c.href?.startsWith("/card-prices/")));
   assert.equal(new Set(NAUCTIS_LEAKS.map((l) => l.name)).size, NAUCTIS_LEAKS.length);
   assert.equal(guideHome(GUIDE_BY_SLUG.get("nauctis-card-gallery")!), "us");
