@@ -21,6 +21,7 @@ import { NoPreFooter } from "@/components/Ebay";
 import { Icon } from "@/components/Icon";
 import { loadGuideData } from "@/content/guides/data";
 import { GUIDE_BY_SLUG, guideCopyIndexable, guideFor, guideHome, guideMetaTitle, guidePageTitle, guideRegions, guideTitleIn } from "@/content/guides";
+import { LaunchGallery } from "@/components/launch-gallery/LaunchGallery";
 import { MoreGuides, Toc, TocDisclosure, typeHref } from "@/content/guides/kit";
 import { GUIDE_MODULES } from "@/content/guides/modules";
 import { timeAgo } from "@/lib/format";
@@ -83,6 +84,7 @@ export default async function GuidePage({ params }: { params: { region: string; 
   const boxTiles = boxSet && gb1Live() ? guideBoxPicks(await tcgplayerTiles({ setCode: boxSet.code, take: 40 }).catch(() => []), boxSet.code) : [];
   const boxLinkable = boxSet && boxTiles.length ? await setSlugsWithPage(r.market, boxSet.code).catch(() => null) : null;
   const outline = mod.outline(r, data);
+  const gallery = outline.gallery;
   const toc = outline.sections.map(({ id, title }) => ({ id, title }));
   const path = `/${r.region}/guides/${g.slug}`;
   // A ranked guide is redone at every read of the prices: its heading says the month of the last one and "Updated" its day, and its
@@ -132,6 +134,12 @@ export default async function GuidePage({ params }: { params: { region: string; 
           )}
         </p>
       </header>
+      {gallery && (
+        <section id="gallery" aria-label={gallery.label} className="mb-12 mt-8">
+          <LaunchGallery cards={gallery.cards} colourLabel={gallery.colourLabel} swatches={gallery.swatches} altSuffix={gallery.altSuffix} />
+          <p className="mt-4 text-sm text-muted">{gallery.note}</p>
+        </section>
+      )}
       <div className="lg:grid lg:grid-cols-[minmax(0,68ch)_14rem] lg:gap-x-12 xl:gap-x-20">
         <article className="min-w-0 max-w-[68ch]">
           <TocDisclosure sections={toc} />

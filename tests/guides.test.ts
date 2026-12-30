@@ -216,6 +216,7 @@ test("empty data renders an empty state, never a crash or an invented number", (
 
 /** Guides whose answer is words, not a price: what a product holds, how to check one, what a symbol means, when sets come out. */
 const ANSWER_IN_WORDS: ReadonlySet<GuideSlug> = new Set<GuideSlug>([
+  "nauctis-card-gallery",
   "how-many-packs-in-magic-products",
   "how-to-avoid-resealed-magic-products",
   "how-to-identify-rare-magic-cards",
@@ -623,4 +624,28 @@ test("the pack count guide answers how many packs a Bundle holds, era by era", (
   assert.match(t, /Murders at Karlov Manor \(February 2024\) on\s*(Packs)?\s*9\s*(Kind)?\s*Play Boosters/);
   assert.match(t, /8\s*(Kind)?\s*Set Boosters/);
   assert.match(t, /10\s*(Kind)?\s*Draft Boosters/);
+});
+
+test("the Nauctis card gallery: every picture is in the HTML, no leaked name is one already shown, and the US copy is the one in Google", async () => {
+  const { launchGallery } = await import("../src/lib/launch-data");
+  const { NAUCTIS_CARD_SETS, NAUCTIS_LEAKS } = await import("../src/content/guides/nauctis-card-gallery");
+  const { guideHome } = await import("../src/content/guides");
+  const g = launchGallery("nauctis", NAUCTIS_CARD_SETS)!;
+  assert.ok(g.cards.length >= 28);
+  assert.equal(new Set(g.cards.map((c) => c.id)).size, g.cards.length);
+  assert.ok(g.cards.every((c) => c.img?.startsWith("https://cards.scryfall.io/")));
+  assert.ok(g.cards.some((c) => c.href?.startsWith("/card-prices/")));
+  assert.equal(new Set(NAUCTIS_LEAKS.map((l) => l.name)).size, NAUCTIS_LEAKS.length);
+  assert.equal(guideHome(GUIDE_BY_SLUG.get("nauctis-card-gallery")!), "us");
+  assert.ok(GUIDE_MODULES["nauctis-card-gallery"].outline(REGIONS.us, guideFixture()).gallery);
+});
+
+test("launch cards: a card keeps its first day, a later printing is a special one, and a card without a picture waits", async () => {
+  const { launchRows, plainMana } = await import("../src/lib/launch-cards");
+  const c = (name: string, no: string, x = {}) => ({ id: no, name, set: "nau", collector_number: no, rarity: "rare", type_line: "Land", image_uris: { large: "l", png: "p" }, ...x });
+  const first = launchRows([c("A", "5"), c("A", "281"), c("B", "7", { image_status: "placeholder" })], [], "2027-01-05");
+  assert.deepEqual(first.map((r) => [r.no, r.alt]), [["5", false], ["281", true]]);
+  const next = launchRows([c("A", "5"), c("A", "281"), c("B", "7")], first, "2027-01-06");
+  assert.deepEqual(next.map((r) => [r.name, r.since]), [["B", "2027-01-06"], ["A", "2027-01-05"], ["A", "2027-01-05"]]);
+  assert.equal(plainMana("{2}{W}{W}, {T}: Add {G}."), "2WW, Tap: Add G.");
 });

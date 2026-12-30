@@ -45,6 +45,7 @@ import * as grnPrices from "./guilds-of-ravnica-mtg-sealed-prices";
 import * as draftBoxes from "./mtg-draft-booster-box-prices";
 import * as jumpstartBoxes from "./mtg-jumpstart-box-prices";
 import * as nauWhich from "./nauctis-mtg-which-product-to-buy";
+import * as nauGallery from "./nauctis-card-gallery";
 import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
 import * as fdnPrices from "./foundations-mtg-sealed-prices";
@@ -99,6 +100,7 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "mtg-draft-booster-box-prices": draftBoxes,
   "mtg-jumpstart-box-prices": jumpstartBoxes,
   "nauctis-mtg-which-product-to-buy": nauWhich,
+  "nauctis-card-gallery": nauGallery,
   "marvel-darkhold-destiny-mtg-which-product-to-buy": mddWhich,
   "how-to-identify-rare-magic-cards": identifyRare,
   "foundations-mtg-sealed-prices": fdnPrices,

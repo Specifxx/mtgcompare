@@ -6380,3 +6380,17 @@ Bill: "we need a better loyalty system [...] there should be like a progress bar
   account link says today's check-in is waiting.
 - Points are never given for pressing an eBay, Amazon or TCGplayer link: Amazon's programme bans it and eBay has not approved it.
 - `tests/day-bar.test.ts`.
+
+## 2026-12-30 · A card gallery for the next set: every spoiler, large, on one page (owner)
+
+Bill: "we got to have like a card gallery that has pretty much all the leaks that is formatted in a much nicer way ... the best quality card
+gallery ... and those have to be indexed as well ... and same with the other card games."
+
+- `/us/guides/nauctis-card-gallery`: every Nauctis card with a published picture, large, with filters and a full-screen viewer
+  (`components/launch-gallery/`, the same file as RiftCompare's; only its colours differ). It is a guide, not a new page type, and the US copy is
+  the one Google sees. The pre-order page links to it.
+- The cards come from Scryfall's public API once a day (`scripts/launch-cards.ts` in `card-prices.yml`, `lib/launch-cards.ts` `LAUNCHES`), into
+  `data/launch/`. Pictures are linked from Scryfall uncut, as it asks. The page fills itself through January and stops being read a month after release.
+- **Leaked cards are named in text with who reported them, never pictured.** A name leaves the list once the card is officially shown.
+- Special printings are drawn beside the main ones until the main list passes 160 cards, then left out, so the page stays a few hundred pictures.
+- The next set: add a line to `LAUNCHES` and `SET_GALLERIES`, and a guide.

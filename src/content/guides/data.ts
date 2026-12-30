@@ -125,6 +125,7 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "magic-bundle-vs-gift-bundle": [],
   "magic-draft-night-vs-play-booster-box": [],
   "nauctis-mtg-which-product-to-buy": [],
+  "nauctis-card-gallery": [],
   "marvel-darkhold-destiny-mtg-which-product-to-buy": [],
   "how-to-identify-rare-magic-cards": [],
   "foundations-mtg-sealed-prices": [],
@@ -269,6 +270,7 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return setOf("eoe");
     case "guilds-of-ravnica-mtg-sealed-prices":
       return setOf("grn");
+    case "nauctis-card-gallery":
     case "nauctis-mtg-which-product-to-buy":
       return setOf("nau");
     case "marvel-darkhold-destiny-mtg-which-product-to-buy":

@@ -8,7 +8,7 @@ import { byDay, NEW_DAYS, REVEALS_SHOWN, type Reveals } from "@/lib/reveals";
 
 // The set-launch reveal hub on a pre-order page (lib/reveals.ts, DECISIONS.md 2026-12-19): every card TCGplayer lists for the set so far,
 // newest first, the dearest priced ones picked out. Server-drawn, no script; the cards past REVEALS_SHOWN sit in a <details>.
-export function RevealHub({ setName, rv, today }: { setName: string; rv: Reveals; today: string }) {
+export function RevealHub({ setName, rv, today, gallery }: { setName: string; rv: Reveals; today: string; gallery?: string }) {
   const names = new Map(rv.sets.map((s) => [s.slug, s.name]));
   const shown = rv.cards.slice(0, REVEALS_SHOWN);
   const rest = rv.cards.slice(REVEALS_SHOWN);
@@ -20,6 +20,11 @@ export function RevealHub({ setName, rv, today }: { setName: string; rv: Reveals
         {rv.latest ? ` Latest: ${formatRelease(rv.latest)}.` : ""} Prices are TCGplayer&apos;s market price from presale sales where there are any; a card with
         no sale yet has no price.
       </p>
+      {gallery && (
+        <Link href={gallery} prefetch={false} className="btn-primary mt-4 inline-flex min-h-11 items-center">
+          Open the full-size {setName} card gallery
+        </Link>
+      )}
       {rv.chase.length > 0 && (
         <div className="mt-6">
           <h3 className="mb-3 font-display text-lg font-bold tracking-tight">Most valuable so far</h3>

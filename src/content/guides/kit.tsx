@@ -20,6 +20,7 @@ import type { Part } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
 import { dayMonthYear, money, plural, timeAgo } from "@/lib/format";
 import { thumb } from "@/lib/images";
+import type { LaunchGalleryProps } from "@/components/launch-gallery/LaunchGallery";
 import type { RegionInfo } from "@/lib/regions";
 import { formatRelease } from "@/lib/release";
 import { TYPE_BY_KEY } from "@/lib/sealed-title";
@@ -51,6 +52,8 @@ export interface GuideOutline {
    * index keeps about 200 characters from there. So its first sentence holds the price (or the fact) and the day (OnDay), in few words.
    */
   intro: ReactNode;
+  /** A card gallery the guide is about, drawn by the page the full width under the heading (nauctis-card-gallery). */
+  gallery?: LaunchGalleryProps & { label: string; note: ReactNode };
   sections: GuideSection[];
 }
 

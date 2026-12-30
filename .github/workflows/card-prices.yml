@@ -41,6 +41,10 @@ jobs:
       - name: Read Card Kingdom's buylist
         continue-on-error: true
         run: npx tsx scripts/buylist.ts
+      # Every card shown so far of the sets about to come out (lib/launch-cards.ts): the launch card galleries. Never stops the card commit.
+      - name: Read the launch galleries' cards
+        continue-on-error: true
+        run: npx tsx scripts/launch-cards.ts
       - name: Commit to the branch it ran on
         env:
           BRANCH: ${{ github.ref_name }}
@@ -52,6 +56,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/card-history" && mkdir -p data/card-history && cp -r data/card-history "$RUNNER_TEMP/card-history"
           rm -rf "$RUNNER_TEMP/buylist" && mkdir -p data/buylist && cp -r data/buylist "$RUNNER_TEMP/buylist"
           rm -rf "$RUNNER_TEMP/ref-prices" && mkdir -p data/ref-prices && cp -r data/ref-prices "$RUNNER_TEMP/ref-prices"
+          rm -rf "$RUNNER_TEMP/launch" && mkdir -p data/launch && cp -r data/launch "$RUNNER_TEMP/launch"
           for attempt in 1 2 3 4 5; do
             git fetch -q origin "$BRANCH"
             git reset -q --hard "origin/$BRANCH"
@@ -59,7 +64,8 @@ jobs:
             rm -rf data/card-history && cp -r "$RUNNER_TEMP/card-history" data/card-history
             rm -rf data/buylist && cp -r "$RUNNER_TEMP/buylist" data/buylist
             rm -rf data/ref-prices && cp -r "$RUNNER_TEMP/ref-prices" data/ref-prices
-            git add -A data/cards data/card-history data/buylist data/ref-prices
+            rm -rf data/launch && cp -r "$RUNNER_TEMP/launch" data/launch
+            git add -A data/cards data/card-history data/buylist data/ref-prices data/launch
             if git diff --cached --quiet; then echo "Unchanged."; exit 0; fi
             git commit -q -m "MTG Compare card prices: $(date -u +%Y-%m-%dT%H:%MZ) (card-prices.yml run ${{ github.run_id }})"
             if git push -q origin "HEAD:$BRANCH"; then echo "Pushed on attempt $attempt."; exit 0; fi

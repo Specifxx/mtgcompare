@@ -19,7 +19,7 @@ import { cardOpen } from "@/lib/compact";
 import { preorderAnswer } from "@/lib/answer-lines";
 import { money, plural, relativeDay, timeAgo } from "@/lib/format";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
-import { SET_BUYING_GUIDES } from "@/content/guides";
+import { SET_BUYING_GUIDES, SET_GALLERIES } from "@/content/guides";
 import { titleText } from "@/lib/hub-copy";
 import {
   cheapestStoreByType,
@@ -301,7 +301,7 @@ export default async function PreorderPage({ params }: Params) {
 
       <ReleaseGlance set={set} facts={glanceFacts(set, guide)} today={today} />
 
-      {reveals && <RevealHub setName={set.name} rv={reveals} today={today} />}
+      {reveals && <RevealHub setName={set.name} rv={reveals} today={today} gallery={SET_GALLERIES[set.code] ? `/${r.region}/guides/${SET_GALLERIES[set.code]}` : undefined} />}
 
       {/* A blank guide (an automatic page, lib/preorder-guides.ts) has no announced contents: no section. */}
       {guide.products.length > 0 && (
