@@ -326,7 +326,7 @@ export function QuickView() {
 }
 
 /**
- * The cheapest price, beside the product's name: the same winner the table below crowns (OfferRowsWithEbay's own rule), so the line and
+ * "From $X" beside the product's name, no store named (owner, 2026-12-30: no best-price spotlight): the price of the same winner the table below crowns (OfferRowsWithEbay's own rule), so the line and
  * the badge never disagree. TCGplayer's US$ price is never compared with another currency (`comparable`): an Australian visitor was told
  * "US$100, TCGplayer" over a table whose Best price was eBay's A$165.
  */
@@ -336,18 +336,17 @@ function CheapestLine({ got, region }: { got: Data; region: Region }) {
   const store = rows.find((r) => r.open) ?? null;
   const tcg = got.tcg && got.tcg.open && !got.tcg.search && got.tcg.comparable !== false ? got.tcg : null;
   let low = store ? deliveredTotalCents(store.cents, store.ship?.min, mode) : Infinity;
-  let top: { price: string; name: string; ship?: string | null } | null = store ? { price: store.price, name: store.name, ship: store.ship && store.ship.max > 0 ? store.ship.text : null } : null;
+  let top: { price: string; ship?: string | null } | null = store ? { price: store.price, ship: store.ship && store.ship.max > 0 ? store.ship.text : null } : null;
   if (tcg && deliveredTotalCents(tcg.cents, null, mode) < low) {
     low = deliveredTotalCents(tcg.cents, null, mode);
-    top = { price: tcg.price, name: "TCGplayer", ship: "Shipping at checkout" };
+    top = { price: tcg.price, ship: "Shipping at checkout" };
   }
-  if (EBAY_CAN_BE_BEST && bestable && cents != null && deliveredCents != null && deliveredCents < low) top = { price: money(cents, REGIONS[region].market), name: "eBay" };
+  if (EBAY_CAN_BE_BEST && bestable && cents != null && deliveredCents != null && deliveredCents < low) top = { price: money(cents, REGIONS[region].market) };
   if (!top) return null;
   return (
     <div ref={ref} className="mt-1 flex flex-wrap items-baseline gap-x-2">
-      <span className="text-xs text-muted">Cheapest price</span>
+      <span className="text-xs text-muted">From</span>
       <span className="tabular text-xl font-extrabold leading-7">{top.price}</span>
-      <span className="text-sm font-semibold">{top.name}</span>
       {top.ship && <span className="text-xs text-muted">{top.ship}</span>}
     </div>
   );
