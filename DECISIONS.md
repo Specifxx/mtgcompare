@@ -6482,3 +6482,9 @@ Magic Play and Collector Booster boxes, Bundles and Commander decks cost in the 
 Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
 MTG Compare"). The line under each widget now names only MTG Compare, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
 longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
+
+## 2026-12-30: the Secret Lair guide says which drops are newest (owner: "take a look at google trends and lets target some important keywords")
+
+Secret Lair was the steadiest Magic search on Google Trends this month (US), above Star Wars, Doom and Nauctis on most days, and our guide only said what
+a drop is. It now lists the last three (Doomsdrop, Dune, Star Trek) with the sale day, Wizards' price and the shipping window, each with its source, and says
+that no 2027 sale had a date. Same address. `DROPS` in the guide is updated by hand when Wizards dates the next one.
