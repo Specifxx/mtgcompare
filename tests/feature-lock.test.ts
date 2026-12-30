@@ -11,9 +11,9 @@ test("every locked feature name fits the sign-in source pattern, so a sign-up is
   for (const f of Object.keys(LOCKED_FEATURES)) assert.match(f, /^[a-z][a-z_]{1,19}$/);
 });
 
-test("the upgrade link goes to /premium, through sign-in first for a visitor with no account", () => {
-  assert.equal(upgradeHref("under_market", true), "/premium?from=under_market");
-  assert.match(upgradeHref("saved_views", false), /^\/account\?src=saved_views&next=%2Fpremium%3Ffrom%3Dsaved_views$/);
+test("the upgrade link goes straight to /premium, signed in or not", () => {
+  assert.equal(upgradeHref("under_market"), "/premium?from=under_market");
+  assert.equal(upgradeHref("saved_views"), "/premium?from=saved_views");
 });
 
 test("the lists show the locks, count the press, and ignore the Premium controls unless the membership says Premium", () => {

@@ -8,7 +8,7 @@ export function LockedHint({ feature, signedIn, onClose }: { feature: LockedFeat
   return (
     <div role="status" className="mb-3 flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-brand-soft px-4 py-3 text-sm text-ink">
       <span><strong>{LOCKED_FEATURES[feature]}</strong> {feature === "saved_views" ? "keep your favourite filters one tap away." : "show only products priced well under the market median."} A Premium feature · {PREMIUM_PRICE_LINE}.</span>
-      <Link href={upgradeHref(feature, signedIn)} prefetch={false} className="btn-primary min-h-10 px-4">{signedIn ? "See Premium" : "Sign in or get Premium"}</Link>
+      <Link href={upgradeHref(feature)} prefetch={false} className="btn-primary min-h-10 px-4">{signedIn ? "See Premium" : "Try it free for 7 days"}</Link>
       <button type="button" className="font-semibold text-muted underline-offset-2 hover:text-ink hover:underline" onClick={onClose}>Not now</button>
     </div>
   );

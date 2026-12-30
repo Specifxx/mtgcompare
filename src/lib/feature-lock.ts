@@ -41,9 +41,9 @@ export function pressLocked(feature: LockedFeature, signedIn: boolean): void {
   trackPremium("premium_locked_click", { feature, signed_in: signedIn });
 }
 
-/** Where the upgrade prompt sends them: /premium, or /account first with the feature as the sign-in source. */
-export function upgradeHref(feature: LockedFeature, signedIn: boolean): string {
-  return signedIn ? `/premium?from=${feature}` : `/account?src=${feature}&next=${encodeURIComponent(`/premium?from=${feature}`)}`;
+/** Where the upgrade prompt sends them: straight to /premium, signed in or not (owner, 2026-12-30: "take them directly to the page"). */
+export function upgradeHref(feature: LockedFeature): string {
+  return `/premium?from=${feature}`;
 }
 
 /** Saved views: a member's filter hashes, kept in this browser. */

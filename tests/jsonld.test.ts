@@ -2,6 +2,7 @@
 // types, Google's product-snippet, breadcrumb, item-list and FAQ rules), and one real page of each type, rendered from data/public,
 // carries valid JSON-LD whose values are on the page: the product's low and high price, offer count and currency; the breadcrumb
 // names; each FAQ question. Nothing is emitted that a visitor can't see.
+import "./helpers/no-css";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
