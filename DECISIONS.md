@@ -6443,4 +6443,7 @@ Every feature was told twice before the plans, and the plans started more than s
 - The tg1 test ended on 30 December, three days early: half of all visitors saw TCGplayer's row lit up in blue, and eBay's never was.
 - No row moved, no price changed, no eBay call was added, and nothing names a cheapest shop. TCGplayer keeps every spot it has: the aim is more eBay
   clicks, not fewer TCGplayer ones. Read both together two weeks after release.
+- **The new side rails and the strip under the title carry both shops:** eBay on the left with a solid button, TCGplayer on the right; in the strip they take
+  turns, eBay first, and each tile names its shop. eBay's tiles are the listings the daily import holds, with their own prices; with too few, or on a set's own page, the same products as eBay
+  searches with no price (`components/ebay-tiles.ts`). No eBay call added, and the strip keeps its height, so nothing moves.
 - `tests/ebay-attention.test.ts`.

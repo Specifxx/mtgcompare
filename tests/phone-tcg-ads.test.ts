@@ -46,9 +46,9 @@ test("the strip leads the page: under the title below the rails' width, compact,
   const s = read("src/components/TitleAds.tsx");
   assert.match(s, /PHONE_TCG_HIDE/, "hidden where the side rails show");
   assert.match(s, /ad-pill">Ad</);
-  assert.equal(s.match(/height: TITLE_ADS_H/g)?.length, 2, "the same height before and after it draws (CLS 0)");
+  assert.equal(s.match(/height: TITLE_ADS_H/g)?.length, 3, "the same height before, while eBay's listings load and after it draws (CLS 0)");
   assert.match(s, /CORE_QUIET/);
-  assert.doesNotMatch(s.replace(/\/\/.*$/gm, ""), /amazon|ebay|\bfixed\b|sticky/i);
+  assert.doesNotMatch(s.replace(/\/\/.*$/gm, ""), /amazon|\bfixed\b|sticky/i);
   assert.match(read("src/lib/affiliate.ts"), /"phone-tcg-top"/);
   const { TITLE_ADS_ON } = await import("../src/components/TitleAds");
   const { GUTTER_ADS_ON } = await import("../src/components/GutterAds");

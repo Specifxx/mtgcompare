@@ -5,11 +5,10 @@ import { ebayRetailerForHref, ebaySearchUrl, REL_SPONSORED, TCGPLAYER_RETAILER, 
 import { tcgAdPrice } from "@/lib/ad-price";
 import { CORE_QUIET } from "@/lib/core-quiet";
 import type { TcgplayerTile } from "@/lib/data";
-import { formatPrice } from "@/lib/ebay-context";
 import { thumb } from "@/lib/images";
 import { BROWSE_MAX } from "@/lib/home-ads";
 import type { Region } from "@/lib/regions";
-import { useListings } from "./EbayStrip";
+import { casesLast, useEbayTiles } from "./ebay-tiles";
 import { BrowseAdsView, HeroAdView, type AdLink, type AdSide, type AdTile } from "./HomeAdsKit";
 import { OutboundLink } from "./OutboundLink";
 import { useSoftRegion } from "./RegionSuggest";
@@ -32,21 +31,6 @@ const tcgTile = (t: TcgplayerTile, region: Region, p: Placement): AdTile => ({
   price: tcgAdPrice(t.priceCents, region),
   placement: tilePlacement(p, t),
 });
-const ebaySearchTile = (t: TcgplayerTile, region: Region, p: Placement): AdTile => ({ key: `s${t.slug}`, href: ebaySearchUrl(t.name, region, p), img: thumb(t.imageUrl, 400) ?? t.imageUrl, name: t.name, price: null });
-
-/** The site's sealed eBay listings for this region, as tiles; the hero's one is the first, the row's the rest. */
-function useEbayTiles(region: Region, placement: Placement, tiles: readonly TcgplayerTile[]) {
-  const { ref, state } = useListings({ region, context: "sealed", placement, min: 1, eager: true });
-  const live: AdTile[] = state.status === "ready" ? state.a.items.map((i) => ({ key: `e${i.id}`, href: i.href, img: i.imageUrl, name: i.title, price: region === "us" ? formatPrice(i.price).replace(/^US\$/, "$") : formatPrice(i.price) })) : [];
-  const sealed = tiles.filter((t) => t.kind !== "single");
-  return { ref, waiting: state.status === "idle", live, search: sealed.map((t) => ebaySearchTile(t, region, placement)) };
-}
-
-/** Boxes, bundles and packs before cases: nobody is met by a US$1,000 case first, and a cut-off name would hide that it is one. */
-const casesLast = <T,>(rows: readonly T[], name: (row: T) => string): T[] => {
-  const isCase = (row: T) => /\bcase\b/i.test(name(row));
-  return [...rows.filter((row) => !isCase(row)), ...rows.filter(isCase)];
-};
 
 const linkFor = (region: Region, tcg: Placement, ebay: Placement): AdLink =>
   function A({ shop, href, placement, className, label, children }) {
