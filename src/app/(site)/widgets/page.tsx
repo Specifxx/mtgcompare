@@ -44,7 +44,7 @@ export default async function EmbedPage() {
         <ul className="list-disc pl-5 text-sm text-muted">
           <li>Change <code>{slug}</code> (in both places) to the last part of any product&apos;s address on {SITE_NAME}, after <code>/p/</code>.</li>
           <li>Change <code>region=us</code> (in both places) for another region: {REGION_LIST.map((r) => r.region).join(", ")}.</li>
-          <li>The plain link under the widget is optional; it is the part that tells search engines where the price comes from.</li>
+          <li>The credit line under the widget is optional.</li>
         </ul>
       </section>
       <section className="card flex flex-col gap-3 p-4">
