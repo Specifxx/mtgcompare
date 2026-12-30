@@ -62,7 +62,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering-products"
     ]
   },
   {
@@ -95,7 +96,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -128,7 +130,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "player-collection-magic"
     ]
   },
   {
@@ -284,7 +287,8 @@
     "collections": [
       "magic-the-gathering-booster-boxes",
       "magic-the-gathering-bundle",
-      "magic-the-gathering-mtg-starter-kits"
+      "magic-the-gathering-mtg-starter-kits",
+      "magic-tcg"
     ]
   },
   {
@@ -295,7 +299,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering-ccg"
     ]
   },
   {
@@ -306,7 +311,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -319,7 +325,8 @@
     "collections": [
       "magic-the-hobbit-sealed",
       "magic-teenage-mutant-ninja-turtles-sealed",
-      "magic-reality-fracture-sealed"
+      "magic-reality-fracture-sealed",
+      "sealed-magic-products"
     ]
   },
   {
@@ -341,7 +348,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "mtg-commander"
+      "mtg-commander",
+      "magic-the-gathering"
     ]
   },
   {
@@ -387,7 +395,8 @@
     "collections": [
       "older-magic-products",
       "magic-the-gathering-commander-masters",
-      "magic-the-gathering-mystery-boosters"
+      "magic-the-gathering-mystery-boosters",
+      "magic-the-gathering"
     ]
   },
   {
@@ -411,7 +420,8 @@
     "country": "AU",
     "collections": [
       "mtg-commander-legends-battle-for-baldur-s-gate",
-      "mtg-commander-starter-2022"
+      "mtg-commander-starter-2022",
+      "magic-the-gathering"
     ]
   },
   {
@@ -489,7 +499,8 @@
     "country": "AU",
     "collections": [
       "mtg-decks",
-      "mtg-sealed-booster-packs"
+      "mtg-sealed-booster-packs",
+      "mtg-sealed-booster-boxes"
     ]
   },
   {
@@ -583,7 +594,8 @@
     "collections": [
       "magic-the-gathering-tarkir-dragonstorm-sealed",
       "magic-the-gathering-reality-fracture-sealed",
-      "magic-the-gathering-marvels-spider-man-sealed"
+      "magic-the-gathering-marvels-spider-man-sealed",
+      "magic-the-gathering-sealed"
     ]
   },
   {
@@ -638,7 +650,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "preorder"
+      "preorder",
+      "magic-of-the-gathering"
     ]
   },
   {
@@ -684,7 +697,10 @@
     "country": "AU",
     "collections": [
       "magic-the-gathering-mtg-booster-pack",
-      "magic-the-gathering-mtg-booster-box"
+      "magic-the-gathering-mtg-booster-box",
+      "manufacturer-magic-the-gathering",
+      "magic-the-gather-mtg-commander-deck",
+      "magic-the-gathering"
     ]
   },
   {
@@ -695,7 +711,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "magic-the-gathering-all-sealed-products"
+      "magic-the-gathering-all-sealed-products",
+      "all-sealed-products"
     ]
   },
   {
@@ -719,7 +736,8 @@
     "collections": [
       "magic-the-gathering-play-boosters",
       "magic-the-gathering-set-boosters",
-      "magic-the-gathering-draft-boosters"
+      "magic-the-gathering-draft-boosters",
+      "magic-the-gathering-bundle-boxes"
     ]
   },
   {
@@ -776,7 +794,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "mtg-commander-decks"
+      "mtg-commander-decks",
+      "magic-the-gathering"
     ]
   },
   {
@@ -811,7 +830,8 @@
     "collections": [
       "mtg-booster-boxes",
       "mtg-bundles",
-      "mtg-starter-decks"
+      "mtg-starter-decks",
+      "magic-the-gathering"
     ]
   },
   {
@@ -880,7 +900,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "preorder"
+      "preorder",
+      "magic-the-gathering-trading-card-game"
     ]
   },
   {
@@ -914,7 +935,8 @@
     "country": "AU",
     "collections": [
       "mtg-sealed",
-      "mtg-bundles-inverell"
+      "mtg-bundles-inverell",
+      "sealed-magic-boosters-packs-and-boxes"
     ]
   },
   {
@@ -1004,7 +1026,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1037,7 +1060,8 @@
     "platform": "shopify",
     "country": "AU",
     "collections": [
-      "preorder-pricing"
+      "preorder-pricing",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1073,7 +1097,8 @@
     "collections": [
       "a-great-place-to-begin-magic-the-gathering",
       "fall-sale-2021-magic-the-gathering",
-      "collectors-corner-magic-the-gathering"
+      "collectors-corner-magic-the-gathering",
+      "magic-the-gathering-sealed-product"
     ]
   },
   {
@@ -1084,7 +1109,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "mtg-sealed-products"
     ]
   },
   {
@@ -1106,7 +1132,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "magic-nauctis"
     ]
   },
   {
@@ -1194,7 +1221,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-sealed"
+      "mtg-sealed",
+      "all-mtg"
     ]
   },
   {
@@ -1216,7 +1244,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "mtg-sealed-product"
     ]
   },
   {
@@ -1240,7 +1269,8 @@
     "collections": [
       "mtg-sealed-collector-booster",
       "mtg-sealed-bundle",
-      "mtg-sealed-commander"
+      "mtg-sealed-commander",
+      "mtg-sealed-all-items"
     ]
   },
   {
@@ -1275,7 +1305,8 @@
     "country": "CA",
     "collections": [
       "sealed",
-      "new-releases"
+      "new-releases",
+      "mtg-sealed"
     ]
   },
   {
@@ -1286,7 +1317,9 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering-sealed-products",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1297,7 +1330,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-collector-booster-pack"
+      "mtg-collector-booster-pack",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1308,7 +1342,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-marvel-super-heroes"
+      "mtg-marvel-super-heroes",
+      "mtg-sealed-all"
     ]
   },
   {
@@ -1319,7 +1354,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering-packs-starter-decks-tournament-packs"
     ]
   },
   {
@@ -1364,7 +1400,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1386,7 +1423,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-the-gathering-sealed-2"
+      "magic-the-gathering-sealed-2",
+      "magic-the-gathering-pre-orders"
     ]
   },
   {
@@ -1420,7 +1458,10 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "gaming-magic-the-gathering-secret-lair",
+      "gaming-magic-the-gathering-booster-boxes",
+      "gaming-magic-the-gathering-bundle"
     ]
   },
   {
@@ -1512,7 +1553,8 @@
     "collections": [
       "magic-the-gathering-booster-packs",
       "magic-the-gathering-bundle",
-      "magic-the-gathering-booster-box"
+      "magic-the-gathering-booster-box",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1523,7 +1565,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "mtg"
     ]
   },
   {
@@ -1534,7 +1577,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "mtg"
     ]
   },
   {
@@ -1568,7 +1612,8 @@
     "country": "CA",
     "collections": [
       "mtg-preconstruits",
-      "mtg-precommandes"
+      "mtg-precommandes",
+      "mtg-scelle"
     ]
   },
   {
@@ -1592,7 +1637,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-the-gathering-sealed-product"
+      "magic-the-gathering-sealed-product",
+      "sealed-product"
     ]
   },
   {
@@ -1731,7 +1777,8 @@
     "collections": [
       "mtg-commander-masters",
       "magic-the-gathering-reality-fracture",
-      "mtg-the-hobbit"
+      "mtg-the-hobbit",
+      "magic-the-gathering-cards-sealed"
     ]
   },
   {
@@ -1814,7 +1861,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "sealed"
+      "sealed",
+      "magic-the-gathering-sealed"
     ]
   },
   {
@@ -1882,7 +1930,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-commander"
+      "mtg-commander",
+      "sealed"
     ]
   },
   {
@@ -1894,7 +1943,8 @@
     "country": "CA",
     "collections": [
       "mtg-duskmourn-sealed",
-      "mtg-bloomburrow-sealed"
+      "mtg-bloomburrow-sealed",
+      "mtg-sealed-products"
     ]
   },
   {
@@ -1941,7 +1991,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-preconstructed-decks"
+      "mtg-preconstructed-decks",
+      "mtg-boosters"
     ]
   },
   {
@@ -1953,7 +2004,8 @@
     "country": "CA",
     "collections": [
       "new-release",
-      "pre-order"
+      "pre-order",
+      "all-products-trading-card-games-magic-the-gathering"
     ]
   },
   {
@@ -1966,7 +2018,9 @@
     "collections": [
       "magic-booster-packs",
       "magic-commander-decks",
-      "magic-booster-boxes"
+      "magic-booster-boxes",
+      "magic-sets",
+      "magic-the-gathering"
     ]
   },
   {
@@ -1978,7 +2032,8 @@
     "country": "CA",
     "collections": [
       "mtg-boosters",
-      "mtg-commander-decks"
+      "mtg-commander-decks",
+      "mtg-bundles"
     ]
   },
   {
@@ -2024,7 +2079,8 @@
     "country": "CA",
     "collections": [
       "preorder",
-      "new-arrivals"
+      "new-arrivals",
+      "magic-booster-boxes"
     ]
   },
   {
@@ -2035,7 +2091,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "mtg-sealed"
     ]
   },
   {
@@ -2092,7 +2149,8 @@
     "collections": [
       "magic-the-gathering-bundle",
       "magic-the-gathering-booster-packs",
-      "magic-the-gathering-commander-masters"
+      "magic-the-gathering-commander-masters",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2125,7 +2183,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2163,7 +2222,8 @@
     "collections": [
       "mtg-secrets-of-strixhaven-sealed-product-copy",
       "mtg-secrets-of-strixhaven-sealed-product",
-      "mtg-bloomburrow-sealed"
+      "mtg-bloomburrow-sealed",
+      "magic-the-gathering-sealed-product"
     ]
   },
   {
@@ -2174,7 +2234,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-the-gathering-sealed-products"
+      "magic-the-gathering-sealed-products",
+      "mtg-nauctis-the-sunken-realm-pre-order"
     ]
   },
   {
@@ -2209,7 +2270,8 @@
     "collections": [
       "mtg-sealed",
       "mtg-reality-fracture-sealed",
-      "lord-of-the-rings-mtg-sealed-1"
+      "lord-of-the-rings-mtg-sealed-1",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2312,7 +2374,8 @@
     "country": "CA",
     "collections": [
       "mtg-commander-decks",
-      "mtg-booster-box"
+      "mtg-booster-box",
+      "mtg-pre-order"
     ]
   },
   {
@@ -2361,7 +2424,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-order-products"
+      "pre-order-products",
+      "magic-the-gathering-sealed-product"
     ]
   },
   {
@@ -2372,7 +2436,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2462,7 +2527,9 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-sealed"
+      "mtg-sealed",
+      "mtg-other-sealed-products",
+      "mtg-booster-packs"
     ]
   },
   {
@@ -2544,7 +2611,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2568,7 +2636,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2590,7 +2659,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-order-items"
+      "pre-order-items",
+      "all-magic-sealed"
     ]
   },
   {
@@ -2623,7 +2693,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2678,7 +2749,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2744,7 +2816,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "sealed-product"
+      "sealed-product",
+      "pre-order-mtg"
     ]
   },
   {
@@ -2788,7 +2861,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "magic-open-preorders"
     ]
   },
   {
@@ -2825,7 +2899,11 @@
     "collections": [
       "magic-the-gathering-decks",
       "magic-the-gathering-collection-boxes",
-      "magic-the-gathering-bundles"
+      "magic-the-gathering-bundles",
+      "magic-the-gathering-secret-lair",
+      "magic-the-gathering-1",
+      "magic-the-gathering-booster-packs",
+      "magic-the-gathering-booster-boxes"
     ]
   },
   {
@@ -2837,7 +2915,9 @@
     "country": "CA",
     "collections": [
       "mtg-booster-boxes",
-      "mtg-bundles"
+      "mtg-bundles",
+      "mtg-collection",
+      "mtg-commander-decks"
     ]
   },
   {
@@ -2849,7 +2929,10 @@
     "country": "CA",
     "collections": [
       "magic-the-gathering-sealed",
-      "sealed-magic-the-gathering-booster-boxes-packs"
+      "sealed-magic-the-gathering-booster-boxes-packs",
+      "magic-the-gathering-booster-packs",
+      "magic-the-gathering-prerelease-kits",
+      "magic-the-gathering-commander-decks-1"
     ]
   },
   {
@@ -2883,7 +2966,8 @@
     "country": "CA",
     "collections": [
       "mtg-sealed-product",
-      "vintage-mtg-sealed"
+      "vintage-mtg-sealed",
+      "preorder"
     ]
   },
   {
@@ -2895,7 +2979,10 @@
     "country": "CA",
     "collections": [
       "mtg-final-fantasy-sealed-product",
-      "mtg-edge-of-eternities-sealed"
+      "mtg-edge-of-eternities-sealed",
+      "mtg-sealed-boxes",
+      "mtg-booster-pack-1",
+      "mtg-sealed-instock"
     ]
   },
   {
@@ -2964,7 +3051,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "booster-box"
+      "booster-box",
+      "magic-the-gathering"
     ]
   },
   {
@@ -2988,7 +3076,8 @@
     "collections": [
       "magic-the-gathering-booster-boxes",
       "magic-the-gathering-commander-deck",
-      "magic-the-gathering-edge-of-eternity"
+      "magic-the-gathering-edge-of-eternity",
+      "magic-the-gathering"
     ]
   },
   {
@@ -3013,7 +3102,10 @@
     "collections": [
       "magic-the-gathering-set-booster-boxes",
       "magic-the-gathering-commander-masters",
-      "magic-the-gathering-mtg-starter-decks"
+      "magic-the-gathering-mtg-starter-decks",
+      "magic-the-gathering-mtg-commander-decks",
+      "magic-the-gathering-mtg-collector-booster-boxes",
+      "magic-the-gathering-secret-lair"
     ]
   },
   {
@@ -3068,7 +3160,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "mtg-sealed-product"
+      "mtg-sealed-product",
+      "sealed-product"
     ]
   },
   {
@@ -3090,7 +3183,8 @@
     "platform": "shopify",
     "country": "CA",
     "collections": [
-      "magic-booster-packs"
+      "magic-booster-packs",
+      "mtg-sealed"
     ]
   },
   {
@@ -3114,7 +3208,8 @@
     "country": "CA",
     "collections": [
       "new-releases",
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "tcg-sealed"
     ]
   },
   {
@@ -3149,7 +3244,8 @@
     "platform": "shopify",
     "country": "PT",
     "collections": [
-      "bundles"
+      "bundles",
+      "magic-decks"
     ]
   },
   {
@@ -3228,7 +3324,8 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering-doctor-who-commander-decks",
-      "magic-the-gathering-prerelease-kit"
+      "magic-the-gathering-prerelease-kit",
+      "magic-the-gathering"
     ]
   },
   {
@@ -3240,7 +3337,8 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering-bundles",
-      "magic-the-gathering-doctor-who-commander-decks"
+      "magic-the-gathering-doctor-who-commander-decks",
+      "magic-the-gathering"
     ]
   },
   {
@@ -3385,7 +3483,8 @@
     "platform": "shopify",
     "country": "PL",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "preorder"
     ]
   },
   {
@@ -3440,7 +3539,8 @@
     "platform": "shopify",
     "country": "IT",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "magic-the-gathering-inglese"
     ]
   },
   {
@@ -3573,7 +3673,9 @@
     "country": "PT",
     "collections": [
       "magic-the-gathering-foundations-beginner-box",
-      "magic-starter-deck"
+      "magic-starter-deck",
+      "magic-display",
+      "magic-theme-deck-display"
     ]
   },
   {
@@ -3607,7 +3709,9 @@
     "country": "IT",
     "collections": [
       "magic-booster",
-      "magic-theme-deck-display"
+      "magic-theme-deck-display",
+      "magic-display",
+      "magic"
     ]
   },
   {
@@ -3673,7 +3777,8 @@
     "platform": "shopify",
     "country": "IT",
     "collections": [
-      "preorder"
+      "preorder",
+      "prodotti-magic-the-gathering"
     ]
   },
   {
@@ -3940,7 +4045,8 @@
     "collections": [
       "magic-collector-booster-displays",
       "magic-commander-decks",
-      "magic-bundles"
+      "magic-bundles",
+      "magic-the-gathering"
     ]
   },
   {
@@ -4028,7 +4134,8 @@
     "platform": "shopify",
     "country": "NL",
     "collections": [
-      "commander-magic-the-gathering-final-fantasy"
+      "commander-magic-the-gathering-final-fantasy",
+      "mtg"
     ]
   },
   {
@@ -4331,7 +4438,10 @@
     "country": "DE",
     "collections": [
       "magic-theme-deck-display",
-      "mystery-booster-2-reprints-from-across-magic-s-history"
+      "mystery-booster-2-reprints-from-across-magic-s-history",
+      "magic-display",
+      "mtg-set",
+      "magic-booster"
     ]
   },
   {
@@ -4456,7 +4566,8 @@
       "mtg",
       "magic-the-gathering-x-marvel-superheroes",
       "magic-x-avatar",
-      "magic-x-final-fantasy"
+      "magic-x-final-fantasy",
+      "search:magic the gathering"
     ]
   },
   {
@@ -4502,7 +4613,8 @@
     "collections": [
       "commander-magic-the-gathering",
       "bundle-magic-the-gathering",
-      "magic-x-the-hobbit"
+      "magic-x-the-hobbit",
+      "magic-the-gathering"
     ]
   },
   {
@@ -4550,7 +4662,8 @@
     "collections": [
       "magic-the-gathering-collectors",
       "magic-the-gathering-booster-boxes",
-      "magic-the-gathering-booster-packs"
+      "magic-the-gathering-booster-packs",
+      "magic-the-gathering"
     ]
   },
   {
@@ -4605,7 +4718,8 @@
     "platform": "shopify",
     "country": "NL",
     "collections": [
-      "bundles"
+      "bundles",
+      "magic-sealed"
     ]
   },
   {
@@ -4650,7 +4764,8 @@
     "platform": "shopify",
     "country": "AT",
     "collections": [
-      "preorder-tcg"
+      "preorder-tcg",
+      "mtg-weitere-produkte"
     ]
   },
   {
@@ -4683,7 +4798,8 @@
     "platform": "shopify",
     "country": "NL",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "mtgcommanderdecks"
     ]
   },
   {
@@ -4716,7 +4832,8 @@
     "platform": "shopify",
     "country": "NL",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "nieuwe-magic-the-gathering-kaarten"
     ]
   },
   {
@@ -4839,7 +4956,9 @@
     "collections": [
       "magic-the-gathering-commander-masters",
       "magic-the-gathering-deck-set",
-      "magic-the-gathering-draft-boxes"
+      "magic-the-gathering-draft-boxes",
+      "magic-the-gathering",
+      "bundle-magic-the-gathering"
     ]
   },
   {
@@ -4897,7 +5016,10 @@
     "collections": [
       "mtg-booster-box",
       "mystery-booster-2-reprints-from-across-magic-s-history",
-      "magic-the-gathering-foundations-beginner-box"
+      "magic-the-gathering-foundations-beginner-box",
+      "mtg-mazzi",
+      "magic-theme-deck-display",
+      "magic"
     ]
   },
   {
@@ -4964,7 +5086,8 @@
     "country": "IT",
     "collections": [
       "magic-display",
-      "magic-theme-deck-display"
+      "magic-theme-deck-display",
+      "magic-intropack"
     ]
   },
   {
@@ -5019,7 +5142,8 @@
     "platform": "shopify",
     "country": "PT",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-gathering-mtg-trading-card"
     ]
   },
   {
@@ -5155,7 +5279,8 @@
     "country": "NZ",
     "collections": [
       "new-arrivals",
-      "booster-bundles"
+      "booster-bundles",
+      "magic-the-gathering-card-game"
     ]
   },
   {
@@ -5190,7 +5315,8 @@
     "platform": "shopify",
     "country": "NZ",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "trading-card-games-magic-the-gathering"
     ]
   },
   {
@@ -5311,7 +5437,8 @@
     "platform": "shopify",
     "country": "SG",
     "collections": [
-      "sealed-products"
+      "sealed-products",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5335,7 +5462,9 @@
     "platform": "shopify",
     "country": "SG",
     "collections": [
-      "tcg-pre-order-catalog"
+      "tcg-pre-order-catalog",
+      "magic-the-gathering-boosters",
+      "magic-the-gathering-starter-decks"
     ]
   },
   {
@@ -5347,7 +5476,10 @@
     "country": "SG",
     "collections": [
       "mtg-sealed-commander-decks",
-      "mtg-booster-pack"
+      "mtg-booster-pack",
+      "mtg-booster-box",
+      "mtg-non-boosters",
+      "mtg-bundles-and-other-sealed-products"
     ]
   },
   {
@@ -5436,7 +5568,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5528,7 +5661,8 @@
     "collections": [
       "magic-the-gathering-bundles",
       "magic-the-gathering-special-bundles",
-      "magic-the-gathering-jumpstart-boosters"
+      "magic-the-gathering-jumpstart-boosters",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5552,7 +5686,8 @@
     "collections": [
       "mtg-scene-boxes",
       "mtg-collector-booster-boxes",
-      "mtg-play-booster-boxes"
+      "mtg-play-booster-boxes",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5608,7 +5743,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5642,7 +5778,8 @@
     "country": "GB",
     "collections": [
       "mtg-commander-masters-2023",
-      "magic-theme-deck-display"
+      "magic-theme-deck-display",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5666,7 +5803,8 @@
     "collections": [
       "magic-the-gathering-commander-decks",
       "magic-the-gathering-collector-booster-boxes",
-      "magic-the-gathering-play-booster-boxes"
+      "magic-the-gathering-play-booster-boxes",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5820,7 +5958,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "magic-the-gathering-sealed-commander"
+      "magic-the-gathering-sealed-commander",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5853,7 +5992,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -5945,7 +6085,8 @@
     "country": "GB",
     "collections": [
       "pre-order",
-      "new-arrivals"
+      "new-arrivals",
+      "mtg-sealed"
     ]
   },
   {
@@ -5991,7 +6132,8 @@
     "collections": [
       "mtg-the-hobbit",
       "mtg-edge-of-eternities",
-      "mtg-marvels-spider-man"
+      "mtg-marvels-spider-man",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6069,7 +6211,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "preorder"
+      "preorder",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6157,7 +6300,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "magic-sealed"
+      "magic-sealed",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6168,7 +6312,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "all-mtg-sealed"
     ]
   },
   {
@@ -6201,7 +6346,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "pre-order"
+      "pre-order",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6234,7 +6380,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "featured-products-magic-the-gathering"
+      "featured-products-magic-the-gathering",
+      "magic"
     ]
   },
   {
@@ -6256,7 +6403,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "preorders"
+      "preorders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6269,7 +6417,8 @@
     "collections": [
       "magic-the-gathering-modern-horizons-3-sealed-products",
       "magic-the-gathering-foundations-sealed-products",
-      "magic-the-gathering-duskmourn-house-of-horrors-sealed-products"
+      "magic-the-gathering-duskmourn-house-of-horrors-sealed-products",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6303,7 +6452,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6325,7 +6475,10 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "mtg-sealed"
+      "mtg-sealed",
+      "magic-the-gathering-bundles",
+      "magic-the-gathering-set-boosters",
+      "magic-booster"
     ]
   },
   {
@@ -6382,7 +6535,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "mtg-booster-boxes"
+      "mtg-booster-boxes",
+      "booster-packs"
     ]
   },
   {
@@ -6393,7 +6547,8 @@
     "platform": "shopify",
     "country": "GB",
     "collections": [
-      "booster-boxes"
+      "booster-boxes",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6608,7 +6763,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "mtg-booster-boxes"
     ]
   },
   {
@@ -6787,7 +6943,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "booster-packs"
+      "booster-packs",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6809,7 +6966,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "sealed-mtg-product"
     ]
   },
   {
@@ -6853,7 +7011,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "new-release"
+      "new-release",
+      "magic-the-gathering"
     ]
   },
   {
@@ -6864,7 +7023,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering-copy"
     ]
   },
   {
@@ -6919,7 +7079,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "preorders"
+      "preorders",
+      "mtg-sealed-products"
     ]
   },
   {
@@ -6989,7 +7150,8 @@
     "collections": [
       "mtg-sealed-product",
       "magic-the-gathering-teenage-mutant-ninja-turtles-presales",
-      "mtg-x-avatar-the-last-airbender"
+      "mtg-x-avatar-the-last-airbender",
+      "magic-the-gathering-other-sealed-product"
     ]
   },
   {
@@ -7024,7 +7186,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "magic-the-gathering-bundle"
     ]
   },
   {
@@ -7068,7 +7231,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "magic-the-gathering-pre-orders"
     ]
   },
   {
@@ -7079,7 +7243,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "mtg-sealed-all"
     ]
   },
   {
@@ -7180,7 +7345,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "mtg-the-hobbit"
     ]
   },
   {
@@ -7446,7 +7612,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "mtg-sealed"
+      "mtg-sealed",
+      "in-stock-magic-the-gathering-sealed"
     ]
   },
   {
@@ -7516,7 +7683,8 @@
     "collections": [
       "booster-boxes",
       "pre-orders",
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering"
     ]
   },
   {
@@ -7630,7 +7798,8 @@
     "collections": [
       "booster-box",
       "new-releases",
-      "tcg-pre-orders"
+      "tcg-pre-orders",
+      "mtg-sealed-products"
     ]
   },
   {
@@ -7698,7 +7867,8 @@
     "collections": [
       "magic-the-gathering-outlaws-of-thunder-junction-sealed",
       "magic-the-gathering-murders-at-karlov-manor-sealed",
-      "magic-the-gathering-tarkir-dragonstorm-sealed"
+      "magic-the-gathering-tarkir-dragonstorm-sealed",
+      "magic-the-gathering-more-sealed"
     ]
   },
   {
@@ -7933,7 +8103,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "preorder"
+      "preorder",
+      "magic-the-gathering-sealed-product"
     ]
   },
   {
@@ -7968,7 +8139,9 @@
     "country": "US",
     "collections": [
       "mtg-decks",
-      "mtg-booster-packs"
+      "mtg-booster-packs",
+      "mtg-booster-boxes",
+      "mtg"
     ]
   },
   {
@@ -8013,7 +8186,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "preorders"
+      "preorders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8103,7 +8277,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "new-releases"
+      "new-releases",
+      "magic"
     ]
   },
   {
@@ -8136,7 +8311,9 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering-sealed"
+      "magic-the-gathering-sealed",
+      "mtg-sealed-1",
+      "magic-the-gathering-secret-lair"
     ]
   },
   {
@@ -8169,7 +8346,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8180,7 +8358,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8401,7 +8580,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "preorder-sealed"
+      "preorder-sealed",
+      "mtg-sealed"
     ]
   },
   {
@@ -8425,7 +8605,9 @@
     "country": "US",
     "collections": [
       "sealed-product",
-      "booster-packs"
+      "booster-packs",
+      "magic-the-gathering-booster-box",
+      "magic-the-gathering-preconstructed-deck"
     ]
   },
   {
@@ -8438,7 +8620,11 @@
     "collections": [
       "ccgs-magic-the-gathering-sealed-draft-set-collectors-booster-boxes",
       "ccgs-magic-the-gathering-prerelease-kits",
-      "tcgs-magic-the-gathering-scene-box"
+      "tcgs-magic-the-gathering-scene-box",
+      "ccgs-magic-the-gathering-packs",
+      "ccgs-magic-the-gathering-commander-decks",
+      "ccgs-magic-the-gathering-special-other",
+      "ccgs-magic-the-gathering-bundle-fat-packs"
     ]
   },
   {
@@ -8451,7 +8637,8 @@
     "collections": [
       "magic-the-gathering-sealed-bundles",
       "magic-the-gathering-sealed-collector-booster-boxes",
-      "magic-the-gathering-sealed-draft-nights"
+      "magic-the-gathering-sealed-draft-nights",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8474,7 +8661,8 @@
     "country": "US",
     "collections": [
       "all-booster-packs",
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8519,7 +8707,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "pre-orders-frontpage"
+      "pre-orders-frontpage",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8531,7 +8720,8 @@
     "country": "US",
     "collections": [
       "sealed-magic-products",
-      "edge-of-eternities-sealed-magic-the-gathering-product"
+      "edge-of-eternities-sealed-magic-the-gathering-product",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8609,7 +8799,8 @@
     "country": "US",
     "collections": [
       "booster-boxes",
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering-active"
     ]
   },
   {
@@ -8710,7 +8901,8 @@
     "country": "US",
     "collections": [
       "booster-packs",
-      "booster-box"
+      "booster-box",
+      "magic-the-gathering"
     ]
   },
   {
@@ -8768,7 +8960,9 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "all-sealed-product"
+      "all-sealed-product",
+      "magic-the-gathering-booster-packs",
+      "magic-the-gathering-sealed-product"
     ]
   },
   {
@@ -8779,7 +8973,9 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "preorders"
+      "preorders",
+      "magic-sealed",
+      "mtg-sealed-product"
     ]
   },
   {
@@ -8790,7 +8986,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "booster-packs"
+      "booster-packs",
+      "mtg-sealed-all"
     ]
   },
   {
@@ -8801,7 +8998,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "mtg-secret-lairs"
     ]
   },
   {
@@ -8848,7 +9046,8 @@
     "collections": [
       "magic-the-gathering-play-booster",
       "magic-the-gathering-collector-boosters",
-      "magic-the-gathering-commander-decks"
+      "magic-the-gathering-commander-decks",
+      "magic-the-gathering-sealed"
     ]
   },
   {
@@ -8903,7 +9102,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering-decks"
+      "magic-the-gathering-decks",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9079,7 +9279,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering-cards"
     ]
   },
   {
@@ -9102,7 +9303,8 @@
     "country": "US",
     "collections": [
       "preorders",
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9115,7 +9317,8 @@
     "collections": [
       "booster-box",
       "tcg-pre-orders",
-      "bundle"
+      "bundle",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9137,7 +9340,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "pre-orders"
+      "pre-orders",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9183,7 +9387,8 @@
     "collections": [
       "magic-the-gathering-booster-boxes",
       "magic-the-gathering-collector-boosters",
-      "magic-the-gathering-set-boosters"
+      "magic-the-gathering-set-boosters",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9195,7 +9400,8 @@
     "country": "US",
     "collections": [
       "pre-orders",
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9208,7 +9414,9 @@
     "collections": [
       "mtg-booster-box",
       "mtg-booster-packs",
-      "mtg-commander-planeswalker-theme-decks"
+      "mtg-commander-planeswalker-theme-decks",
+      "mtg-bundles",
+      "shop-all-mtg"
     ]
   },
   {
@@ -9243,7 +9451,8 @@
     "collections": [
       "mtg-booster-box",
       "final-fantasy-mtg-sealed",
-      "mtg-sealed-product"
+      "mtg-sealed-product",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9310,7 +9519,8 @@
     "country": "US",
     "collections": [
       "preorders",
-      "new-arrivals"
+      "new-arrivals",
+      "mtg-sealed-product"
     ]
   },
   {
@@ -9345,7 +9555,8 @@
     "collections": [
       "mtg-sealed",
       "mtg-draft-boosters",
-      "mtg-play-boosters"
+      "mtg-play-boosters",
+      "mtg-cards"
     ]
   },
   {
@@ -9400,7 +9611,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "new-arrivals"
+      "new-arrivals",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9455,7 +9667,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "new-releases"
+      "new-releases",
+      "magic-the-gathering-trading-cards-collectibles"
     ]
   },
   {
@@ -9545,7 +9758,8 @@
     "collections": [
       "mtg-packs",
       "mtg-boxes",
-      "magic-the-gathering-decks"
+      "magic-the-gathering-decks",
+      "mtg-secret-lairs"
     ]
   },
   {
@@ -9579,7 +9793,8 @@
     "country": "US",
     "collections": [
       "pre-orders",
-      "bundles"
+      "bundles",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9590,7 +9805,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "mtg-sealed-1"
+      "mtg-sealed-1",
+      "sealed-mtg"
     ]
   },
   {
@@ -9756,7 +9972,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "mtg-sealed"
+      "mtg-sealed",
+      "mtg-sealed-all"
     ]
   },
   {
@@ -9768,7 +9985,8 @@
     "country": "US",
     "collections": [
       "preorders",
-      "booster-boxes"
+      "booster-boxes",
+      "magic-the-gathering"
     ]
   },
   {
@@ -9813,7 +10031,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-sealed-product"
+      "magic-sealed-product",
+      "sealed-products"
     ]
   },
   {
@@ -9868,7 +10087,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "tcg-magic"
+      "tcg-magic",
+      "ss-mtg-sealed"
     ]
   },
   {
@@ -9891,7 +10111,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "booster-boxes"
+      "booster-boxes",
+      "new-mtg"
     ]
   },
   {
@@ -9946,7 +10167,8 @@
     "platform": "shopify",
     "country": "US",
     "collections": [
-      "magic-the-gathering"
+      "magic-the-gathering",
+      "mtg-collection"
     ]
   },
   {
@@ -9959,7 +10181,8 @@
     "collections": [
       "magic-prerelease-kits",
       "magic-gift-bundles",
-      "magic-for-the-collectors"
+      "magic-for-the-collectors",
+      "magic-the-gathering"
     ]
   }
 ]
