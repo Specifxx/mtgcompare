@@ -1,3 +1,4 @@
+import { DayBar } from "@/components/plans/DayBar";
 import type { Metadata } from "next";
 import { CompareTag } from "@/components/home/CompareTag";
 import { RailTilesProvider } from "@/components/RailTiles";
@@ -143,6 +144,8 @@ export default async function Landing() {
       <SoftBrowseAds tiles={railTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-4 max-md:hidden" />
+      {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}
+      <div className="page"><DayBar place="home" className="pl-daily-home pl-daily-gap" /></div>
       {/* The one section of moving prices, in the visitor's region (owner, 2026-12-28: "have all of that inside the see what's moving before you
           buy"), in the place of the products grid (now below the guides) and the Premium block. */}
       <HomeMoving data={Object.fromEntries(REGION_LIST.map((x, i) => [x.region, { deals: rankCards(regionDeals[i] ?? []) }]))} className="page mt-8 sm:mt-10" />
