@@ -6452,3 +6452,15 @@ Every feature was told twice before the plans, and the plans started more than s
 
 The no-best-price rule of this day covered the item pages, but the quick view still said "Cheapest price $X <store>" beside the photo. It now
 says "From $X" and the price rows name the stores, as on every sister site. `tests/quickview-no-hero-button.test.ts`.
+
+## 2026-12-30: 186 shops' main Magic collection was never read
+
+Every Shopify and WooCommerce shop we list was asked, once, what it sells in Magic collections we do not read. 249 of 878 had in-stock sealed
+products there: about 8,200 listings against the 27,000 we show, 7,670 of them of products that already have a page. Their middle price is
+the market's median. Cause: until 24 December the collection finder refused "magic" and "mtg" in a collection's name (feeds.ts), so shops
+were set up on whatever else was found ("pre-orders", "new-arrivals", one old set). 224 collections of 186 shops are added to
+`stores.json`, the fewest that cover each shop, only where they add three products or more.
+
+The importer now also looks again when a shop's known collections have fewer than three sealed products ON SALE (`sellsSealed`), not only when
+all are empty: a renamed collection often keeps a sold-out box. A shop that turns that search away keeps what was read.
+`tests/store-rediscovery.test.ts`. Hololive, Rush of Ikorr and Altered decks sat in Magic collections and are refused by title.

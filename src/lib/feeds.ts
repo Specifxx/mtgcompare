@@ -223,6 +223,15 @@ export function rankCollections(handles: string[]): string[] {
 // A shop's Magic stock counts as found at this many sealed products (scripts/probe-stores.ts asks a new shop for the same).
 const FOUND_SEALED = 3;
 
+/**
+ * Do the collections we know of still sell a few sealed products? A shop that moves its stock to a new collection often leaves a sold-out
+ * product or two (or another game's) in the old one: it answers, it is not empty, and nothing in it can be bought.
+ */
+export function sellsSealed(reads: CollectionRead[], sealed: (title: string) => boolean): boolean {
+  const ids = new Set(reads.flatMap((r) => r.products).filter((p) => p.variants.some((v) => v.available) && sealed(p.title)).map((p) => p.id));
+  return ids.size >= FOUND_SEALED;
+}
+
 // Handles Shopify shops commonly give their Magic collection, sealed ones first.
 export const CONVENTIONAL_MAGIC = ["magic-the-gathering-sealed", "mtg-sealed", "magic-the-gathering", "mtg", "magic-sealed", "mtg-sealed-products"];
 
