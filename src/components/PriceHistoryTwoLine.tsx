@@ -263,7 +263,7 @@ export function PriceHistoryTwoLine({ values, market, compact = false, tcg = [] 
         <p className="mt-3 text-xs leading-5 text-muted">
           One snapshot a day of the cheapest in-stock price at the stores we compare, excluding shipping.
           {gaps > 0 && ` ${plural(gaps, "day")} with nothing in stock ${gaps === 1 ? "is a gap" : "are gaps"} in the line.`}
-          {market !== "US" && lines.some((l) => l.dashed) && " TCGplayer’s market price is its US price at the day’s exchange rate, for reference only."} Today’s prices are in the table above.
+          {market !== "US" && lines.some((l) => l.dashed) && " TCGplayer’s market price is its US price at the day’s exchange rate, for reference only."} Today’s prices are in the price table.
         </p>
       )}
     </figure>

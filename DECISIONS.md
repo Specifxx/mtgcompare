@@ -6316,3 +6316,17 @@ since about 8 December Amazon sizes it by what the API's links sell. The 28 days
 US calls and 1,000 calls in each other country (searches in one import plus price calls in one build). Here: US 860 searches and 70 price calls, 230 and 50 elsewhere (was 400/70 and 100/70). MTG Compare has the second most buy clicks among the sites on this budget. To make the larger share count, a miss is searched again after 3 days when people click the product and 14 days otherwise (30 for all before), and the most-clicked products go first, as on DexCompare.
 The numbers are ceilings: an environment variable can only lower them, and prices, matching and links work as before. This replaces the
 splits of 2026-11-19 and later. To change it, take fresh buy-click totals for all sites and change every site together.
+
+## 2026-12-30 · The product page follows the quick view (owner)
+
+Bill: "I really like that change for the quick view open. I think we need to have that change for the card or the item pages as well, for all of
+our websites ... Right now we have the best price on the item page. I don't like that. We don't need to have that there. Yeah, have the same format."
+
+- Left column: the photo, the name and the first lines, TCGplayer's listings (`QuickTcgListings`), then the price alert. Right column: eBay's live
+  listings (`MiniSealedAds`), the price history, then the price rows. A block with nothing in it is not drawn.
+- A phone draws the same blocks in one column: product, eBay, TCGplayer, price history, alert, price rows.
+- The best-price box, the phone's price-and-button block and the row of jump links are gone. The price is in the first sentence, the price rows and
+  the buy bar, which now appears once the photo and name have scrolled away. "See every store's price" jumps to the rows.
+- Unchanged: every price row and its order, the h1, title, description, structured data, tests still running and every tracking tag. The eBay and
+  TCGplayer blocks use the retired product page tags `listings-product-mini` and `tcgplayer-strip-mini`, so their clicks read from today.
+- `BestPriceCard`, `TcgAlso` and (Dex) `PriceHistoryStats` are kept in the repo and drawn nowhere. `tests/item-page-order.test.ts`.

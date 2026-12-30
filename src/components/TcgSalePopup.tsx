@@ -20,11 +20,11 @@ import { tcgSaleOn } from "@/components/TcgSaleChip";
 import { MIN_TILES, loadPopupEbay, popupArm, popupClick, popupShown, usePopupMarket, type PopupTile } from "@/lib/popup-ab";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 
-/** Phones only: the product page's best-price block (`#best`, the store's own "Buy at" button) is in the bottom 320 px of the
+/** Phones only: the product page's price table (`#prices`, the stores' own buttons) is in the bottom 320 px of the
  *  screen, where the card's sheet sits. */
 function bestInView(): boolean {
   if (typeof window === "undefined" || window.innerWidth >= 1024) return false;
-  const r = document.getElementById("best")?.getBoundingClientRect();
+  const r = document.getElementById("prices")?.getBoundingClientRect();
   return !!r && r.height > 0 && r.bottom > window.innerHeight - 320 && r.top < window.innerHeight;
 }
 
@@ -123,7 +123,7 @@ function TcgSalePopupShown({
         timer = window.setTimeout(tryOpen, 2000);
         return;
       }
-      // Phones: never open over the product page's own best-price buy button (#best) while it is on screen. The card is a sheet
+      // Phones: never open over the product page's own price table (#prices) while it is on screen. The card is a sheet
       // along the bottom, and on MTG Compare it opened over "Buy at <store>" five seconds into every product visit (30 Nov).
       if (bestInView()) {
         timer = window.setTimeout(tryOpen, 2000);
