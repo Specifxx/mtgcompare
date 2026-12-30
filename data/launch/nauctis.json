@@ -1,0 +1,544 @@
+{
+ "readAt": "2026-12-30T02:41:57.740Z",
+ "cards": [
+  {
+   "id": "nac-6",
+   "tcg": null,
+   "name": "The Noble Serpent",
+   "set": "nac",
+   "no": "6",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Serpent Noble",
+   "cost": "{5}{B}{G}{U}",
+   "stats": "7/9",
+   "text": "At the beginning of your first upkeep, if The Noble Serpent is in your command zone, mill four cards.\nAt the beginning of your end step, return target sea monster creature card from your graveyard to the battlefield. (Krakens, Leviathans, Octopuses, Serpents, and Whales are sea monsters.)",
+   "colours": [
+    "Black",
+    "Green",
+    "Blue"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/a/1/a1510c0a-30d8-48b3-857f-6214f5e0efaf.jpg?1796855911",
+   "full": "https://cards.scryfall.io/png/front/a/1/a1510c0a-30d8-48b3-857f-6214f5e0efaf.png?1796855911",
+   "since": "2026-12-09"
+  },
+  {
+   "id": "nac-8",
+   "tcg": null,
+   "name": "Xeketh, Revenist Faithful",
+   "set": "nac",
+   "no": "8",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Squid Warlock",
+   "cost": "{1}{B}{G}{U}",
+   "stats": "3/3",
+   "text": "Each sea monster spell you cast has emerge. The emerge cost is equal to its mana cost. (You may cast a Kraken, Leviathan, Octopus, Serpent, or Whale spell by sacrificing a creature and paying the emerge cost reduced by that creature's mana value.)\nWhenever a creature you control enters, if it emerged, draw two cards, then discard a card.",
+   "colours": [
+    "Black",
+    "Green",
+    "Blue"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/7/e/7edeeae9-26d8-4e9f-8647-93a8f8cfd265.jpg?1796855851",
+   "full": "https://cards.scryfall.io/png/front/7/e/7edeeae9-26d8-4e9f-8647-93a8f8cfd265.png?1796855851",
+   "since": "2026-12-09"
+  },
+  {
+   "id": "nac-345",
+   "tcg": 733546,
+   "name": "Crucible of Worlds",
+   "set": "nac",
+   "no": "345",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{3}",
+   "stats": "",
+   "text": "You may play lands from your graveyard.",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/c/1/c1509ead-4e13-4111-b1cb-2aec5c51fd8d.jpg?1795294029",
+   "full": "https://cards.scryfall.io/png/front/c/1/c1509ead-4e13-4111-b1cb-2aec5c51fd8d.png?1795294029",
+   "since": "2026-11-21"
+  },
+  {
+   "id": "nac-365",
+   "tcg": 733547,
+   "name": "Crucible of Worlds",
+   "set": "nac",
+   "no": "365",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{3}",
+   "stats": "",
+   "text": "You may play lands from your graveyard.",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/f/2/f2c62162-5080-45a0-ab48-c1591553b636.jpg?1795294033",
+   "full": "https://cards.scryfall.io/png/front/f/2/f2c62162-5080-45a0-ab48-c1591553b636.png?1795294033",
+   "since": "2026-11-21"
+  },
+  {
+   "id": "nau-121",
+   "tcg": 733527,
+   "name": "Tecton, Malignant Ruin",
+   "set": "nau",
+   "no": "121",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Elemental Kraken",
+   "cost": "{6}{B}{B}",
+   "stats": "5/5",
+   "text": "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard.\nMenace, deathtouch\nWhenever you sacrifice another permanent, draw a card.",
+   "colours": [
+    "Black"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/6/8/68803f4c-4be7-489d-9edf-474e15d70191.jpg?1794627186",
+   "full": "https://cards.scryfall.io/png/front/6/8/68803f4c-4be7-489d-9edf-474e15d70191.png?1794627186",
+   "since": "2026-11-14"
+  },
+  {
+   "id": "nau-360",
+   "tcg": 733544,
+   "name": "Ring of Unity",
+   "set": "nau",
+   "no": "360",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{7}",
+   "stats": "",
+   "text": "Artifacts you control have \"{T}: Add {C}{C}.\"",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/6/2/622b24b5-7336-4133-8bf4-e1f8750342fb.jpg?1794627248",
+   "full": "https://cards.scryfall.io/png/front/6/2/622b24b5-7336-4133-8bf4-e1f8750342fb.png?1794627248",
+   "since": "2026-11-14"
+  },
+  {
+   "id": "nau-376",
+   "tcg": 733545,
+   "name": "Ring of Unity",
+   "set": "nau",
+   "no": "376",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{7}",
+   "stats": "",
+   "text": "Artifacts you control have \"{T}: Add {C}{C}.\"",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/d/a/da2bb2a0-ac29-4432-9731-e72d866b9430.jpg?1794627254",
+   "full": "https://cards.scryfall.io/png/front/d/a/da2bb2a0-ac29-4432-9731-e72d866b9430.png?1794627254",
+   "since": "2026-11-14"
+  },
+  {
+   "id": "nau-409",
+   "tcg": 733522,
+   "name": "Salinae, the Ocean Mother",
+   "set": "nau",
+   "no": "409",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Whale God",
+   "cost": "{6}{U}{U}",
+   "stats": "5/7",
+   "text": "This spell costs {X} less to cast, where X is your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nTrample\nWhenever you cast an artifact or creature spell, copy it, except the copy is a 1/1 Fish creature in addition to its other types. (The copy becomes a token.)",
+   "colours": [
+    "Blue"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/3/c/3c9c14d1-1ae0-4e78-88a4-df7fa5b042b4.jpg?1794627259",
+   "full": "https://cards.scryfall.io/png/front/3/c/3c9c14d1-1ae0-4e78-88a4-df7fa5b042b4.png?1794627259",
+   "since": "2026-11-14"
+  },
+  {
+   "id": "nau-5",
+   "tcg": 733515,
+   "name": "Calmwater Mentor",
+   "set": "nau",
+   "no": "5",
+   "rarity": "mythic",
+   "type": "Creature — Seal Monk",
+   "cost": "{2}{W}{W}",
+   "stats": "3/2",
+   "text": "When this creature enters, you may search your library for up to two creature cards with power 2 or less, reveal them, put them into your hand, then shuffle.",
+   "colours": [
+    "White"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/8/9/89906965-c35a-444e-8f18-535e8b428dfe.jpg?1794579707",
+   "full": "https://cards.scryfall.io/png/front/8/9/89906965-c35a-444e-8f18-535e8b428dfe.png?1794579707",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-70",
+   "tcg": 733518,
+   "name": "Salinae, the Ocean Mother",
+   "set": "nau",
+   "no": "70",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Whale God",
+   "cost": "{6}{U}{U}",
+   "stats": "5/7",
+   "text": "This spell costs {X} less to cast, where X is your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nTrample\nWhenever you cast an artifact or creature spell, copy it, except the copy is a 1/1 Fish creature in addition to its other types. (The copy becomes a token.)",
+   "colours": [
+    "Blue"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/1/a/1ae63298-f198-4304-acca-d867835130d4.jpg?1794579717",
+   "full": "https://cards.scryfall.io/png/front/1/a/1ae63298-f198-4304-acca-d867835130d4.png?1794579717",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-220",
+   "tcg": 733529,
+   "name": "Goramou the Coral-Taken",
+   "set": "nau",
+   "no": "220",
+   "rarity": "rare",
+   "type": "Legendary Creature — Shark",
+   "cost": "{1}{R}{G}",
+   "stats": "3/4",
+   "text": "When Goramou enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\nWhenever you discard one or more land cards, you may exile one of them from your graveyard. If you do, put that card onto the battlefield tapped at the beginning of the next end step.",
+   "colours": [
+    "Green",
+    "Red"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/8/5/85960e36-fe7b-4ec2-8e97-bcb41966a3f7.jpg?1794579727",
+   "full": "https://cards.scryfall.io/png/front/8/5/85960e36-fe7b-4ec2-8e97-bcb41966a3f7.png?1794579727",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-234",
+   "tcg": 733539,
+   "name": "Abyssal Lotus",
+   "set": "nau",
+   "no": "234",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{0}",
+   "stats": "",
+   "text": "This artifact enters tapped.\nDescend 8 — {T}, Exile this artifact: Add three mana of any one color. Activate only if there are eight or more permanent cards in your graveyard.",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/5/0/5079439a-9acc-4460-bf75-f33400a318d3.jpg?1794579736",
+   "full": "https://cards.scryfall.io/png/front/5/0/5079439a-9acc-4460-bf75-f33400a318d3.png?1794579736",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-238",
+   "tcg": 733542,
+   "name": "Ring of Unity",
+   "set": "nau",
+   "no": "238",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{7}",
+   "stats": "",
+   "text": "Artifacts you control have \"{T}: Add {C}{C}.\"",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/4/4/44d033bb-4027-43d1-9ade-8c8ded1efaa6.jpg?1794579736",
+   "full": "https://cards.scryfall.io/png/front/4/4/44d033bb-4027-43d1-9ade-8c8ded1efaa6.png?1794579736",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-260",
+   "tcg": 733548,
+   "name": "Shimmering Citadel",
+   "set": "nau",
+   "no": "260",
+   "rarity": "rare",
+   "type": "Land",
+   "cost": "",
+   "stats": "",
+   "text": "This land enters tapped.\n{T}: Add {W} or {U}.\nExhaust — {3}{W}{U}, {T}: You draw two cards and gain 1 life. Put a depletion counter on this land. (Activate each exhaust ability only once.)",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": false,
+   "img": "https://cards.scryfall.io/large/front/5/d/5d24978d-05e2-4417-8d4b-3ffd688b1f24.jpg?1794579747",
+   "full": "https://cards.scryfall.io/png/front/5/d/5d24978d-05e2-4417-8d4b-3ffd688b1f24.png?1794579747",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-281",
+   "tcg": 733517,
+   "name": "Calmwater Mentor",
+   "set": "nau",
+   "no": "281",
+   "rarity": "mythic",
+   "type": "Creature — Seal Monk",
+   "cost": "{2}{W}{W}",
+   "stats": "3/2",
+   "text": "When this creature enters, you may search your library for up to two creature cards with power 2 or less, reveal them, put them into your hand, then shuffle.",
+   "colours": [
+    "White"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/b/e/beda376e-c0d4-47ba-b097-b05bc406d862.jpg?1794579753",
+   "full": "https://cards.scryfall.io/png/front/b/e/beda376e-c0d4-47ba-b097-b05bc406d862.png?1794579753",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-311",
+   "tcg": 733530,
+   "name": "Goramou the Coral-Taken",
+   "set": "nau",
+   "no": "311",
+   "rarity": "rare",
+   "type": "Legendary Creature — Shark",
+   "cost": "{1}{R}{G}",
+   "stats": "3/4",
+   "text": "When Goramou enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\nWhenever you discard one or more land cards, you may exile one of them from your graveyard. If you do, put that card onto the battlefield tapped at the beginning of the next end step.",
+   "colours": [
+    "Green",
+    "Red"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/4/0/4081c6a0-9ccb-42a5-9912-450066459897.jpg?1794579756",
+   "full": "https://cards.scryfall.io/png/front/4/0/4081c6a0-9ccb-42a5-9912-450066459897.png?1794579756",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-316",
+   "tcg": 733540,
+   "name": "Abyssal Lotus",
+   "set": "nau",
+   "no": "316",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{0}",
+   "stats": "",
+   "text": "This artifact enters tapped.\nDescend 8 — {T}, Exile this artifact: Add three mana of any one color. Activate only if there are eight or more permanent cards in your graveyard.",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/b/9/b99770b9-659f-4fc9-8889-4c66e1b80ad8.jpg?1794579763",
+   "full": "https://cards.scryfall.io/png/front/b/9/b99770b9-659f-4fc9-8889-4c66e1b80ad8.png?1794579763",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-317",
+   "tcg": 733543,
+   "name": "Ring of Unity",
+   "set": "nau",
+   "no": "317",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{7}",
+   "stats": "",
+   "text": "Artifacts you control have \"{T}: Add {C}{C}.\"",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/2/1/2121a789-edc8-4f91-9609-31f93441ff15.jpg?1794579764",
+   "full": "https://cards.scryfall.io/png/front/2/1/2121a789-edc8-4f91-9609-31f93441ff15.png?1794579764",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-321",
+   "tcg": 733519,
+   "name": "Salinae, the Ocean Mother",
+   "set": "nau",
+   "no": "321",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Whale God",
+   "cost": "{6}{U}{U}",
+   "stats": "5/7",
+   "text": "This spell costs {X} less to cast, where X is your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nTrample\nWhenever you cast an artifact or creature spell, copy it, except the copy is a 1/1 Fish creature in addition to its other types. (The copy becomes a token.)",
+   "colours": [
+    "Blue"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/1/a/1ab794d3-ea64-4fc1-9e3f-230c13b7ce18.jpg?1794579773",
+   "full": "https://cards.scryfall.io/png/front/1/a/1ab794d3-ea64-4fc1-9e3f-230c13b7ce18.png?1794579773",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-329",
+   "tcg": 733538,
+   "name": "Goramou the Coral-Taken",
+   "set": "nau",
+   "no": "329",
+   "rarity": "rare",
+   "type": "Legendary Creature — Shark",
+   "cost": "{1}{R}{G}",
+   "stats": "3/4",
+   "text": "When Goramou enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\nWhenever you discard one or more land cards, you may exile one of them from your graveyard. If you do, put that card onto the battlefield tapped at the beginning of the next end step.",
+   "colours": [
+    "Green",
+    "Red"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/1/d/1d478480-d5ab-4e97-a51d-25a17681c544.jpg?1794579774",
+   "full": "https://cards.scryfall.io/png/front/1/d/1d478480-d5ab-4e97-a51d-25a17681c544.png?1794579774",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-341",
+   "tcg": 733526,
+   "name": "Tecton, Malignant Ruin",
+   "set": "nau",
+   "no": "341",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Elemental Kraken",
+   "cost": "{6}{B}{B}",
+   "stats": "5/5",
+   "text": "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard.\nMenace, deathtouch\nWhenever you sacrifice another permanent, draw a card.",
+   "colours": [
+    "Black"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/e/a/ea3155af-2adc-415e-98c5-52c10de4d853.jpg?1794579785",
+   "full": "https://cards.scryfall.io/png/front/e/a/ea3155af-2adc-415e-98c5-52c10de4d853.png?1794579785",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-346",
+   "tcg": 733549,
+   "name": "Shimmering Citadel",
+   "set": "nau",
+   "no": "346",
+   "rarity": "rare",
+   "type": "Land",
+   "cost": "",
+   "stats": "",
+   "text": "This land enters tapped.\n{T}: Add {W} or {U}.\nExhaust — {3}{W}{U}, {T}: You draw two cards and gain 1 life. Put a depletion counter on this land. (Activate each exhaust ability only once.)",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/a/6/a6f3aefe-2022-4e0b-b511-d05775a33ac6.jpg?1794579784",
+   "full": "https://cards.scryfall.io/png/front/a/6/a6f3aefe-2022-4e0b-b511-d05775a33ac6.png?1794579784",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-353",
+   "tcg": 733520,
+   "name": "Salinae, the Ocean Mother",
+   "set": "nau",
+   "no": "353",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Whale God",
+   "cost": "{6}{U}{U}",
+   "stats": "5/7",
+   "text": "This spell costs {X} less to cast, where X is your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nTrample\nWhenever you cast an artifact or creature spell, copy it, except the copy is a 1/1 Fish creature in addition to its other types. (The copy becomes a token.)",
+   "colours": [
+    "Blue"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/c/6/c67d4e60-8d7c-4bdf-b546-8aa5cb8e9e9f.jpg?1794579792",
+   "full": "https://cards.scryfall.io/png/front/c/6/c67d4e60-8d7c-4bdf-b546-8aa5cb8e9e9f.png?1794579792",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-354",
+   "tcg": 733525,
+   "name": "Tecton, Malignant Ruin",
+   "set": "nau",
+   "no": "354",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Elemental Kraken",
+   "cost": "{6}{B}{B}",
+   "stats": "5/5",
+   "text": "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard.\nMenace, deathtouch\nWhenever you sacrifice another permanent, draw a card.",
+   "colours": [
+    "Black"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/b/1/b13298a8-dade-4689-ab67-a493f787f0d9.jpg?1794579794",
+   "full": "https://cards.scryfall.io/png/front/b/1/b13298a8-dade-4689-ab67-a493f787f0d9.png?1794579794",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-361",
+   "tcg": 733541,
+   "name": "Abyssal Lotus",
+   "set": "nau",
+   "no": "361",
+   "rarity": "mythic",
+   "type": "Artifact",
+   "cost": "{0}",
+   "stats": "",
+   "text": "This artifact enters tapped.\nDescend 8 — {T}, Exile this artifact: Add three mana of any one color. Activate only if there are eight or more permanent cards in your graveyard.",
+   "colours": [
+    "Colorless"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/1/1/11c1757d-66e2-4979-a57b-10d22fb897eb.jpg?1794579809",
+   "full": "https://cards.scryfall.io/png/front/1/1/11c1757d-66e2-4979-a57b-10d22fb897eb.png?1794579809",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-369",
+   "tcg": 733521,
+   "name": "Salinae, the Ocean Mother",
+   "set": "nau",
+   "no": "369",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Whale God",
+   "cost": "{6}{U}{U}",
+   "stats": "5/7",
+   "text": "This spell costs {X} less to cast, where X is your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nTrample\nWhenever you cast an artifact or creature spell, copy it, except the copy is a 1/1 Fish creature in addition to its other types. (The copy becomes a token.)",
+   "colours": [
+    "Blue"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/c/c/cc535d3e-3513-489f-84d5-ca6c5f3baa96.jpg?1794579809",
+   "full": "https://cards.scryfall.io/png/front/c/c/cc535d3e-3513-489f-84d5-ca6c5f3baa96.png?1794579809",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-370",
+   "tcg": 733524,
+   "name": "Tecton, Malignant Ruin",
+   "set": "nau",
+   "no": "370",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Elemental Kraken",
+   "cost": "{6}{B}{B}",
+   "stats": "5/5",
+   "text": "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard.\nMenace, deathtouch\nWhenever you sacrifice another permanent, draw a card.",
+   "colours": [
+    "Black"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/2/9/29d4ffe8-8b69-48b9-929a-991593a71f43.jpg?1794579819",
+   "full": "https://cards.scryfall.io/png/front/2/9/29d4ffe8-8b69-48b9-929a-991593a71f43.png?1794579819",
+   "since": "2026-11-13"
+  },
+  {
+   "id": "nau-410",
+   "tcg": 733523,
+   "name": "Tecton, Malignant Ruin",
+   "set": "nau",
+   "no": "410",
+   "rarity": "mythic",
+   "type": "Legendary Creature — Elemental Kraken",
+   "cost": "{6}{B}{B}",
+   "stats": "5/5",
+   "text": "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard.\nMenace, deathtouch\nWhenever you sacrifice another permanent, draw a card.",
+   "colours": [
+    "Black"
+   ],
+   "alt": true,
+   "img": "https://cards.scryfall.io/large/front/f/6/f6ed71bb-6abf-4c3f-a058-a77b2d3c1e3d.jpg?1794579829",
+   "full": "https://cards.scryfall.io/png/front/f/6/f6ed71bb-6abf-4c3f-a058-a77b2d3c1e3d.png?1794579829",
+   "since": "2026-11-13"
+  }
+ ]
+}

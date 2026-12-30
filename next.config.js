@@ -50,6 +50,8 @@ const nextConfig = {
         "./data/amazon/*.json",
         // The card prices (lib/cards.ts, scripts/card-import.ts): one file, ~1-2 MB.
         "./data/cards/**/*.json",
+        // The launch card galleries (lib/launch-data.ts): one small file per upcoming set.
+        "./data/launch/*.json",
         // What Card Kingdom pays per card (scripts/buylist.ts, lib/buylist-data.ts): small per-set files, card pages only read them.
         "./data/buylist/**/*.json",
         // What Card Kingdom and Cardmarket ask per card (lib/ref-prices-data.ts), each in its own currency: card pages only.

@@ -8,12 +8,14 @@ import { POSTS } from "../src/lib/blog";
 import { GUIDE_PHOTOS, POST_PHOTOS, guidePhotoUrls, photoOg } from "../src/content/guides/photos";
 
 const products = JSON.parse(readFileSync(new URL("../data/public/products.json", import.meta.url), "utf8")) as { imageUrl: string | null }[];
+// A card gallery's photos are the set's own cards (data/launch, lib/launch-cards.ts).
+const cards = new Set((JSON.parse(readFileSync(new URL("../data/launch/nauctis.json", import.meta.url), "utf8")) as { cards: { tcg: number | null }[] }).cards.map((c) => c.tcg));
 
 test("guide thumbnails: every photo entry is a real guide and a TCGplayer product we list", () => {
   for (const [slug, ids] of Object.entries(GUIDE_PHOTOS)) {
     assert.ok(slug === COUNTRY_GUIDE.slug || (GUIDE_BY_SLUG.has?.(slug) ?? (GUIDE_BY_SLUG as unknown as Record<string, unknown>)[slug]), `${slug} is a guide`);
     assert.ok(ids.length >= 1 && ids.length <= 3, slug);
-    for (const id of ids) assert.ok(products.some((p) => p.imageUrl?.includes(`/product/${id}_`)), `${slug}: product ${id} exists`);
+    for (const id of ids) assert.ok(products.some((p) => p.imageUrl?.includes(`/product/${id}_`)) || cards.has(id), `${slug}: product ${id} exists`);
   }
   assert.match(guidePhotoUrls("mtg-jumpstart-box-prices")[0], /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+_in_1000x1000\.jpg$/);
 });

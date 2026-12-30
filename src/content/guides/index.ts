@@ -72,7 +72,8 @@ export type GuideSlug =
   | "mtg-jumpstart-box-prices"
   | "magic-bundle-vs-gift-bundle"
   | "magic-draft-night-vs-play-booster-box"
-  | "best-mtg-booster-boxes-to-buy";
+  | "best-mtg-booster-boxes-to-buy"
+  | "nauctis-card-gallery";
 
 export interface Guide {
   slug: GuideSlug;
@@ -675,6 +676,17 @@ export const GUIDES: readonly Guide[] = [
     ebay: { heading: "Nauctis MTG sealed on eBay", query: "MTG Nauctis sealed" },
   },
   {
+    slug: "nauctis-card-gallery",
+    title: "Nauctis card gallery: all MTG spoilers and leaks",
+    description: "Every Nauctis: The Sunken Realm card shown so far, full size and searchable, with the leaked names, the preview dates and today's box prices.",
+    kicker: "Nauctis",
+    published: "2026-12-30",
+    updated: "2026-12-30",
+    regions: "all",
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: { heading: "Nauctis MTG sealed on eBay", query: "MTG Nauctis sealed" },
+  },
+  {
     slug: "marvel-darkhold-destiny-mtg-which-product-to-buy",
     title: "Marvel Darkhold Destiny MTG: which product to buy?",
     titleIn: "Darkhold Destiny MTG: which product to buy in {in}",
@@ -761,6 +773,9 @@ export const SET_BUYING_GUIDES: Readonly<Record<string, GuideSlug>> = {
   nau: "nauctis-mtg-which-product-to-buy",
   mdd: "marvel-darkhold-destiny-mtg-which-product-to-buy",
 };
+
+/** Upcoming sets with a card gallery guide (lib/launch-cards.ts), by set code: linked from the pre-order page. */
+export const SET_GALLERIES: Readonly<Record<string, GuideSlug>> = { nau: "nauctis-card-gallery" };
 
 export const GUIDE_BY_SLUG: ReadonlyMap<string, Guide> = new Map(GUIDES.map((g) => [g.slug, g]));
 
