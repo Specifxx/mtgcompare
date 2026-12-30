@@ -6447,3 +6447,8 @@ Every feature was told twice before the plans, and the plans started more than s
   turns, eBay first, and each tile names its shop. eBay's tiles are the listings the daily import holds, with their own prices; with too few, or on a set's own page, the same products as eBay
   searches with no price (`components/ebay-tiles.ts`). No eBay call added, and the strip keeps its height, so nothing moves.
 - `tests/ebay-attention.test.ts`.
+
+## 2026-12-30: the quick view says "From $X" too
+
+The no-best-price rule of this day covered the item pages, but the quick view still said "Cheapest price $X <store>" beside the photo. It now
+says "From $X" and the price rows name the stores, as on every sister site. `tests/quickview-no-hero-button.test.ts`.

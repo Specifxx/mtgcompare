@@ -7,7 +7,10 @@ import { XP_TESTS, xpLive } from "../src/lib/xp";
 
 test("the quick view has no buy button above its price rows, and test k1 is over", () => {
   const src = readFileSync(new URL("../src/components/QuickView.tsx", import.meta.url), "utf8");
-  assert.match(src, /Cheapest price/);
+  // "From $X", never the store beside it (owner, 2026-12-30: no best-price spotlight; the rows name the stores).
+  const line = src.slice(src.indexOf("function CheapestLine"), src.indexOf("function Skeleton"));
+  assert.match(line, />From</);
+  assert.doesNotMatch(line, /\bname\b(?!,)|Cheapest price/);
   assert.match(src, /<OfferRowsWithEbay/);
   assert.doesNotMatch(src, /View deal|<OutboundLink|Also on|xpArm\("k1"\)/);
   assert.equal(xpLive(XP_TESTS.find((t) => t.id === "k1")!, Date.parse("2026-12-22T02:00:00Z")), false);
