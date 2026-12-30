@@ -15,7 +15,9 @@ import { amazonLiveFor } from "@/lib/amazon-live";
 import { priceGap, shareText } from "@/lib/share-link";
 import { money } from "@/lib/format";
 import { TYPE_BY_LABEL } from "@/lib/sealed-title";
+import { windowPoints } from "@/lib/history-access";
 import { daysOfHistory, MIN_DAYS, readPriceHistory } from "@/lib/price-history";
+import { storeDaysRecorded } from "@/lib/store-history";
 import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES, tcgMarketCents } from "@/lib/tcg-market";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
 import { caseLineFor } from "@/lib/case-line";
@@ -69,8 +71,10 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   return Response.json(
     {
       slug: p.slug,
-      history: pts ? { through: hist!.through, pts } : null,
-      tcgHistory: tcgPts?.length ? { through: tcgHist!.through, pts: tcgPts } : null,
+      // The free 7 days only: this answer is one copy for everybody (lib/history-access.ts). A member's browser asks /api/history for the rest.
+      history: pts ? { through: hist!.through, pts: windowPoints(pts, hist!.through) } : null,
+      tcgHistory: tcgPts?.length ? { through: tcgHist!.through, pts: windowPoints(tcgPts, tcgHist!.through) } : null,
+      recorded: storeDaysRecorded(r.market, p.slug),
       stores: stores.length,
       inStock: stores.filter((o) => offerStock(o) === "open").length,
       rows,

@@ -1,4 +1,6 @@
 import { AmazonAccessories } from "@/components/AmazonAccessories";
+import { FREE_WINDOW } from "@/lib/history-access";
+import { storeDaysRecorded } from "@/lib/store-history";
 import { AnswerParts } from "@/components/AnswerLine";
 import { productAnswer } from "@/lib/answer-lines";
 import { accessoryTopLive } from "@/lib/amazon-accessories";
@@ -469,7 +471,7 @@ export default async function ProductPage({ params }: { params: { region: string
   // The daily price history (lib/price-history.ts): a chart once the product has MIN_DAYS of snapshots here, nothing before.
   const history = readPriceHistory();
   const historyDays = history && daysOfHistory(history, r.market, p.slug) >= MIN_DAYS ? dailySeries(history, r.market, p.slug, 90) : [];
-  // The chart's own series reaches further back, for its 30D / 90D / All pills.
+  // The chart gets the free 7 days only (owner, 2026-12-30; lib/history-access.ts): the page is one copy for everybody.
   const chartDays = historyDays.length >= MIN_DAYS && history ? dailySeries(history, r.market, p.slug, KEEP_DAYS) : [];
   // TCGplayer's market price, converted to the region's currency (lib/tcg-market.ts): the chart's dashed line, never a price row.
   const tcgHistory = readTcgHistory();
@@ -806,7 +808,7 @@ export default async function ProductPage({ params }: { params: { region: string
                 Price history <span className="font-normal text-muted">· cheapest in {r.inName} and TCGplayer&rsquo;s market price</span>
               </h2>
               <div className="mt-3">
-                <PriceHistoryTwoLine values={chartDays} market={r.market} tcg={tcgDays} />
+                <PriceHistoryTwoLine values={chartDays.slice(-FREE_WINDOW)} market={r.market} tcg={tcgDays.slice(-FREE_WINDOW)} recorded={storeDaysRecorded(r.market, p.slug)} slug={p.slug} />
               </div>
             </section>
           )}
