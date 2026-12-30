@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
@@ -168,6 +169,7 @@ export default async function ReleasesPage({ params }: { params: { region: strin
         <AnswerLead parts={line} />
         {`Below: every set still to come or out in the last ${RECENT_DAYS} days, with what ${r.adjective} stores have today, then all of ${year} and ${year - 1}. These are the English release dates; stores may ship pre-orders a few days either side.`}
       </p>
+      <TitleAds />
 
       <NextSetBox r={r} next={next} c={nextCount} today={today} />
       {r.market === "US" && <WebPushButton topic="preorders" className="mt-6" />}

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import { detailIndexed } from "@/lib/index-tiers";
 import Link from "@/components/Link";
@@ -73,6 +74,7 @@ export default function ToolPage({ params }: { params: { region: string; tool: s
         <div className="eyebrow">{t.kicker}</div>
         <h1 className="mt-2 page-title">{t.title}</h1>
         <p className="page-lead mt-3">{t.lede}</p>
+        <TitleAds />
       </header>
 
       {t.slug === "is-this-a-good-price" && <LinkChecker region={r.region} />}

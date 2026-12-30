@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -61,6 +62,7 @@ export default async function BackInStockPage({ params }: { params: { region: st
           {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}
         </p>
         {r.market === "US" && <WebPushButton topic="restock" className="mt-4" />}
+        <TitleAds />
       </header>
 
       <Section id="back" title="Back in stock" kicker={data.enough ? `Last ${BACK_DAYS} days` : undefined}>

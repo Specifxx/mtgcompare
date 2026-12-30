@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { CompareTag } from "@/components/home/CompareTag";
 import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
-import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
 import { SoftBrowseAds, SoftHeroAd } from "@/components/HomeAds";
 import { SoftSideAds } from "@/components/SideAds";
@@ -104,8 +103,6 @@ export default async function Landing() {
     );
   return (
     <div className="home-flow">
-      {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
-      <PhoneTopAd region={X_DEFAULT_REGION} tiles={gutterTiles} className="mt-3" />
       {/* The hero (owner, 2026-11-13: "get rid of the products on the hero"; it reverses the 2026-11-08 featured cards): the words,
           the search, the region row and six ways in, centred. Same h1, same search form. Nothing else lives here: no stat chips, no
           creators button (it is in the Guides menu), no product. The Christmas gift guide is its one small line, in season. */}

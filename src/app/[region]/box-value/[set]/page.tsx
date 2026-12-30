@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { descriptionIn, titleIn } from "@/lib/regional-copy";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -81,6 +82,7 @@ export default async function BoxValueSetPage({ params }: { params: { region: st
         <div className="eyebrow">Box worth · {set.name}</div>
         <h1 className="page-title mt-2">Is a {withMtg(set.name)} box worth opening?</h1>
         <p className="page-lead mt-3">What the cards in a box are worth on average, how often a box beats its price, and the pulls that make it. From Wizards&rsquo; own pull rates.</p>
+        <TitleAds />
       </header>
 
       <BoxWorth setName={set.name} boxes={d.boxes} prices={d.prices} />

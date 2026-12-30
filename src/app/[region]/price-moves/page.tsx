@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
@@ -73,6 +74,7 @@ export default async function PriceMovesPage({ params }: { params: { region: str
           stores={storesInMarket(r.market).length}
           adjective={r.adjective}
         />
+        <TitleAds />
       </header>
 
       {!data.enough ? (
