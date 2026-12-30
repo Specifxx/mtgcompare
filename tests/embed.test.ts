@@ -18,5 +18,5 @@ test("the badge is noindex and escapes text; the snippet carries a plain text li
   const h = badgeHtml({ site: "S", name: "<b>x</b>", meta: "m", price: "$1.00", sub: "s", href: "https://e.com/us/p/a", image: null });
   assert.match(h, /name="robots" content="noindex"/);
   assert.ok(!h.includes("<b>x</b>"));
-  assert.match(embedSnippet("https://e.com", "S", "uk", "a", "A"), /src="https:\/\/e\.com\/widgets\/p\/a\?region=uk"[\s\S]*<a href="https:\/\/e\.com\/uk\/p\/a">A price on S<\/a>/);
+  assert.match(embedSnippet("https://e.com", "S", "uk", "a", "A"), /src="https:\/\/e\.com\/widgets\/p\/a\?region=uk"[\s\S]*Price from <a href="https:\/\/e\.com\/uk\/p\/a" rel="nofollow">S<\/a>/);
 });

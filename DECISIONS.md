@@ -6453,6 +6453,36 @@ Every feature was told twice before the plans, and the plans started more than s
 The no-best-price rule of this day covered the item pages, but the quick view still said "Cheapest price $X <store>" beside the photo. It now
 says "From $X" and the price rows name the stores, as on every sister site. `tests/quickview-no-hero-button.test.ts`.
 
+## 2026-12-30: 185 shops' main Magic collection was never read
+
+Every Shopify and WooCommerce shop we list was asked, once, what it sells in Magic collections we do not read. 249 of 878 had in-stock sealed
+products there: about 8,200 listings against the 27,000 we show, 7,670 of them of products that already have a page. Their middle price is
+the market's median. Cause: until 24 December the collection finder refused "magic" and "mtg" in a collection's name (feeds.ts), so shops
+were set up on whatever else was found ("pre-orders", "new-arrivals", one old set). 223 collections of 185 shops are added to
+`stores.json`, the fewest that cover each shop, only where they add three products or more.
+
+The importer now also looks again when a shop's known collections sell nothing we list, not only when all are empty: a renamed collection
+often keeps a sold-out box. Not at "fewer than three": 112 shops really sell that little, and the search costs them up to 14 requests a run.
+A shop's Magic collections are read before its general ones, because "Aetherdrift - Bundle" in "new-arrivals" was refused for not saying Magic
+and then skipped in the Magic collection. `tests/store-rediscovery.test.ts`. Hololive, Rush of Ikorr and Altered are refused by title.
+npcollectibles and npcollectiblesca are one shop on two domains: only the first got the new collection.
+
+## 2026-12-30 · /price-report: one dated page other sites can quote
+
+What has earned us links from outside is a dated fact with a number in it, never a request by email. `/price-report` (and `.csv`) says what
+Magic Play and Collector Booster boxes, Bundles and Commander decks cost in the US now, 30 and 60 days before, and since release week.
+
+- Ported from DexCompare. Built from `store-history.json`, so independent shops' prices only: never TCGplayer, eBay or Amazon (owner, 29 Dec).
+- Each figure is the middle of seven days; a day counts with two shops in stock. A product is named as the biggest rise or fall only with
+  five shops behind it. No shop is named (no best-price spotlight).
+- `CopyCredit` puts the page's name, date and address on the clipboard in one tap. `tests/price-report.test.ts`.
+
+## 2026-12-30 · Our widgets' credit line is our name, nofollow
+
+Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
+MTG Compare"). The line under each widget now names only MTG Compare, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
+longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
+
 ## 2026-12-30: the Secret Lair guide says which drops are newest (owner: "take a look at google trends and lets target some important keywords")
 
 Secret Lair was the steadiest Magic search on Google Trends this month (US), above Star Wars, Doom and Nauctis on most days, and our guide only said what

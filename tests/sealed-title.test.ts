@@ -317,6 +317,12 @@ test("other games are refused, including the ones that share a Universes Beyond 
   assert.equal(key("One Piece Card Game OP-09 Booster Box"), "REJECT:not-magic");
   assert.equal(key("Riftbound Origins Booster Display"), "REJECT:not-magic");
   assert.equal(key("Flesh and Blood Rosetta Booster Box"), "REJECT:not-magic");
+  // In two shops' Magic collections, 30 December 2026.
+  assert.equal(key("Hololive Card Game: Starter Deck - Tokino Sora & AZKi"), "REJECT:not-magic");
+  assert.equal(key("Rush of Ikorr TCG: Act 1 Part 1 Starter Deck - Moonlit Magic (Canada Only)"), "REJECT:not-magic");
+  assert.equal(key("Altered: Beyond the Gates Starter Deck: Bravos"), "REJECT:not-magic");
+  assert.equal(key("Altered - Beyond the Gates Starter Deck: Bravos"), "REJECT:not-magic");
+  assert.equal(key("hololive OCG Starter Deck - Tokino Sora & AZKi"), "REJECT:not-magic");
   assert.equal(key("Final Fantasy TCG Opus XXIII Booster Box"), "REJECT:not-magic");
   assert.equal(key("Final Fantasy Trading Card Game Booster Box"), "REJECT:not-magic");
   assert.equal(key("Magic: The Gathering Final Fantasy Play Booster Box"), "fin|play-booster-box");
