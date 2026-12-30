@@ -47,6 +47,11 @@
   {
     "store": "carddynasty",
     "market": "CA",
+    "title": "MTG Magic The Gathering Star Wars Bundle (Ships August 2027)"
+  },
+  {
+    "store": "carddynasty",
+    "market": "CA",
     "title": "MTG Magic The Gathering Star Wars Collector Booster Pack (Ships August 2027)"
   },
   {
@@ -57,17 +62,12 @@
   {
     "store": "carddynasty",
     "market": "CA",
-    "title": "MTG Magic The Gathering Star Wars Bundle (Ships August 2027)"
+    "title": "MTG Magic The Gathering Star Wars Draft Night (Ships August 2027)"
   },
   {
     "store": "carddynasty",
     "market": "CA",
     "title": "MTG Magic The Gathering Star Wars x6 Collector Booster Box Sealed Case (Ships August 2027)"
-  },
-  {
-    "store": "carddynasty",
-    "market": "CA",
-    "title": "MTG Magic The Gathering Star Wars Draft Night (Ships August 2027)"
   },
   {
     "store": "carddynasty",
@@ -120,6 +120,16 @@
     "title": "Magic: The Gathering: Commander Deck Multiverse Reforged (Pre-order)"
   },
   {
+    "store": "shopmancalamonk",
+    "market": "CA",
+    "title": "MTG Start Trek Commander Deck: Klingon Fury - Pre-Order"
+  },
+  {
+    "store": "shopmancalamonk",
+    "market": "CA",
+    "title": "MTG Darkhold Desinty Bundle - Pre-Order"
+  },
+  {
     "store": "skyfoxgames",
     "market": "CA",
     "title": "MTG - UNIVERSES BEYOND - STAR WARS - COLLECTOR BOOSTER (PRE-ORDER)"
@@ -148,5 +158,15 @@
     "store": "skyfoxgames",
     "market": "CA",
     "title": "MTG - UNIVERSES BEYOND - STAR WARS PLAY BOOSTER BOX (PRE-ORDER)"
+  },
+  {
+    "store": "skyfoxgames",
+    "market": "CA",
+    "title": "MTG - UNIVERSES BEYOND - STAR WARS Prerelease Kit (PRE-ORDER)"
+  },
+  {
+    "store": "tistaminis",
+    "market": "CA",
+    "title": "MAGIC THE GATHERINGNAUCTIS COLLECTOR BOOSTER PACK (x1) Feb 5 2027 Pre-Order"
   }
 ]
