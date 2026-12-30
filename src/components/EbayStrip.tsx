@@ -1035,6 +1035,11 @@ export interface MiniTcgTile {
 const miniTile = (large: boolean) =>
   `flex shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised ${large ? "w-32" : "w-28"}`;
 
+/** An eBay tile (owner, 2026-12-30: "get more eBay ads more attention"): photo, name, price, postage and a solid "View on eBay" button. The
+ * placeholder has the same height, so nothing moves when the listings arrive. */
+const EBAY_TILE = `${miniTile(true)} h-[15.25rem]`;
+const EBAY_CTA = "flex items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] font-bold text-[#ffffff]";
+
 function MiniRow({ brand, all, large, children }: { brand: ReactNode; all: ReactNode; large: boolean; children: ReactNode }) {
   return (
     <div className="min-w-0">
@@ -1110,21 +1115,22 @@ export function MiniSealedAds({
         {items && items.length
           ? items.map((i) => (
               <li key={i.id}>
-                <OutboundLink href={i.href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(i.href, region)} placement={ebayPlacement} className={miniTile(large)} title={`${i.title} · ${formatPrice(i.price)}`}>
-                  <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
-                    <img src={i.imageUrl} alt={i.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                <OutboundLink href={i.href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(i.href, region)} placement={ebayPlacement} className={EBAY_TILE} title={`${i.title} · ${formatPrice(i.price)}`}>
+                  <span className="block aspect-square w-full overflow-hidden rounded bg-white">
+                    <img src={i.imageUrl} alt={i.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
                   </span>
-                  {large && <span className="mt-1.5 line-clamp-2 text-[11px] leading-tight text-muted">{i.title}</span>}
-                  <span className="mt-1 whitespace-nowrap text-[13px] leading-5 font-extrabold tabular text-ink">{formatPrice(i.price)}</span>
-                  <span className="sr-only">{i.title}, on eBay</span>
+                  <span className="mt-1.5 line-clamp-2 h-8 text-xs leading-4 text-muted">{i.title}</span>
+                  <span className="mt-0.5 whitespace-nowrap text-sm leading-5 font-extrabold tabular text-ink">{formatPrice(i.price)}</span>
+                  <span className="h-4 truncate text-xs leading-4 text-muted">{shipFor(region, i.ship).text}</span>
+                  <span className={`mt-auto h-8 text-xs ${EBAY_CTA}`}>View on eBay</span>
                 </OutboundLink>
               </li>
             ))
           : state.status === "idle"
-            ? Array.from({ length: 4 }, (_, n) => <li key={n} aria-hidden="true" className={`${miniTile(large)} aspect-[3/5] bg-raised`} />)
+            ? Array.from({ length: 4 }, (_, n) => <li key={n} aria-hidden="true" className={`${EBAY_TILE} bg-raised`} />)
             : (
                 <li className="flex items-center">
-                  <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className="btn-soft px-3 py-1.5 text-xs">
+                  <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className={`${EBAY_CTA} h-11 px-4 text-sm`}>
                     Search this on {ebayLabel(region)} <Arrow />
                   </OutboundLink>
                 </li>
