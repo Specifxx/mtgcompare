@@ -6452,3 +6452,19 @@ Every feature was told twice before the plans, and the plans started more than s
 
 The no-best-price rule of this day covered the item pages, but the quick view still said "Cheapest price $X <store>" beside the photo. It now
 says "From $X" and the price rows name the stores, as on every sister site. `tests/quickview-no-hero-button.test.ts`.
+
+## 2026-12-30 · /price-report: one dated page other sites can quote
+
+What has earned us links from outside is a dated fact with a number in it, never a request by email. `/price-report` (and `.csv`) says what
+Magic Play and Collector Booster boxes, Bundles and Commander decks cost in the US now, 30 and 60 days before, and since release week.
+
+- Ported from DexCompare. Built from `store-history.json`, so independent shops' prices only: never TCGplayer, eBay or Amazon (owner, 29 Dec).
+- Each figure is the middle of seven days; a day counts with two shops in stock. A product is named as the biggest rise or fall only with
+  five shops behind it. No shop is named (no best-price spotlight).
+- `CopyCredit` puts the page's name, date and address on the clipboard in one tap. `tests/price-report.test.ts`.
+
+## 2026-12-30 · Our widgets' credit line is our name, nofollow
+
+Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
+MTG Compare"). The line under each widget now names only MTG Compare, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
+longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.

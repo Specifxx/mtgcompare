@@ -21,6 +21,7 @@ export function footerColumns(region: Region | null, listed?: ReadonlySet<string
   const site: FooterLink[] = [
     { href: "/about", label: "About & how it works" },
     { href: "/how-we-pick-stores", label: "How we pick stores" },
+    { href: "/price-report", label: "Price report" },
     { href: "/methodology", label: "Methodology" },
     { href: "/blog", label: "Blog" },
     { href: "/collection", label: "My collection" },

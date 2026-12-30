@@ -34,6 +34,7 @@ export function GET() {
     `- [Compare Magic sealed prices](${u(SECTION_PATHS.compareSealed)})`,
     `- [Price moves](${u(SECTION_PATHS.priceMoves)})`,
     `- [Sets](${u(SECTION_PATHS.sets)}) and [release dates and pre-orders](${u(SECTION_PATHS.releases)})`,
+    `- [Magic sealed price report](${SITE_URL}/price-report): this month's prices of current Play and Collector Booster boxes, Bundles and Commander decks in the US against 30 and 60 days ago. Free to quote with a link. [CSV](${SITE_URL}/price-report.csv)`,
     `- [About and methodology](${SITE_URL}/about)`,
     "",
     "## Sets (sealed prices per set)",

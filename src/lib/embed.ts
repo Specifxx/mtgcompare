@@ -41,12 +41,12 @@ export function badgeHtml(b: Badge): string {
 <body><a class="c" href="${esc(b.href)}" target="_blank" rel="noopener">${img}<div class="b"><div class="n" title="${esc(b.name)}">${esc(b.name)}</div><div class="m">${esc(b.meta)}</div><div class="p">${b.price ? esc(b.price) : "—"}</div><div class="s">${esc(b.sub)}</div></div><div class="t">Compare&nbsp;→</div></a><div class="f">Live prices by ${esc(b.site)}</div></body></html>`;
 }
 
-/** The snippet a site owner copies: the iframe, then one plain text link (the part search engines credit). */
+/** The snippet a site owner copies: the iframe, then one plain credit line: our name only, nofollow, as Google asks of a widget's link. */
 export function embedSnippet(siteUrl: string, siteName: string, region: Region, slug: string, name: string): string {
-  return `<iframe src="${siteUrl}/widgets/p/${slug}?region=${region}" width="100%" height="130" style="border:0" loading="lazy" title="${name} price"></iframe>\n<p style="font-size:12px;margin:2px 0 0"><a href="${siteUrl}/${region}/p/${slug}">${name} price on ${siteName}</a></p>`;
+  return `<iframe src="${siteUrl}/widgets/p/${slug}?region=${region}" width="100%" height="130" style="border:0" loading="lazy" title="${name} price"></iframe>\n<p style="font-size:12px;margin:2px 0 0">Price from <a href="${siteUrl}/${region}/p/${slug}" rel="nofollow">${siteName}</a></p>`;
 }
 
 /** Plain-HTML store badge: no iframe, so the link sits on the store's own page. */
 export function storeBadge(siteUrl: string, siteName: string, game: string, path = "/us/stores"): string {
-  return `<a href="${siteUrl}${path}" style="display:inline-block;padding:6px 10px;border:1px solid #d6dae1;border-radius:8px;font:600 12px system-ui,sans-serif;color:#0f172a;text-decoration:none;background:#fff">${game} prices compared on ${siteName}</a>`;
+  return `<a href="${siteUrl}${path}" rel="nofollow" style="display:inline-block;padding:6px 10px;border:1px solid #d6dae1;border-radius:8px;font:600 12px system-ui,sans-serif;color:#0f172a;text-decoration:none;background:#fff">Prices compared on ${siteName}</a>`;
 }
