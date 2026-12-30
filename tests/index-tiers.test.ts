@@ -138,7 +138,7 @@ test("product FAQ: answers from the page's data only, none without data, nothing
     ["Is Magic: The Gathering Test Play Booster Box in stock in Australia?", "How much is Magic: The Gathering Test Play Booster Box per booster pack?", "How much is Magic: The Gathering Test Play Booster Box in other regions?"],
     "no history question under MIN_DAYS of prices",
   );
-  assert.match(faq[0].a, /^Yes: 3 of the 8 Australian stores we track that list it have it in stock at our latest check, the cheapest at A\$79\.95 at Shop A\./);
+  assert.match(faq[0].a, /^Yes: 3 of the 8 Australian stores we track that list it have it in stock at our latest check, from A\$79\.95\./);
   assert.match(faq[1].a, /9 booster packs.*A\$8\.88 a pack/);
   assert.match(faq[2].a, /United States \$49\.99 \(in stock at 4 stores\)/);
   assert.match(faq[2].a, /Sold out at the stores we track in Canada\./);
@@ -165,7 +165,7 @@ test("product FAQ: the buyer's next questions (good time to buy, best value), fa
   const days = Array.from({ length: 10 }, (_, i) => ({ day: 20380 + i, cents: 9000 + i * 10, stores: 3 }));
   const faq = productFaq({ ...base, history: days, setName: "Test Set", value: { text: "At A$8.88 a pack this is the cheapest way to buy Test Set packs in Australia today (booster box A$9.10 a pack)" } });
   const good = faq.find((f) => /good time to buy/.test(f.q))!;
-  assert.match(good.a, /A\$79\.95 at Shop A, is 12% below the median of our daily snapshots over the last 10 days \(A\$90\.45\) and the lowest price in those snapshots\./);
+  assert.match(good.a, /A\$79\.95, is 12% below the median of our daily snapshots over the last 10 days \(A\$90\.45\) and the lowest price in those snapshots\./);
   assert.match(good.a, /do not predict the next price/);
   const val = faq.find((f) => /best value/.test(f.q))!;
   assert.equal(val.q, "Is Magic: The Gathering Test Play Booster Box the best value way to buy Test Set packs?");

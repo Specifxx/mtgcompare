@@ -6394,3 +6394,15 @@ gallery ... and those have to be indexed as well ... and same with the other car
 - **Leaked cards are named in text with who reported them, never pictured.** A name leaves the list once the card is officially shown.
 - Special printings are drawn beside the main ones until the main list passes 160 cards, then left out, so the page stays a few hundred pictures.
 - The next set: add a line to `LAUNCHES` and `SET_GALLERIES`, and a guide.
+
+## 2026-12-30 · No page spotlights the best price or the store that has it (owner)
+
+"we should not have like an area saying like just specifically spotlighting the best price, like buy from, like cheapest at this site [...] It should be like
+a non-biased price row where you have all the price rows, and we still just have eBay and TCG Play at the very top [...] I think it should be like global
+standard."
+
+- Gone everywhere: a box, sticky bar, button, tile line, answer sentence, FAQ answer, share text or link picture that names one store as the cheapest.
+- In their place: "From $X · N stores" and a link to the price rows. On a phone the bar at the bottom says "See all prices" and goes to the rows.
+- Kept: the rows themselves with the small Best price tag, paid rows on top, lists of deals on several products, carts and basket plans, price alerts.
+- Expect fewer one-tap clicks to stores from the release date: the short cuts to one store are gone. It is not a fault.
+- `tests/no-price-spotlight.test.ts`.

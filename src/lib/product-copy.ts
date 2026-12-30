@@ -101,8 +101,8 @@ export function quickFacts(f: FactsInput): QuickFact[] {
   if (f.release) out.push({ term: "English release", text: shortDate(f.release.date), short: true });
   if (f.msrp != null) out.push({ term: "US MSRP", text: money(f.msrp, f.market), short: true });
   if (f.cheapest) {
-    const who = f.cheapest.marketplace ? `on ${f.cheapest.storeName}, a marketplace seller's listing` : `at ${f.cheapest.storeName}`;
-    out.push({ term: "Cheapest right now", text: `${money(f.cheapest.cents, f.market)} ${who}, checked`, checked: f.cheapest.lastSeen });
+    const who = f.cheapest.marketplace ? `on ${f.cheapest.storeName}, a marketplace seller's listing` : "at a store";
+    out.push({ term: "Lowest price today", text: `${money(f.cheapest.cents, f.market)} ${who}, checked`, checked: f.cheapest.lastSeen });
   }
   const tcg = f.tcgOpen ? " and on TCGplayer" : "";
   let stock: string;
@@ -220,8 +220,8 @@ export function productIntro(o: {
   out.push([what, o.about, o.packs != null ? `It holds ${plural(o.packs, "booster pack")}.` : null].filter(Boolean).join(" "));
   const stock: string[] = [];
   if (o.cheapest) {
-    const where = o.cheapest.marketplace ? `on ${o.cheapest.storeName}, a marketplace` : `at ${o.cheapest.storeName}`;
-    stock.push(`${o.preorder ? "The cheapest pre-order price" : "The cheapest price"} in ${o.inName} right now is ${m(o.cheapest.cents)} ${where}${o.packs ? `, or ${m(Math.round(o.cheapest.cents / o.packs))} a pack` : ""}.`);
+    const where = o.cheapest.marketplace ? ` on ${o.cheapest.storeName}, a marketplace` : "";
+    stock.push(`${o.preorder ? "The cheapest pre-order price" : "The cheapest price"} in ${o.inName} right now is ${m(o.cheapest.cents)}${where}${o.packs ? `, or ${m(Math.round(o.cheapest.cents / o.packs))} a pack` : ""}.`);
     if (o.storeCount > 0) stock.push(`${plural(o.openStores, `${o.adjective} store`)} of the ${plural(o.storeCount, "store", "stores")} we track that list it ${o.openStores === 1 ? "has" : "have"} it ${o.preorder ? "open for pre-order" : "in stock"} today.`);
     if (o.medianCents != null && o.openStores >= 2 && o.medianCents > o.cheapest.cents)
       stock.push(`The median of those stores is ${m(o.medianCents)}, so the cheapest is ${m(o.medianCents - o.cheapest.cents)} under what a typical store asks.`);

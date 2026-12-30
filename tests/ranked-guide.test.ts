@@ -245,15 +245,15 @@ test("the page: the answer first, both rankings, the reasons, and only prices fr
   const o = GUIDE_MODULES[G.slug].outline(REGIONS.us, usData());
   assert.equal(
     partsText(o.answer!),
-    "Best Play Booster box in the US on 23 Dec 2026: Marvel Super Heroes, $95.00 at 4GS Games ($3.17 a pack, 113 stores). Next: Aetherdrift $99.00, Lorwyn Eclipsed $100. Best Collector Booster box: Innistrad: Midnight Hunt, $245.",
+    "Best Play Booster box in the US on 23 Dec 2026: Marvel Super Heroes, $95.00 ($3.17 a pack, 113 stores). Next: Aetherdrift $99.00, Lorwyn Eclipsed $100. Best Collector Booster box: Innistrad: Midnight Hunt, $245.",
   );
   assert.deepEqual(o.sections.map((s) => s.id), ["picks", "ranking", "collector", "one-by-one", "which-one", "typical", "how-we-rank", "questions", "where-to-buy"]);
   assert.deepEqual(o.ranking!.map((p) => p.slug), slugs(rankedPlan(input(US)).play.rows), "the ItemList is the first table's ranking");
   const t = text(page("us", usData()));
   assert.match(t, /The lowest price per pack of the 8 Play Booster boxes that 5 or more US stores have in stock\./);
-  assert.match(t, /\$99\.00 on TCGplayer, \$99\.95 at Geekery Games \(\$3\.30 a pack\)/);
+  assert.match(t, /\$99\.00 on TCGplayer, \$99\.95 at a store \(\$3\.30 a pack\)/);
   assert.match(t, /Its dearest cards are The Mind Stone \(Borderless\) at \$1,528 and Doctor Doom \(Borderless\) at \$185 on TCGplayer\./);
-  assert.match(t, /\$104\.95 at Geek & Co\. That is \$3\.50 for each of its 30 packs/, "a shop whose name ends in a full stop ends the sentence with it");
+  assert.match(t, /\$104\.95\. That is \$3\.50 for each of its 30 packs/);
   assert.match(t, /The lowest price per pack of the 2 older boxes that 3 or more US stores have in stock\./);
   assert.match(t, /March of the Machine: The Aftermath and Assassin's Creed are left out/);
 });

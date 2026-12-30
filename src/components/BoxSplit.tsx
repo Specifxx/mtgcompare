@@ -17,7 +17,7 @@ type Props = {
   path: string;
   market: string;
   packs: number;
-  cheapest: { cents: number; store: string };
+  cheapest: { cents: number };
   /** Only show when a shared link brought the visitor (the test's control arm still gets its friend's plan). */
   arrivalOnly?: boolean;
   className?: string;
@@ -99,7 +99,7 @@ export function BoxSplit({ name, path, market, packs, cheapest, arrivalOnly = fa
         {plan.people} people · {fmt(plan.eachCents)} each · {plan.packsEach} {plan.packsEach === 1 ? "pack" : "packs"} each
       </h2>
       <p className="mt-1 text-sm text-muted">
-        {packs} packs at the cheapest in-stock price, {fmt(cheapest.cents)} at {cheapest.store}, before postage.
+        {packs} packs at the cheapest in-stock price, {fmt(cheapest.cents)}, before postage.
         {plan.leftover > 0 ? ` ${plan.leftover} ${plan.leftover === 1 ? "pack is" : "packs are"} left over to roll for.` : " No packs left over."}
       </p>
       <div className="mt-3 flex items-center gap-3">

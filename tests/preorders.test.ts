@@ -366,7 +366,7 @@ test("the page: marketplaces on top of every product, the stores numbered under 
   assert.match(list, /offers=\{stores\}/);
   assert.match(list, /const stores = storeOffers\(g\.offers, now\)/);
   assert.match(list, /numbered\s/);
-  assert.match(list, /bestLabel=\{\{ short: "Cheapest", full: "Cheapest store" \}\}/);
+  assert.match(list, /bestLabel=\{\{ short: "Cheapest", full: "Cheapest" \}\}/);
   assert.match(list, /placement="preorders"/);
   assert.match(page, /<SummaryStrip /);
   assert.match(page, /storesInMarket\(r\.market\)\.length/);

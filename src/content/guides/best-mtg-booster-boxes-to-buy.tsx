@@ -36,11 +36,11 @@ const and = (items: readonly string[]): string => (items.length < 2 ? items.join
 /** "5 or more Australian stores". */
 const nStores = (r: RegionInfo, need: number) => `${need} or more ${r.adjective} stores`;
 
-/** "$95.00 at 4GS Games", or TCGplayer's price when it is the lowest, with the cheapest store's beside it. */
+/** "$95.00", or TCGplayer's price when it is the lowest, with the lowest store price beside it. No store is named (owner, 2026-12-30). */
 function priceAt({ r, data }: Ctx, x: RankedRow): string {
   const { store, tcgplayer } = sellerOf(x, data, r.market);
-  const lowest = `${m(r, x.cents)}${tcgplayer ? " on TCGplayer" : store ? ` at ${store.name}` : ""}`;
-  return tcgplayer && store ? `${lowest}, ${m(r, store.cents)} at ${store.name}` : lowest;
+  const lowest = `${m(r, x.cents)}${tcgplayer ? " on TCGplayer" : ""}`;
+  return tcgplayer && store ? `${lowest}, ${m(r, store.cents)} at a store` : lowest;
 }
 
 /** "The first 5 on today’s list cost $95.00 to $104.99 in the US." */

@@ -53,8 +53,8 @@ export async function GET(_req: Request, { params }: { params: { region: string;
           tag: r.name,
           lines: [
             [name!, false],
-            [`${money(gap.low.priceCents, r.market)} at ${gap.low.storeName}`, true],
-            [`up to ${money(gap.high.priceCents, r.market)} elsewhere`, false],
+            [`from ${money(gap.low.priceCents, r.market)}`, true],
+            [`up to ${money(gap.high.priceCents, r.market)} at other stores`, false],
           ],
           size: name!.length > 34 ? 44 : 52,
           sub: `${gap.pct}% less · ${gap.sellers} ${r.adjective} stores compared`,

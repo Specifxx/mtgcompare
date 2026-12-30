@@ -15,7 +15,7 @@ import { OfferTable } from "./OfferTable";
 import { RowSummary } from "./RowSummary";
 
 // The price list of a set's pre-order page (and of its launch board, lib/launch.ts): one short row a product with its photo, its
-// cheapest store and price and how many stores have it, and every store's price one tap away, in place.
+// lowest price (never whose it is: owner, 2026-12-30) and how many stores have it, and every store's price one tap away, in place.
 //
 // Until 2026-12-23 the page drew every product's whole table one after another, under a sign-up form, four tiles, a release card and a
 // second table of the same prices: 64 phone screens for Nauctis' 20 products, the first price list on the third. A visitor from a link
@@ -31,7 +31,7 @@ export function priceListParts(groups: readonly SetOfferGroup[], lead: number = 
   return { lead: open.slice(0, lead), rest: open.slice(lead), gone: groups.filter((g) => !cardOpen(g.product)) };
 }
 
-/** Phone and tablet: photo, words, price. From lg one line of columns: photo, name, cheapest store, per pack, price, stores. */
+/** Phone and tablet: photo, words, price. From lg one line of columns: photo, name, stock, per pack, price, stores. */
 const COLS = "grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_10rem_6.5rem_6.5rem] lg:gap-x-5 xl:grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_13rem_6.5rem_6.5rem]";
 
 export interface SetPriceListProps {
@@ -56,9 +56,9 @@ export function SetPriceList({ groups, head = false, ...row }: SetPriceListProps
         <div aria-hidden="true" className="hidden bg-raised px-5 py-2 text-xs font-semibold text-muted lg:block">
           <div className={COLS}>
             <span className="col-span-2">Product</span>
-            <span>Cheapest store</span>
+            <span>Stock</span>
             <span>Per pack</span>
-            <span className="text-right">Price</span>
+            <span className="text-right">From</span>
             <span className="text-right">Every store</span>
           </div>
         </div>
@@ -71,7 +71,7 @@ export function SetPriceList({ groups, head = false, ...row }: SetPriceListProps
 }
 
 /**
- * One product. The row: its photo, its name without the set's (the heading above names the set), the cheapest open store and its price
+ * One product. The row: its photo, its name without the set's (the heading above names the set), the lowest open price
  * before shipping, per pack where the pack count is fixed, against the US MSRP where there is one. Opened: the pinned marketplace rows
  * (eBay's search, then TCGplayer: labelled, unnumbered, never compared), then the stores alone, numbered by price, sold out and not
  * checked last.
@@ -98,7 +98,7 @@ function ProductPrices({ g, setName, region: r, guide, tcgOffers, preorder, now 
           <div className="min-w-0 lg:contents">
             <h3 className="text-[15px] font-semibold leading-snug">{nameInSet(g.product.name, setName)}</h3>
             <p className="mt-0.5 truncate text-[13px] leading-5 text-muted lg:mt-0 lg:text-sm">
-              {best ? best.storeName : tcg && g.product.marketplaceOpen ? "No store yet, TCGplayer only" : stores.length ? `${plural(stores.length, "store")} listed it` : `No ${r.adjective} store lists it yet`}
+              {best ? (preorder ? "Pre-order open" : "In stock") : tcg && g.product.marketplaceOpen ? "No store yet, TCGplayer only" : stores.length ? `${plural(stores.length, "store")} listed it` : `No ${r.adjective} store lists it yet`}
             </p>
             <p className="text-xs leading-4 text-muted lg:text-sm">{facts}</p>
           </div>
@@ -136,7 +136,7 @@ function ProductPrices({ g, setName, region: r, guide, tcgOffers, preorder, now 
           packs={packs}
           placement="preorders"
           numbered
-          bestLabel={{ short: "Cheapest", full: "Cheapest store" }}
+          bestLabel={{ short: "Cheapest", full: "Cheapest" }}
           ranked={preorder ? "Stores only: open pre-orders first, cheapest first." : "Stores only: in stock first, cheapest first."}
           notes={["eBay and TCGplayer sit above the stores and are not ranked with them."]}
           top={

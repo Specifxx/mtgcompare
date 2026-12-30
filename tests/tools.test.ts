@@ -106,7 +106,7 @@ test("product intro: what it is, the set, packs and per pack, stores and the med
   assert.match(t, /MTG Edge of Eternities Collector Booster Box is a Collector Booster Box from Edge of Eternities, a Magic: The Gathering release/);
   assert.match(t, /released on 1 Aug 2025/);
   assert.match(t, /It holds 9 booster packs\./);
-  assert.match(t, /A\$89\.99 at Good Games, or A\$10\.00 a pack/);
+  assert.match(t, /A\$89\.99, or A\$10\.00 a pack/);
   assert.match(t, /12 Australian stores of the 20 stores we track/);
   assert.match(t, /The median of those stores is A\$99\.99/);
   assert.match(t, /4 other regions/);

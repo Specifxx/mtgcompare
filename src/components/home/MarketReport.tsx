@@ -60,7 +60,7 @@ function RangeParagraph({ r, x }: { r: RegionInfo; x: TypeRange }) {
         {x.widest && x.widest.inStockStores > 1 && (
           <>
             {" "}
-            The one most stores hold is <P r={r} p={x.widest} />, in stock at {plural(x.widest.inStockStores, "store")}, the easiest one to compare: its cheapest store is{" "}
+            The one most stores hold is <P r={r} p={x.widest} />, in stock at {plural(x.widest.inStockStores, "store")}, the easiest one to compare: its prices start at{" "}
             {m(x.widest.lowestPriceCents ?? 0)}.
           </>
         )}

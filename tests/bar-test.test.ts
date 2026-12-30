@@ -29,13 +29,11 @@ test("seen is a sampled impression; clicks are not", () => {
   assert.equal(isImpression("bar_test", { k: "store:store" }), false);
 });
 
-test("only an unpaid store is swapped, the paid row says Ad, and clicks are counted from product pages outside the quick view", () => {
+test("the test is over: the bar names no store, and clicks are counted from product pages outside the quick view", () => {
   const bar = read("src/components/StickyBuyBar.tsx");
-  assert.match(bar, /arm === "paid" && !!props\.store && !props\.store\.marketplace && !\/\\bsponsored\\b\/\.test\(props\.store\.rel\)/);
-  assert.match(bar, /function tcgContent[\s\S]*?ad: true[\s\S]*?ad-pill">Ad</);
+  assert.doesNotMatch(bar, /barTestSeen|storeName/, "one bar for everyone since 2026-12-30 (owner: no page spotlights one store)");
   const lib = read("src/lib/bar-test.ts");
   assert.match(lib, /closest\('\[role="dialog"\]'\)\) return/);
   assert.match(lib, /\\\/p\\\//);
   assert.match(read("src/components/OutboundLink.tsx"), /barTestClick\(el, rel\)/);
-  assert.match(read("src/app/[region]/p/[slug]/page.tsx"), /tcg=\{barTcg\}/);
 });

@@ -26,7 +26,7 @@ export function FamilyCluster({ kind, region }: { kind: "deal" | "preorder"; reg
               <p className="eyebrow">{site.topic} · {site.name}</p>
               <a href={item.url} rel="noopener nofollow" className="line-clamp-2 font-semibold hover:underline">{item.title}</a>
               <p>
-                <span className="font-bold tabular-nums">{familyMoney(item.cents, item.currency)}</span> <span className="text-muted">at {item.store}</span>
+                <span className="font-bold tabular-nums">{familyMoney(item.cents, item.currency)}</span>
               </p>
               <p className="text-xs text-muted">{tileNote(item)}</p>
               {more ? <a href={more} rel="noopener nofollow" className="text-xs font-semibold text-brand hover:underline">More on {site.name} →</a> : null}

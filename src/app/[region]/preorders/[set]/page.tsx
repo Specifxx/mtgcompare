@@ -130,7 +130,7 @@ export default async function PreorderPage({ params }: Params) {
   const listed = pre ? board : [];
   const launchMsrp = usMsrpForCard(r.market, "Play Booster Box", set.code);
   const open = listed.filter((g) => cardOpen(g.product));
-  // The FAQ's live answers and the summary strip: the cheapest open STORE pre-order of each type and who has it, from the price lists
+  // The FAQ's live answers and the summary strip: the cheapest open STORE pre-order of each type at a store, from the price lists
   // this page renders (no extra read). TCGplayer is a marketplace row, never the "cheapest store".
   const FAQS = preorderFaqs(set, guide, r, cheapestStoreByType(listed, now), pre);
   const summary = preorderSummary(listed, storesInMarket(r.market).length, set, today, now);
@@ -221,7 +221,7 @@ export default async function PreorderPage({ params }: Params) {
             r,
             listed.flatMap((g) => {
               const best = cheapestStoreOffer(g.offers, now);
-              return best ? [{ productType: g.product.productType, cents: best.priceCents, store: best.storeName }] : [];
+              return best ? [{ productType: g.product.productType, cents: best.priceCents }] : [];
             }),
             checked,
           )}
@@ -233,7 +233,7 @@ export default async function PreorderPage({ params }: Params) {
         />
       ) : (
         <p className="mt-2 max-w-2xl text-muted">
-          {set.name} is out.{board.length > 0 ? " Below: the cheapest store that has each product in stock. " : " "}
+          {set.name} is out.{board.length > 0 ? " Below: every price for each product in stock. " : " "}
           <Link href={`/${r.region}/sets/${set.slug}`} prefetch={false} className="font-semibold text-brand hover:underline">
             All {set.name} prices in {r.name}
           </Link>
@@ -258,7 +258,7 @@ export default async function PreorderPage({ params }: Params) {
           className="mt-8"
         >
           <p className="-mt-3 mb-4 max-w-3xl text-sm text-muted">
-            The cheapest store for each product, before shipping. Open one to see every store.
+            The lowest price of each product, before shipping. Open one to see every store.
             {!pre && " Stock moves fast at launch, so check the store before you pay."}
           </p>
           <SetPriceList {...priceList} groups={list.lead} head />
@@ -497,7 +497,7 @@ function ReleaseGlance({ set, facts, today }: { set: MtgSet; facts: GlanceFact[]
 
 /**
  * The strip under the intro: the comparison in four numbers (stores checked in the market, how many take pre-orders, the cheapest booster
- * box pre-order and who has it, days to release), then the set's reach across every market. Every number is the page's own data or the
+ * box pre-order at a store, days to release), then the set's reach across every market. Every number is the page's own data or the
  * store registry (lib/preorder-copy.ts preorderSummary): it is what a link post quotes. Not on a phone, where it stood between a visitor
  * and the prices and the answer line and the list's own heading say the same.
  */
@@ -509,7 +509,7 @@ function SummaryStrip({ r, s, reach }: { r: RegionInfo; s: PreorderSummary; reac
       key: "box",
       value: s.cheapestBox ? money(s.cheapestBox.cents, r.market) : "—",
       label: s.cheapestBox
-        ? `cheapest booster box, at ${s.cheapestBox.store}${s.cheapestBox.perPack != null ? ` (${money(s.cheapestBox.perPack, r.market)} a pack)` : ""}`
+        ? `lowest booster box price${s.cheapestBox.perPack != null ? ` (${money(s.cheapestBox.perPack, r.market)} a pack)` : ""}`
         : "no booster box pre-order open yet",
     },
     { key: "days", value: String(Math.max(0, s.days)), label: s.days === 1 ? "day to release" : "days to release" },
