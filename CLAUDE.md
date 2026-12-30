@@ -130,6 +130,8 @@ of deals on several products may name each row's store. `tests/no-price-spotligh
 "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides"; homes "on the sides" too. Wide windows: the two
 side rails (`GutterAds`), on a home page starting under the hero and its shop ads (`lib/use-rail-top.ts`), never following the scroll. Narrower: one strip right
 UNDER the page's title (`TitleAds`), never above it, and then no block below the content. A new list or guide page gets `<TitleAds />`. `tests/phone-tcg-ads.test.ts`.
+**eBay shares both spots (owner, the same day: "get more eBay ads more attention"):** the left rail is eBay with a solid button, the right TCGplayer; the strip takes
+turns, eBay first. Never TCGplayer alone again while eBay has something to show. `tests/ebay-attention.test.ts`.
 
 ## Checks
 
