@@ -62,3 +62,10 @@ export function readStoreHistory(dir = publicDataDir()): PriceHistory | null {
     return null;
   }
 }
+
+/** Days of the shops' own prices recorded for a product (0 without two different days of a price): what a longer chart range may offer. */
+export function storeDaysRecorded(market: string, slug: string, h: PriceHistory | null = readStoreHistory()): number {
+  const pts = h?.series[market]?.[slug];
+  if (!h || !pts?.some((p) => p[1] != null)) return 0;
+  return h.through - pts[0][0] + 1;
+}
