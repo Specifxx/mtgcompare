@@ -12,32 +12,23 @@ on:
         default: research/eu-candidates-2026-11-26.json
 permissions:
   contents: write
+  actions: read
 jobs:
-  probe:
+  collect:
     if: github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'claude/')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    defaults:
-      run:
-        working-directory: .
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci --no-audit --no-fund
-      - run: npx prisma generate || true
-      - run: npx tsx scripts/coverage-probe.ts
-        env:
-          SHARD: ${{ matrix.shard }}/16
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage-${{ matrix.shard }}
-          path: research/coverage-*.json
+          run-id: 52765135987
+          github-token: ${{ github.token }}
+          path: research
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add -f research/coverage-*.json
+          git commit -m "Research: coverage probe result"
+          git push origin HEAD:${{ github.ref_name }}
