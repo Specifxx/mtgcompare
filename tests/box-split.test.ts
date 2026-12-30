@@ -57,10 +57,10 @@ test("the shared link is the product page with share tags and the size in the ha
 
 test("the message names the real price, store and 'before postage'", () => {
   const plan = splitPlan(14400, 36, 4)!;
-  const t = splitText("Foundations Play Booster Box", plan, { cents: 14400, store: "Some Store" }, (c) => `$${(c / 100).toFixed(2)}`, "MTG Compare");
+  const t = splitText("Foundations Play Booster Box", plan, { cents: 14400 }, (c) => `$${(c / 100).toFixed(2)}`, "MTG Compare");
   assert.match(t, /\$36\.00 each/);
   assert.match(t, /9 packs each/);
-  assert.match(t, /\$144\.00 at Some Store \(before postage\)/);
+  assert.match(t, /\$144\.00 \(before postage\)/);
 });
 
 test("x1 is a 14-day test with off as the control", () => {

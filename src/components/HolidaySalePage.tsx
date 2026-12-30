@@ -204,7 +204,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
       )}
 
       {dearest.length > 0 && (
-        <Section id="dearest-sealed" title="Most expensive sealed in stock" kicker={`The cheapest ${r.adjective} store for each, beside an eBay search`} className="mt-14">
+        <Section id="dearest-sealed" title="Most expensive sealed in stock" kicker={`The lowest ${r.adjective} store price for each, beside an eBay search`} className="mt-14">
           <ol className="grid gap-2">
             {dearest.map((p) => (
               <li key={p.slug} className={row}>
@@ -217,7 +217,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
                 </Link>
                 <span className="tabular text-right text-sm">
                   <b className="font-display text-base">{money(p.lowestPriceCents, r.market)}</b>
-                  <span className="block text-xs text-muted">cheapest store</span>
+                  <span className="block text-xs text-muted">lowest store price</span>
                 </span>
                 <span className="col-span-2 sm:col-span-1">{ebayLink(p.name, ebaySearchUrl(p.name, r.region, "bf-dearest"), `d-${p.slug}`, "bf-dearest")}</span>
               </li>
@@ -240,7 +240,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
                 </Link>
                 <span className="tabular text-right text-sm">
                   <b className="font-display text-base">{money(item.lowestPriceCents, r.market)}</b>
-                  <span className="block text-xs text-muted">cheapest store</span>
+                  <span className="block text-xs text-muted">lowest store price</span>
                 </span>
                 <span className="col-span-2 sm:col-span-1">{ebayLink(item.name, ebaySearchUrl(item.name, r.region, "bf-older"), `o-${item.slug}`, "bf-older")}</span>
               </li>

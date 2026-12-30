@@ -99,7 +99,7 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
 
       {data.popular.length > 0 && (
         <Section title="Most popular right now" href={`/${r.region}/sealed`} linkLabel="All sealed products" className="mt-10">
-          <p className="-mt-1 mb-5 text-sm text-muted">What shoppers here open and buy most, each at its cheapest in-stock store.</p>
+          <p className="-mt-1 mb-5 text-sm text-muted">What shoppers here open and buy most, each at its lowest in-stock price.</p>
           <ProductGrid products={data.popular.slice(0, 8)} region={r.region} />
         </Section>
       )}

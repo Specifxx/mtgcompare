@@ -118,6 +118,13 @@ Everyone sees 1D and 7D, 7D first; 30D, 3M and All are locked and a press opens 
 (`lib/history-access.ts`, `components/premium/HistoryGate.tsx`). Never send more than the free week in a page or the quick view's data. A paid
 range draws the shops' own prices only, never TCGplayer's, eBay's or Amazon's. `tests/history-access.test.ts`.
 
+## No best-price spotlight (owner, 2026-12-30)
+
+"We should not have like an area ... spotlighting the best price, like buy from, like cheapest at this site ... It should be like a non-biased price row where
+you have all the price rows, and we still just have eBay and TCG Play at the very top." No box, sticky bar, button, tile, sentence, title or link picture
+names ONE store as the cheapest or the place to buy. Say "From $X · N stores" and link to the rows. Only the rows name stores, with their small tag; a list
+of deals on several products may name each row's store. `tests/no-price-spotlight.test.ts`.
+
 ## Checks
 
 ```

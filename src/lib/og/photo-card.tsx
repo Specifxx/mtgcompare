@@ -100,13 +100,12 @@ export function photoCard({ photo, name, best, compared, chips }: PhotoCard): Pr
             <div style={{ display: "flex", fontSize: size, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1.5 }}>{title}</div>
             {best ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: MUTED }}>Cheapest store price today</div>
+                <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: MUTED }}>Store prices today from</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
                   <div style={{ display: "flex", padding: "6px 22px", borderRadius: 20, background: BRAND, color: "#ffffff", fontSize: 76, fontWeight: 800, letterSpacing: -2 }}>
                     {best.price}
                   </div>
                 </div>
-                <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: INK }}>at {cut(best.store, 30)}</div>
               </div>
             ) : (
               <div style={{ display: "flex", fontSize: 30, fontWeight: 600, color: MUTED }}>Every store&apos;s price, compared</div>

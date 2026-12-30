@@ -6,7 +6,7 @@ import { dropText, priceGap, shareText, shareUrl } from "../src/lib/share-link";
 test("dropText: the cheapest store's real price and name, pre-orders labelled", () => {
   const fmt = (c: number) => `CA$${(c / 100).toFixed(2)}`;
   const t = dropText("Box", { cents: 8999, store: "Shop", inName: "Canada", preorder: true }, fmt);
-  assert.match(t, /^Pre-order: Box for CA\$89\.99 at Shop, the cheapest store price we found in Canada\./);
+  assert.match(t, /^Pre-order: Box from CA\$89\.99, the lowest store price we found in Canada\./);
   assert.doesNotMatch(dropText("X", { cents: 100, store: "S", inName: "Canada", preorder: false }, fmt), /Pre-order/);
   assert.equal(shareUrl("https://example.com", "/ca/p/x", "drop"), "https://example.com/ca/p/x?utm_source=share&utm_medium=drop");
 });
@@ -23,7 +23,7 @@ test("the price gap needs two stores and a real spread", () => {
   assert.equal(g.pct, 25);
   assert.equal(g.low.storeName, "B");
   assert.equal(priceGap([{ priceCents: 1, storeName: "A" }, { priceCents: 2, storeName: "A" }]), null);
-  assert.match(shareText("Box", g, (c) => `$${c / 100}`), /\$150 at B, up to \$200 elsewhere \(25% less\)/);
+  assert.match(shareText("Box", g, (c) => `$${c / 100}`), /\$150 to \$200 at 2 stores \(25% less\)/);
 });
 
 test("the share pieces are wired in: product page, quick view, share card, arrival counter, robots", () => {

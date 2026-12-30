@@ -59,12 +59,12 @@ export function splitFromHash(hash: string | null | undefined): number | null {
 export function splitText(
   name: string,
   plan: SplitPlan,
-  cheapest: { cents: number; store: string },
+  cheapest: { cents: number },
   fmt: (cents: number) => string,
   siteName: string,
 ): string {
   const left = plan.leftover ? ` (${plan.leftover} left to roll for)` : "";
-  return `Split a ${name}? ${plan.people} of us = ${fmt(plan.eachCents)} each and ${plan.packsEach} packs each${left}. Cheapest right now: ${fmt(cheapest.cents)} at ${cheapest.store} (before postage). Every store compared on ${siteName}:`;
+  return `Split a ${name}? ${plan.people} of us = ${fmt(plan.eachCents)} each and ${plan.packsEach} packs each${left}. Cheapest right now: ${fmt(cheapest.cents)} (before postage). Every store compared on ${siteName}:`;
 }
 
 /** The shared link: the product page with the share tags and the group size in the hash. */

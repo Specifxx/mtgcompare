@@ -39,7 +39,7 @@ export function priceGap(rows: readonly GapRow[]): PriceGap | null {
 
 export function shareText(name: string, gap: PriceGap | null, fmt: (cents: number) => string): string {
   if (!gap) return `${name}: every store's price on ${SITE_NAME}`;
-  return `${name}: ${fmt(gap.low.priceCents)} at ${gap.low.storeName}, up to ${fmt(gap.high.priceCents)} elsewhere (${gap.pct}% less). Compared on ${SITE_NAME}`;
+  return `${name}: ${fmt(gap.low.priceCents)} to ${fmt(gap.high.priceCents)} at ${gap.sellers} stores (${gap.pct}% less). Compared on ${SITE_NAME}`;
 }
 
 // Share-for-a-deal test (owner, 2026-11-18: "if you share … you can open Deal Finder"). Half of browsers (kept in
@@ -58,5 +58,5 @@ export function pickShareArm(saved: string | null | undefined, roll: number): Sh
 // a ready line that links to OUR page (every store compared, the clicks counted) instead of one store's link. Real numbers only: the
 // cheapest store row's own price and name, in its own currency, never eBay, never converted. components/DropShare.tsx.
 export function dropText(name: string, d: { cents: number; store: string; inName: string; preorder: boolean }, fmt: (cents: number) => string): string {
-  return `${d.preorder ? "Pre-order: " : ""}${name} for ${fmt(d.cents)} at ${d.store}, the cheapest store price we found in ${d.inName}. Every store compared on ${SITE_NAME}:`;
+  return `${d.preorder ? "Pre-order: " : ""}${name} from ${fmt(d.cents)}, the lowest store price we found in ${d.inName}. Every store compared on ${SITE_NAME}:`;
 }

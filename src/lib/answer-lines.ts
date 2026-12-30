@@ -3,7 +3,7 @@
 // those answers open no page at all. So whatever stands here is what an assistant knows of the page. It used to be chatter ("every store
 // is picking its own opening price"); now it is what is cheapest, where, on which day, and that we checked.
 //
-// Every number is one the page already shows. A named store is a store: TCGplayer is a marketplace and is only ever "on TCGplayer".
+// Every number is one the page already shows. No store is named (owner, 2026-12-30: no page spotlights one store as the cheapest). TCGplayer is a marketplace and is only ever "on TCGplayer".
 // Never eBay's or Amazon's price. A page with nothing open says so. Pure (tests/answer-lines.test.ts); drawn by components/AnswerLine.tsx.
 import { dayMonthYear, money, plural } from "./format";
 import type { RegionInfo } from "./regions";
@@ -40,27 +40,25 @@ const onDay = (checked: Day): Part[] => {
   return date ? [" on ", { date }] : [" today"];
 };
 const list = (items: Part[][]): Part[] => items.flatMap((x, i) => (i ? [", ", ...x] : x));
-/** The full stop after a shop's name, unless the name ends in its own ("Geek & Co."). */
-const stopAfter = (store: string): string => (store.endsWith(".") ? "" : ".");
 
 /** "3 stores", or "on TCGplayer" when only the marketplace has it. */
 const who = (stores: number): string => (stores > 0 ? plural(stores, "store") : "on TCGplayer");
 const atWho = (stores: number): string => (stores > 0 ? `at ${plural(stores, "store")}` : "on TCGplayer");
 
-/** /<region>/preorders/<set>: the cheapest open store pre-orders, each with the store that has it. */
-export function preorderAnswer(setName: string, r: R, open: readonly { productType: string; cents: number; store: string }[], checked: Day): Part[] {
+/** /<region>/preorders/<set>: the cheapest open store pre-orders, never the store that has it. */
+export function preorderAnswer(setName: string, r: R, open: readonly { productType: string; cents: number }[], checked: Day): Part[] {
   const top = askedFirst(open);
   if (!top.length) return [`No ${r.adjective} store we check was taking ${setName} pre-orders`, ...onDay(checked), "."];
-  return [`Cheapest ${setName} pre-orders in ${r.adjective} stores`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }, ` at ${x.store}`])), stopAfter(top[top.length - 1].store)];
+  return [`Cheapest ${setName} pre-orders in ${r.adjective} stores`, ...onDay(checked), ": ", ...list(top.map((x) => [`${x.productType} `, { price: money(x.cents, r.market) }])), "."];
 }
 
 /**
- * Both home pages and All sealed, which cover everything: the box most shoppers here want (lib/home-line.ts), at the cheapest store that
- * has it, on the day we read that price. "in US stores", never "in the US": a TCGplayer seller may ask less, and is not a store.
+ * Both home pages and All sealed, which cover everything: the box most shoppers here want (lib/home-line.ts), at the lowest store price,
+ * on the day we read that price. "in US stores", never "in the US": a TCGplayer seller may ask less, and is not a store.
  */
-export function wantedAnswer(r: R, x: { name: string; cents: number; store: string; seen: Day } | null): Part[] {
+export function wantedAnswer(r: R, x: { name: string; cents: number; seen: Day } | null): Part[] {
   if (!x) return [];
-  return [`Cheapest ${x.name} in ${r.adjective} stores`, ...onDay(x.seen), ": ", { price: money(x.cents, r.market) }, ` at ${x.store}${stopAfter(x.store)}`];
+  return [`Cheapest ${x.name} in ${r.adjective} stores`, ...onDay(x.seen), ": ", { price: money(x.cents, r.market) }, "."];
 }
 
 /** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
@@ -97,7 +95,7 @@ export function productAnswer(r: R, p: ProductFacts): Part[] {
   const what = p.pre ? "Cheapest pre-order price" : "Cheapest in-stock price";
   const where = `in ${r.adjective} stores`;
   const under: Part[] = p.tcgplayer && p.tcgplayer.cents < p.store.cents ? [" (", { price: money(p.tcgplayer.cents, r.market) }, " on TCGplayer)"] : [];
-  return [lead(`${what} for ${p.heading} ${where}`, `${what} ${where}`), ...checked, amount, ` at ${p.store.name}`, ...under, `, ${p.open} of ${plural(p.listed, `${r.adjective} store`)} ${p.pre ? "taking pre-orders" : "in stock"}.`];
+  return [lead(`${what} for ${p.heading} ${where}`, `${what} ${where}`), ...checked, amount, ...under, `, ${p.open} of ${plural(p.listed, `${r.adjective} store`)} ${p.pre ? "taking pre-orders" : "in stock"}.`];
 }
 
 /** A product and how far its cheapest price is under the median of the stores that have it. */
@@ -198,8 +196,8 @@ export interface BestFact {
 export function bestAnswer(r: R, play: readonly BestFact[], collector: BestFact | null, checked: Day): Part[] {
   const [a, ...next] = play;
   if (!a) return [];
-  const where: Part[] = [{ price: money(a.cents, r.market) }, a.tcgplayer ? " on TCGplayer" : a.store ? ` at ${a.store.name}` : ""];
-  if (a.tcgplayer && a.store) where.push(", ", { price: money(a.store.cents, r.market) }, ` at ${a.store.name}`);
+  const where: Part[] = [{ price: money(a.cents, r.market) }, a.tcgplayer ? " on TCGplayer" : ""];
+  if (a.tcgplayer && a.store) where.push(", ", { price: money(a.store.cents, r.market) }, " at a store");
   return [
     `Best Play Booster box in ${r.inName}`,
     ...onDay(checked),

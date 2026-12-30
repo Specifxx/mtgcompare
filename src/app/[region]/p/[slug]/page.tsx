@@ -56,7 +56,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { VaultAddButton } from "@/components/vault/VaultAddButton";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { RecentTracker } from "@/components/Recent";
-import { ebayRetailer, ebaySearchUrl, offerLink, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, tilePlacement, type Placement } from "@/lib/affiliate";
+import { ebayRetailer, ebaySearchUrl, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, tilePlacement, type Placement } from "@/lib/affiliate";
 import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
 import { productPage, setTcgplayerTiles, tcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
@@ -255,7 +255,6 @@ export default async function ProductPage({ params }: { params: { region: string
   // The split card's price (lib/box-split.ts): the cheapest in-stock STORE, never a marketplace row.
   const splitStore = open.find((o) => !o.marketplace) ?? null;
   const topPicks = accessoryTopLive();
-  const bestLink = best ? offerLink(best.store, best.url, r.region, "product-best") : null;
   const stores = p.offers.filter((o) => !o.marketplace);
   // When the newest listing on this page was read (the page's "Prices checked" line).
   const newestCheck = p.offers.reduce<string | null>((m, o) => (m == null || o.lastSeen > m ? o.lastSeen : m), null);
@@ -368,11 +367,6 @@ export default async function ProductPage({ params }: { params: { region: string
   const msrp = r.market === "US" && type ? usMsrpCents(type.key, p.setCode) : null;
   // The table's eBay pick, for every other place that may show the same listing (the panel, the sold-out box, the buy bar): the same
   // arguments, so the same single request.
-  // TCGplayer's in-stock offer here (the US: one of the offers, in US$), tagged, for the buy bar test's "paid" arm (lib/bar-test.ts).
-  const tcgOpenOffer = open.find((o) => o.marketplace) ?? null;
-  const tcgBarLink = tcgOpenOffer ? offerLink(tcgOpenOffer.store, tcgOpenOffer.url, r.region, "product-sticky") : null;
-  const barTcg =
-    tcgOpenOffer && tcgBarLink?.sponsored ? { cents: tcgOpenOffer.priceCents, href: tcgBarLink.href, rel: tcgBarLink.rel, retailer: offerRetailer(tcgOpenOffer.store, tcgOpenOffer.storeName, r.market) } : null;
   const ebayPick = ebayBest ? { slug: p.slug, floor: ebayFloor, packs: rowPacks(type?.key, packs) } : null;
   // A product of one of the owner's hot sets (lib/popular.ts: 30th Celebration first), once the set is out: the strip carries the
   // highlighted "Shop <product> on eBay" button. Where the strip goes is the plan's call as for any product.
@@ -551,7 +545,7 @@ export default async function ProductPage({ params }: { params: { region: string
           const cue = lowCue(days, here && (here.inStockStores > 0 || here.marketplaceOpen) ? here.lowestPriceCents : null, today);
           return {
             label: sale.name,
-            cheapest: `${money(best.priceCents, r.market)} ${best.marketplace ? "on" : "at"} ${best.storeName}`,
+            cheapest: `from ${money(best.priceCents, r.market)}${best.marketplace ? ` on ${best.storeName}` : ""}`,
             shipping: ship?.text ?? null,
             checked: best.lastSeen ?? null,
             checkedInitial: best.lastSeen ? timeAgo(best.lastSeen, now) : "",
@@ -883,10 +877,10 @@ export default async function ProductPage({ params }: { params: { region: string
             {splitStore && packs != null && packs >= 6 && (
               <>
                 <XpShow id="x1" arm="on">
-                  <BoxSplit name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
+                  <BoxSplit name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents }} className="mt-6 max-w-xl" />
                 </XpShow>
                 <XpShow id="x1" arm="off">
-                  <BoxSplit arrivalOnly name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
+                  <BoxSplit arrivalOnly name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents }} className="mt-6 max-w-xl" />
                 </XpShow>
                 <XpSeen id="x1" />
               </>
@@ -1052,15 +1046,8 @@ export default async function ProductPage({ params }: { params: { region: string
         </>
       )}
 
-      {best && bestLink ? (
-        <StickyBuyBar
-          region={r.region}
-          anchor="product-head"
-          preorder={pre}
-          store={{ cents: best.priceCents, storeName: best.storeName, href: bestLink.href, rel: bestLink.rel, retailer: offerRetailer(best.store, best.storeName, r.market), marketplace: best.marketplace }}
-          pick={ebayPick}
-          tcg={barTcg}
-        />
+      {best ? (
+        <StickyBuyBar region={r.region} anchor="product-head" preorder={pre} store={{ cents: best.priceCents }} openStores={open.filter((o) => !o.marketplace).length} />
       ) : (
         <StickyBuyBar region={r.region} anchor="soldout" pick={ebayPick} search={{ href: ebaySearchUrl(ebayQ, r.region, "product-sticky"), line: `Sold out at ${r.adjective} stores` }} />
       )}

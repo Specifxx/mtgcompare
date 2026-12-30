@@ -54,7 +54,7 @@ export function productFaq(o: FaqInput): FaqItem[] {
     let a: string;
     if (open > 0) {
       a = `Yes: ${open} of the ${store(listed)} we track that list it ${open === 1 ? "has" : "have"} it ${verb} at our latest check`;
-      a += o.cheapest ? `, the cheapest at ${m(o.cheapest.cents)} ${o.cheapest.marketplace ? "on" : "at"} ${o.cheapest.storeName}.` : ".";
+      a += o.cheapest ? `, from ${m(o.cheapest.cents)}${o.cheapest.marketplace ? ` on ${o.cheapest.storeName}` : ""}.` : ".";
     } else if (o.here.marketplaceOpen) {
       a = `Not at a store we track${listed ? `: the ${store(listed)} that list it are sold out` : ""}, but TCGplayer's marketplace has it${o.cheapest ? ` from ${m(o.cheapest.cents)}` : ""} at our latest check.`;
     } else {
@@ -79,7 +79,7 @@ export function productFaq(o: FaqInput): FaqItem[] {
     const floor = now <= lo ? " and the lowest price in those snapshots" : `; the lowest those snapshots show is ${m(lo)}`;
     out.push({
       q: `Is now a good time to buy ${o.heading} in ${o.inName}?`,
-      a: `Today's cheapest store price in ${o.inName}, ${m(now)} at ${o.cheapest.storeName}, is ${where}${floor}. Snapshots record what stores asked on those days; they do not predict the next price.`,
+      a: `Today's cheapest store price in ${o.inName}, ${m(now)}, is ${where}${floor}. Snapshots record what stores asked on those days; they do not predict the next price.`,
     });
   }
 
