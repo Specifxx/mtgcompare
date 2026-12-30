@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckInDot } from "@/components/plans/DayBar";
 import { useEffect, useState } from "react";
 import { usePremium } from "./usePremium";
 import { Avatar, readAvatarCache, type AvatarCache } from "@/components/account/avatars";
@@ -52,6 +53,7 @@ export function AccountHeaderLink({ className = "" }: { className?: string }) {
       className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold transition sm:px-3.5 ${signedIn ? "border border-line bg-surface text-ink hover:border-ink/30" : "bg-brand text-brand-ink shadow-sm hover:brightness-110"} ${className}`}
     >
 {showPic ? <Avatar pick={pic!.pick} photo={pic!.photo} who={pic!.handle || pic!.who} size={22} className="-ml-1" /> : <svg aria-hidden viewBox="0 0 20 20" className={`h-4 w-4 fill-none stroke-current ${signedIn ? "" : "min-[340px]:max-[390px]:hidden"}`} strokeWidth="1.7"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.1 3.2-4.8 6.2-4.8s5.4 1.7 6.2 4.8" strokeLinecap="round" /></svg>}
+      {signedIn && <CheckInDot pin />}
       {signedIn ? <span className="hidden xl:inline">Account</span> : <span className="hidden whitespace-nowrap min-[340px]:inline">Sign in</span>}
       {news > 0 ? (
         <span aria-hidden data-account-news className="absolute -right-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-brand px-1 text-[11px] font-bold leading-none text-brand-ink ring-2 ring-bg">
