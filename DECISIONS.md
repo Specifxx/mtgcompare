@@ -6316,3 +6316,17 @@ since about 8 December Amazon sizes it by what the API's links sell. The 28 days
 US calls and 1,000 calls in each other country (searches in one import plus price calls in one build). Here: US 860 searches and 70 price calls, 230 and 50 elsewhere (was 400/70 and 100/70). MTG Compare has the second most buy clicks among the sites on this budget. To make the larger share count, a miss is searched again after 3 days when people click the product and 14 days otherwise (30 for all before), and the most-clicked products go first, as on DexCompare.
 The numbers are ceilings: an environment variable can only lower them, and prices, matching and links work as before. This replaces the
 splits of 2026-11-19 and later. To change it, take fresh buy-click totals for all sites and change every site together.
+
+## 2026-12-30 · Price charts: 1 and 7 days free, the full history is Premium (owner)
+
+Bill: "for non-premium accounts, they can only see like a 1-day change and a 7-day change. Whereas for premium users, they get the full
+price history data. So the site should default to a 7-day change", and a press on 30 days, 3 months or All should "show like, get premium now".
+
+- Every chart opens on 7 days, for members too. 30D, 3M and All are shown with a small padlock; a press opens one quiet line in place with a
+  link to `/premium?from=price_history`. It never opens by itself. A range the record cannot fill yet is not offered (3M needs more than 91
+  recorded days), and a product with a week or less has nothing locked. Rules: `src/lib/history-access.ts`, `components/premium/HistoryGate.tsx`.
+- Pages and the quick view's data are one CDN copy for everyone, so they carry only the last week and the number of recorded days. A member's
+  browser asks for the rest from its own CDN-cached route. The lock is on the page, like the Gold tools: the record itself is no secret.
+- **The paid ranges draw the shops' own prices only.** TCGplayer's line stays in the free 1 and 7 days: its terms do not let us sell its data.
+  A product with no shop price recorded therefore has no locked range.
+- Market index charts, a member's own collection chart and guide texts are not changed.
