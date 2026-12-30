@@ -20,7 +20,7 @@ test("the trial is 7 days and never offered to someone who has had it, or on Dia
 
 test("the dashboard lists every feature, each with its own anchor for the header's list", () => {
   assert.match(show, /PLAN_SITE\.silver\.map/);
-  assert.match(show, /GOLD_TOOLS\.map/);
+  assert.match(show, /GOLD_TOOLS\.filter/);
   const ids = PLAN_SITE.silver.map((f) => featureId(f.name));
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(!PLAN_SITE.silver.some((f) => /collection/i.test(f.name)), "a free tool is not sold as Premium");
@@ -37,4 +37,11 @@ test("a locked control leads straight to /premium, not through sign-in", () => {
   const f = "src/lib/feature-lock.ts";
   if (!existsSync(join(process.cwd(), f)) || !/upgradeHref/.test(read(f))) return;
   assert.doesNotMatch(read(f), /\/account/);
+});
+
+test("the page keeps its order: offer, show, plans, without a plan, every feature, questions", () => {
+  const marks = ['className="pl-hero', "<PremiumShow ", 'id="top-pricing"', 'id="pv-other-h"', "<PremiumBoard ", 'id="compare"', 'className="pl-faq'];
+  const at = marks.map((m) => plan.indexOf(m));
+  assert.ok(at.every((n) => n >= 0), `missing: ${marks.filter((_, i) => at[i]! < 0)}`);
+  assert.deepEqual(at, [...at].sort((a, b) => a - b));
 });

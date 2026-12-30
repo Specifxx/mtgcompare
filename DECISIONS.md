@@ -6406,3 +6406,13 @@ standard."
 - Kept: the rows themselves with the small Best price tag, paid rows on top, lists of deals on several products, carts and basket plans, price alerts.
 - Expect fewer one-tap clicks to stores from the release date: the short cuts to one store are gone. It is not a fault.
 - `tests/no-price-spotlight.test.ts`.
+
+## 2026-12-30 · The Premium page has one order (owner: "the scroll organisation is messy")
+
+Every feature was told twice before the plans, and the plans started more than six screens down on a computer. The page is now, on every site:
+
+- The offer with the price note; "What Premium does"; the four plans; "Not ready for a plan?" (the ways in without one); "Every feature, by plan" with the
+  folded comparison under it; the questions. One heading each, one gap between them.
+- The scroll show keeps the list of its features in view and changes only what is inside one still card. One feature leaves before the next arrives, and each
+  takes about half a screen of scroll. A screen under 620px high, no scripts or reduced motion: plain cards one under the other.
+- `PremiumShow.tsx` and `show.css` are the same files on every site (OP Compare's import differs). `tests/premium-open.test.ts` pins the order.
