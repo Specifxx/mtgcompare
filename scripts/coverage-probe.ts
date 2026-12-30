@@ -8,7 +8,7 @@ import { feedCountry, STORES, type StoreConfig } from "../src/lib/stores";
 
 const PAGES = 6;
 const out: unknown[] = [];
-const save = () => { mkdirSync("research", { recursive: true }); writeFileSync("research/coverage.json", JSON.stringify(out)); };
+const save = () => { mkdirSync("research", { recursive: true }); writeFileSync(`research/coverage-${(process.env.SHARD ?? "0/1").split("/")[0]}.json`, JSON.stringify(out)); };
 const live = (s: StoreConfig, r: CollectionRead[]) => new Map(rowsFromReads(s, r).filter((x) => x.inStock).map((x) => [x.identity.groupKey, x]));
 
 async function one(s: StoreConfig) {
@@ -55,9 +55,10 @@ async function one(s: StoreConfig) {
 }
 
 async function main() {
-  const q = STORES.filter((s) => s.platform === "shopify" || s.platform === "woocommerce");
+  const [shard, shards] = (process.env.SHARD ?? "0/1").split("/").map(Number);
+  const q = STORES.filter((s) => s.platform === "shopify" || s.platform === "woocommerce").filter((_, n) => n % shards === shard);
   let i = 0;
-  await Promise.all(Array.from({ length: 10 }, async () => {
+  await Promise.all(Array.from({ length: 8 }, async () => {
     while (i < q.length) {
       const s = q[i++];
       const r = (await Promise.race([one(s), sleep(240_000).then(() => ({ key: s.key, market: s.market, error: "timeout" }))])) as { key: string; live?: number; missing?: unknown[]; error?: string };
