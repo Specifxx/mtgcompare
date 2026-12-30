@@ -6361,6 +6361,12 @@ watches. It doesn't have any details there."
   Premium follows a set alert (and the deals list, where there is one). No new pop-up.
 - The collection is free, so it is no longer sold as a Premium feature. `tests/premium-open.test.ts`.
 
+## 2026-12-30: Premium in the phone menu opens the page
+
+The live check after the Premium release found that on sites whose phone header has no Premium link, pressing "Premium" in the phone menu
+still only opened a list. The owner asked for the page ("if I click on it, it should take me to the page"), so the word is now a link to
+`/premium` and only the arrow beside it opens the list (`PremiumMenuList`, `tests/premium-menu-phone.test.ts`).
+
 ## 2026-12-30: A free day of Premium for coming back (owner)
 
 Bill: "we need a better loyalty system [...] there should be like a progress bar towards like 1 day of premium, and they can claim it".
