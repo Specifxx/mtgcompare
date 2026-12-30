@@ -43,7 +43,7 @@ test("the block is placed once a page: the layout's copy skips the pages that pl
   assert.doesNotMatch(layout, /PreFooterStrip|PreFooterTcgplayer/);
   for (const f of ["app/[region]/page.tsx", "app/[region]/p/[slug]/page.tsx", "app/[region]/sets/[set]/page.tsx"]) {
     const t = src(f);
-    assert.equal(t.match(/<InlineAds /g)?.length, 1, `${f}: one block`);
+    assert.equal(t.match(f.includes("/sets/") ? /<TitleAds /g : /<InlineAds /g)?.length, 1, `${f}: one block`); // a set page: its own strip under the title (2026-12-30)
     assert.doesNotMatch(t, /<TcgplayerStrip/, `${f}: the old strip is replaced`);
   }
   assert.ok(!existsSync(new URL("../src/components/TcgplayerStrip.tsx", import.meta.url)) && !existsSync(new URL("../src/components/PreFooterTcgplayer.tsx", import.meta.url)));

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "@/components/Link";
@@ -134,6 +135,7 @@ export default async function InsightsPage({ params }: { params: { region: strin
         <p className="mt-2 text-sm text-muted">
           {data.days > 0 ? `${data.days} days of daily store snapshots${latest ? `, the latest ${latest}` : ""}.` : "The daily store snapshots are not available right now."}
         </p>
+        <TitleAds />
       </header>
 
       <Section id="pulse" title="Market pulse" kicker={`${r.name}, every product with 2+ stores`}>

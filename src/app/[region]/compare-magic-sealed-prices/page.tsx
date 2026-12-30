@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
@@ -95,6 +96,7 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
             </>
           )}
         </p>
+        <TitleAds />
       </header>
 
       {data.popular.length > 0 && (

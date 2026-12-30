@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import Link from "@/components/Link";
 import type { Metadata } from "next";
@@ -56,6 +57,7 @@ export default async function SetsPage({ params }: { params: { region: string } 
         Every English-language set from {firstSetYear()} on, newest first, with its English release date and how much of its sealed
         product {r.adjective} stores have in stock today. A set links to its price comparison once a store we track lists it.
       </p>
+      <TitleAds />
       {next && (
         <p className="mt-4">
           <Link

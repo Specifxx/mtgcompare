@@ -8,7 +8,6 @@ import { SideAds } from "@/components/SideAds";
 import { GutterAds } from "@/components/GutterAds";
 import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
-import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { regionOrNotFound } from "@/lib/regions";
 import { uniqueTiles } from "@/lib/ad-singles";
 
@@ -44,8 +43,6 @@ export default async function RegionLayout({ children, params }: { children: Rea
       <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
         {/* The rails' tiles reach the phone TCGplayer strip that InlineAds draws (owner, 2026-12-08). */}
         <RailTilesProvider tiles={rail}>
-        {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
-        <PhoneTopAd region={r.region} tiles={rail} className="mt-3" />
         {children}
         {/* The two ad banners sit BELOW the content of every region page without a spot of its own (owner, 2026-11-19: "all the ads
             that can negatively impact our indexing let's remove and have more strategically placed ads"). The server HTML holds the

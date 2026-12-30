@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { PremiumLine } from "@/components/plans/PremiumLine";
 import { MoreRow } from "@/components/MoreRow";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -140,6 +141,7 @@ export default async function DealsPage({ params }: { params: { region: string }
             {dealsCopy.summary(deals.length, best)}
           </p>
         )}
+        <TitleAds />
       </header>
 
       {/* In-page links: one per section that has deals, then the per-pack ranking (and, in the US, below MSRP). */}

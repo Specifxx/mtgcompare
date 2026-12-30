@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { PageFan } from "@/components/home/PageFan";
 import { guidePhotoUrls } from "@/content/guides/photos";
 import { descriptionIn } from "@/lib/regional-copy";
@@ -110,6 +111,7 @@ export default async function GuidePage({ params }: { params: { region: string; 
         <div className="eyebrow">{g.kicker}</div>
         <ShareButton title={title} path={`/${r.region}/guides/${g.slug}`} kind="guide" deal={`/${r.region}/deals`} className="float-right ml-2" />
         <h1 className="mt-2 page-title">{heading}</h1>
+        <TitleAds />
         {/* The answer comes before the byline and the contents: they were all an assistant's index kept of a guide (2026-12-26). */}
         {answer.length ? (
           <AnswerLine parts={answer} stores={storesInMarket(r.market).length} adjective={r.adjective} checked={data.checked ? new Date(data.checked) : null} />

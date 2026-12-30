@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
@@ -79,6 +80,7 @@ export default async function ThisWeekPage({ params }: { params: { region: strin
           </span>
         </p>
         <p className="mt-3 leading-7 text-muted">{digestCopy.intro(r)}</p>
+        <TitleAds />
       </header>
       <MoreRow>
         <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">

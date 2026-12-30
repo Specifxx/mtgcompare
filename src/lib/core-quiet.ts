@@ -1,7 +1,7 @@
 // CORE UPDATE QUIET MODE (owner, 2026-12-11: "For the one or two days of the google core update make sure we get rid of any ads or
 // anything that will affect the page ranks of our sites"; then "switch it off only for the core update"). OFF until Google's Search
 // Status Dashboard shows the December 2026 core update rolling out; then set true and release urgently. While CORE_QUIET is true:
-//   • the phone top strip (components/PhoneTopAd.tsx, 2026-12-10) is off: nothing paid sits between the header and the page's content on a
+//   • the phone top strip (components/TitleAds.tsx, 2026-12-10) is off: nothing paid sits between the header and the page's content on a
 //     phone, the "ads above the content" pattern Google's page-layout and helpful-content signals count against a page;
 //   • phones get the TCGplayer strip below the page's content again (the 2026-12-08 placement, InlineAds PHONE_TCG_HIDE), so the strip
 //     is moved, not lost. Price rows, eBay/Amazon/TCGplayer rows, side rails and the daily price release are untouched.
