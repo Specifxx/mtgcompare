@@ -1,4 +1,6 @@
 import { AmazonAccessories } from "@/components/AmazonAccessories";
+import { FREE_WINDOW } from "@/lib/history-access";
+import { storeDaysRecorded } from "@/lib/store-history";
 import { AnswerParts } from "@/components/AnswerLine";
 import { productAnswer } from "@/lib/answer-lines";
 import { accessoryTopLive } from "@/lib/amazon-accessories";
@@ -6,13 +8,11 @@ import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
 import { Flag } from "@/components/Flag";
 import { DiscordCta } from "@/components/DiscordCta";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
-import { DISCORD_INVITE, SITE_NAME } from "@/lib/site";
+import { DISCORD_INVITE } from "@/lib/site";
 import { barcodeOf, tcgplayerIdOf } from "@/lib/barcodes";
 import { gtinLabel } from "@/lib/gtin";
 import Link from "@/components/Link";
 import { PriceHistoryTwoLine } from "@/components/PriceHistoryTwoLine";
-import { FREE_WINDOW } from "@/lib/history-access";
-import { storeDaysRecorded } from "@/lib/store-history";
 import { PreorderBanner } from "@/components/PreorderBanner";
 import { dailySeries, daysOfHistory, KEEP_DAYS, MIN_DAYS, readPriceHistory } from "@/lib/price-history";
 import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES, tcgMarketCents } from "@/lib/tcg-market";
@@ -25,9 +25,8 @@ import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
-import { OutboundLink } from "@/components/OutboundLink";
-import { AdPill, EbaySoldLink, hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
-import { EbayStrip } from "@/components/EbayStrip";
+import { EbaySoldLink, hotProductHighlight, isHotReleased, NoPreFooter } from "@/components/Ebay";
+import { EbayStrip, MiniSealedAds, QuickTcgListings } from "@/components/EbayStrip";
 import { marketplaceOf } from "@/lib/ebay-context";
 import { ebayQuery, SoldOutCallout } from "@/components/Marketplaces";
 import { OfferTable } from "@/components/OfferTable";
@@ -35,8 +34,7 @@ import { XpSeen, XpShow } from "@/components/Xp";
 import { BoxSplit } from "@/components/BoxSplit";
 import { ChaseCards } from "@/components/ChaseCards";
 import { CARDS_HUB, readTop } from "@/lib/cards";
-import { QuietAbout, QuietLink, QuietNavChip, type QuietTarget } from "@/components/QuietLinks";
-import { TcgAlso } from "@/components/TcgAlso";
+import { QuietAbout, QuietLink, type QuietTarget } from "@/components/QuietLinks";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { amazonLiveFor } from "@/lib/amazon-live";
@@ -51,7 +49,6 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { ProductRail } from "@/components/ProductRail";
 import { Section } from "@/components/Section";
 import { comparisonOption } from "@/lib/comparison-option";
-import { BestPriceCard } from "@/components/BestPriceCard";
 import { StockPill } from "@/components/StockPill";
 import { stockHeadline } from "@/lib/stock";
 import { priceGap, shareText } from "@/lib/share-link";
@@ -59,7 +56,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { VaultAddButton } from "@/components/vault/VaultAddButton";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { RecentTracker } from "@/components/Recent";
-import { ebayLabel, ebayRetailer, ebaySearchUrl, offerLink, REL_SPONSORED, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, type Placement } from "@/lib/affiliate";
+import { ebayRetailer, ebaySearchUrl, offerLink, offerRetailer, tcgplayerAffiliateUrl, tcgplayerSearchUrl, TCGPLAYER_RETAILER, tilePlacement, type Placement } from "@/lib/affiliate";
 import { productAdPlan, soldOutAdPlan } from "@/lib/ebay-ads";
 import { ebayFloorFor, rowPacks, tableShape } from "@/lib/ebay-offer-row";
 import { productPage, setTcgplayerTiles, tcgplayerTiles, toCard, type ProductCardData } from "@/lib/data";
@@ -97,7 +94,6 @@ import { BlackFridayStrip } from "@/components/BlackFridayStrip";
 import { bfStripOn, lowCue, lowCueText } from "@/lib/bf-strip";
 import { saleStrip } from "@/lib/black-friday";
 import { isoOfDay } from "@/lib/price-history-days";
-import { medianDelivered, rankRows } from "@/lib/shipping-rank";
 import { RememberSealed } from "@/components/ReturnCard";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
@@ -260,17 +256,6 @@ export default async function ProductPage({ params }: { params: { region: string
   const splitStore = open.find((o) => !o.marketplace) ?? null;
   const topPicks = accessoryTopLive();
   const bestLink = best ? offerLink(best.store, best.url, r.region, "product-best") : null;
-  // "Price + shipping" (the table's switch): the in-stock offer cheapest with its cheapest measured shipping, for the best-price card.
-  // Null when no in-stock store has a measurement (the card then stays the price card in either ranking).
-  const shipRows = open.map((o) => ({ o, open: true, cents: o.priceCents, ship: o.marketplace ? null : shippingCell(o.store, r.market, o.priceCents, (c) => money(c, r.market)) }));
-  const byTotal = rankRows(shipRows, "total")[0];
-  // The median on the SAME basis as the "Price + shipping" headline (Reddit feedback, 2026-12-21): the in-stock stores whose shipping
-  // is measured, by price + their cheapest measured shipping. Stores with unknown shipping are left out, never counted as free.
-  const deliveredMedian = medianDelivered(shipRows.filter((x) => !x.o.marketplace));
-  const totalBest = byTotal?.ship ? byTotal : null;
-  const totalLink = totalBest ? offerLink(totalBest.o.store, totalBest.o.url, r.region, "product-best") : null;
-  // The cheapest store's measured shipping, the best-price card's own shipping line.
-  const bestShip = best && !best.marketplace ? shippingCell(best.store, r.market, best.priceCents, (c) => money(c, r.market)) : null;
   const stores = p.offers.filter((o) => !o.marketplace);
   // When the newest listing on this page was read (the page's "Prices checked" line).
   const newestCheck = p.offers.reduce<string | null>((m, o) => (m == null || o.lastSeen > m ? o.lastSeen : m), null);
@@ -294,6 +279,15 @@ export default async function ProductPage({ params }: { params: { region: string
   const grid = set ? setNeighbours(related, toCard({ ...(here ?? { lowestPriceCents: null, inStockStores: 0, listedStores: 0, marketplaceOpen: false, medianOpenCents: null }), product: { slug: p.slug, name: p.name, productType: p.productType, setCode: p.setCode, imageUrl: p.imageUrl } })) : [];
   // The TCGplayer strip's tiles (2026-10-28): this set's products on TCGplayer, topped up with the newest sets', never this product.
   const tcgTiles = await setTcgplayerTiles(p.setCode, p.slug).catch(() => []);
+  // Under the photo (owner, 2026-12-30), as in the quick view: this product's own TCGplayer listing first, then the set's.
+  // The TCGplayer row under the page starts after the listings beside the photo, when there are enough for both.
+  const lowerTiles = tcgTiles.length >= 8 ? tcgTiles.slice(4) : tcgTiles;
+  const sideTiles = [
+    ...(tcgplayer && offerStock(tcgplayer) === "open" && p.imageUrl
+      ? [{ slug: p.slug, name: p.name, imageUrl: thumb(p.imageUrl, 120) ?? p.imageUrl, priceCents: tcgplayer.priceCents, href: tcgplayerAffiliateUrl(tcgplayer.url, r.region, "tcgplayer-strip-mini") }]
+      : []),
+    ...tcgTiles.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, r.region, tilePlacement("tcgplayer-strip-mini", t)) })),
+  ].slice(0, 5);
   // gw1 (components/GoesWith.tsx, lib/xp.ts): this set's other products in stock on TCGplayer, cases first, for "Goes with this".
   const goesWith = set && gw1Live() ? goesWithPicks(await tcgplayerTiles({ setCode: p.setCode!, exclude: p.slug, take: 12 }).catch(() => []), p.slug) : [];
   const goesWithLinkable = goesWith.length ? await setSlugsWithPage(r.market, p.setCode!) : null;
@@ -371,7 +365,6 @@ export default async function ProductPage({ params }: { params: { region: string
   // the median of the in-stock stores (from ProductStat, null under two stores), and in the US TPCi's published MSRP. Nothing is history.
   const packs = type ? packsFor(type.key, p.setCode, p.name) : null;
   const median = here?.medianOpenCents ?? null;
-  const medianStores = here?.inStockStores ?? 0;
   const msrp = r.market === "US" && type ? usMsrpCents(type.key, p.setCode) : null;
   // The table's eBay pick, for every other place that may show the same listing (the panel, the sold-out box, the buy bar): the same
   // arguments, so the same single request.
@@ -380,10 +373,6 @@ export default async function ProductPage({ params }: { params: { region: string
   const tcgBarLink = tcgOpenOffer ? offerLink(tcgOpenOffer.store, tcgOpenOffer.url, r.region, "product-sticky") : null;
   const barTcg =
     tcgOpenOffer && tcgBarLink?.sponsored ? { cents: tcgOpenOffer.priceCents, href: tcgBarLink.href, rel: tcgBarLink.rel, retailer: offerRetailer(tcgOpenOffer.store, tcgOpenOffer.storeName, r.market) } : null;
-  // The test kit's r1 (lib/xp.ts): TCGplayer's own in-stock offer, tagged for its line, only where the best price is a store that pays nothing.
-  const tcgAlsoLink = tcgOpenOffer && best && !best.marketplace && !(bestLink?.sponsored) ? offerLink(tcgOpenOffer.store, tcgOpenOffer.url, r.region, "product-tcg-also") : null;
-  const tcgAlso =
-    tcgOpenOffer && tcgAlsoLink?.sponsored ? { cents: tcgOpenOffer.priceCents, href: tcgAlsoLink.href, retailer: offerRetailer(tcgOpenOffer.store, tcgOpenOffer.storeName, r.market) } : null;
   const ebayPick = ebayBest ? { slug: p.slug, floor: ebayFloor, packs: rowPacks(type?.key, packs) } : null;
   // A product of one of the owner's hot sets (lib/popular.ts: 30th Celebration first), once the set is out: the strip carries the
   // highlighted "Shop <product> on eBay" button. Where the strip goes is the plan's call as for any product.
@@ -661,23 +650,27 @@ export default async function ProductPage({ params }: { params: { region: string
         ]}
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
-        {/* The big photo: desktops only (a phone gets the thumbnail beside the name, so the price is in the first screen). */}
-        {/* On the paper plate, as the phone's thumbnail and every product card (design system v2): a store photo's white ground
-            blends in instead of sitting as a white box in a dark square (design pass 2026-12-16, DexCompare's markup). */}
-        <div className="plate pp-photo relative hidden aspect-square items-center justify-center !rounded-2xl lg:sticky lg:top-[calc(var(--hdr)+1.5rem)] lg:flex">
-          {img ? (
-            <picture>
-              <source media="(max-width: 1023.98px)" srcSet={NOTHING} />
-              <img src={img.big} alt={p.name} width={900} height={900} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain p-8 mix-blend-multiply" />
-            </picture>
-          ) : (
-            <span className="font-display text-2xl font-bold text-[#5c606c]">{p.productType}</span>
-          )}
-        </div>
+      {/* THE QUICK VIEW'S ORDER (owner, 2026-12-30: "I want that structure for our item pages as well"; no best-price box). Left: the product,
+          TCGplayer's listings under it, the alert. Right: eBay's live listings, the price history, then the price rows. Under lg the two columns
+          are one list (`contents`), in the same order by the `order` classes. tests/item-page-order.test.ts. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[360px_minmax(0,1fr)]" data-item-page="">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5" data-item-left="">
+          <div id="product-head" className="order-1 min-w-0">
+            {/* The big photo: desktops only (a phone gets the thumbnail beside the name, so the listings are in the first screen). */}
+            {/* On the paper plate, as the phone's thumbnail and every product card (design system v2): a store photo's white ground
+                blends in instead of sitting as a white box in a dark square (design pass 2026-12-16, DexCompare's markup). */}
+            <div className="plate pp-photo relative hidden aspect-square items-center justify-center !rounded-2xl lg:mb-4 lg:flex">
+              {img ? (
+                <picture>
+                  <source media="(max-width: 1023.98px)" srcSet={NOTHING} />
+                  <img src={img.big} alt={p.name} width={900} height={900} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply" />
+                </picture>
+              ) : (
+                <span className="font-display text-2xl font-bold text-[#5c606c]">{p.productType}</span>
+              )}
+            </div>
 
-        <div className="min-w-0">
-          <div className="ph-top flex items-start gap-4">
+            <div className="ph-top flex items-start gap-4">
             {img && (
               <div className="plate pp-photo flex h-28 w-28 shrink-0 items-center justify-center p-1.5 lg:hidden">
                 <picture>
@@ -713,313 +706,227 @@ export default async function ProductPage({ params }: { params: { region: string
                   <AnswerParts parts={answer} />
                 </p>
               )}
+              {/* The listings and the chart come first now, so the prices are one tap away. */}
+              {best && (
+                <a href="#prices" className="mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
+                  See every store&rsquo;s price <span aria-hidden="true">&nbsp;↓</span>
+                </a>
+              )}
             </div>
           </div>
 
-          {best && bestLink ? (
-            <>
-              {/* Phones: the best price, its store and one button on the first screen, as DexCompare has had since 2026-12-11 (Bill,
-                  2026-12-22: "put the customer first"). The same store, link and click as the card's button; the sticky bar watches it. */}
-              <div id="best-phone" className="card mt-3 flex items-center justify-between gap-3 p-3 lg:hidden" data-phone-best="">
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-muted">{pre ? "Best pre-order price" : best.marketplace ? "Best price" : "Best store price"}</div>
-                  <div className="font-display text-xl font-bold text-ink">
-                    {money(best.priceCents, r.market)} <span className="whitespace-nowrap font-sans text-xs font-normal text-muted">before shipping</span>
-                  </div>
-                  <div className="truncate text-xs text-muted">
-                    {best.marketplace ? "on" : "at"} {best.storeName}
-                  </div>
-                </div>
-                <OutboundLink href={bestLink.href} rel={bestLink.rel} retailer={offerRetailer(best.store, best.storeName, r.market)} placement="product-best" className="btn-primary min-h-11 shrink-0 px-5 text-sm">
-                  {best.marketplace ? `Buy on ${best.storeName}` : <>Go to store<span className="sr-only"> ({best.storeName})</span></>} <span aria-hidden="true">↗</span>
-                </OutboundLink>
-              </div>
-              {/* The best price: the cheapest store's, or the product's eBay listing when that is cheaper (BestPriceCard, in the browser). */}
-              <div id="best" className="mt-4 hidden lg:block" data-phone-folds-into-rows="">
-                <BestPriceCard
-                  region={r.region}
-                  market={r.market}
-                  adjective={r.adjective}
-                  preorder={pre}
-                  store={{
-                    cents: best.priceCents,
-                    where: `${best.marketplace ? "on" : "at"} ${best.storeName}`,
-                    marketplace: best.marketplace,
-                    href: bestLink.href,
-                    rel: bestLink.rel,
-                    sponsored: bestLink.sponsored,
-                    retailer: offerRetailer(best.store, best.storeName, r.market),
-                    button: best.marketplace ? `Buy on ${best.storeName}` : g1Label("Buy at", best.storeName),
-                    checked: best.lastSeen,
-                  }}
-                  packs={packs}
-                  median={median}
-                  medianStores={medianStores}
-                  msrp={msrp}
-                  openStores={openStores}
-                  storeCount={stores.length}
-                  tcgOpen={tcgOpen}
-                  openCount={open.length}
-                  highestOpenCents={open[open.length - 1].priceCents}
-                  ebay={ebayBest ? { slug: p.slug, floor: ebayFloor, packs: rowPacks(type?.key, packs), query: ebayQ } : null}
-                  ship={bestShip ? { text: bestShip.text, title: bestShip.title } : null}
-                  total={
-                    totalBest && totalLink
-                      ? {
-                          store: {
-                            cents: totalBest.o.priceCents,
-                            where: `at ${totalBest.o.storeName}`,
-                            marketplace: false,
-                            href: totalLink.href,
-                            rel: totalLink.rel,
-                            sponsored: totalLink.sponsored,
-                            retailer: offerRetailer(totalBest.o.store, totalBest.o.storeName, r.market),
-                            button: g1Label("Buy at", totalBest.o.storeName),
-                            checked: totalBest.o.lastSeen,
-                          },
-                          shipCents: totalBest.ship!.min,
-                          shipText: totalBest.ship!.text,
-                          shipTitle: totalBest.ship!.title,
-                          median: deliveredMedian?.cents ?? null,
-                          medianStores: deliveredMedian?.stores ?? 0,
-                        }
-                      : null
-                  }
-                />
-              </div>
-              {/* The test kit's r1: "Also on TCGplayer" (Ad) when the best price is a store that pays nothing (components/TcgAlso.tsx). */}
-              {tcgAlso && (
-                <>
-                  <XpShow id="r1" arm="on">
-                    <TcgAlso cents={tcgAlso.cents} href={tcgAlso.href} retailer={tcgAlso.retailer} market={r.market} />
-                  </XpShow>
-                  <XpSeen id="r1" />
-                </>
-              )}
-            </>
-          ) : (
-            // Sold out everywhere: said plainly where the price would be (stock first), the stores that list it counted.
-            <div id="best" className="card mt-4 p-5" data-stock-first="">
+            {!best && (
+            <div className="card mt-4 p-4" data-stock-first="">
               <StockPill state="soldout">{stockHeadline({ inStockStores: 0, listedStores: stores.length, marketplaceOpen: false }, pre).text}</StockPill>
               <p className="mt-3 text-sm text-muted">
                 {stores.length
                   ? `No ${r.adjective} store we track${r.market === "US" ? " and no TCGplayer seller" : ""} has it ${pre ? "open for pre-order" : "in stock"} right now. The stores that list it are below.`
                   : `None of the ${r.adjective} stores we track list it right now.`}
               </p>
-              {/* Where to get it now, on the first screen (2026-12-19, a European visitor: "couldn't really give me EU prices"): most
-                  sold-out pages are EU/UK ones, and the eBay box under the table was the only action. One labelled, tagged link to the
-                  region's own eBay site (soldout-top-ebay), then a jump to every option; the in-stock alternative is the link below. */}
-              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-soldout-now="">
-                <OutboundLink
-                  href={ebaySearchUrl(ebayQ, r.region, "soldout-top-ebay")}
-                  rel={REL_SPONSORED}
-                  retailer={ebayRetailer(r.region)}
-                  placement="soldout-top-ebay"
-                  className="btn-ghost min-h-11 px-4 py-2"
-                >
-                  Find it on {ebayLabel(r.region)} <span aria-hidden="true">↗</span>
-                </OutboundLink>
-                <AdPill />
+              {/* eBay's own listings lead the page beside this (or, on a phone, right under it), so one jump is enough here. */}
+              <p className="mt-3 text-sm" data-soldout-now="">
                 <a href="#soldout" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
                   Every way to buy it <span aria-hidden="true">↓</span>
                 </a>
               </p>
+            </div>
+            )}
+            {bf && <BlackFridayStrip {...bf} />}
+          </div>
+          {/* TCGplayer's listings under the photo: this product first, then its set's. Nothing at all when TCGplayer has none of them. */}
+          <QuickTcgListings region={r.region} tiles={sideTiles} searchHref={tcgplayerSearchUrl(set?.name ?? "", r.region, "tcgplayer-strip-mini")} placement="tcgplayer-strip-mini" className="order-3" />
+          <div className="order-5 min-w-0">
+            {/* The price alert, beside the price history (2026-11-12: it was a text link under the whole table and the
+                service held no alerts). RiftCompare's shared alert service emails when it drops (lib/alert-feed.ts, DECISIONS.md 2026-11-02).
+                A button in the server HTML; the form opens in place on a tap, never by itself. */}
+            {/* One tap for anyone signed in (2026-11-19); the ordinary form otherwise (components/premium/PriceAlert.tsx). */}
+            <div id="price-alert" className="scroll-mt-28">
+              <PriceAlert
+                site={ALERT_SITE_KEY}
+                productId={p.id}
+                region={r.market}
+                priceCents={here?.lowestPriceCents ?? null}
+                className="mt-3"
+                buttonClassName="btn-ghost min-h-10"
+                prominent
+                summary={here?.lowestPriceCents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
+                a1
+              />
+            </div>
+            {/* My collection (lib/vault.ts): valued in this region from /collection-prices.json, kept in the browser only. Under the price and the alert
+                since 2026-12-22: on a phone it stood between the product's name and its price. */}
+            <VaultAddButton id={p.id} name={heading} href={`/${r.region}/p/${p.slug}`} image={img?.small ?? null} market={r.market} currency={r.currency} addedCents={here?.lowestPriceCents ?? 0} className="mt-3" />
+            {/* The a1 label test (lib/xp.ts, 8-22 Dec): the same ONE control, only its words and starting price differ by arm. */}
+            {here?.lowestPriceCents != null && <XpSeen id="a1" />}
+            {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}
+            {here?.lowestPriceCents == null && <RestockAlert site={ALERT_SITE_KEY} productId={p.id} region={r.market} />}
+            {/* The test kit's p1 (15-29 Dec): "Open a virtual pack" (on) against today's page (off). Nothing but the button is in the HTML;
+                the odds and prices load on a tap (/api/opener). */}
+            {openKind && set && (
+              <>
+                <XpShow id="p1" arm="on">
+                  <PackOpener
+                    setSlug={set.slug}
+                    setName={set.name}
+                    kind={openKind}
+                    isBox={/Box/.test(p.productType)}
+                    boxPrice={best ? `from ${money(best.priceCents, r.market)}` : null}
+                    worthHref={boxValueHref(r.region, set.slug, openKind)}
+                  />
+                </XpShow>
+                <XpSeen id="p1" />
+              </>
+            )}
+          </div>
+          {(optionLink || caseLink) && (
+            <div className="order-7 min-w-0">
               {optionLink}
               {caseLink}
             </div>
           )}
-          {bf && <BlackFridayStrip {...bf} />}
-          {/* The price alert, under the best price where people look (2026-11-12: it was a text link under the whole table and the
-              service held no alerts). RiftCompare's shared alert service emails when it drops (lib/alert-feed.ts, DECISIONS.md 2026-11-02).
-              A button in the server HTML; the form opens in place on a tap, never by itself. */}
-          {/* One tap for anyone signed in (2026-11-19); the ordinary form otherwise (components/premium/PriceAlert.tsx). */}
-          <div id="price-alert" className="scroll-mt-28">
-            <PriceAlert
-              site={ALERT_SITE_KEY}
-              productId={p.id}
-              region={r.market}
-              priceCents={here?.lowestPriceCents ?? null}
-              className="mt-3"
-              buttonClassName="btn-ghost min-h-10"
-              prominent
-              summary={here?.lowestPriceCents == null ? "Email me when a store has it at my price" : "Email me when the price drops"}
-              a1
-            />
-          </div>
-          {/* My collection (lib/vault.ts): valued in this region from /collection-prices.json, kept in the browser only. Under the price and the alert
-              since 2026-12-22: on a phone it stood between the product's name and its price. */}
-          <VaultAddButton id={p.id} name={heading} href={`/${r.region}/p/${p.slug}`} image={img?.small ?? null} market={r.market} currency={r.currency} addedCents={here?.lowestPriceCents ?? 0} className="mt-3" />
-          {/* The a1 label test (lib/xp.ts, 8-22 Dec): the same ONE control, only its words and starting price differ by arm. */}
-          {here?.lowestPriceCents != null && <XpSeen id="a1" />}
-          {/* Back in stock (accounts, 2026-11-18, as DexCompare; one tap for any signed-in account since 2026-11-19), everyone else gives an email (free since 2026-11-18). */}
-          {here?.lowestPriceCents == null && <RestockAlert site={ALERT_SITE_KEY} productId={p.id} region={r.market} />}
-          {/* The test kit's p1 (15-29 Dec): "Open a virtual pack" (on) against today's page (off). Nothing but the button is in the HTML;
-              the odds and prices load on a tap (/api/opener). */}
-          {openKind && set && (
-            <>
-              <XpShow id="p1" arm="on">
-                <PackOpener
-                  setSlug={set.slug}
-                  setName={set.name}
-                  kind={openKind}
-                  isBox={/Box/.test(p.productType)}
-                  boxPrice={best ? `from ${money(best.priceCents, r.market)}` : null}
-                  worthHref={boxValueHref(r.region, set.slug, openKind)}
-                />
-              </XpShow>
-              <XpSeen id="p1" />
-            </>
+        </div>
+
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8" data-item-right="">
+          {/* eBay's live listings first (its own feed for this product), at a height that is held before they load. */}
+          <MiniSealedAds
+            region={r.region}
+            context={stripContext}
+            tcg={[]}
+            ebayPlacement="listings-product-mini"
+            tcgPlacement="tcgplayer-strip-mini"
+            ebayQuery={ebayQ}
+            tcgSearchHref=""
+            floor={ebayFloor}
+            most={8}
+            note={false}
+            className="order-2 min-w-0"
+          />
+          <div className="order-4 min-w-0 empty:hidden">
+              {showHistory && (
+            <section id="history" aria-labelledby="history-h" className="scroll-mt-28">
+              <h2 id="history-h" className="font-display text-2xl font-bold tracking-tight">
+                Price history <span className="font-normal text-muted">· cheapest in {r.inName} and TCGplayer&rsquo;s market price</span>
+              </h2>
+              <div className="mt-3">
+                <PriceHistoryTwoLine values={chartDays.slice(-FREE_WINDOW)} market={r.market} tcg={tcgDays.slice(-FREE_WINDOW)} recorded={storeDaysRecorded(r.market, p.slug)} slug={p.slug} />
+              </div>
+            </section>
           )}
+          </div>
+          <div className="order-6 min-w-0">
+          {/* Amazon card-care picks, moved up from under the table (2026-12-14, lib/amazon-accessories.ts): a compact strip between the
+              buy box and the table from 16 Dec. US, UK and Canada only, only while a store has it in stock, never on a pre-order. */}
+          {best && !pre && topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} variant="strip" className="mb-6" />}
+
+          <Section id="prices" title={tableTitle} className="!mt-0">
+            {newestCheck && (
+              // One visible line for the whole table (growth report item 7, 2026-11-17): when the newest of these prices was read. Each row
+              // still says its own age. Ago corrects the server's "3 hours ago" in the browser.
+              <p className="mb-3 text-sm text-muted" data-prices-checked="">
+                Prices checked <Ago iso={newestCheck} initial={timeAgo(newestCheck, now)} />
+                {/* AEO (2026-12-08): the absolute day the newest listing was read, in the server HTML, so a crawler can quote it. */}
+                {dayMonthYear(newestCheck) && <> · <span data-checked-date="">{dayMonthYear(newestCheck)}</span></>}
+              </p>
+            )}
+            {p.offers.length ? (
+              // eBay and TCGplayer are pinned at the top of the table, eBay first, TCGplayer second, then the stores cheapest first; each is an
+              // ordinary row with its own button colour, and the cheapest row of the whole table is highlighted (owner, 2026-10-26).
+              <OfferTable
+                offers={p.offers}
+                region={r.region}
+                preorder={pre}
+                packs={packs}
+                ebay={{ slug: p.slug, query: ebayQ, floor: ebayFloor, packs: rowPacks(type?.key, packs) }}
+                pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region), noAmazon: !amazonCarries(type?.key, !!amazonLiveFor(p.slug, r.region)) }}
+                notes={notes}
+                caseLine={caseLine}
+              />
+            ) : (
+              <div className="card px-6 py-8 text-muted">
+                None of the {r.adjective} stores we track list {p.name} right now.
+              </div>
+            )}
+            {/* A store's paid spotlight (owner, 2026-12-09): under the table, never in it; only where that store has it in stock here. */}
+            {p.offers.length > 0 && (
+              <StoreSpotlight site="mtg" market={r.market} rows={p.offers.filter((o) => !o.marketplace).map((o) => ({ url: o.url, inStock: o.inStock }))} />
+            )}
+            {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
+            {p.offers.length > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline decoration-line underline-offset-2 hover:text-ink">How we compare</Link>
+              </p>
+            )}
+            {/* gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this", this set's case, box or bundle on TCGplayer, for half of the visitors.
+                Exposure only where the row has something to show (2+ picks), in both arms. */}
+            {set && goesWith.length > 0 && (
+              <>
+                <XpShow id="gw1" arm="on">
+                  <GoesWith region={r.region} setName={set.name} picks={goesWith} linkable={goesWithLinkable} />
+                </XpShow>
+                <XpSeen id="gw1" />
+              </>
+            )}
+            {/* Amazon card-care picks (owner, 2026-12-10: more Amazon clicks; lib/amazon-accessories.ts): US, UK and Canada only, only while a store has it in stock (never on a sold-out page), never on a pre-order. */}
+            {best && !pre && !topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} className="mt-5 max-w-3xl" />}
+            {/* The test kit's t1 (lib/xp.ts, retention): the weekly price drops email under the table, for half of the visitors. */}
+            {weeklyBoxLive() && (
+              <>
+                <XpShow id="t1" arm="on">
+                  <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="product" className="mt-6 max-w-2xl" buttonClassName="btn-primary min-h-11" />
+                </XpShow>
+                <XpSeen id="t1" />
+              </>
+            )}
+            {/* The test kit's x1 (17-31 Dec): "Split this with friends" (lib/box-split.ts) for a product with a fixed pack count of 6 or more,
+                at the cheapest in-stock STORE price (never a marketplace). The control arm still shows a friend's plan when their link
+                brought the visitor (#split=N). */}
+            {splitStore && packs != null && packs >= 6 && (
+              <>
+                <XpShow id="x1" arm="on">
+                  <BoxSplit name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
+                </XpShow>
+                <XpShow id="x1" arm="off">
+                  <BoxSplit arrivalOnly name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
+                </XpShow>
+                <XpSeen id="x1" />
+              </>
+            )}
+            <ReportPrice
+              product={p.name}
+              region={r.short}
+              summary="Report a wrong price, stock or broken link"
+              buttonClassName="btn-ghost min-h-10"
+              stores={p.offers.filter((o) => !o.marketplace).map((o) => ({ name: o.storeName, price: money(o.priceCents, r.market) }))}
+            />
+            {/* Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible"): beside the wrong-price report, where a buyer notices a missing shop. */}
+            <p className="mt-2 text-sm text-muted" data-suggest-link>
+              Know a store that sells this and is missing here?{" "}
+              <Link href={`/contact?${new URLSearchParams({ product: p.name, region: r.short })}#suggest`} prefetch={false} rel="nofollow" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
+                Suggest a store
+              </Link>
+            </p>
+            {/* Collector pulse (2026-11-26, community plan): buying / holding / skipping, the split shown from 10 answers. */}
+            <CollectorPulse productId={p.id} productName={p.name} className="mt-6" />
+            {/* The giveaway (owner, 2026-11-26): inline under the table, never beside a buy button or above a price; nothing at all once it closes. */}
+            <GiveawayStrip surface="product" className="mt-6" />
+            {riftHref && (
+              // The owner's other Pokémon site keeps what this one does not: TCGplayer's market price over time (lib/riftcompare.ts).
+              <p className="mt-4 text-sm text-muted">
+                <Icon name="clock" size={14} className="mr-1.5 inline align-[-2px]" />
+                Price history: TCGplayer&rsquo;s market price for this product over time, with its TCGplayer and eBay prices, is on{" "}
+                <a href={riftHref} rel={RIFT_REL} target="_blank" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
+                  RiftCompare ↗
+                </a>
+              </p>
+            )}
+          </Section>
+          </div>
         </div>
       </div>
-
-      {/* Jump links (P1 13: a long page needs anchors). Sticky under the header. */}
-      <nav aria-label="On this page" className="sticky top-[var(--hdr)] z-20 -mx-4 mt-8 border-b border-line bg-bg/95 px-4 backdrop-blur sm:mx-0 sm:px-0">
-        <ul className="scroller gap-1 py-1.5 text-sm font-semibold">
-          {[
-            ["#prices", "Prices"],
-            ...(showHistory ? [["#history", "History"]] : []),
-            ["#facts", "Facts"],
-            ...(faq.length ? [["#faq-h", "FAQ"]] : []),
-          ].map(([href, label]) => (
-            <li key={href}>
-              <a href={href} className="chip min-h-9 whitespace-nowrap">
-                {label}
-              </a>
-            </li>
-          ))}
-          {/* q1's chip: the li stays in both arms (a <ul> holds only <li>), empty in the holdout, at the end of the row. */}
-          <li>
-            <XpShow id="q1" arm="on" inline>
-              <QuietNavChip to={quietTcg("quiet-nav")} label="On TCGplayer" />
-            </XpShow>
-          </li>
-        </ul>
-      </nav>
-
-      {/* Amazon card-care picks, moved up from under the table (2026-12-14, lib/amazon-accessories.ts): a compact strip between the
-          buy box and the table from 16 Dec. US, UK and Canada only, only while a store has it in stock, never on a pre-order. */}
-      {best && !pre && topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} variant="strip" className="mt-6 max-w-3xl" />}
-
-      <Section id="prices" title={tableTitle} className="mt-8 sm:mt-10">
-        {newestCheck && (
-          // One visible line for the whole table (growth report item 7, 2026-11-17): when the newest of these prices was read. Each row
-          // still says its own age. Ago corrects the server's "3 hours ago" in the browser.
-          <p className="mb-3 text-sm text-muted" data-prices-checked="">
-            Prices checked <Ago iso={newestCheck} initial={timeAgo(newestCheck, now)} />
-            {/* AEO (2026-12-08): the absolute day the newest listing was read, in the server HTML, so a crawler can quote it. */}
-            {dayMonthYear(newestCheck) && <> · <span data-checked-date="">{dayMonthYear(newestCheck)}</span></>}
-          </p>
-        )}
-        {p.offers.length ? (
-          // eBay and TCGplayer are pinned at the top of the table, eBay first, TCGplayer second, then the stores cheapest first; each is an
-          // ordinary row with its own button colour, and the cheapest row of the whole table is highlighted (owner, 2026-10-26).
-          <OfferTable
-            offers={p.offers}
-            region={r.region}
-            preorder={pre}
-            packs={packs}
-            ebay={{ slug: p.slug, query: ebayQ, floor: ebayFloor, packs: rowPacks(type?.key, packs) }}
-            pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region), noAmazon: !amazonCarries(type?.key, !!amazonLiveFor(p.slug, r.region)) }}
-            notes={notes}
-            caseLine={caseLine}
-          />
-        ) : (
-          <div className="card px-6 py-8 text-muted">
-            None of the {r.adjective} stores we track list {p.name} right now.
-          </div>
-        )}
-        {/* A store's paid spotlight (owner, 2026-12-09): under the table, never in it; only where that store has it in stock here. */}
-        {p.offers.length > 0 && (
-          <StoreSpotlight site="mtg" market={r.market} rows={p.offers.filter((o) => !o.marketplace).map((o) => ({ url: o.url, inStock: o.inStock }))} />
-        )}
-        {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
-        {p.offers.length > 0 && (
-          <p className="mt-2 text-xs text-muted">
-            Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline decoration-line underline-offset-2 hover:text-ink">How we compare</Link>
-          </p>
-        )}
-        {/* gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this", this set's case, box or bundle on TCGplayer, for half of the visitors.
-            Exposure only where the row has something to show (2+ picks), in both arms. */}
-        {set && goesWith.length > 0 && (
-          <>
-            <XpShow id="gw1" arm="on">
-              <GoesWith region={r.region} setName={set.name} picks={goesWith} linkable={goesWithLinkable} />
-            </XpShow>
-            <XpSeen id="gw1" />
-          </>
-        )}
-        {/* Amazon card-care picks (owner, 2026-12-10: more Amazon clicks; lib/amazon-accessories.ts): US, UK and Canada only, only while a store has it in stock (never on a sold-out page), never on a pre-order. */}
-        {best && !pre && !topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} className="mt-5 max-w-3xl" />}
-        {/* The test kit's t1 (lib/xp.ts, retention): the weekly price drops email under the table, for half of the visitors. */}
-        {weeklyBoxLive() && (
-          <>
-            <XpShow id="t1" arm="on">
-              <WeeklyDropsBox site={ALERT_SITE_KEY} region={r.market} siteName="MTG Compare" placement="product" className="mt-6 max-w-2xl" buttonClassName="btn-primary min-h-11" />
-            </XpShow>
-            <XpSeen id="t1" />
-          </>
-        )}
-        {/* The test kit's x1 (17-31 Dec): "Split this with friends" (lib/box-split.ts) for a product with a fixed pack count of 6 or more,
-            at the cheapest in-stock STORE price (never a marketplace). The control arm still shows a friend's plan when their link
-            brought the visitor (#split=N). */}
-        {splitStore && packs != null && packs >= 6 && (
-          <>
-            <XpShow id="x1" arm="on">
-              <BoxSplit name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
-            </XpShow>
-            <XpShow id="x1" arm="off">
-              <BoxSplit arrivalOnly name={p.name} path={`/${r.region}/p/${p.slug}`} market={r.market} packs={packs} cheapest={{ cents: splitStore.priceCents, store: splitStore.storeName }} className="mt-6 max-w-xl" />
-            </XpShow>
-            <XpSeen id="x1" />
-          </>
-        )}
-        <ReportPrice
-          product={p.name}
-          region={r.short}
-          summary="Report a wrong price, stock or broken link"
-          buttonClassName="btn-ghost min-h-10"
-          stores={p.offers.filter((o) => !o.marketplace).map((o) => ({ name: o.storeName, price: money(o.priceCents, r.market) }))}
-        />
-        {/* Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible"): beside the wrong-price report, where a buyer notices a missing shop. */}
-        <p className="mt-2 text-sm text-muted" data-suggest-link>
-          Know a store that sells this and is missing here?{" "}
-          <Link href={`/contact?${new URLSearchParams({ product: p.name, region: r.short })}#suggest`} prefetch={false} rel="nofollow" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
-            Suggest a store
-          </Link>
-        </p>
-        {/* Collector pulse (2026-11-26, community plan): buying / holding / skipping, the split shown from 10 answers. */}
-        <CollectorPulse productId={p.id} productName={p.name} className="mt-6" />
-        {/* The giveaway (owner, 2026-11-26): inline under the table, never beside a buy button or above a price; nothing at all once it closes. */}
-        <GiveawayStrip surface="product" className="mt-6" />
-        {riftHref && (
-          // The owner's other Pokémon site keeps what this one does not: TCGplayer's market price over time (lib/riftcompare.ts).
-          <p className="mt-4 text-sm text-muted">
-            <Icon name="clock" size={14} className="mr-1.5 inline align-[-2px]" />
-            Price history: TCGplayer&rsquo;s market price for this product over time, with its TCGplayer and eBay prices, is on{" "}
-            <a href={riftHref} rel={RIFT_REL} target="_blank" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
-              RiftCompare ↗
-            </a>
-          </p>
-        )}
-      </Section>
-      {/* Price history moved under the price table (2026-12-06, owner: the rows first; the chart is secondary). */}
-      {best && optionLink}
-      {best && caseLink}
-      {showHistory && (
-        <section id="history" aria-labelledby="history-h" className="mt-12 sm:mt-14">
-          <h2 id="history-h" className="font-display text-2xl font-bold tracking-tight">
-            Price history <span className="font-normal text-muted">· cheapest in {r.inName} and TCGplayer&rsquo;s market price</span>
-          </h2>
-          <div className="mt-3">
-            <PriceHistoryTwoLine values={chartDays.slice(-FREE_WINDOW)} market={r.market} tcg={tcgDays.slice(-FREE_WINDOW)} recorded={storeDaysRecorded(r.market, p.slug)} slug={p.slug} />
-          </div>
-        </section>
-      )}
       {/* The page's one ad block, right after the prices and their chart, where a shopper decides (owner, 2026-12-27: "smarter ad
           placements"): this set's own products first. It sat at the very end of the page until then. Below the chart, not above it, so it
           never touches the "Goes with this" row of the gw1 test (to 4 Jan). Never above the prices. */}
-      <InlineAds region={r.region} tiles={tcgTiles} className="mt-10" about={set} />
+      <InlineAds region={r.region} tiles={lowerTiles} className="mt-10" about={set} />
       {/* What it actually sold for (owner, 2026-12-07): the question a price history raises for a collector or a reseller, answered by
           eBay's own sold listings. One tagged text link with its Ad tag, under the chart and below the price table, never a price of ours. */}
       <XpShow id="s1" arm="on">
@@ -1148,7 +1055,7 @@ export default async function ProductPage({ params }: { params: { region: string
       {best && bestLink ? (
         <StickyBuyBar
           region={r.region}
-          anchor="best"
+          anchor="product-head"
           preorder={pre}
           store={{ cents: best.priceCents, storeName: best.storeName, href: bestLink.href, rel: bestLink.rel, retailer: offerRetailer(best.store, best.storeName, r.market), marketplace: best.marketplace }}
           pick={ebayPick}
@@ -1167,8 +1074,3 @@ export default async function ProductPage({ params }: { params: { region: string
   );
 }
 
-
-/** The best-price button's words. A/B g1 (lib/xp.ts) tried "View deal at <store>"; it lost by 55% and was stopped 11 Dec 2026. */
-function g1Label(now: string, store: string) {
-  return <>{`${now} ${store}`}</>;
-}

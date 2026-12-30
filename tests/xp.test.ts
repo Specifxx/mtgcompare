@@ -113,7 +113,7 @@ test("the root layout runs the boot script in <head> and mounts XpRoot; the prod
   assert.match(layout, /__html: XP_BOOT_SCRIPT/);
   assert.match(layout, /<XpRoot \/>/);
   const page = readFileSync(new URL("../src/app/[region]/p/[slug]/page.tsx", import.meta.url), "utf8");
-  for (const id of ["r1", "t1"]) assert.match(page, new RegExp(`<XpSeen id="${id}" />`));
+  for (const id of ["t1"]) assert.match(page, new RegExp(`<XpSeen id="${id}" />`));
   // g1 stopped 11 Dec 2026 (arm b lost by 55%): only today's words remain, nothing counted.
   assert.doesNotMatch(page, /<XpSeen id="g1" \/>|<XpShow id="g1"/);
   const tr = readFileSync(new URL("../src/lib/track.ts", import.meta.url), "utf8");
@@ -152,7 +152,7 @@ test("q1 quiet links: a holdout first, three tagged placements, every link in th
   // every quiet link sits inside an XpShow q1 "on" block
   const blocks = page.split('<XpShow id="q1" arm="on"').slice(1).map((b) => b.slice(0, b.indexOf("</XpShow>")));
   const inside = blocks.join("\n");
-  for (const c of ["QuietNavChip", "QuietAbout", 'placement="quiet-facts"']) assert.ok(inside.includes(c), `${c} inside the on arm`);
+  for (const c of ["QuietAbout", 'placement="quiet-facts"']) assert.ok(inside.includes(c), `${c} inside the on arm`);
   const outside = page.split('<XpShow id="q1" arm="on"').map((b, i) => (i === 0 ? b : b.slice(b.indexOf("</XpShow>")))).join("");
   assert.ok(!/<Quiet(NavChip|About|Link)\b/.test(outside), "no quiet link outside the on arm");
   const comp = readFileSync("src/components/QuietLinks.tsx", "utf8");

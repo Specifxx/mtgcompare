@@ -68,6 +68,11 @@ prices into the git-ignored `data/amazon-live/`; `lib/amazon-live.ts` gives the 
 24-hour price. Prices are never committed, never a sort, best price, deal, feed or quick view. Credentials
 `AMAZON_CREATORS_AU_*` (GitHub + Vercel) serve every store; a store without API access is skipped. `tests/amazon-api.test.ts`.
 
+## Product page order (owner, 2026-12-30: the quick view's order on item pages too)
+
+Left: photo and name, TCGplayer's listings, the price alert. Right: eBay's live listings, price history, then the price rows. No best-price box and
+no jump links; an empty block is not drawn. A phone keeps the order in one column. `tests/item-page-order.test.ts`.
+
 ## eBay
 
 - Only `scripts/ebay-import.ts` (GitHub Actions) calls eBay's Browse API; the website never calls eBay and holds no eBay credential.
