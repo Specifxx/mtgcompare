@@ -85,7 +85,7 @@ export default async function BoxValueSetPage({ params }: { params: { region: st
         <TitleAds />
       </header>
 
-      <BoxWorth setName={set.name} boxes={d.boxes} prices={d.prices} />
+      <BoxWorth setSlug={set.slug} setHref={`/${r.region}/sets/${set.slug}`} setName={set.name} boxes={d.boxes} prices={d.prices} />
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,68ch)_minmax(0,1fr)] lg:gap-12">
         <section aria-labelledby="how" className="min-w-0">
@@ -98,7 +98,7 @@ export default async function BoxValueSetPage({ params }: { params: { region: st
               <a href={odds.source} rel="noopener" target="_blank" className="font-semibold text-brand-strong underline underline-offset-2">
                 {odds.sourceTitle}
               </a>{" "}
-              (read {dayText(odds.read)}). Nothing is guessed.
+              (read {dayText(odds.read)}). Nothing is guessed. Think they are off? Edit values lets you type your own.
             </li>
             <li className="rounded-xl border border-line bg-surface p-3.5">
               <strong>Prices:</strong> TCGplayer&rsquo;s US$ market price of each card and finish (recent sales), updated daily

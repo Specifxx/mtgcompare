@@ -81,7 +81,7 @@ export default async function BoxValueIndex({ params }: { params: { region: stri
       </ol>
       <p className="mt-6 max-w-3xl text-sm text-muted">
         &ldquo;% back&rdquo; is the average box&rsquo;s cards at TCGplayer&rsquo;s market price, divided by the cheapest US box today, before selling fees. Open a set to change
-        which cards count and to see how often a single box beats its price.
+        the odds and the price to your own, see how often a single box beats its price, and open a virtual one.
       </p>
     </div>
   );
