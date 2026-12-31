@@ -567,7 +567,8 @@ const DROP_LINES: readonly DropLine[] = [
   },
   {
     is: /\bdune\b|\barr?akis\b|\bbalance\s*of\s*power\b/,
-    words: "dune arakis desert deserts",
+    // "My Arrakis, My Superdrop: Secret Lair x Dune: Balance of Power … (Special)" (fireanddice, nordiclegends) names the superdrop too.
+    words: "dune arrakis arakis desert deserts my special",
     drops: [
       ["balance-dune-power", /\bbalance\s*of\s*power\b|\bdune\s*0?1\b/],
       ["arrakis-deserts", /\bdeserts?\s*of\s*arr?akis\b|\bdune\s*0?2\b/],

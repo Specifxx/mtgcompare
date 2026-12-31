@@ -343,7 +343,11 @@ const soldSingly = (type: TypeKey) => type === "deck" || type.endsWith("-booster
 // together, "2x Play 1x Collector Bundle", "Play Booster Bundle (6ct)", thehallofheroes' "[EARLY BIRD]" pre-order bundles (AU$317 to 1,499) and
 // cashcardsunlimited's Christmas ones. By name, so that the next bundle Wizards makes still gets a page.
 const STORE_BUNDLE =
-  /\b(?:theme|planeswalker|challenger|starter)\s*(?:decks?|boosters?)\s*bundle\b|\b\d\s*x\s*(?:play|collector)\b.*\bbundle\b|\bbundle\s*\(\s*\d+\s*ct\s*\)|\bearly\s*bird\b|\bjingle\s*bells\b|\bborg\s*the\s*halls\b|\bchristmas\s*(?:captain|king)\b|\bcrazy\s*nights\b|\bscenic\s*holiday\b|\bkling-?\s*on-?\s*a\s*shelf\b|\bstocking\s*stuffers?\b/i;
+  /\b(?:theme|planeswalker|challenger|starter)\s*(?:decks?|boosters?)\s*bundle\b|\b\d\s*x\s*(?:play|collector)\b.*\bbundle\b|\bbundle\s*\(\s*\d+\s*ct\s*\)|\bearly\s*bird\b|\bjingle\s*bells\b|\bborg\s*the\s*halls\b|\bchristmas\s*(?:captain|king)\b|\bcrazy\s*nights\b|\bscenic\s*holiday\b|\bkling-?\s*on-?\s*a\s*shelf\b|\bstocking\s*stuffers?\b|\bmega\s*bundle\b/i;
+
+// Final Fantasy's and Spider-Man's Scene Boxes sold together as a "Scene Bundle": on the plain Bundle's page, and a "Scene Bundle Sealed Case of Four"
+// at US$209.99 was the cheapest case of Bundles beside C$822 (thegamestore, 2026-12-31). thehallofheroes' "Mega Bundle" (AU$1,399) is its own mix.
+const SCENE_BUNDLE = /\bscene\s*(?:box(?:es)?\s*)?bundle\b/;
 
 // The German print of a bundle: "The Hobbit Bundle- DE - MTG", "Star Trek Bundle DE Booster" (eBay, 2026-12-23). Only where "DE"
 // stands alone: "BUNDLE DE MARVEL" is Spanish for "of".
@@ -406,6 +410,8 @@ export function detectSet(title: string): MtgSet | null {
 
 /** The set a title's product is from: the one it names, unless the product's own name says another (lib/product-lines.ts). */
 function setOf(title: string): MtgSet | null {
+  // A theme deck of 2006's Time Spiral is called "Reality Fracture", the name of the 2026 set (facetofacegames, 2026-12-31).
+  if (/\btime\s*spiral\b(?!\s*remastered).*\btheme\s*deck\b/i.test(title)) return null;
   const set = detectSet(title);
   const code = setByProduct(normalizeTitle(title).toLowerCase(), set?.code);
   return code === set?.code ? set : (SETS.find((s) => s.code === code) ?? set);
@@ -548,6 +554,7 @@ function classifyIn(title: string, set: MtgSet | null): TypeKey | "vague" | null
 
   // Bundles. The Fat Pack is the Bundle's old name. "Gift Bundle" is its own product; a bundle with a name of its own (Codex,
   // Nightmare, Beam Me Up, Chocobo, Secret Lair Bundle) is a special bundle, decided by identify() from the title's words.
+  if (SCENE_BUNDLE.test(t)) return null;
   if (/\bbundles?\b|\bfat\s*packs?\b/.test(t)) {
     const commander = COMMANDER_BUNDLE.test(t);
     // A case of a set's named bundle is not the case of its plain one ("Secret Lair Bundle Case", US$534 beside US$223; 2026-12-22).
@@ -799,7 +806,9 @@ function signatureTokens(title: string, set: MtgSet | null, type: TypeKey): stri
     t = t.replace(/\bbeginner'?s?\b|\bstarter\b|\bcollection\b|\bwelcome\b/g, " ");
     // How a store describes the kit, never which one (2026-11-22): "Learn to Play", "2 Ready-to-Play Decks", "2 Player Starter Kit".
     // "Single Pack" is one box, not another product (sagaconcepts' "… Beginner Box Single Pack").
-    t = t.replace(/\blearn\s*to\s*play\b|\bready\s*-?\s*to\s*-?\s*play\b|\b\d?\s*-?\s*players?\b|\bsingle\s*pack\b/g, " ");
+    t = t.replace(/\blearn\s*to\s*play\b|\bready\s*-?\s*to\s*-?\s*play\b|\b\d?\s*-?\s*players?\b|\bsingle(?:\s*pack)?\b/g, " ");
+    // What is in the box: "Starter Collection (387 kaarten)" (lichcards, 2026-12-31).
+    t = t.replace(/\b\d+\s*(?:kaarten|karten|cards?)\b/g, " ");
     // The yearly kit has one name on the box and another in the shops, for the MTG Arena codes inside: "Starter Kit 2023", "2023 Arena Starter
     // Kit" (TCGplayer). There is one a year (2026-12-22).
     if (!set) t = t.replace(/\barena\b/g, " ");
@@ -938,9 +947,12 @@ const NAME_NOTE = new RegExp(
   ].join("|"),
   "gi",
 );
-const NAME_BRACKET_NOISE = /\s*[([]\s*(?:english|eng|en|sealed|new|live|presale|pre[\s-]?orders?|in\s*stock|mtg|magic|(?:19|20)\d\d-\d\d-\d\d)\s*[)\]]\s*/gi;
+const NAME_BRACKET_NOISE = /\s*[([]\s*(?:english|englisch|anglais|preordine|vorbestellung|eng|en|sealed|new|live|presale|pre[\s-]?orders?|in\s*stock|mtg|magic|(?:19|20)\d\d-\d\d-\d\d)\s*[)\]]\s*/gi;
 // A trailing segment that is the store's category, not the product: "- Magic: The Gathering", "| MTG", "- English".
 const NAME_TAIL = /\s*[-–—|:]\s*(?:magic(?:\s*:?\s*the\s*gathering)?|mtg|tcg|english|new|sealed|pre-?order|tbd)\s*$/i;
+// The language a shop ends on, with or without a dash: "… Intro Pack Azorius Advance Englisch", "… Fire Surge - EN", "Starter Kit – Englisch –
+// Neu & OVP" (2026-12-31). "EN" only in capitals and only at the very end.
+const NAME_LANG_TAIL = /\s*(?:[-–—|:]\s*)?(?:\b[Ee]nglisch|\b[Aa]nglais|\bE(?:N|NG)|\b(?:NEU|Neu)\s*(?:&|und)\s*OVP)\s*$/;
 
 const ACRONYMS = new Set(["MTG", "TCG", "UB", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII", "XIV", "XV", "XVI", "MH3", "MH2", "SLD", "VIP", "TMNT"]);
 const SMALL_WORDS = new Set(["of", "and", "the", "a", "an", "in", "on", "with", "&", "vs", "x"]);
@@ -990,7 +1002,7 @@ export function cleanName(title: string): string {
     while (last > 0 && classify(segs[last]) === null) last--;
     t = segs.slice(0, last + 1).join(" | ");
   }
-  t = t.replace(NAME_TAIL, "").replace(NAME_TAIL, "");
+  t = t.replace(NAME_TAIL, "").replace(NAME_TAIL, "").replace(NAME_LANG_TAIL, "").replace(NAME_LANG_TAIL, "");
   t = t
     .replace(/(?:\s*[-–—|:]\s*){2,}/g, " - ")
     .replace(/\s+/g, " ")
@@ -1047,6 +1059,9 @@ const MISSPELT: [RegExp, string][] = [
   [/\bcollecctor\b/gi, "Collector"], // "Collecctor Booster TMNT" (metamorfo)
   [/\bdislay\b/gi, "Display"], // "Collector Booster Dislay" (racoonrises)
   [/\baftrmath\b/gi, "Aftermath"], // "March of the Machine The Aftrmath- Collectors Booster Box" (eventhorizonhobbies), read as the big set's
+  [/\bnauctis\b([\s:,–—-]*(?:the\s*)?)sunken\s*city\b/gi, "Nauctis$1Sunken Realm"], // "Nauctis: The Sunken City - Booster Bundle" (redriotgames)
+  [/\buniversed\s*beyond\b/gi, "Universes Beyond"], // "Universed Beyond - Final Fantasy Starter Kit"
+  [/(\bbeginner'?s?\s*box)\s*\(\s*\d+\s*jumpstart[\s-]*(?:decks?|packs?)\s*\)/gi, "$1"], // "Foundations Beginner Box (10 Jumpstart-decks)" (lichcards), read as Foundations Jumpstart
   [/\bBox(?=Magic\b)/g, "Box "], // "Play Booster BoxMagic The Gathering:" (gameskingstore)
 ];
 
