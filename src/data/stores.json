@@ -10184,5 +10184,16 @@
       "magic-for-the-collectors",
       "magic-the-gathering"
     ]
+  },
+  {
+    "key": "crggames",
+    "name": "CRG Games",
+    "base": "https://crggamesllc.com",
+    "market": "US",
+    "platform": "shopify",
+    "country": "US",
+    "collections": [
+      "booster-packs"
+    ]
   }
 ]
