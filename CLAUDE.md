@@ -133,6 +133,11 @@ UNDER the page's title (`TitleAds`), never above it, and then no block below the
 **eBay shares both spots (owner, the same day: "get more eBay ads more attention"):** the left rail is eBay with a solid button, the right TCGplayer; the strip takes
 turns, eBay first. Never TCGplayer alone again while eBay has something to show. `tests/ebay-attention.test.ts`.
 
+## Google reads a trimmed list (owner, 2026-12-31: "less is more")
+
+`lib/google-core.ts`: Secret Lair drop pages, and pre-2023 sets and their products outside the US, say noindex to Google by name only and leave the sitemap and hreflang; other
+engines keep them. By type and release date, never stock or price; pages Google shows are kept (frozen list). Off switch `GOOGLE_CORE_ONLY`. `tests/google-core.test.ts`.
+
 ## Cases first in every ad (owner, 2026-12-31)
 
 "Cases first as well. Big ticket items"; "a big push for big ticket items worth $600+ like cases". Shop ads open with a sealed item at US$600 or more, then cheaper

@@ -54,7 +54,7 @@ test("a page held back for Google's sake tells Googlebot alone; a thin page tell
   // No key at all when the page is open: `robots: undefined` would drop the layout's large-image tag.
   assert.equal("robots" in pageMeta({ ...page, noindex: false }), false);
   assert.equal("robots" in pageMeta(page), false);
-  assert.match(src("app/[region]/p/[slug]/page.tsx"), /noindex: noindex && !productNoindex\(loaded\.here, p\.productType\) \? "google" : noindex,/);
+  assert.match(src("app/[region]/p/[slug]/page.tsx"), /noindex: \(noindex \|\| !forGoogle\) && !productNoindex\(loaded\.here, p\.productType\) \? "google" : noindex,/);
 });
 
 test("the sitemap: strong products only; sets and types from three comparable products", () => {

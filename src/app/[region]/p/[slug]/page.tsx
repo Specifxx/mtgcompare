@@ -77,6 +77,7 @@ import { inStockAlternatives, relatedWithFormats, setNeighbours, setSlugsWithPag
 import { caseFor } from "@/lib/case-link";
 import { CaseBuy } from "@/components/CaseBuy";
 import { caseBuyFor } from "@/lib/case-buy";
+import { googleReadsProduct } from "@/lib/google-core";
 import { detailIndexed, productNoindex } from "@/lib/index-tiers";
 import { productFaq } from "@/lib/product-faq";
 import { isPreorderSet } from "@/lib/release";
@@ -189,8 +190,11 @@ export async function generateMetadata({ params }: { params: { region: string; s
   // NZ, SG and EU product pages are noindex whatever their stock (INDEXED_DETAIL_REGIONS, 2026-11-08). That rule is Google's, so one
   // with enough listings to compare stays open to every other engine (2026-12-22); a thin page is hidden from them all.
   const noindex = !detailIndexed(r.region) || productNoindex(loaded.here, p.productType);
+  // Secret Lair drops and old sets outside the US are kept from Google only (lib/google-core.ts, 2026-12-31).
+  const forGoogle = googleReadsProduct(r.region, p);
   const path = `/${r.region}/p/${p.slug}`;
   const indexable = REGION_LIST.filter((x) => {
+    if (!googleReadsProduct(x.region, p)) return false;
     if (x.region === r.region) return !noindex;
     return detailIndexed(x.region) && !productNoindex(p.stats.find((st) => st.market === x.market), p.productType);
   });
@@ -203,9 +207,9 @@ export async function generateMetadata({ params }: { params: { region: string; s
     title: plainTitle,
     description: fitDescription(desc, desc.replace(p.name, shortName(p.name, 60))),
     path,
-    alternates: noindex ? undefined : regionAlternates(r.region, `/p/${p.slug}`, indexable),
+    alternates: noindex || !forGoogle ? undefined : regionAlternates(r.region, `/p/${p.slug}`, indexable),
     image,
-    noindex: noindex && !productNoindex(loaded.here, p.productType) ? "google" : noindex,
+    noindex: (noindex || !forGoogle) && !productNoindex(loaded.here, p.productType) ? "google" : noindex,
   });
   // The product's own tags through `other` (Next's openGraph union has no
   // product type): og:type and the price a crawler can quote. Next 14 writes
