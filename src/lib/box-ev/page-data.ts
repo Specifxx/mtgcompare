@@ -12,6 +12,10 @@ import type { BoxKind, SetOdds } from "./types";
 import { boxView } from "./view";
 
 export const BOX_TYPE: Record<BoxKind, string> = { play: "Play Booster Box", collector: "Collector Booster Box" };
+/** The booster a sealed product holds (box, pack or case), when it is a Play or Collector one. */
+export function boosterKind(productType: string): BoxKind | null {
+  return /^Play Booster (Box|Pack|Box Case)$/.test(productType) ? "play" : /^Collector Booster (Box|Pack|Box Case)$/.test(productType) ? "collector" : null;
+}
 /** The bulk floor the page opens on (and the ranking uses): cards under US$1 count as nothing. */
 export const RANK_FLOOR = 100;
 

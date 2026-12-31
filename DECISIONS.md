@@ -6540,3 +6540,16 @@ those items."
 - **Round two, the same day (owner: "the big push for this shouldn't just be for TCG prices, but for all of our TCG websites"):** "Cases" is a way in under
   the home search and, where three real cases can be bought, the first board of "See what's moving"; the cases list and a set's page open with sealed cases, each
   with its own eBay and TCGplayer button and tag. US$600 and up first, then what most stores have; none past US$4,000; with none to buy, nothing is drawn.
+
+## 2026-12-31: Edit values, and a pack that opens like a pack (owner: "a little button where it says like edit values ... adjust the calculators based on people's own odds"; "make it feel like a real pack opening experience")
+
+- `components/rip/` is ONE kit, the same files on every site with a pack opener (first copy: `compare-empire/ripthebox`; change it there first). The site's own part is
+  `lib/box-ev/rip.ts` (odds, cards, price) and the colours on `.rip` in `globals.css`.
+- `/box-value/<set>`: "Open virtual packs" under the answer. A box of packs, a foil pack you tear by swiping, cards turned one by one, a hit kept face down until pressed.
+  Sound, Fast and Motion are switches; reduced motion turns the 3D off. The wrapper is our own drawing: never Wizards' art or logo. Its cards load only when it comes near
+  the screen (`/api/opener/<set>/<kind>`, held by the CDN).
+- **Edit values** on the same page: odds of every line, packs, price paid, smallest card worth counting, what cards sell for. Wizards' published odds stay the defaults, sit
+  beside every changed value, and come back with one press. Kept in the visitor's browser per box; the average, the 2,000 boxes, the slots, the best pulls and the opener all
+  follow. What a slot holds most often fills what is left. The defaults did not change.
+- The product page's small opener (test p1, ended 29 December) is gone; Play and Collector booster pages link to the set's opener instead.
+- `tests/pack-opener.test.ts` (the opener's average is the page's own, for every box), `tests/rip-kit.test.ts` (the same file on every site).
