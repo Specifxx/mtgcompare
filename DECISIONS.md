@@ -6541,6 +6541,14 @@ those items."
   the home search and, where three real cases can be bought, the first board of "See what's moving"; the cases list and a set's page open with sealed cases, each
   with its own eBay and TCGplayer button and tag. US$600 and up first, then what most stores have; none past US$4,000; with none to buy, nothing is drawn.
 
+## 2026-12-31 · A light trim of what Google reads (owner: "less is more")
+
+- Bill: "lets cut down on stuff to make our SEO better - less is more". MTG Compare is growing in Google, so only pages Google has had and hardly ever shown go: the Secret
+  Lair drop pages (616 listed, 42 shown in 90 days, one click), and the copies outside the US of sets released before 2023 and their products.
+- They say noindex to Google by name only and leave `/sitemap.xml` and hreflang; Bing, ChatGPT and the others keep them, and IndexNow still sends the products.
+- One rule, `lib/google-core.ts`: type and release date, never stock or price. 53 pages under the rule that Google did show keep their place (a frozen list). Every other
+  US page, every set from 2023 on in every region, the guides and the type pages are untouched. Off switch `GOOGLE_CORE_ONLY`. `tests/google-core.test.ts`.
+
 ## 2026-12-31 · The collection opens as a binder (owner)
 
 Bill: "for the collection as well, I kind of want it to like, feel like a binder ... You can kind of like click on a button and it opens it as a

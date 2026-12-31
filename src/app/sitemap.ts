@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { isComparable, statsInMarket } from "@/lib/public-data/joins";
 import { routeRaw } from "@/lib/public-data/route";
 import { activeStoreKeys } from "@/lib/hub-data";
+import { googleReadsProduct } from "@/lib/google-core";
 import { detailIndexed, MIN_HUB_PRODUCTS, productInSitemap } from "@/lib/index-tiers";
 import { readPriceHistory } from "@/lib/price-history";
 import { cardInGoogle, readSet, readSets } from "@/lib/cards";
@@ -102,9 +103,9 @@ async function setsInMarket(market: Market): Promise<string[]> {
 async function strongSlugs(market: Market): Promise<string[]> {
   const rows = await prisma.productStat.findMany({
     where: { market, ...COMPARABLE },
-    select: { inStockStores: true, listedStores: true, marketplaceOpen: true, product: { select: { slug: true, productType: true } } },
+    select: { inStockStores: true, listedStores: true, marketplaceOpen: true, product: { select: { slug: true, productType: true, setCode: true } } },
   });
-  return rows.filter((r) => productInSitemap(r, r.product.productType)).map((r) => r.product.slug);
+  return rows.filter((r) => productInSitemap(r, r.product.productType) && googleReadsProduct(market.toLowerCase(), r.product)).map((r) => r.product.slug);
 }
 
 /**
