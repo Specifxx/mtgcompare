@@ -27,9 +27,12 @@ import {
   type DayTotal,
   type MarketTotal,
   type PriceFile,
+  type ValuedItem,
   type VaultItem,
 } from "@/lib/vault";
 import { track as trackShare } from "@/lib/track";
+import { BinderButton } from "@/components/binder/Binder";
+import { sealedGroup, type BinderItem } from "@/lib/binder";
 import { VAULT_SITE } from "./vault-config";
 import { cardLink, cardModel, drawCard, saveBlob } from "./collection-card";
 import { VaultWeekly } from "./VaultAccount";
@@ -37,6 +40,15 @@ import { startVaultSync } from "@/lib/vault-sync";
 import { usePremium } from "@/components/premium/usePremium";
 import { CheckupOffer } from "./CheckupOffer";
 import { MEMBER_HISTORY_DAYS } from "@/lib/premium-member";
+
+/** The same list as pockets of the binder (components/binder/Binder.tsx): what this page shows, with this page's prices and links. */
+function binderItem(i: ValuedItem): BinderItem {
+  const base = { id: itemKey(i), image: i.image, qty: i.qty, value: i.nowCents != null ? formatMoney(i.nowCents, i.currency) : null, cents: i.nowCents, market: i.market, links: [{ label: "See prices", href: i.href }] };
+  if (!isCardItem(i)) return { ...base, name: i.name, sub: `${i.market} stores`, group: sealedGroup(i.name), kind: "sealed" };
+  // A card is saved as "Name (foil) · Set" (CardOwnButton.tsx), its id ending in the finish.
+  const [name, set] = i.name.split(" · ");
+  return { ...base, name, sub: set, group: set || "Cards", kind: "card", foil: !i.id.endsWith(":0") };
+}
 
 function Change({ from, to, currency, label }: { from: number; to: number; currency: string; label: string }) {
   const pct = pctChange(from, to);
@@ -107,6 +119,7 @@ export function VaultView() {
 
   const valued = useMemo(() => (items ? valueItems(items, file) : []), [items, file]);
   const totals = useMemo(() => totalsByMarket(valued), [valued]);
+  const binder = useMemo(() => valued.map(binderItem), [valued]);
 
   // The previous look, read once before today's totals are recorded over it.
   const [prevDays] = useState<DayTotal[]>(() => (typeof window === "undefined" ? [] : readDays()));
@@ -190,6 +203,12 @@ export function VaultView() {
   return (
     <div className="ce-vault">
       {failed && <p className="ce-vault-muted">Today&apos;s prices didn&apos;t load. Your list is safe; try again in a moment.</p>}
+      <BinderButton
+        items={binder}
+        totals={totals.filter((t) => t.nowCents > 0).map((t) => formatMoney(t.nowCents, t.currency))}
+        site={VAULT_SITE.name}
+        onOpen={(n) => trackShare("binder_open", { items: n })}
+      />
       {file &&
         totals.map((t) => {
           const since = sinceAdded(valued, t.market);
