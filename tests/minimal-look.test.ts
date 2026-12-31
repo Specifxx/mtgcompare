@@ -145,7 +145,8 @@ test("the region home as a crawler reads it: one h1, every shelf list and every 
     assert.doesNotMatch(hero, /pc-link|data-ad/, `${region}: no ad in the hero`);
     assert.ok((hero.match(new RegExp(`class="show-card" href="/${region}/p/`, "g")) ?? []).length >= 3, `${region}: the hand of products`);
     assert.match(hero, /role="search"/);
-    for (const k of ["/type/play-booster-boxes", "/type/collector-booster-boxes", "/type/commander-decks", "/type/play-booster-packs", "/deals", "/sets"]) assert.match(hero, new RegExp(`class="way flex-1" href="/${region}${k}"`), `${region}: ${k} is a way in`);
+    // Cases took "All sets" place (owner, 2026-12-31: the push for US$600+ items); every set is in the header and under "Latest sets".
+    for (const k of ["/type/play-booster-boxes", "/type/collector-booster-boxes", "/type/commander-decks", "/type/play-booster-packs", "/deals", "/type/play-booster-box-cases"]) assert.match(hero, new RegExp(`class="way flex-1" href="/${region}${k}"`), `${region}: ${k} is a way in`);
     // The shelf: at least the two product lines, all of their products in the HTML whichever tab is chosen.
     const tabs = [...html.matchAll(/role="tab"[^>]*>([^<]+)/g)].map((m) => m[1]);
     // Boxes and cases first (owner, 2026-12-18), then Most popular (owner, 2026-11-20).

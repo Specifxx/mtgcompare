@@ -136,7 +136,16 @@ export const PLACEMENTS = [
   "tcgplayer-gift-popup", // the Christmas gift ideas in the TCGplayer card (components/TcgSalePopup.tsx, owner 2026-12-01)
   "product-tcg-also", // the test kit's r1 (lib/xp.ts, 5-19 Dec 2026): "Also on TCGplayer" under the best-price card
   "tile-tcg", // the test kit's tt1 (lib/xp.ts, 18 Dec 2026 - 1 Jan 2027): "or TCGplayer US$…" under a product tile's View deals button
-  "case-line", // cm1 (boxes and cases W2, 2 Jan 2027): a box price list's "Case of N at TCGplayer" line under the paid rows
+  // The sealed case above a box's price rows, on its page and in its quick view (components/CaseBuy.tsx, owner 2026-12-31).
+  "item-case-ebay",
+  "item-case-tcg",
+  "quickview-case-ebay",
+  "quickview-case-tcg",
+  // Cases with buy buttons at the top of a cases page and of a set page's products (CaseShelf, the same day).
+  "cases-case-ebay",
+  "cases-case-tcg",
+  "set-case-ebay",
+  "set-case-tcg",
   "quiet-nav", // the test kit's q1 (lib/xp.ts, 15-29 Dec 2026): the product page's jump links end with a quiet "On TCGplayer ↗" chip (Ad)
   "quiet-facts", // q1: Quick facts' last line, "Also listed on TCGplayer and eBay" (plain text links, Ad)
   "quiet-about", // q1: the About text's last sentence, "You can also check it on TCGplayer or browse eBay listings" (Ad)

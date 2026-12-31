@@ -738,8 +738,7 @@ import { bestHint } from "@/lib/best-tag";
 import { StockPill } from "./StockPill";
 import { StoreVote } from "./StoreVote";
 import { CartAddButton } from "./cart/CartAddButton";
-import { CaseLine } from "./CaseLine";
-import type { CaseLineData } from "@/lib/case-line";
+import { CaseTag } from "./CaseTag";
 
 /**
  * A product's price table with eBay and TCGplayer PINNED at the top (the owner, 2026-10-26: "put eBay at the very top … then TCGplayer
@@ -770,7 +769,6 @@ export function OfferRowsWithEbay({
   allowBest: allowGiven = true,
   preorder = false,
   maxRows,
-  caseLine = null,
 }: {
   rows: StoreRowData[];
   /** The TCGplayer row, pinned third, under eBay and Amazon (owner, 2026-11-06; OfferTable builds it); null = none. */
@@ -786,8 +784,6 @@ export function OfferRowsWithEbay({
   preorder?: boolean;
   /** The quick view lists at most this many rows (owner, 2026-11-17: 10), the paid rows first and then the cheapest; the product page lists all. */
   maxRows?: number;
-  /** cm1 (lib/case-line.ts): this box's case at TCGplayer, a line under the paid rows for the test's "line" arm; null = none. */
-  caseLine?: CaseLineData | null;
 }) {
   const placement: Placement = "listings-offer-row";
   const { ref, item, cents, deliveredCents, bestable, stale, age } = useEbayPick({ region, slug, floor, packs, placement });
@@ -884,7 +880,6 @@ export function OfferRowsWithEbay({
         {view ? (
           <>
             <ul className="divide-y divide-line">{list(shown.slice(0, pinSlots.length))}</ul>
-            {caseLine && !preorder && <CaseLine data={caseLine} />}
             <div ref={anchor} className="f1-rest scroll-mt-32" data-open={restOpen}>
               <RowTools filter={filter} setFilter={setFilter} view={view} total={rows.length} preorder={preorder} range={openRange(tcg && !tcg.search && tcg.comparable !== false ? [tcg, ...given] : given)} />
             </div>
@@ -897,15 +892,7 @@ export function OfferRowsWithEbay({
           </>
         ) : (
           <>
-            {caseLine && !preorder ? (
-              <>
-                <ul className="divide-y divide-line">{list(shown.slice(0, pinSlots.length))}</ul>
-                <CaseLine data={caseLine} />
-                {lead.length > 0 && <ul className="divide-y divide-line">{list(lead)}</ul>}
-              </>
-            ) : (
-              <ul className="divide-y divide-line">{list([...shown.slice(0, pinSlots.length), ...lead])}</ul>
-            )}
+            <ul className="divide-y divide-line">{list([...shown.slice(0, pinSlots.length), ...lead])}</ul>
             {more}
             {rest.length > 0 && (
               <ul className="f1-rest divide-y divide-line" data-open={restOpen}>
@@ -1209,8 +1196,9 @@ export function QuickTcgListings({ region, tiles, searchHref, placement, classNa
               title={`${t.name} · ${usd(t.priceCents)}`}
               className="flex h-full items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2.5 transition-colors hover:border-[#1f6fe5]/60 hover:bg-raised"
             >
-              <span className="block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
+              <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
                 <img src={t.imageUrl} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                <CaseTag name={t.name} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-xs leading-tight text-muted">{t.name}</span>

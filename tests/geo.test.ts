@@ -59,7 +59,7 @@ test("the landing page: the region grid's server HTML has every region link and 
   assert.doesNotMatch(grid, /data-hot-button|Jump to/);
   // The hero's six: four product types, deals and pre-orders (the release calendar: the "Coming soon" block left this page, pre-orders
   // stay one tap from its hero). Every set is in the header's Sets menu, on this page too.
-  for (const k of ["/us/deals", "/us/type/play-booster-boxes", "/us/type/collector-booster-boxes", "/us/type/commander-decks", "/us/type/bundles", "/us/releases"]) assert.match(html, new RegExp(`href="${k}"`), k);
+  for (const k of ["/us/deals", "/us/type/play-booster-boxes", "/us/type/collector-booster-boxes", "/us/type/commander-decks", "/us/type/play-booster-box-cases", "/us/releases"]) assert.match(html, new RegExp(`href="${k}"`), k);
   const header = headerNavItems("us").flatMap((n) => [n.href, ...(n.menu ?? []).flatMap((c) => c.links.map((l) => l.href))]);
   for (const k of ["/us/sets", "/us/back-in-stock", "/us/out-of-print", "/us/guides", "/us/stores", "/us/guides/mtg-booster-box-prices"]) assert.ok(header.includes(k), `${k} is in the header's menus`);
   for (const f of ["src/middleware.ts", "src/app/api/geo/route.ts", "src/components/HomeRegionGrid.tsx", "src/components/RegionSuggest.tsx"])

@@ -23,8 +23,7 @@ test("no case link for other types, other sets, a case page itself, or an unbuya
   assert.equal(caseFor(box, [{ ...kase, productType: "Bundle Case" }]), null);
 });
 
-test("the product page draws the case link from the same-set read", () => {
-  const page = readFileSync("src/app/[region]/p/[slug]/page.tsx", "utf8");
-  assert.match(page, /caseFor\(p, related\)/);
-  assert.match(page, /data-case-link/);
+test("the product page and the quick view offer the case from the same-set read", () => {
+  assert.match(readFileSync("src/app/[region]/p/[slug]/page.tsx", "utf8"), /caseBuyFor\(p, related, r\.region, "item"\)/);
+  assert.match(readFileSync("src/components/CaseBuy.tsx", "utf8"), /data-case-link/);
 });

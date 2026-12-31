@@ -153,11 +153,8 @@ export const XP_TESTS: readonly XpTest[] = [
   //    that pls"): half of all visitors saw only TCGplayer's row lit up. Everyone gets "off": eBay's and TCGplayer's rows look alike.
   { id: "tg1", arms: ["off", "glow"], start: "2026-12-19T00:00:00Z", end: "2026-12-30T07:00:00Z" },
   { id: "th1", arms: ["dark", "light"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
-  // cm1 REVENUE (boxes and cases W2, owner 2026-12-18: "yes we need boxes and cases everywhere"; pooled with DexCompare). A box's price
-  //    list (product page and quick view) carries one line under the paid rows, "Case of N: $X at TCGplayer (≈ $Y a box) · Ad", straight
-  //    to TCGplayer's listing of the same set's case (lib/case-line.ts, components/CaseLine.tsx), against none (off). The count and the
-  //    per-box figure only from the case's own title. Rows and their order never change. Exposure: a box list that could draw the line.
-  //    Goals: paid, then buy, then tcg; guard buy. SEQUENTIAL (TCGEmpire experiments.ts cm1). Starts after f1 and k1 end.
+  // cm1 (one line to the set's case at TCGplayer for half of visitors, 2-15 Jan 2027) was CLOSED before it started: since 31 Dec 2026 every
+  //    visitor gets the fuller block, eBay and TCGplayer (owner: "More booster boxes and cases need buy click links pls"; lib/case-buy.ts).
   // pb1 REVENUE + RETENTION, PHONES ONLY (owner, 2026-12-19: "a little bubble in the bottom left ... TCG player deals ... the three
   //    dots and then dismiss ... it's either the pop-up ads or that"; lib/deals-bubble.ts, the same file on Rift, Dex and TCG Prices).
   //    "popup" (control): the toned-down takeover as it is. "bubble": no pop-up; from the visit's 2nd page a "TCGplayer deals" pill
@@ -191,7 +188,6 @@ export const XP_TESTS: readonly XpTest[] = [
   //    has a case or box in stock on TCGplayer (both arms). Goal: paid clicks per visit, then tcg; guard: buy; the whole visit decides
   //    (TCGEmpire experiments.ts). SEQUENTIAL. Remove rule: paid not up or buy down, the box goes; else it ships.
   { id: "gb1", arms: ["off", "on"], start: "2026-12-22T00:00:00Z", end: "2027-01-05T00:00:00Z" },
-  { id: "cm1", arms: ["off", "line"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

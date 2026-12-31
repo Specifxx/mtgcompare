@@ -77,7 +77,8 @@ import { setCountsGrouped } from "@/lib/hub-data";
 import { TYPE_ABOUT } from "@/lib/type-about";
 import { inStockAlternatives, relatedWithFormats, setNeighbours, setSlugsWithPage, titleSiblings, typeNeighbours } from "@/lib/product-data";
 import { caseFor } from "@/lib/case-link";
-import { caseLineFor } from "@/lib/case-line";
+import { CaseBuy } from "@/components/CaseBuy";
+import { caseBuyFor } from "@/lib/case-buy";
 import { detailIndexed, productNoindex } from "@/lib/index-tiers";
 import { productFaq } from "@/lib/product-faq";
 import { isPreorderSet } from "@/lib/release";
@@ -281,11 +282,15 @@ export default async function ProductPage({ params }: { params: { region: string
   // Under the photo (owner, 2026-12-30), as in the quick view: this product's own TCGplayer listing first, then the set's.
   // The TCGplayer row under the page starts after the listings beside the photo, when there are enough for both.
   const lowerTiles = tcgTiles.length >= 8 ? tcgTiles.slice(4) : tcgTiles;
+  // The same set's sealed case, right above the price rows, when this is a box or bundle and the case is buyable here (owner, 2026-12-31;
+  // lib/case-buy.ts). No new read: the same-set read above.
+  const kase = await caseBuyFor(p, related, r.region, "item");
+  // This product's own listing, then its case, then the set's others.
   const sideTiles = [
     ...(tcgplayer && offerStock(tcgplayer) === "open" && p.imageUrl
       ? [{ slug: p.slug, name: p.name, imageUrl: thumb(p.imageUrl, 120) ?? p.imageUrl, priceCents: tcgplayer.priceCents, href: tcgplayerAffiliateUrl(tcgplayer.url, r.region, "tcgplayer-strip-mini") }]
       : []),
-    ...tcgTiles.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, r.region, tilePlacement("tcgplayer-strip-mini", t)) })),
+    ...[...tcgTiles.filter((t) => t.slug === kase?.slug), ...tcgTiles.filter((t) => t.slug !== kase?.slug)].map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, r.region, tilePlacement("tcgplayer-strip-mini", t)) })),
   ].slice(0, 5);
   // gw1 (components/GoesWith.tsx, lib/xp.ts): this set's other products in stock on TCGplayer, cases first, for "Goes with this".
   const goesWith = set && gw1Live() ? goesWithPicks(await tcgplayerTiles({ setCode: p.setCode!, exclude: p.slug, take: 12 }).catch(() => []), p.slug) : [];
@@ -307,24 +312,6 @@ export default async function ProductPage({ params }: { params: { region: string
       <span className="shrink-0 text-right font-semibold tabular-nums">
         <span className="block text-xs font-normal text-muted">From</span>
         {money(option.lowestPriceCents, r.market)} <span aria-hidden="true">→</span>
-      </span>
-    </Link>
-  );
-  // "Buying several? The case" (lib/case-link.ts, 2026-12-17): the same set's case page, when this is a play or collector box or a
-  // bundle and the case is buyable here. A case order through its paid rows earns what 6 box orders do; no new read.
-  const sameSetCase = caseFor(p, related);
-  // cm1 (lib/case-line.ts, 2-15 Jan 2027): the same case at TCGplayer, a line under the paid rows for the test's "line" arm.
-  const caseLine = pre ? null : await caseLineFor(p, related, r.region);
-  const caseLink = sameSetCase && (
-    <Link href={`/${r.region}/p/${sameSetCase.slug}`} prefetch={false} data-case-link=""
-      className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-open focus-visible:outline-offset-4">
-      <span className="min-w-0">
-        <span className="block text-xs text-muted">Buying several? Compare the sealed case</span>
-        <span className="font-semibold underline decoration-open/50 underline-offset-2">{sameSetCase.name}</span>
-      </span>
-      <span className="shrink-0 text-right font-semibold tabular-nums">
-        <span className="block text-xs font-normal text-muted">From</span>
-        {money(sameSetCase.lowestPriceCents!, r.market)} <span aria-hidden="true">→</span>
       </span>
     </Link>
   );
@@ -772,10 +759,9 @@ export default async function ProductPage({ params }: { params: { region: string
               </>
             )}
           </div>
-          {(optionLink || caseLink) && (
+          {optionLink && (
             <div className="order-7 min-w-0">
               {optionLink}
-              {caseLink}
             </div>
           )}
         </div>
@@ -812,6 +798,8 @@ export default async function ProductPage({ params }: { params: { region: string
               buy box and the table from 16 Dec. US, UK and Canada only, only while a store has it in stock, never on a pre-order. */}
           {best && !pre && topPicks && <AmazonAccessories region={r.region} page={`/${r.region}/p/${p.slug}`} variant="strip" className="mb-6" />}
 
+          {kase && <CaseBuy data={kase} region={r.region} page="item" className="mb-6" />}
+
           <Section id="prices" title={tableTitle} className="!mt-0">
             {newestCheck && (
               // One visible line for the whole table (growth report item 7, 2026-11-17): when the newest of these prices was read. Each row
@@ -833,7 +821,6 @@ export default async function ProductPage({ params }: { params: { region: string
                 ebay={{ slug: p.slug, query: ebayQ, floor: ebayFloor, packs: rowPacks(type?.key, packs) }}
                 pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region), noAmazon: !amazonCarries(type?.key, !!amazonLiveFor(p.slug, r.region)) }}
                 notes={notes}
-                caseLine={caseLine}
               />
             ) : (
               <div className="card px-6 py-8 text-muted">

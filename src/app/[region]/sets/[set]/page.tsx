@@ -1,3 +1,5 @@
+import { CaseShelf } from "@/components/CaseBuy";
+import { caseBuysOf } from "@/lib/case-buy";
 import { TitleAds } from "@/components/TitleAds";
 import { PageFan } from "@/components/home/PageFan";
 import { ReleaseWatch } from "@/components/premium/ReleaseWatch";
@@ -87,6 +89,8 @@ export default async function SetPage({ params }: { params: { region: string; se
   if (!products.length) redirect(`/${r.region}/sets`);
   const pre = isPreorderSet(s.code);
   const open = products.filter(cardOpen);
+  // The set's own sealed cases first, with their buy buttons (owner, 2026-12-31; lib/case-link.ts pickCases).
+  const caseShelf = await caseBuysOf(products, r.region, "set", 2);
   const perPack = cheapestPerPackByType(products);
   const way = cheapestWayIn(products);
   const name = withMtg(s.name);
@@ -237,6 +241,7 @@ export default async function SetPage({ params }: { params: { region: string; se
         launch={pre || Date.now() < Date.parse(s.releaseDate) + 7 * 86400000}
         listings={products.map(p => [p.slug, p.name, cardOpen(p) ? p.lowestPriceCents : null])} />
       <Section id="products" title={`${s.name} sealed products`} kicker={products.length ? `${products.length} listed in ${r.inName}` : undefined} className="mt-10 sm:mt-12">
+        <CaseShelf title={`Buy ${s.name} by the case`} cases={caseShelf} region={r.region} page="set" className="mb-6" />
         {products.length ? (
           // "In stock only", on by default (components/StockFilter): in stock first; the sold-out ones are in the HTML, hidden until
           // the filter is off. With nothing in stock, the whole list shows (there is nothing to filter to).

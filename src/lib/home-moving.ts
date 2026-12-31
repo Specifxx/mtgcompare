@@ -14,8 +14,10 @@ import type { BackInStock, PriceMove } from "./stock";
 export const MOVING_ROWS = 4;
 /** A board with fewer real products than this is not drawn. */
 export const MOVING_MIN = 2;
+/** The Cases board opens the section, so it asks for more. */
+const CASES_MIN = 3;
 
-export type MovingId = "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops" | "back";
+export type MovingId = "cases" | "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops" | "back";
 export interface MovingRow {
   slug: string;
   title: string;
@@ -24,7 +26,7 @@ export interface MovingRow {
   price: string;
   /** What moved, in two or three words: "+34%", "9 → 4 stores", "44% under typical". */
   badge: string;
-  tone: "up" | "down" | "warn";
+  tone: "up" | "down" | "warn" | "plain";
 }
 export interface MovingBoard {
   id: MovingId;
@@ -38,6 +40,8 @@ export interface MovingBoard {
 export interface MovingData {
   gold: GoldFile | null;
   deals: readonly ProductCardData[];
+  /** Sealed cases to buy here (lib/home-cases.ts), in order. */
+  cases?: readonly ProductCardData[];
   drops?: readonly { card: ProductCardData; move: PriceMove }[];
   backs?: readonly { card: ProductCardData; back: BackInStock }[];
 }
@@ -54,6 +58,10 @@ const slugOf = (href: string | undefined) => /\/p\/([a-z0-9-]+)$/.exec(href ?? "
 
 export function movingBoards(r: RegionInfo, d: MovingData): MovingBoard[] {
   const out: MovingBoard[] = [];
+  const row = (p: ProductCardData, badge: string, tone: MovingRow["tone"]): MovingRow => ({ slug: p.slug, title: p.name, sub: (p.setCode && SET_BY_CODE.get(p.setCode)?.name) || p.productType, img: p.imageUrl, price: money(p.lowestPriceCents, r.market), badge, tone });
+  const board = (id: MovingId, label: string, line: string, path: string, text: string, rows: MovingRow[]) => out.push({ id, label, line, free: null, all: { href: `/${r.region}/${path}`, text }, rows });
+  // Cases first (owner, 2026-12-31: "a big push for big ticket items worth $600+ like cases").
+  if ((d.cases?.length ?? 0) >= CASES_MIN) board("cases", "Cases", "Sealed cases you can order today", "type/play-booster-box-cases", "All booster box cases", d.cases!.map((p) => row(p, p.inStockStores > 0 ? `${p.inStockStores} ${p.inStockStores === 1 ? "store" : "stores"}` : "On TCGplayer", "plain")));
   for (const g of d.gold ? GOLD : []) {
     // The prepared file writes "US$"; the US pages say "$" everywhere.
     const cell = (v: string) => (r.region === "us" ? v.replace(/^US\$/, "$") : v);
@@ -63,8 +71,6 @@ export function movingBoards(r: RegionInfo, d: MovingData): MovingBoard[] {
     });
     out.push({ id: g.id, label: g.label, line: g.line, free: FREE_ROWS, all: { href: PLAN_SITE.toolHref(g.id, r.region), text: g.text }, rows });
   }
-  const row = (p: ProductCardData, badge: string, tone: MovingRow["tone"]): MovingRow => ({ slug: p.slug, title: p.name, sub: (p.setCode && SET_BY_CODE.get(p.setCode)?.name) || p.productType, img: p.imageUrl, price: money(p.lowestPriceCents, r.market), badge, tone });
-  const board = (id: MovingId, label: string, line: string, path: string, text: string, rows: MovingRow[]) => out.push({ id, label, line, free: null, all: { href: `/${r.region}/${path}`, text }, rows });
   board(
     "savings",
     "Biggest savings",

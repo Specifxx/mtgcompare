@@ -20,12 +20,6 @@ export function useEbayTiles(region: Region, placement: Placement, tiles: readon
   return { ref, waiting: state.status === "idle", live, search: sealed.map((t) => ebaySearchTile(t, region, placement)) };
 }
 
-/** Boxes, bundles and packs before cases: nobody is met by a US$1,000 case first, and a cut-off name would hide that it is one. */
-export const casesLast = <T,>(rows: readonly T[], name: (row: T) => string): T[] => {
-  const isCase = (row: T) => /\bcase\b/i.test(name(row));
-  return [...rows.filter((row) => !isCase(row)), ...rows.filter(isCase)];
-};
-
 /** One of each in turn, `a` first; when one runs out the other goes on. Pure. */
 export function takeTurns<A, B>(a: readonly A[], b: readonly B[]): (A | B)[] {
   const out: (A | B)[] = [];

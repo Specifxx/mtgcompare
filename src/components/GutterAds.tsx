@@ -21,7 +21,9 @@ import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { thumb } from "@/lib/images";
 import type { Region } from "@/lib/regions";
 import { useRailTop } from "@/lib/use-rail-top";
-import { casesLast, ebaySearchTile, useEbayTiles } from "./ebay-tiles";
+import { casesFirst } from "@/lib/case-first";
+import { CaseTag } from "./CaseTag";
+import { ebaySearchTile, useEbayTiles } from "./ebay-tiles";
 import { OutboundLink } from "./OutboundLink";
 import { useSoftRegion } from "./RegionSuggest";
 
@@ -93,7 +95,7 @@ function Rails({ region, tiles, path, top }: { region: Region; tiles: TcgplayerT
   const e = useEbayTiles(region, EBAY, ordered);
   if (e.waiting) return null;
   // eBay left, TCGplayer right. A full column of live listings leaves TCGplayer its own most popular; otherwise the two share the products out.
-  const live = casesLast(e.live, (t) => t.name).slice(0, PER_SIDE);
+  const live = casesFirst(e.live, (t) => t.name).slice(0, PER_SIDE);
   const full = live.length >= PER_SIDE;
   const dealt = splitSides(ordered.slice(0, GUTTER_TILES));
   const left: Item[] = (full ? live : dealt.left.map((t) => ebaySearchTile(t, region, EBAY))).map((t) => ({ key: t.key, href: t.href, img: t.img, title: t.name, price: t.price, placement: EBAY }));
@@ -136,6 +138,7 @@ function Rail({ side, shop, tiles, region, note, top }: { side: "left" | "right"
               <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.img} alt={t.title} width={160} height={213} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
+                <CaseTag name={t.title} />
               </span>
               <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.title}</span>
               {t.price && <span className="block text-xs font-semibold tabular-nums opacity-80">{t.price}</span>}

@@ -315,9 +315,9 @@ test("landing page: per request behind the CDN, short: a hero of words and a sea
     [...ways.matchAll(/sectionHref\(X_DEFAULT_REGION, "(\w+)"\), label: "([^"]+)", icon: "(\w+)"/g)].map((m) => m.slice(1)),
     [
       ["boosterBoxes", "Play booster boxes", "box"],
+      ["cases", "Cases", "bundle"],
       ["collectorBoxes", "Collector boxes", "collector"],
       ["commanderDecks", "Commander decks", "deck"],
-      ["bundles", "Bundles", "bundle"],
       ["deals", "Deals", "tag"],
       ["releases", "Pre-orders", "calendar"],
     ],

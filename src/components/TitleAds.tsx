@@ -16,7 +16,9 @@ import { CORE_QUIET } from "@/lib/core-quiet";
 import type { TcgplayerTile } from "@/lib/data";
 import { isRegion, type Region } from "@/lib/regions";
 import { ABOUT_MIN, PHONE_TCG_HIDE, PHONE_TCG_MAX, phoneTcgTiles, type AdAbout } from "./InlineAds";
-import { casesLast, takeTurns, useEbayTiles } from "./ebay-tiles";
+import { casesFirst } from "@/lib/case-first";
+import { CaseTag } from "./CaseTag";
+import { takeTurns, useEbayTiles } from "./ebay-tiles";
 import { OutboundLink } from "./OutboundLink";
 import { useRailTiles } from "./RailTiles";
 import { useSoftRegion } from "./RegionSuggest";
@@ -51,7 +53,7 @@ function Strip({ source, region, named, own, box }: { source: TcgplayerTile[]; r
   const e = useEbayTiles(region, EBAY, source);
   if (e.waiting) return <div data-title-ads aria-hidden="true" className={box} style={{ height: TITLE_ADS_H }} />;
   // A set's own page keeps to that set: its products on eBay as searches. Elsewhere the listings themselves, with their prices.
-  const live = casesLast(e.live, (t) => t.name);
+  const live = casesFirst(e.live, (t) => t.name);
   const ebay = (!own && live.length >= EACH ? live : e.search).slice(0, EACH);
   // A search tile is one of TCGplayer's own products, so those are not shown a second time.
   const twice = new Set(ebay.map((t) => t.key));
@@ -76,6 +78,7 @@ function Strip({ source, region, named, own, box }: { source: TcgplayerTile[]; r
               <span className="plate relative block h-[58px] w-full shrink-0 overflow-hidden rounded-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.img} alt={t.title} width={76} height={58} loading={i < 3 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-contain p-0.5" />
+                <CaseTag name={t.title} />
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px]">{t.title}</span>
               <span className="tabular block h-4 truncate text-xs font-bold leading-4">{t.price ?? "See price"}</span>

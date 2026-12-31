@@ -12,7 +12,6 @@ import { addressCount, shippingCell } from "@/lib/shipping";
 import { SHIP_UNKNOWN } from "@/lib/shipping-quote";
 import { offerStock } from "@/lib/sealed-offers";
 import { OfferRowsWithEbay } from "./EbayStrip";
-import type { CaseLineData } from "@/lib/case-line";
 import { usd, type TcgplayerMatch } from "./Marketplaces";
 import { Chevron, ShippingToggle, StoreRows, type StoreRowData } from "./OfferRows";
 import { rankRows } from "@/lib/shipping-rank";
@@ -57,10 +56,7 @@ export function OfferTable({
   bestLabel,
   ranked,
   pinned = null,
-  caseLine = null,
 }: {
-  /** cm1 (lib/case-line.ts): this box's case at TCGplayer, drawn under the paid rows for the test's "line" arm. */
-  caseLine?: CaseLineData | null;
   offers: OfferView[];
   region: Region;
   preorder: boolean;
@@ -105,7 +101,7 @@ export function OfferTable({
       <div className="card overflow-hidden">
         {top}
         {ebay ? (
-          <OfferRowsWithEbay rows={rows} tcg={tcg} amazon={amazon} region={region} slug={ebay.slug} query={ebay.query} floor={ebay.floor} packs={ebay.packs} allowBest={!preorder} preorder={preorder} caseLine={caseLine} />
+          <OfferRowsWithEbay rows={rows} tcg={tcg} amazon={amazon} region={region} slug={ebay.slug} query={ebay.query} floor={ebay.floor} packs={ebay.packs} allowBest={!preorder} preorder={preorder} />
         ) : (
           <StoreRows rows={rows} preorder={preorder} />
         )}

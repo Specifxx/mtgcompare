@@ -19,7 +19,9 @@ import {
   type FeedItem,
   type FeedKind,
   type ListingsResponse,
+  type MarketplaceId,
 } from "./ebay-context";
+import { caseRowsFromFiles, withCases } from "./ebay-cases";
 import { utcTimestamp } from "./pg-time";
 import type { ParsedContext } from "./ebay-context-parse";
 import type { Region } from "./regions";
@@ -49,6 +51,8 @@ export interface ReadDeps {
    * MAX_FEED_ROWS rows. May throw (a missing table, a database error): the caller answers "empty".
    */
   rows(feeds: readonly string[], cutoff: Date, mins: readonly number[]): Promise<ListingRow[]>;
+  /** Live listings of the most looked-at sealed cases in a marketplace (lib/ebay-cases.ts), for the "sealed" context; absent = none. */
+  cases?(marketplace: MarketplaceId, cutoff: Date): Promise<ListingRow[]>;
   /** The product behind a slug (a unique-index lookup), or null. */
   product(slug: string): Promise<{ id: string; productType: string } | null>;
   now(): number;
@@ -132,14 +136,17 @@ export async function listingsFor(ctx: ParsedContext, region: Region, deps: Read
     const product = ctx.kind === "item" ? await deps.product(ctx.slug!) : undefined;
     if (ctx.kind === "item" && !product) return empty("empty"); // an unknown product: no error text, no hint
     const cascade = cascadeFor(ctx, region, product);
+    // Cases first (owner, 2026-12-31): the generic sealed feed holds boxes only, so the popular cases' own listings are dealt into it.
+    const cases = ctx.kind === "sealed" && deps.cases ? (await deps.cases(MARKETPLACE_OF_REGION[region], new Date(deps.now() - maxAgeMs)).catch(() => [])).filter((r) => rowIsSafe(r)) : [];
     const now = deps.now();
     const cutoff = new Date(now - maxAgeMs);
     // The winning feed from one read, or null: the first feed in priority order with enough live rows at or after `cutoff`.
     const pickFrom = (rows: ListingRow[], at: Date): ListingsResponse | null => {
       for (const c of cascade) {
         const type = feedType(c.kind, ctx, product);
-        const mine = rows.filter((r) => r.feed === c.key && r.fetchedAt.getTime() >= at.getTime() && rowIsSafe(r, type)).sort((a, b) => a.rank - b.rank).slice(0, MAX_FEED_ROWS);
+        let mine = rows.filter((r) => r.feed === c.key && r.fetchedAt.getTime() >= at.getTime() && rowIsSafe(r, type)).sort((a, b) => a.rank - b.rank).slice(0, MAX_FEED_ROWS);
         if (mine.length < minRowsFor(c.kind)) continue;
+        if (c.kind === "sealed" && ctx.kind === "sealed") mine = withCases(mine, cases);
         const oldest = Math.min(...mine.map((r) => r.fetchedAt.getTime()));
         return { feed: c.kind, items: mine.map(rowToItem), fetchedAt: new Date(oldest).toISOString(), maxAgeMs };
       }
@@ -173,6 +180,7 @@ export function prismaReadDeps(prisma: Db, env: ReadDeps["env"]): ReadDeps {
   return {
     env,
     now: () => Date.now(),
+    cases: (marketplace, cutoff) => routeRaw(() => caseRowsFromFiles(marketplace, cutoff, (r) => rowIsSafe(r)), async () => []),
     // Each read is routeRaw(files, sql): the public data files (src/lib/public-data/) in "files" mode, the SQL in "db" mode.
     async product(slug) {
       const rows = await routeRaw(

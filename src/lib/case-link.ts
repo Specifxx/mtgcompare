@@ -3,6 +3,8 @@
 // paid rows (eBay, TCGplayer) earns what 6 box orders do; our case pages already exist but no box page pointed to them.
 // Pure: it picks from the same-set read the page already makes (relatedWithFormats), no new read.
 
+import { BIG_TICKET_CENTS, CASE_AD_MAX_CENTS } from "./case-first";
+
 /** The unit product type → its case type (the labels in products.json). */
 export const CASE_OF: Readonly<Record<string, string>> = {
   "Play Booster Box": "Play Booster Box Case",
@@ -35,4 +37,16 @@ export function caseFor<T extends CaseCandidate>(self: Pick<CaseCandidate, "slug
   );
   if (!hits.length) return null;
   return hits.reduce((a, b) => (b.lowestPriceCents! < a.lowestPriceCents! ? b : a));
+}
+
+/**
+ * The cases a cases page or a set page opens with (owner, 2026-12-31: "a big push for big ticket items worth $600+ like cases"): only ones
+ * buyable here, those at the big-ticket price first, then what the most stores have. A case past CASE_AD_MAX_CENTS is left to the list.
+ */
+export function pickCases<T extends CaseCandidate>(cards: readonly T[], limit: number): T[] {
+  const big = (c: T) => Number((c.lowestPriceCents ?? 0) >= BIG_TICKET_CENTS);
+  return cards
+    .filter((c) => / Case$/.test(c.productType) && c.lowestPriceCents != null && c.lowestPriceCents > 0 && c.lowestPriceCents <= CASE_AD_MAX_CENTS && (c.inStockStores > 0 || c.marketplaceOpen))
+    .sort((a, b) => big(b) - big(a) || b.inStockStores - a.inStockStores || a.slug.localeCompare(b.slug))
+    .slice(0, limit);
 }

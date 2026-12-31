@@ -20,7 +20,7 @@ import { daysOfHistory, MIN_DAYS, readPriceHistory } from "@/lib/price-history";
 import { storeDaysRecorded } from "@/lib/store-history";
 import { convertUsd, readTcgHistory, readTcgMarket, TCG_SERIES, tcgMarketCents } from "@/lib/tcg-market";
 import { ALERT_SITE_KEY } from "@/lib/alert-feed";
-import { caseLineFor } from "@/lib/case-line";
+import { caseBuyFor } from "@/lib/case-buy";
 import { relatedWithFormats } from "@/lib/product-data";
 
 // GET /api/quick/<region>/<slug>: a product card's quick view (components/QuickView.tsx), the product page's price table as data: the same
@@ -59,8 +59,9 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   const amazonLink = found ? { asin: found.asin, url: found.url } : null;
   const { rows, tcg, amazon, storeOffers } = offerRowsData({ offers: p.offers, region, packs, placement: "quickview-table", pinned: { productName: p.name, tcgplayer, amazon: amazonLink, noAmazon: !amazonCarries(type?.key, !!found) } });
   const stores = storeOffers.filter((o) => !o.marketplace);
-  // cm1 (lib/case-line.ts, 2-15 Jan 2027): the product page's case line, for the quick view's own list.
-  const caseLine = pre || !p.setCode ? null : await caseLineFor(p, await relatedWithFormats(r.market, p.setCode, p.slug).catch(() => []), region).catch(() => null);
+  // The same set's sealed case, above the rows and second among TCGplayer's listings (owner, 2026-12-31; lib/case-buy.ts).
+  const kase = p.setCode ? await caseBuyFor(p, await relatedWithFormats(r.market, p.setCode, p.slug).catch(() => []), region, "quickview").catch(() => null) : null;
+  const caseFirst = kase ? [...tiles.filter((t) => t.slug === kase.slug), ...tiles.filter((t) => t.slug !== kase.slug)] : tiles;
   // The price history chart under the rows (2026-11-17): the product page's own series as change-points, the same MIN_DAYS rule.
   const hist = readPriceHistory();
   const pts = hist && daysOfHistory(hist, r.market, p.slug) >= MIN_DAYS ? hist.series[r.market]?.[p.slug] : undefined;
@@ -80,7 +81,7 @@ export async function GET(_req: Request, { params }: { params: { region: string;
       rows,
       tcg,
       amazon,
-      caseLine,
+      kase,
       ebay: { slug: p.slug, query: ebayQuery(p.name, tcgplayer), floor, packs: rowPacks(type?.key, packs), context: `item:${p.slug}` },
       ads: {
         // This product's own TCGplayer listing leads (owner, 2026-12-28), then the set's.
@@ -88,7 +89,7 @@ export async function GET(_req: Request, { params }: { params: { region: string;
           ...(tcgplayer && p.imageUrl && offerStock(tcgplayer) === "open"
             ? [{ slug: p.slug, name: p.name, imageUrl: thumb(p.imageUrl, 120) ?? p.imageUrl, priceCents: tcgplayer.priceCents, href: tcgplayerAffiliateUrl(tcgplayer.url, region, "tcgplayer-strip-quickview") }]
             : []),
-          ...tiles.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-strip-quickview", t)) })),
+          ...caseFirst.map((t) => ({ slug: t.slug, name: t.name, imageUrl: thumb(t.imageUrl, 120) ?? t.imageUrl, priceCents: t.priceCents, href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-strip-quickview", t)) })),
         ],
         tcgSearch: tcgplayerSearchUrl(p.name, region, "tcgplayer-strip-quickview"),
       },
