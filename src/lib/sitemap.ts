@@ -11,6 +11,7 @@ import { COUNTRY_GUIDE } from "../content/guides/country-prices";
 import { TOOLS, toolRegions } from "../content/tools";
 import { POSTS, postPath } from "./blog";
 import { openPreorderGuides } from "./preorder-guides";
+import { googleReadsSet } from "./google-core";
 import { REGION_LIST, REGIONS, regionOfMarket, type Region, type RegionInfo } from "./regions";
 import { PRODUCT_TYPES } from "./sealed-title";
 import { SET_BY_CODE, SETS } from "./sets";
@@ -254,7 +255,7 @@ export function regionSitemap(r: RegionInfo, d: RegionSitemapData): MetadataRout
   const labels = new Set(d.typeLabels);
   for (const t of PRODUCT_TYPES) if (labels.has(t.label) && typeCopyIndexable(t.slug, r.region)) out.push(url(`/${r.region}/type/${t.slug}`, d.changed?.types.get(t.label) ?? d.lastmod, "daily", 0.7));
   const codes = new Set(d.setCodes);
-  for (const s of SETS) if (codes.has(s.code)) out.push(url(`/${r.region}/sets/${s.slug}`, d.changed?.sets.get(s.code) ?? d.lastmod, "daily", 0.6));
+  for (const s of SETS) if (codes.has(s.code) && googleReadsSet(r.region, s)) out.push(url(`/${r.region}/sets/${s.slug}`, d.changed?.sets.get(s.code) ?? d.lastmod, "daily", 0.6));
   for (const slug of d.productSlugs) out.push(url(`/${r.region}/p/${slug}`, d.changed?.products.get(slug) ?? d.lastmod, "daily", 0.7));
   return out;
 }
