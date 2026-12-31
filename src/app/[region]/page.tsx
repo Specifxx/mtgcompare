@@ -23,7 +23,7 @@ import { RegionChips } from "@/components/RegionChips";
 import { Empty, Section, type EmptyAction } from "@/components/Section";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { Folds } from "@/components/Fold";
-import { homeRails, regionOverview, tcgplayerTiles, type ProductCardData } from "@/lib/data";
+import { homeRails, regionOverview, homeAdTiles, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
 import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
@@ -92,6 +92,7 @@ export async function generateMetadata({ params }: { params: { region: string } 
  */
 export default async function RegionHome({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
+  const adTiles = await homeAdTiles().catch(() => []);
   const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles, moves, back] = await Promise.all([
     homeRails(r.market),
     getOverview(r.market),
@@ -267,7 +268,7 @@ export default async function RegionHome({ params }: { params: { region: string 
       <Hero
         art={heroArt()}
         sign={<GiveawaySign />}
-        ad={<HeroAd region={r.region} tiles={tcgTiles} />}
+        ad={<HeroAd region={r.region} tiles={adTiles} />}
         hand={<HeroHand region={r.region} items={popular.map((p) => ({ slug: p.slug, name: p.name, img: p.imageUrl, cents: p.lowestPriceCents, stores: p.inStockStores }))} />}
         ways={<WaysIn links={ways} label={`Popular pages in ${r.inName}`} />}
       >
@@ -328,7 +329,7 @@ export default async function RegionHome({ params }: { params: { region: string 
         </p>
       </Hero>
       {/* The ads right under the hero, the page's full width (owner, 2026-12-28: "the very, very top … right under the hero"). */}
-      <BrowseAds region={r.region} tiles={tcgTiles} />
+      <BrowseAds region={r.region} tiles={adTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-3 max-md:hidden" />
       {/* Boxing Day (24-26 Dec; owner, 2026-12-25): the bold deals block with its TCGplayer and eBay tiles, under the hero. */}

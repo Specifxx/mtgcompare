@@ -30,7 +30,7 @@ import { SoftWaysIn } from "@/components/home/SoftWaysIn";
 import { SoftHeroSearchBox } from "@/components/HeaderNav";
 import { LandingAds } from "@/components/home/LandingAds";
 import { NewCardsStrip } from "@/components/NewCardsStrip";
-import { heroArt, landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
+import { heroArt, landingAdTiles, landingGutterTiles, landingRailTiles, landingTcgTiles } from "@/lib/landing-ads";
 import { remix, uniqueTiles } from "@/lib/ad-singles";
 import { dealsInMarket } from "@/lib/deals";
 import { featureWorthy, priciestFirst } from "@/lib/feature-floor";
@@ -80,7 +80,7 @@ const HERO_LINKS: Way[] = [
 
 export default async function Landing() {
   // The phone dock's TCGplayer tiles, as on the region pages (this page is force-dynamic: read per request, never at build).
-  const [railTiles, gutterTiles] = await Promise.all([landingRailTiles().catch(() => []), landingGutterTiles().catch(() => [])]);
+  const [adTiles, railTiles, gutterTiles] = await Promise.all([landingAdTiles().catch(() => []), landingRailTiles().catch(() => []), landingGutterTiles().catch(() => [])]);
   // The default region's ten, from the public data files: the server HTML is already filled. The banner's TCGplayer half (the
   // newest sets' sealed products, from the same files); its eBay half is fetched in the browser.
   const [initialPicks, tcgTiles, line, regionDeals] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => []), Promise.all(REGION_LIST.map((x) => dealsInMarket(x.market, { take: 24 }).catch(() => [])))]);
@@ -111,7 +111,7 @@ export default async function Landing() {
       <Hero
         art={heroArt()}
         sign={<GiveawaySign />}
-        ad={<SoftHeroAd tiles={railTiles} />}
+        ad={<SoftHeroAd tiles={adTiles} />}
         hand={<SoftHeroHand initial={initialPicks.slice(0, HAND)} />}
         ways={<SoftWaysIn links={HERO_LINKS} />}
       >
@@ -138,7 +138,7 @@ export default async function Landing() {
         </div>
       </Hero>
       {/* The ads right under the hero, the page's full width (owner, 2026-12-28: "the very, very top … right under the hero"). */}
-      <SoftBrowseAds tiles={railTiles} />
+      <SoftBrowseAds tiles={adTiles} />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-4 max-md:hidden" />
       {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}

@@ -40,7 +40,7 @@ test("a phone keeps that order in one column", () => {
 test("a listing block with nothing in it is not drawn, and this product's own TCGplayer listing leads", () => {
   const strip = read("src/components/EbayStrip.tsx");
   assert.match(strip.slice(strip.indexOf("export function QuickTcgListings")), /if \(!tiles\.length\) return null;/);
-  assert.match(read("src/app/api/quick/[region]/[slug]/route.ts"), /offerStock\(tcgplayer\) === "open"[\s\S]*slug: p\.slug[\s\S]*\.\.\.tiles\.map/);
+  assert.match(read("src/app/api/quick/[region]/[slug]/route.ts"), /offerStock\(tcgplayer\) === "open"[\s\S]*slug: p\.slug[\s\S]*\.\.\.caseFirst\.map/);
 });
 
 test("two columns only from lg: beside a 300px photo a tablet's rows had their buttons cut off at the edge", () => {

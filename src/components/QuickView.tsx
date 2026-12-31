@@ -4,13 +4,14 @@
 // price rows from /api/quick/<region>/<slug> (CDN-cached for a day), drawn by the table's own OfferRowsWithEbay: eBay first, then
 // TCGplayer and Amazon, then the stores, as on the page. The card stays a real link: crawlers, new tabs and modified clicks go to the
 // product page, whose server HTML keeps every price.
-import type { CaseLineData } from "@/lib/case-line";
+import type { CaseBuyData } from "@/lib/case-buy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import { EBAY_CAN_BE_BEST, deliveredTotalCents, type PriceFloor } from "@/lib/ebay-offer-row";
 import { money } from "@/lib/format";
 import { REGIONS, type Region } from "@/lib/regions";
 import { SITE_NAME } from "@/lib/site";
+import { CaseBuy } from "./CaseBuy";
 import { MiniSealedAds, OfferRowsWithEbay, QuickTcgListings, useEbayPick, type MiniTcgTile } from "./EbayStrip";
 import { useRankedRows, type StoreRowData } from "./OfferRows";
 import { PriceAlert } from "./premium/PriceAlert";
@@ -34,8 +35,8 @@ interface Head {
 }
 interface Data {
   stores: number;
-  /** cm1 (lib/case-line.ts): this box's case at TCGplayer, under the paid rows for the test's "line" arm. */
-  caseLine?: CaseLineData | null;
+  /** The same set's sealed case, above the price rows (lib/case-buy.ts); null = none. */
+  kase?: CaseBuyData | null;
   /** the share message (lib/share-link.ts) */
   share?: string;
   inStock: number;
@@ -274,12 +275,13 @@ export function QuickView() {
               </div>
             )}
             <div className="order-4 flex shrink-0 flex-col px-4 pb-4 pt-1 lg:p-0">
+              {got?.kase && <CaseBuy data={got.kase} region={head.region} page="quickview" className="mb-3" />}
               <h3 className="mb-1.5 text-sm font-semibold max-sm:sr-only lg:mb-3 lg:text-base">Every store&rsquo;s price</h3>
               {data === "loading" ? (
                 <Skeleton />
               ) : data ? (
                 <div className="card shrink-0 overflow-hidden">
-                  <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} caseLine={data.caseLine ?? null} />
+                  <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} />
                 </div>
               ) : (
                 <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>

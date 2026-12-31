@@ -1,6 +1,7 @@
 // Request-path reads. Every query here is scoped to one region, product, set or
 // store and selects only the columns a page renders (src/lib/db.ts, rules 1–2).
 // Pages that call these are ISR-cached and re-rendered once per import.
+import { casesFirst } from "./case-first";
 import { prisma } from "./db";
 import { orderSealed } from "./sealed-rank";
 import { SET_BY_CODE, SETS } from "./sets";
@@ -722,6 +723,10 @@ export function withSingles(sealed: readonly TcgplayerTile[], singles: readonly 
 export function boxFirstTiles(tiles: readonly TcgplayerTile[], take = 10): TcgplayerTile[] {
   return orderSealed(tiles, (t) => ({ set: t.set ?? null, type: `${t.type ?? ""} ${t.name}`, pop: t.pop ?? 0, live: true }), { limit: take, min: take });
 }
+
+/** The home pages' two shop cards and the hero's pair (components/HomeAds.tsx): the most looked-at sealed on TCGplayer, a case, then a box,
+ * and so on in turn (owner, 2026-12-31: "Cases first as well. Big ticket items"). */
+export const homeAdTiles = async (): Promise<TcgplayerTile[]> => casesFirst(await railTcgplayerTiles(120), (t) => t.name, (t) => t.priceCents).slice(0, 12);
 
 /** A set's TCGplayer tiles, topped up with the newest sets' so a small set still gets a full strip (no product twice). */
 export async function setTcgplayerTiles(setCode: string | null, exclude?: string, take = 10): Promise<TcgplayerTile[]> {

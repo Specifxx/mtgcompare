@@ -10,6 +10,7 @@ import { isSingle, remix } from "@/lib/ad-singles";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { acceptResponse, formatMoney, formatPrice, listingsUrl, parseRegion, type AcceptedItem } from "@/lib/ebay-context";
 import { getTcgPool } from "@/lib/ebay-takeover";
+import { casesFirst } from "@/lib/case-first";
 import { thumb } from "@/lib/images";
 import { findLine, loadFinds, orderFinds, withFinds } from "@/lib/cheaper-find";
 import { claimPromptSlot } from "@/lib/prompt-slot";
@@ -64,7 +65,9 @@ function Suggested() {
         const [live, finds] = await Promise.all([loadListings(region), loadFinds(region)]);
         const rows = withoutThisPage(getTcgPool(), path).filter((t) => t.imageUrl);
         singles.current = new Set(rows.filter(isSingle).map((t) => t.slug));
-        const sealed = suggestOrder(rows.filter((t) => !isSingle(t)), s.seen);
+        const ranked = suggestOrder(rows.filter((t) => !isSingle(t)), s.seen);
+        // Cases first, a box between each (owner, 2026-12-31; lib/case-first.ts), the sets this visitor opened leading both.
+        const sealed = { ...ranked, items: casesFirst(ranked.items, (t) => t.name, (t) => t.priceCents) };
         const tcg = remix(rows, () => sealed.items).map((t) => ({
           key: t.slug,
           href: tcgplayerAffiliateUrl(t.url, region, tilePlacement("tcgplayer-suggest", t)),
@@ -72,7 +75,8 @@ function Suggested() {
           name: t.name,
           price: tcgAdPrice(t.priceCents, region) as string | null,
         }));
-        const mine = suggestOrder(live.map((i) => ({ ...i, slug: titleSlug(i.title) })), s.seen);
+        const listed = suggestOrder(live.map((i) => ({ ...i, slug: titleSlug(i.title) })), s.seen);
+        const mine = { ...listed, items: casesFirst(listed.items, (i) => i.title) };
         // A search shows the product after the one TCGplayer's turn shows, so the pair is never the same box twice.
         const ebay = mine.items.length
           ? mine.items.map((i) => ({ key: `ebay-${i.id}`, href: i.href, image: i.imageUrl, name: i.title, price: usd(formatPrice(i.price)) as string | null }))
