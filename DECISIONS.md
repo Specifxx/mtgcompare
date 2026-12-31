@@ -6549,6 +6549,19 @@ those items."
 - One rule, `lib/google-core.ts`: type and release date, never stock or price. 53 pages under the rule that Google did show keep their place (a frozen list). Every other
   US page, every set from 2023 on in every region, the guides and the type pages are untouched. Off switch `GOOGLE_CORE_ONLY`. `tests/google-core.test.ts`.
 
+## 2026-12-31: Edit values, and a pack that opens like a pack (owner: "a little button where it says like edit values ... adjust the calculators based on people's own odds"; "make it feel like a real pack opening experience")
+
+- `components/rip/` is ONE kit, the same files on every site with a pack opener (first copy: `compare-empire/ripthebox`; change it there first). The site's own part is
+  `lib/box-ev/rip.ts` (odds, cards, price) and the colours on `.rip` in `globals.css`.
+- `/box-value/<set>`: "Open virtual packs" under the answer. A box of packs, a foil pack you tear by swiping, cards turned one by one, a hit kept face down until pressed.
+  Sound, Fast and Motion are switches; reduced motion turns the 3D off. The wrapper is our own drawing: never Wizards' art or logo. Its cards load only when it comes near
+  the screen (`/api/opener/<set>/<kind>`, held by the CDN).
+- **Edit values** on the same page: odds of every line, packs, price paid, smallest card worth counting, what cards sell for. Wizards' published odds stay the defaults, sit
+  beside every changed value, and come back with one press. Kept in the visitor's browser per box; the average, the 2,000 boxes, the slots, the best pulls and the opener all
+  follow. What a slot holds most often fills what is left. The defaults did not change.
+- The product page's small opener (test p1, ended 29 December) is gone; Play and Collector booster pages link to the set's opener instead.
+- `tests/pack-opener.test.ts` (the opener's average is the page's own, for every box), `tests/rip-kit.test.ts` (the same file on every site).
+
 ## 2026-12-31 · The collection opens as a binder (owner)
 
 Bill: "for the collection as well, I kind of want it to like, feel like a binder ... You can kind of like click on a button and it opens it as a

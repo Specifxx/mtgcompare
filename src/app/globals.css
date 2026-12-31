@@ -3097,3 +3097,14 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
    size down, and the column gap, not a rule, sets the blocks apart. */
 .page [data-item-page] section > h2, .page [data-item-page] section > div:first-child h2 { font-size: 1.25rem; line-height: 1.75rem; }
 .page [data-item-page] section:has(> h2) { border-top: 0; padding-top: 0; }
+
+/* The pack opener's and the Edit values sheet's colours (components/rip, the same files on every site). */
+.rip {
+  --rip-panel: rgb(var(--surface));
+  --rip-ink: rgb(var(--ink));
+  --rip-mut: rgb(var(--muted));
+  --rip-line: rgb(var(--line));
+  --rip-soft: rgb(var(--raised));
+  --rip-acc: rgb(var(--brand));
+  --rip-acc-ink: rgb(var(--brand-ink));
+}
