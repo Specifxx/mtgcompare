@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-31T01:56:22.861Z",
+ "generatedAt": "2026-12-31T10:40:25.584Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,6 +198,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Secrets of Strixhaven 60-Card Theme Deck - Lifegain",
+   "url": "https://mtgcompare.app/us/p/secrets-of-strixhaven-60-card-theme-deck-lifegain",
+   "cents": 1000,
+   "currency": "USD",
+   "store": "Skybox Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675580_in_1000x1000.jpg",
+   "refCents": 1999,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes - Beginner Box",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
    "cents": 1499,
@@ -218,9 +232,23 @@
    "currency": "USD",
    "store": "Poke-Collect",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6997,
+   "refCents": 6999,
    "refLabel": "median store price",
    "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Star Trek Draft Night",
+   "url": "https://mtgcompare.app/us/p/star-trek-draft-night",
+   "cents": 6595,
+   "currency": "USD",
+   "store": "Poke-Collect",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706162_in_1000x1000.jpg",
+   "refCents": 11999,
+   "refLabel": "median store price",
+   "savingPct": 45
   },
   {
    "kind": "deal",
@@ -232,9 +260,9 @@
    "currency": "USD",
    "store": "Funtime Toys and Gifts",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
-   "refCents": 900,
+   "refCents": 899,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -249,34 +277,6 @@
    "refCents": 4000,
    "refLabel": "median store price",
    "savingPct": 44
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Star Trek Draft Night",
-   "url": "https://mtgcompare.app/us/p/star-trek-draft-night",
-   "cents": 6999,
-   "currency": "USD",
-   "store": "Smoke and Mirrors Hobby",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706162_in_1000x1000.jpg",
-   "refCents": 11999,
-   "refLabel": "median store price",
-   "savingPct": 42
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Commander Collection: Black",
-   "url": "https://mtgcompare.app/us/p/commander-collection-black",
-   "cents": 4300,
-   "currency": "USD",
-   "store": "Kitchen Table Cards and Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/247519_in_1000x1000.jpg",
-   "refCents": 6995,
-   "refLabel": "median store price",
-   "savingPct": 39
   },
   {
    "kind": "deal",
@@ -394,20 +394,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Secret Lair: Drop Series - Special Guest: Yuko Shimizu (Non-Foil Edition)",
-   "url": "https://mtgcompare.app/ca/p/secret-lair-drop-series-special-guest-yuko-shimizu-non-foil-edition",
-   "cents": 4049,
-   "currency": "CAD",
-   "store": "Shopverse",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/267779_in_1000x1000.jpg",
-   "refCents": 7999,
-   "refLabel": "median store price",
-   "savingPct": 49
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "CA",
    "title": "Pioneer Challenger Deck 2021: Orzhov Auras",
    "url": "https://mtgcompare.app/ca/p/pioneer-challenger-deck-2021-orzhov-auras",
    "cents": 2696,
@@ -445,6 +431,20 @@
    "refCents": 8999,
    "refLabel": "median store price",
    "savingPct": 43
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "CA",
+   "title": "Secret Lair Seeing Visions",
+   "url": "https://mtgcompare.app/ca/p/magic-the-gathering-secret-lair-seeing-visions",
+   "cents": 3499,
+   "currency": "CAD",
+   "store": "Card Dynasty",
+   "image": "https://cdn.shopify.com/s/files/1/0511/6493/8423/products/seeing.jpg?v=1605478349",
+   "refCents": 6000,
+   "refLabel": "median store price",
+   "savingPct": 42
   },
   {
    "kind": "deal",
@@ -534,6 +534,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "SG",
+   "title": "The Hobbit Gift Bundle",
+   "url": "https://mtgcompare.app/sg/p/the-hobbit-gift-bundle",
+   "cents": 12000,
+   "currency": "SGD",
+   "store": "Flagship Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692971_in_1000x1000.jpg",
+   "refCents": 19450,
+   "refLabel": "median store price",
+   "savingPct": 38
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "SG",
    "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
    "url": "https://mtgcompare.app/sg/p/star-trek-commander-deck-klingon-fury-collectors-edition",
    "cents": 12500,
@@ -543,20 +557,6 @@
    "refCents": 20000,
    "refLabel": "median store price",
    "savingPct": 38
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "SG",
-   "title": "The Hobbit Gift Bundle",
-   "url": "https://mtgcompare.app/sg/p/the-hobbit-gift-bundle",
-   "cents": 12000,
-   "currency": "SGD",
-   "store": "Flagship Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692971_in_1000x1000.jpg",
-   "refCents": 19000,
-   "refLabel": "median store price",
-   "savingPct": 37
   },
   {
    "kind": "deal",
