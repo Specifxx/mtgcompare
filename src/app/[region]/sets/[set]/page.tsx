@@ -34,6 +34,7 @@ import { preorderPath } from "@/lib/preorder-guides";
 import { revealsFor } from "@/lib/reveals";
 import { regionOfMarket, regionOrNotFound, type Market, type RegionInfo } from "@/lib/regions";
 import { RRP_NOTE } from "@/lib/rrp";
+import { googleReadsSet } from "@/lib/google-core";
 import { itemListJsonLd, jsonLd, pageMeta, regionAlternates, withMtg } from "@/lib/seo";
 import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { ShareButton } from "@/components/ShareButton";
@@ -75,7 +76,9 @@ export async function generateMetadata({ params }: { params: { region: string; s
       title: titleText(title),
       description: fitDescription(setDescription(s, r, products), setDescription(s, r, products).replace(/; cheapest per pack: [^;]+/, "")),
       path: `/${r.region}/sets/${s.slug}`,
-      alternates: regionAlternates(r.region, `/sets/${s.slug}`, regions),
+      // An old set's copy outside the US is kept from Google only (lib/google-core.ts, 2026-12-31).
+      alternates: googleReadsSet(r.region, s) ? regionAlternates(r.region, `/sets/${s.slug}`, regions.filter((x) => googleReadsSet(x.region, s))) : undefined,
+      noindex: googleReadsSet(r.region, s) ? undefined : "google",
     }),
     title,
   };
