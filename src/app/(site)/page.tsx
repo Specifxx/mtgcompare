@@ -15,6 +15,7 @@ import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
 import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
 import { HomeMoving } from "@/components/home/HomeMoving";
+import { homeCases } from "@/lib/home-cases";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { homeGuides } from "@/content/guides/home";
 import { DEFAULT_OG_IMAGE, breadcrumbJsonLd, jsonLd } from "@/lib/seo";
@@ -71,9 +72,9 @@ export const metadata: Metadata = {
 // header's Sets menu on this same page.
 const HERO_LINKS: Way[] = [
   { href: sectionHref(X_DEFAULT_REGION, "boosterBoxes"), label: "Play booster boxes", icon: "box" },
+  { href: sectionHref(X_DEFAULT_REGION, "cases"), label: "Cases", icon: "bundle" },
   { href: sectionHref(X_DEFAULT_REGION, "collectorBoxes"), label: "Collector boxes", icon: "collector" },
   { href: sectionHref(X_DEFAULT_REGION, "commanderDecks"), label: "Commander decks", icon: "deck" },
-  { href: sectionHref(X_DEFAULT_REGION, "bundles"), label: "Bundles", icon: "bundle" },
   { href: sectionHref(X_DEFAULT_REGION, "deals"), label: "Deals", icon: "tag" },
   { href: sectionHref(X_DEFAULT_REGION, "releases"), label: "Pre-orders", icon: "calendar" },
 ];
@@ -86,6 +87,7 @@ export default async function Landing() {
   const [initialPicks, tcgTiles, line, regionDeals] = await Promise.all([regionPicks(X_DEFAULT_REGION).catch(() => []), landingTcgTiles().catch(() => []), homeLine(REGIONS[X_DEFAULT_REGION]).catch(() => []), Promise.all(REGION_LIST.map((x) => dealsInMarket(x.market, { take: 24 }).catch(() => [])))]);
   // Boxing Day (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
   const us = REGIONS[X_DEFAULT_REGION];
+  const cases = await Promise.all(REGION_LIST.map((x) => homeCases(x.market).catch(() => [])));
   const [tries, stories] = await Promise.all([heroTries(X_DEFAULT_REGION), homeStories(REGION_LIST.map((x) => x.region))]);
   const push = boxingPush();
   // Boxing Day per region (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all
@@ -145,7 +147,7 @@ export default async function Landing() {
       <div className="page"><DayBar place="home" className="pl-daily-home pl-daily-gap" /></div>
       {/* The one section of moving prices, in the visitor's region (owner, 2026-12-28: "have all of that inside the see what's moving before you
           buy"), in the place of the products grid (now below the guides) and the Premium block. */}
-      <HomeMoving data={Object.fromEntries(REGION_LIST.map((x, i) => [x.region, { deals: rankCards(regionDeals[i] ?? []) }]))} className="page mt-8 sm:mt-10" />
+      <HomeMoving data={Object.fromEntries(REGION_LIST.map((x, i) => [x.region, { cases: cases[i], deals: rankCards(regionDeals[i] ?? []) }]))} className="page mt-8 sm:mt-10" />
       {push && (
         <div className="page mt-8 max-w-5xl">
           <SoftRegionSlot slots={boxingSlots("rest")} />

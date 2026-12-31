@@ -141,6 +141,11 @@ export const PLACEMENTS = [
   "item-case-tcg",
   "quickview-case-ebay",
   "quickview-case-tcg",
+  // Cases with buy buttons at the top of a cases page and of a set page's products (CaseShelf, the same day).
+  "cases-case-ebay",
+  "cases-case-tcg",
+  "set-case-ebay",
+  "set-case-tcg",
   "quiet-nav", // the test kit's q1 (lib/xp.ts, 15-29 Dec 2026): the product page's jump links end with a quiet "On TCGplayer ↗" chip (Ad)
   "quiet-facts", // q1: Quick facts' last line, "Also listed on TCGplayer and eBay" (plain text links, Ad)
   "quiet-about", // q1: the About text's last sentence, "You can also check it on TCGplayer or browse eBay listings" (Ad)

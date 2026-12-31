@@ -28,6 +28,7 @@ import { InlineAds } from "@/components/InlineAds";
 import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
 import { HomeMoving } from "@/components/home/HomeMoving";
+import { homeCases } from "@/lib/home-cases";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { backInStockData, priceMovesData } from "@/lib/stock-data";
 import { homeGuides } from "@/content/guides/home";
@@ -93,7 +94,7 @@ export async function generateMetadata({ params }: { params: { region: string } 
 export default async function RegionHome({ params }: { params: { region: string } }) {
   const r = regionOrNotFound(params.region);
   const adTiles = await homeAdTiles().catch(() => []);
-  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles, moves, back] = await Promise.all([
+  const [{ boxes, etbs, boxesAndCases, packs, decks, secretLairs, preorders, latestSets: bySet }, overview, allDeals, report, setCounts, listedTypes, tcgTiles, moves, back, cases] = await Promise.all([
     homeRails(r.market),
     getOverview(r.market),
     dealsInMarket(r.market, { take: 24 }),
@@ -105,6 +106,7 @@ export default async function RegionHome({ params }: { params: { region: string 
     // The price drops and restocks of "See what's moving" (components/home/HomeMoving.tsx): the same reads as /price-moves and /back-in-stock.
     priceMovesData(r.market).catch(() => null),
     backInStockData(r.market, 12).catch(() => null),
+    homeCases(r.market).catch(() => []),
   ]);
   // The hero's line: the most wanted Play Booster Box here at its cheapest store, from the shelf's own ranking.
   const line = await homeLine(r, boxes).catch(() => []);
@@ -139,11 +141,11 @@ export default async function RegionHome({ params }: { params: { region: string 
   // The hero's ways in: the six pages most visitors want next. Never products.
   const ways: Way[] = [
     { href: `/${r.region}/type/play-booster-boxes`, label: "Play booster boxes", icon: "box" },
+    ...(listedTypes.has("Play Booster Box Case") ? [{ href: `/${r.region}/type/play-booster-box-cases`, label: "Cases", icon: "bundle" } as Way] : [{ href: `/${r.region}/sets`, label: "All sets", icon: "sets" } as Way]),
     { href: `/${r.region}/type/collector-booster-boxes`, label: "Collector boxes", icon: "collector" },
     { href: `/${r.region}/type/commander-decks`, label: "Commander decks", icon: "deck" },
     { href: `/${r.region}/type/play-booster-packs`, label: "Booster packs", icon: "bundle" },
     { href: `/${r.region}/deals`, label: "Deals", icon: "tag" },
-    { href: `/${r.region}/sets`, label: "All sets", icon: "sets" },
   ];
   // The one shelf (components/Tabs.tsx): every list is server-rendered and stays in the HTML; a tab only chooses which is shown.
   const shelf: Tab[] = [
@@ -345,7 +347,7 @@ export default async function RegionHome({ params }: { params: { region: string 
         <DayBar place="home" className="pl-daily-home pl-daily-gap" />
         {/* The one section of moving prices (owner, 2026-12-28: "have all of that inside the see what's moving before you buy"), in the place
             of the boxes shelf, the Premium block and "What changed this week". */}
-        <HomeMoving region={r.region} data={{ [r.region]: { deals: deals.length >= 2 ? deals : allDeals, drops: moves?.enough ? moves.down : [], backs: back?.enough ? back.items : [] } }} className="mt-8 sm:mt-10" />
+        <HomeMoving region={r.region} data={{ [r.region]: { cases, deals: deals.length >= 2 ? deals : allDeals, drops: moves?.enough ? moves.down : [], backs: back?.enough ? back.items : [] } }} className="mt-8 sm:mt-10" />
         <NewCardsStrip className="home-new mt-6" />
 
         {/* The second pair of banners, under the section above. */}
