@@ -6488,3 +6488,15 @@ longer asks search engines for anything. Links worth having come from pages peop
 Secret Lair was the steadiest Magic search on Google Trends this month (US), above Star Wars, Doom and Nauctis on most days, and our guide only said what
 a drop is. It now lists the last three (Doomsdrop, Dune, Star Trek) with the sale day, Wizards' price and the shipping window, each with its source, and says
 that no 2027 sale had a date. Same address. `DROPS` in the guide is updated by hand when Wizards dates the next one.
+
+## 2026-12-31 · Weekly catalogue check: wrong pages after the big read of 30 December
+
+The 185 shops added on 30 December brought a few titles onto the wrong page. Each rule only refuses or joins, and was run over all 54,832
+titles in `data/public/offers.json`: 14 changed product.
+
+- Scene Boxes sold together ("Final Fantasy Scene Bundle") are refused. Four of them were the cheapest "Bundle Case" at US$209.99, and three
+  listings stood on the plain Bundle's page. So is thehallofheroes' "Mega Bundle", a mix of its own.
+- "Nauctis: The Sunken City" is Nauctis: The Sunken Realm, and its "Booster Bundle" the Bundle.
+- "Reality Fracture" is also a theme deck of 2006's Time Spiral. That title carries no set now, since we list no Time Spiral.
+- A card or deck count, "Universed Beyond", "Single" and "My Arrakis, My Superdrop" no longer make a second page of one product.
+- A name never ends on "EN", "ENG", "Englisch" or "Neu & OVP". Addresses do not change, and joined pages redirect (`lib/focus.ts`).

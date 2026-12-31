@@ -1136,3 +1136,32 @@ test("a shop's Starter Kit of a set that never had one is the product on its pho
   // A set that has a Starter Kit keeps it.
   assert.notEqual(key("Final Fantasy Starter Kit"), key("Final Fantasy Beginner Box"));
 });
+
+test("wrong pages found by the weekly catalogue check (31 December 2026)", () => {
+  // Scene Boxes sold together are not the set's Bundle, nor four of them the case of it (thegamestore, US$209.99 beside C$822).
+  assert.equal(key("Final Fantasy Scene Bundle Sealed Case of Four"), "REJECT:unclassified");
+  assert.equal(key("Magic The Gathering: Final Fantasy Scene Bundle"), "REJECT:unclassified");
+  assert.equal(key("Magic the Gathering Spiderman Scene Bundle"), "REJECT:unclassified");
+  assert.equal(key("FINAL FANTASY Bundle Case"), "fin|bundle-case");
+  assert.equal(key("MTG - Nauctis: The Sunken City - Booster Bundle (Pre Order)"), "nau|bundle"); // redriotgames
+  assert.equal(key("Magic: Nauctis the Sunken Realm Pre-order Mega Bundle"), "REJECT:multiple"); // thehallofheroes, AU$1,399
+  // 2006's theme deck has the 2026 set's name; the set's own products keep it.
+  assert.equal(key("Time Spiral Preconstructed Theme Deck - Reality Fracture"), "deck|-|fracture-reality-spiral-theme-time"); // facetofacegames
+  assert.equal(key("Time Spiral Remastered Draft Booster Box"), "tsr|draft-booster-box");
+  assert.equal(key("Reality Fracture Play Booster Box"), "fra|play-booster-box");
+  // What is in the box, a typo and a stock code never make a second product.
+  assert.equal(key("Magic: The Gathering Foundations Beginner Box (10 Jumpstart-decks)"), key("Foundations - Beginner Box"));
+  assert.equal(key("Magic Foundations Starter Collection (387 kaarten)"), key("Foundations - Starter Collection"));
+  assert.equal(key("Magic the Gathering CCG: Final Fantasy Starter Kit Single MTG-FinalFantasy-SKC-1P"), key("Final Fantasy Starter Kit"));
+  assert.equal(key("Magic the Gathering: Universed Beyond - Final Fantasy Starter Kit"), key("Final Fantasy Starter Kit"));
+  const dune = (drop: string) => `Secret Lair Drop Series: My Arrakis, My Superdrop: Secret Lair x Dune: ${drop} - Secret Lair Drop Series: My Arrakis, My Superdrop (Special)`;
+  for (const drop of ["Balance of Power", "Deserts of Arrakis"]) assert.equal(key(dune(drop)), key(`Secret Lair x Dune: ${drop}`), drop);
+});
+
+test("a product's name never ends on the shop's word for English (31 December 2026)", () => {
+  assert.equal(cleanName("Magic: The Gathering Return to Ravnica Intro Pack Azorius Advance Englisch"), "Return to Ravnica Intro Pack Azorius Advance");
+  assert.equal(cleanName("Core Set 2014 - Intro Pack - Fire Surge - EN"), "Core Set 2014 - Intro Pack - Fire Surge");
+  assert.equal(cleanName("MTG Final Fantasy Starter Kit – Englisch – Neu & OVP"), "Final Fantasy Starter Kit");
+  assert.equal(cleanName("Teenage Mutant Ninja Turtles: Pizza Bundle (Englisch)"), "Teenage Mutant Ninja Turtles: Pizza Bundle");
+  assert.equal(cleanName("Star Trek - Klingon Fury Commander Deck"), "Star Trek - Klingon Fury Commander Deck");
+});
