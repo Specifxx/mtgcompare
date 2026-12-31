@@ -1,1 +1,1 @@
-{"at":"2026-12-30T21:39:49.561Z","state":"ok","searched":95,"found":36,"known":272,"waiting":0}
+{"at":"2026-12-31T01:56:00.400Z","state":"refused","searched":0,"found":0,"known":272,"waiting":1,"note":"searchItems 429 {\"message\":\"Request rate limit exceeded. Learn more: https://affiliate-program.amazon.com/creatorsapi/do"}

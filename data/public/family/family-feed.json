@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-30T21:41:13.041Z",
+ "generatedAt": "2026-12-31T01:56:22.861Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -36,9 +36,9 @@
    "currency": "AUD",
    "store": "R&R Hobbies",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675628_in_1000x1000.jpg",
-   "refCents": 25000,
+   "refCents": 24500,
    "refLabel": "median store price",
-   "savingPct": 50
+   "savingPct": 49
   },
   {
    "kind": "deal",
@@ -198,13 +198,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes Bundle",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
-   "cents": 3795,
+   "title": "Marvel Super Heroes - Beginner Box",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
+   "cents": 1499,
    "currency": "USD",
-   "store": "Poke-Collect",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
-   "refCents": 6999,
+   "store": "Zulus Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
+   "refCents": 2784,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -212,27 +212,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Marvel Super Heroes - Beginner Box",
-   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
-   "cents": 1499,
+   "title": "Marvel Super Heroes Bundle",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-bundle",
+   "cents": 3795,
    "currency": "USD",
-   "store": "Zulus Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 2742,
+   "store": "Poke-Collect",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675615_in_1000x1000.jpg",
+   "refCents": 6997,
    "refLabel": "median store price",
-   "savingPct": 45
+   "savingPct": 46
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Foundations Commander Deck - Tramplesaurus Rex",
-   "url": "https://mtgcompare.app/us/p/foundations-commander-deck-tramplesaurus-rex",
-   "cents": 2999,
+   "title": "Kaldheim Draft Booster Pack",
+   "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
+   "cents": 499,
    "currency": "USD",
-   "store": "Rocket City Toys",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/693144_in_1000x1000.jpg",
-   "refCents": 5499,
+   "store": "Funtime Toys and Gifts",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
+   "refCents": 900,
    "refLabel": "median store price",
    "savingPct": 45
   },
@@ -254,15 +254,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Lorwyn Eclipsed 60-Card Theme Deck - Pirates",
-   "url": "https://mtgcompare.app/us/p/lorwyn-eclipsed-60-card-theme-deck-pirates",
-   "cents": 1199,
+   "title": "Star Trek Draft Night",
+   "url": "https://mtgcompare.app/us/p/star-trek-draft-night",
+   "cents": 6999,
    "currency": "USD",
    "store": "Smoke and Mirrors Hobby",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/656330_in_1000x1000.jpg",
-   "refCents": 1999,
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706162_in_1000x1000.jpg",
+   "refCents": 11999,
    "refLabel": "median store price",
-   "savingPct": 40
+   "savingPct": 42
   },
   {
    "kind": "deal",
