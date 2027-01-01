@@ -6592,6 +6592,16 @@ at the foot of the screen shows the product they just opened (quick view closed,
 - "We found this cheaper" (2026-12-28) lives on in it: a product opened on an earlier visit that a listing now sells clearly under the shops is
   shown with "N% under shops".
 
+## 2027-01-01: the side ads are off; the listings lead from under the title (owner)
+
+Owner: "are the ads on the sides doing anything? if not we can get rid of them".
+- They were not. From their return on 30 December to 1 January (under two days, over New Year) the side rails took 4 of about 720 computer buy
+  clicks on DexCompare, MTG Compare, RiftCompare, OP Compare and TCG Prices together. In two weeks of December they made A$128 on five orders, A$117
+  of it one order.
+- `GUTTER_ADS_ON` is false on every card site (`components/GutterAds.tsx`). The strip under a page's title (`TitleAds`), eBay and TCGplayer taking
+  turns, now shows at every width, where wide windows used to hide it. Home pages keep their hero and browse ads.
+- The rail's code stays, unused, so the switch can go back. `tests/phone-tcg-ads.test.ts` pins it off.
+
 ## 2027-01-01: Standard rotates on 29 January, and TCGplayer's shipping to Canada and the UK
 
 Both from the daily ideas, picked by the owner ("All").

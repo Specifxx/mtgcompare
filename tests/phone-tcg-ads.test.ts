@@ -52,7 +52,9 @@ test("the strip leads the page: under the title below the rails' width, compact,
   assert.match(read("src/lib/affiliate.ts"), /"phone-tcg-top"/);
   const { TITLE_ADS_ON } = await import("../src/components/TitleAds");
   const { GUTTER_ADS_ON } = await import("../src/components/GutterAds");
-  assert.ok(TITLE_ADS_ON && GUTTER_ADS_ON);
+  assert.ok(TITLE_ADS_ON);
+  assert.equal(GUTTER_ADS_ON, false, "no side rails (owner, 2027-01-01: \"if not we can get rid of them\")");
+  assert.equal((await import("../src/components/InlineAds")).PHONE_TCG_HIDE, "", "so the strip shows at every width");
 });
 
 test("every list, set, guide and tool page has the strip once, never above its title; the layouts' lower block then stays away", () => {

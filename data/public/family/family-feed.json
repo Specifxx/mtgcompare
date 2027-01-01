@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2026-12-31T21:35:44.864Z",
+ "generatedAt": "2027-01-01T02:17:48.622Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -212,13 +212,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Marvel Super Heroes - Heroes United Scene Box",
+   "url": "https://mtgcompare.app/us/p/marvel-super-heroes-heroes-united-scene-box",
+   "cents": 1599,
+   "currency": "USD",
+   "store": "Games and Stuff",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675619_in_1000x1000.jpg",
+   "refCents": 3000,
+   "refLabel": "median store price",
+   "savingPct": 47
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Marvel Super Heroes - Beginner Box",
    "url": "https://mtgcompare.app/us/p/marvel-super-heroes-beginner-box",
    "cents": 1499,
    "currency": "USD",
    "store": "Zulus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 2792,
+   "refCents": 2784,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -261,20 +275,6 @@
    "store": "Funtime Toys and Gifts",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
    "refCents": 899,
-   "refLabel": "median store price",
-   "savingPct": 44
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Star Trek Commander Deck - Klingon Fury (Collector's Edition)",
-   "url": "https://mtgcompare.app/us/p/star-trek-commander-deck-klingon-fury-collectors-edition",
-   "cents": 6499,
-   "currency": "USD",
-   "store": "Level Up Games MD",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/706174_in_1000x1000.jpg",
-   "refCents": 11595,
    "refLabel": "median store price",
    "savingPct": 44
   },
