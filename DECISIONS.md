@@ -6657,6 +6657,19 @@ Owner: "lets give a new year discount for premium".
 - Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
 - RiftCompare's checkout takes it off for this site, so this must not go live before RiftCompare's. `tests/premium-sale.test.ts`.
 
+## 2027-01-01: One pop-up per new visitor, "Shop on TCGplayer", against none (owner)
+
+Owner, offered this in place of a click anywhere opening TCGplayer: "Sure, let's just do that", then "give them incentive to click a link and
+open a tab ... like shop on TCG Player. If they click that, it closes the ads". Test nv1, MTG Compare only, 2 to 15 January, half of new visitors.
+
+- A tab nobody asked for stays ruled out, tagged or not: networks treat it as forced clicks and browsers as abuse. Only a press on a link opens one.
+- The card (`components/WelcomeTcg.tsx`, rules in `lib/welcome-tcg.ts`): three sealed products of different sets, cases first, at TCGplayer's own price, one button, a plain ✕. Once
+  ever per browser, on its first day here. A computer meets it after most of a screen of scrolling; a phone never on the visit's first page. No
+  timer, lock or backdrop; never on a product page, over a buy button, while typing, beside another prompt, or for Premium.
+- Both arms are counted at the moment the card would open. Judged on paid clicks per visitor and estimated earnings, with all buy clicks as the
+  guard: clicks it only takes from the rows are no gain. Placement `welcome-tcg`; event `welcome` {k: shown|click|close|left}.
+- Up with buy clicks holding: it stays and is offered to the sister sites. Otherwise it goes (`XP_TESTS` nv1, end date).
+
 ## 2027-01-01: Product pages answer "MSRP", and the MSRP table covers every set since Foundations (owner: "I want like the individual card pages and the individual product pages to rank in the highest positions as well on Google")
 
 28 days of Search Console: 349 product pages sat at places 4 to 10 and 178 at 11 to 20, and "<product> msrp" searches landed on them at 8 to 23 with no answer
