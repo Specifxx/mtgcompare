@@ -10,6 +10,7 @@ import { RailTilesProvider } from "@/components/RailTiles";
 import { TakeoverTcgFeed } from "@/components/TakeoverTcgFeed";
 import { regionOrNotFound } from "@/lib/regions";
 import { uniqueTiles } from "@/lib/ad-singles";
+import { leadCase } from "@/lib/case-first";
 
 // Nothing here is prerendered at build: every region page is force-dynamic and kept by Vercel's CDN
 // (next.config.js, CDN_PAGES; ISR until 2026-10-17). A build must not depend on the database being
@@ -23,11 +24,14 @@ export default async function RegionLayout({ children, params }: { children: Rea
   // The pre-footer TCGplayer strip's products: read at request time (pages are force-dynamic), never at build; a failure shows none.
   // The sets with a product here, so the menus and footer never link a set page that would 404 (lib/release.ts menuSets); a
   // failed read links every set, as before.
-  const [tcg, pool, listed] = await Promise.all([
+  const [tcg, popular, listed] = await Promise.all([
     tcgplayerTiles().catch((): TcgplayerTile[] => []),
-    railTcgplayerTiles(30).catch((): TcgplayerTile[] => []),
+    railTcgplayerTiles(120).catch((): TcgplayerTile[] => []),
     listedSetCodes(r.market).catch(() => null),
   ]);
+  const pool = popular.slice(0, 30);
+  // The most looked-at case, which the thirty rarely hold: the new-visitor pop-up leads with it (lib/welcome-tcg.ts; owner, 2026-12-31).
+  const bigCase = leadCase(popular, (t) => t.name, (t) => t.priceCents);
   // The rails and phone strips: boxes and cases first (lib/sealed-rank.ts, owner 2026-12-18), 20 so a set page can pin its own.
   // The takeover keeps its own feed: the most popular ten, as before.
   // One tile in three is a hot single card (owner, 2026-12-19; lib/ad-singles.ts): the chase cards of the sets people view most.
@@ -56,7 +60,7 @@ export default async function RegionLayout({ children, params }: { children: Rea
         {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
         <SponsorAds site="mtg" />
         {/* The takeover pop-up's TCGplayer tiles (version 4, owner 2026-12-15): the rails' most popular first, then the strip's. */}
-        <TakeoverTcgFeed tiles={withSingles(uniqueTiles([...pool.slice(0, 10), ...tcg]), singles)} />
+        <TakeoverTcgFeed tiles={withSingles(uniqueTiles([...pool.slice(0, 10), ...(bigCase ? [bigCase] : []), ...tcg]), singles)} />
         </RailTilesProvider>
       </main>
       <Footer region={r.region} listed={listed} />

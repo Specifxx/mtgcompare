@@ -188,6 +188,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    has a case or box in stock on TCGplayer (both arms). Goal: paid clicks per visit, then tcg; guard: buy; the whole visit decides
   //    (TCGEmpire experiments.ts). SEQUENTIAL. Remove rule: paid not up or buy down, the box goes; else it ships.
   { id: "gb1", arms: ["off", "on"], start: "2026-12-22T00:00:00Z", end: "2027-01-05T00:00:00Z" },
+  // nv1 REVENUE (owner, 2027-01-01: "give them incentive to click a link and open a tab ... shop on TCG Player. If they click that, it
+  //    closes the ads"): one pop-up per new visitor, three sealed products at TCGplayer's own price and a "Shop on TCGplayer" button
+  //    (on), against none (off, the holdout). Rules: lib/welcome-tcg.ts. Exposure: a browser on its first day here at the moment the card
+  //    would open, once ever, both arms. Goal: paid clicks per visitor, then tcg; guard: buy: the pop-up must add clicks, not move them.
+  //    The "last viewed" bar runs in both arms and waits while the card is open. SEQUENTIAL (TCGEmpire experiments.ts nv1). Remove rule:
+  //    paid not up or buy down, it goes.
+  { id: "nv1", arms: ["off", "on"], start: "2027-01-02T00:00:00Z", end: "2027-01-16T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
