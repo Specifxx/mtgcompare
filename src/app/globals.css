@@ -1408,34 +1408,14 @@ html[data-bottomnav] [data-dock-stack] { translate: 0 calc(-1 * var(--bn-space) 
 }
 
 /* ── The phone's home page, tidied (owner, 2026-11-26: "there's just too much going on, especially for mobile phone"). On a phone
-   both home pages are one path: the headline, the search, one row of ways in, then the products. What the header already offers
-   (the region, in its own chooser, on a region home) and what only describes (the sub-line, the line of counts, the shelf's note)
+   both home pages are one path: the headline, the search, one row of ways in, then the products. What only describes (the sub-line, the line of counts, the shelf's note)
    is hidden below 640px; the giveaway and the card-prices line sit under the products. The same HTML at every width: nothing leaves
    the page for a crawler or a desktop, no URL, heading or JSON-LD changes, no product, price or buy link is hidden and no ad moves.
    Reverts by deleting this block. DECISIONS.md, 2026-11-26. ── */
 @media (max-width: 639.98px) {
   .hero-sub,
-  .hero-markets,
   .hero-meta {
     display: none;
-  }
-  /* The landing page is where a region is chosen, so its region row stays: one sideways row, not two. */
-  .hero-regions {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    align-self: stretch;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    contain: inline-size;
-  }
-  .hero-regions::-webkit-scrollbar {
-    display: none;
-  }
-  .hero-regions > * {
-    flex: 0 0 auto;
   }
   /* The ways in: one sideways row of chips instead of three rows of tiles. */
   .ways {
@@ -1963,9 +1943,6 @@ table .btn-primary, table .btn-tcg {
   .hero .pg-ex {
     flex: none;
     white-space: nowrap;
-  }
-  .hero .hero-regions {
-    margin-top: 0.75rem;
   }
   .hero .ways {
     margin-top: 0.625rem;
@@ -3108,3 +3085,56 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
   --rip-acc: rgb(var(--brand));
   --rip-acc-ink: rgb(var(--brand-ink));
 }
+
+/* ── region-strip:start ── The region row on a phone's home page (owner, 2027-01-01: "On mobile phone we should include the region
+   switcher on the home page to pick a region"). One line under the search, every region in view with no sideways scroll: flag and
+   code, 44px tall, the current one marked. 640px and up is untouched. Keep copies identical across the sites. */
+@media (max-width: 639.98px) {
+  .region-strip { display: block; width: 100%; max-width: 27rem; margin: 0.875rem auto 0; }
+  .region-strip > :is(nav, [role="group"]) {
+    display: grid !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 2px !important;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 12px;
+  }
+  .region-strip > * > span:first-child { display: none !important; }
+  .region-strip > * > :is(a, button) {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px !important;
+    min-width: 0;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    font-family: inherit;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .region-strip > * > :is([aria-current], [aria-pressed="true"]) {
+    background: color-mix(in srgb, currentColor 16%, transparent) !important;
+    font-weight: 800;
+  }
+}
+/* Eight regions (figures, with Japan): the code goes under its flag on every phone. */
+@media (max-width: 639.98px) {
+  .region-strip > :has(> :nth-child(9)) > :is(a, button) { flex-direction: column; gap: 4px !important; }
+}
+/* The narrowest phones: the code goes under its flag. */
+@media (max-width: 359.98px) {
+  .region-strip > * > :is(a, button) { flex-direction: column; gap: 4px !important; }
+}
+/* ── region-strip:end ── */
