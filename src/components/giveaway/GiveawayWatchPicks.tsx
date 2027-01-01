@@ -5,9 +5,19 @@ import { track } from "@/lib/track";
 import { useSuggestedRegion } from "@/components/RegionSuggest";
 import { suggestTarget } from "@/components/PriceAlertForm";
 import { money } from "@/lib/format";
-import type { Pick } from "@/lib/picks";
-import { REGIONS } from "@/lib/regions";
+import type { Pick as PickT } from "@/lib/picks";
+import { REGIONS, type Region } from "@/lib/regions";
+import { readSince, type Seen } from "@/lib/since-visit";
 import { readStored, setPriceWatch, writeStored } from "@/lib/premium-member";
+
+type Row = Pick<PickT, "id" | "slug" | "name" | "img" | "cents">;
+
+/** What they opened themselves first (this browser's memory, this region, in stock), then today's popular boxes: three in all. */
+export function ownFirst(seen: readonly Seen[], r: Region, popular: readonly Row[], max = 3): Row[] {
+  const mine = seen.filter((s) => s.r === r && s.id && s.c != null).map((s): Row => ({ id: s.id, slug: s.slug, name: s.n, img: s.img, cents: s.c }));
+  const have = new Set<string>();
+  return [...mine.slice(0, 2), ...popular].filter((p) => !have.has(p.slug) && !!have.add(p.slug)).slice(0, max);
+}
 
 /**
  * After a giveaway entry: "watch one price" with ONE TAP (weekly usage thread, owner 2026-12-16: "work iteratively ... until we are at
@@ -23,7 +33,7 @@ import { readStored, setPriceWatch, writeStored } from "@/lib/premium-member";
 export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaway" | "profile" | "watches" } = {}) {
   const { known, region } = useSuggestedRegion();
   const r = known ? (region ?? "us") : null;
-  const [picks, setPicks] = useState<Pick[] | null>(null);
+  const [picks, setPicks] = useState<Row[] | null>(null);
   const [done, setDone] = useState<
     Record<string, "busy" | "on" | "confirm" | string>
   >({});
@@ -33,11 +43,9 @@ export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaw
     let live = true;
     fetch(`/api/picks/${r}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((j: { picks?: Pick[] } | null) => {
+      .then((j: { picks?: PickT[] } | null) => {
         if (!live) return;
-        const list = (j?.picks ?? [])
-          .filter((p) => p.id && p.cents != null)
-          .slice(0, 3);
+        const list = ownFirst(readSince().seen, r, (j?.picks ?? []).filter((p) => p.id && p.cents != null));
         setPicks(list);
         if (list.length) track("giveaway_watch", { k: "shown", region: r, s: surface });
       })
@@ -50,7 +58,7 @@ export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaw
   if (!r || !picks?.length) return null;
   const market = REGIONS[r].market;
 
-  async function watch(p: Pick) {
+  async function watch(p: Row) {
     const cur = readStored();
     if (!cur || !p.id || p.cents == null) return;
     setDone((d) => ({ ...d, [p.slug]: "busy" }));
@@ -81,7 +89,7 @@ export function GiveawayWatchPicks({ surface = "giveaway" }: { surface?: "giveaw
       <p className="mt-0.5 text-sm text-muted">
         {surface === "giveaway"
           ? "One tap, free, and a watch earns this round\u2019s free bonus too."
-          : "One tap, free. Today\u2019s most popular boxes; change the price any time in Price alerts."}
+          : "One tap, free. Change the price any time in Price alerts."}
       </p>
       <ul className="mt-2 space-y-2">
         {picks.map((p) => {

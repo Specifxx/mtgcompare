@@ -41,6 +41,31 @@ function Move({ c }: { c: Change }) {
   );
 }
 
+/** One product that moved: photo, name, then and now. Shared with the home page's short list (SinceHome.tsx). */
+export function ChangeLink({ c, why, onClick }: { c: Change; why: string; onClick: () => void }) {
+  const market = REGIONS[c.r].market;
+  return (
+    <a href={`/${c.r}/p/${c.slug}`} onClick={onClick} className="group flex items-center gap-3 py-3">
+      {c.img ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={c.img} alt={c.n} width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line" />
+      ) : (
+        <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-lg bg-raised" />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">{c.n}</span>
+        <span className="block text-xs text-muted">
+          {why} · {c.from ? `${money(c.from, market)} on ${dayOf(c.t)}` : `sold out on ${dayOf(c.t)}`}
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="block font-semibold tabular-nums">{money(c.to, market)}</span>
+        <Move c={c} />
+      </span>
+    </a>
+  );
+}
+
 export function SinceLastVisit({ items, watches }: { items: readonly VaultItem[]; watches: readonly Watch[] }) {
   const [v, setV] = useState<{ list: Change[]; following: number; checkedAt: string | null } | null>(null);
   const [all, setAll] = useState(false);
@@ -81,31 +106,11 @@ export function SinceLastVisit({ items, watches }: { items: readonly VaultItem[]
     <section className="card mb-4 p-5 sm:p-6" aria-labelledby="since-h" data-testid="since-visit">
       <h2 id="since-h" className="font-display text-lg font-bold">Since you last looked</h2>
       <ul className="mt-2 divide-y divide-line">
-        {rows.map((c) => {
-          const market = REGIONS[c.r].market;
-          return (
-            <li key={seenKey(c)}>
-              <a href={`/${c.r}/p/${c.slug}`} onClick={() => track("since_visit", { k: "click", n: v.list.length })} className="group flex items-center gap-3 py-3">
-                {c.img ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.img} alt={c.n} width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line" />
-                ) : (
-                  <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-lg bg-raised" />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">{c.n}</span>
-                  <span className="block text-xs text-muted">
-                    {why(c)} · {c.from ? `${money(c.from, market)} on ${dayOf(c.t)}` : `sold out on ${dayOf(c.t)}`}
-                  </span>
-                </span>
-                <span className="shrink-0 text-right">
-                  <span className="block font-semibold tabular-nums">{money(c.to, market)}</span>
-                  <Move c={c} />
-                </span>
-              </a>
-            </li>
-          );
-        })}
+        {rows.map((c) => (
+          <li key={seenKey(c)}>
+            <ChangeLink c={c} why={why(c)} onClick={() => track("since_visit", { k: "click", n: v.list.length })} />
+          </li>
+        ))}
       </ul>
       {v.list.length > FIRST && !all && (
         <button type="button" onClick={() => setAll(true)} className="btn-ghost mt-2 min-h-10 text-sm">

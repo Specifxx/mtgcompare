@@ -133,7 +133,9 @@ export function FeedbackForm({ email, buttonClassName }: { email?: string; butto
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setState({ status: "sending" });
-    setState(await send({ issue: fd.get("topic"), note: fd.get("note"), website: fd.get("website"), page: "/feedback" }));
+    // "/feedback/regular": someone who checks in most days, asked from the check-in row (components/plans/DayBar.tsx). Nothing about who.
+    const regular = new URLSearchParams(location.search).get("from") === "regular";
+    setState(await send({ issue: fd.get("topic"), note: fd.get("note"), website: fd.get("website"), page: regular ? "/feedback/regular" : "/feedback" }));
   }
 
   if (state.status === "sent")

@@ -20,6 +20,7 @@ export function changeDate(iso: string): string {
 export const fromVisitors = (list: readonly Change[]) => list.filter((c) => c.from);
 
 export const CHANGES: readonly Change[] = [
+  { date: "2027-01-01", what: "Signed in? The home page shows what got cheaper or came back in stock since you last looked, and a new account starts with the products you just opened: watch the price or mark it as yours in one tap." },
   { date: "2026-12-26", what: "Every guide and blog post opens with its answer right under its title: today's price, the country and the day we checked. The author line and the contents come after it." },
   {
     date: "2026-12-26",
