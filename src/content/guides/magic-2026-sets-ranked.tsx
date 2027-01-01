@@ -209,7 +209,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
                   set matters more than the price.
                 </>,
                 <>
-                  <strong>To build Standard decks:</strong> any of the seven is safe from the February rotation. The sets that leave are from 2023 and 2024.
+                  <strong>To build Standard decks:</strong> any of the seven is safe from the rotation of 29 January. The sets that leave are from 2023 and 2024.
                 </>,
                 <>
                   <strong>To open the special versions of cards:</strong> compare the Collector box column. {name("fra")} and {name("trk")} were the two cheapest Collector boxes of

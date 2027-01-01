@@ -285,14 +285,17 @@ test("the pack count guide gives the counts first, then what a pack costs by the
   assert.match(intro, /Compare every set by price per pack/);
 });
 
-test("the rotation guide names the seven sets Wizards named, forecasts nothing, and turns to the past once Nauctis is out (2026-12-27)", () => {
+test("the rotation guide names the seven sets Wizards named, forecasts nothing, and turns to the past on rotation day (2026-12-27)", () => {
   const { intro, sections } = GUIDE_MODULES["mtg-standard-rotation-2027"].outline(REGIONS.us, stockedFixture("mtg-standard-rotation-2027"));
   const page = [drawn(intro), ...sections.map((x) => drawn(x.body))].join(" ");
   for (const s of ["Wilds of Eldraine", "The Lost Caverns of Ixalan", "Murders at Karlov Manor", "Outlaws of Thunder Junction", "The Big Score", "Bloomburrow", "Duskmourn: House of Horror"]) assert.ok(drawn(intro).includes(s), s);
   assert.doesNotMatch(page, /will (rise|fall|go up|drop|cost more|cost less)|investment/i);
   assert.match(drawn(intro), /^Seven sets leave Standard/);
-  const later = GUIDE_MODULES["mtg-standard-rotation-2027"].outline(REGIONS.us, { ...stockedFixture("mtg-standard-rotation-2027"), today: "2027-02-05" });
+  const later = GUIDE_MODULES["mtg-standard-rotation-2027"].outline(REGIONS.us, { ...stockedFixture("mtg-standard-rotation-2027"), today: "2027-01-29" });
   assert.match(drawn(later.intro), /^Seven sets left Standard/);
+  // Wizards' "Collecting Nauctis" page: "Standard Rotation: January 29". The page once said there was no such day.
+  assert.match(page, /29 January 2027 ?\. Wizards of the Coast gives that day for Standard rotation/);
+  assert.doesNotMatch(page, /single day of its own/);
 });
 
 test("an opening leads with what a store can send today, and says so when only a pre-order is open (2026-12-26)", () => {
