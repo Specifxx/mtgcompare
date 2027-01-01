@@ -13,6 +13,9 @@ export const LAUNCH_SITE_KEY = "mtg";
 
 type State = { status: "idle" | "sending" } | { status: "done"; confirm: boolean } | { status: "error"; message: string };
 
+/** Where the form stands: the whole card on the pre-order page, one slim row everywhere else (2027-01-01). Sent with the event, so each place is read on its own. */
+export type LaunchPlace = "preorder" | "home" | "guide" | "set";
+
 export function LaunchAlert({
   setCode,
   setName,
@@ -22,6 +25,7 @@ export function LaunchAlert({
   msrpLabel,
   released,
   className = "mt-6 max-w-2xl",
+  place = "preorder",
 }: {
   setCode: string;
   setName: string;
@@ -32,6 +36,7 @@ export function LaunchAlert({
   msrpLabel: string | null;
   released: boolean;
   className?: string;
+  place?: LaunchPlace;
 }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const atMsrp = msrpCents != null;
@@ -42,7 +47,7 @@ export function LaunchAlert({
     const f = new FormData(e.currentTarget);
     if (String(f.get("website") ?? "")) return setState({ status: "done", confirm: true });
     setState({ status: "sending" });
-    track("launch_alert_submit", { region, set: setCode, msrp: atMsrp });
+    track("launch_alert_submit", { region, set: setCode, msrp: atMsrp, place });
     try {
       const r = await fetch(ALERT_SERVICE, {
         method: "POST",
@@ -57,7 +62,7 @@ export function LaunchAlert({
       });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
       if (r.ok && j.ok) {
-        track("alert_created", { region, weekly: false, prominent: true, surface: "launch" });
+        track("alert_created", { region, weekly: false, prominent: true, surface: "launch", place });
         setState({ status: "done", confirm: j.status !== "active" });
       } else setState({ status: "error", message: j.error || "Couldn't save your alert. Please try again." });
     } catch {
@@ -75,6 +80,43 @@ export function LaunchAlert({
         <strong>{state.confirm ? "Check your inbox to confirm." : "Done. Your alert is on."}</strong>
         <p className="mt-1 text-sm text-muted">{state.confirm ? "One click in the email we just sent, then: " : ""}{promise}</p>
       </div>
+    );
+  }
+  if (place !== "preorder") {
+    return (
+      <form onSubmit={submit} className={`rounded-xl border border-line bg-surface p-4 ${className}`} data-launch-alert={setCode} data-place={place}>
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:items-center md:gap-6">
+          <div className="min-w-0">
+            <label htmlFor={`launch-email-${place}`} className="block font-semibold">
+              Get an email when {setName} {atMsrp ? "is in stock at MSRP" : "boxes are in stock"}
+            </label>
+            <p className="mt-1 text-sm text-muted">
+              {`One email${when}, when a store in ${regionName} has a Play Booster Box in stock${atMsrp ? ` at or under ${msrpLabel}` : ", with its price"}.`} Free, no account; we email once to confirm.{" "}
+              <a href={ALERT_PRIVACY} className="underline">
+                Privacy
+              </a>
+            </p>
+          </div>
+          <div className="min-w-0">
+            <div className="flex gap-2">
+              <input id={`launch-email-${place}`} name="email" type="email" required autoComplete="email" placeholder="Your email address" className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 text-base" />
+              <button type="submit" disabled={state.status === "sending"} className="btn btn-primary min-h-11 shrink-0">
+                {state.status === "sending" ? "Saving…" : "Email me"}
+              </button>
+            </div>
+            {state.status === "error" && (
+              <p role="alert" className="mt-2 text-sm" style={{ color: "#c0392b" }}>
+                {state.message}
+              </p>
+            )}
+          </div>
+        </div>
+        <div style={{ position: "absolute", left: -10000, width: 1, height: 1, overflow: "hidden" }} aria-hidden="true">
+          <label>
+            Website <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+      </form>
     );
   }
   return (

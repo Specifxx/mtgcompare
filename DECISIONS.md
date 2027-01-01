@@ -6693,3 +6693,15 @@ Owner: "can we update our price that are not ebay prices twice as frequently as 
 - The pages' own words about how often prices are read stay as they are (they promise less than this) until a week of runs shows what GitHub's
   late scheduler really delivers.
 - Undo: delete the one cron line. Watch Vercel's cost: each price change makes the CDN draw the pages again.
+
+## 2027-01-01: The launch alert stands where launch readers land (owner: "yep lets do all of these then")
+
+The offer he answered: a bigger "alert me" sign-up before the 29 January launches, so visitors come back.
+
+- It stood only on the pre-order pages: no sign-up from 18 December to 1 January.
+- It is now also one slim row, with one email box, on the home page under "See what's moving" (from 45 days before the street date), at the top of a
+  guide about a coming set, and on that set's page just above its product list (under it, a phone had 5,900 px to scroll). Never above the prices, never floating, never a pop-up.
+- Same alert, same promise: one email once a store has the box in stock after release, never for a pre-order. From release day the rows go and the
+  pre-order page keeps the form.
+- `place` on `launch_alert_submit` and `alert_created` says which spot earned the sign-up. Read 15 and 29 January; a spot with none goes.
+  `tests/launch.test.ts`.

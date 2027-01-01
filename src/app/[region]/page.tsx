@@ -27,6 +27,7 @@ import { homeRails, regionOverview, homeAdTiles, tcgplayerTiles, type ProductCar
 import { InlineAds } from "@/components/InlineAds";
 import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
 import { HomeMoving } from "@/components/home/HomeMoving";
 import { homeCases } from "@/lib/home-cases";
 import { HomeGuides } from "@/components/home/HomeGuides";
@@ -349,6 +350,8 @@ export default async function RegionHome({ params }: { params: { region: string 
         {/* The one section of moving prices (owner, 2026-12-28: "have all of that inside the see what's moving before you buy"), in the place
             of the boxes shelf, the Premium block and "What changed this week". */}
         <HomeMoving region={r.region} data={{ [r.region]: { cases, deals: deals.length >= 2 ? deals : allDeals, drops: moves?.enough ? moves.down : [], backs: back?.enough ? back.items : [] } }} className="mt-8 sm:mt-10" />
+        {/* The next set out: one email when it is in stock (components/LaunchAlertRow.tsx, 2027-01-01). Under the prices, never above them. */}
+        <LaunchAlertRow setCode={preorderGuide?.set.code} r={r} place="home" className="mt-8" />
         <NewCardsStrip className="home-new mt-6" />
 
         {/* The second pair of banners, under the section above. */}
