@@ -34,6 +34,10 @@ on:
     - cron: "47 2 * * *"
     - cron: "47 8 * * *"
     - cron: "47 14 * * *"
+    # Every three hours since 2027-01-01 (owner: "update our price that are not ebay prices twice as frequently"): four runs between the
+    # ones above read the shops and TCGplayer and put the prices live. They never release, and they skip Amazon's search (its calls are a
+    # daily budget); they start at :17 so they don't land on DexCompare's :47. Keep them on this ONE line: the steps below tell an added run by it.
+    - cron: "17 5,11,17,23 * * *"
   workflow_dispatch:
     inputs:
       # Store keys and markets; "tcgplayer" (or "US") includes TCGplayer.
@@ -172,7 +176,7 @@ jobs:
       # matched by the sealed classifier. ASINs only: Amazon prices are fetched by each Vercel build and never committed
       # (DECISIONS.md 2026-11-05). A no-op until the secrets exist; never fails the run.
       - name: Amazon ASINs (Creators API)
-        if: steps.db.outputs.found == 'true'
+        if: steps.db.outputs.found == 'true' && github.event.schedule != '17 5,11,17,23 * * *'
         continue-on-error: true
         env:
           AMAZON_CREATORS_AU_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_AU_CLIENT_ID }}
@@ -225,7 +229,7 @@ jobs:
         env:
           # Prices go live without a release since 2026-12-03 (owner; the next step). ONE build a day stays: the 20:47 UTC run,
           # a manual run and the schema sync, so the code, the bundled fallback snapshot and the build's Amazon prices
-          # (24 hours at most) stay current. The other three runs commit without the marker.
+          # (24 hours at most) stay current. The other runs commit without the marker.
           RELEASE: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 20 * * *') && !inputs.prices_only && 'release' || '' }}
         run: bash scripts/publish-public-data.sh "sealed-import.yml run ${{ github.run_id }}" $RELEASE
 
