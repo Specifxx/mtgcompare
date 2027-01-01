@@ -13,8 +13,9 @@ import { trackedOf } from "./SinceLastVisit";
 
 // The first minute of an account (2026-12-28): the products this member just opened, each with one tap to watch its price or say they own
 // it. 77% of accounts set nothing up, and those rarely come back; the products they were already looking at are a better start than ours.
+// An account with nothing saved opens on this block (`first`, owner 2027-01-01); event {k: start} counts those who were offered it.
 // The products come from this browser's own memory (lib/since-visit.ts). With none, a member with no alert gets today's popular picks.
-// Event `since_visit` {k: watch|own|error}.
+// Event `since_visit` {k: start|watch|own|error}.
 
 const SHOWN = 3;
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
@@ -24,7 +25,7 @@ export function justLooked(seen: readonly Seen[], known: ReadonlySet<string>, no
   return seen.filter((s) => s.id && s.c != null && now - s.t < FRESH_MS && !known.has(seenKey(s))).slice(0, SHOWN);
 }
 
-export function JustLooked({ token, items, watches, onWatch }: { token: string; items: readonly VaultItem[]; watches: readonly Watch[]; onWatch: () => void }) {
+export function JustLooked({ token, items, watches, onWatch, first = false }: { token: string; items: readonly VaultItem[]; watches: readonly Watch[]; onWatch: () => void; first?: boolean }) {
   // Chosen once, so a row that was just used stays and says so instead of being swapped for another under the finger.
   const [rows, setRows] = useState<Seen[] | null>(null);
   const [done, setDone] = useState<Record<string, string>>({});
@@ -38,6 +39,12 @@ export function JustLooked({ token, items, watches, onWatch }: { token: string; 
     return () => window.removeEventListener(SINCE_EVENT, read);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // An empty account that was offered its own products: the other half of "how many took it".
+  const offered = first && !!rows?.length;
+  useEffect(() => {
+    if (offered) track("since_visit", { k: "start" });
+  }, [offered]);
 
   if (!rows) return null;
   if (!rows.length) return watches.length === 0 ? <GiveawayWatchPicks surface="profile" /> : null;
@@ -69,7 +76,7 @@ export function JustLooked({ token, items, watches, onWatch }: { token: string; 
 
   return (
     <section className="card mt-4 p-5 sm:p-6" aria-labelledby="looked-h" data-testid="just-looked">
-      <h2 id="looked-h" className="font-display text-lg font-bold">You were looking at these</h2>
+      <h2 id="looked-h" className="font-display text-lg font-bold">{first ? "Start with what you were just looking at" : "You were looking at these"}</h2>
       <p className="mt-0.5 text-sm text-muted">Watch one and we email you when it is about 10% cheaper. Own it already? Add it and see what it is worth.</p>
       <ul className="mt-2 divide-y divide-line">
         {rows.map((s) => {

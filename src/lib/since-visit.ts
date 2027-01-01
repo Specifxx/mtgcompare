@@ -218,6 +218,16 @@ export async function countChanges(now = Date.now()): Promise<number> {
   return n;
 }
 
+/** The home page: the good news waiting for this visitor, read without marking it as seen (collectChanges does that once it is on screen).
+ *  A list already shown stands for its day and costs no request; the price list loads only when the button's number says there is news. */
+export async function peekChanges(now = Date.now()): Promise<Change[]> {
+  const n = await countChanges(now);
+  const s = readSince();
+  if (!n) return s.shown && now - s.shown.at < SHOWN_MS ? s.shown.list.filter((c) => c.kind !== "up") : [];
+  const { price } = await lookupFor(s.seen.map((x) => x.r));
+  return (withShown(s, changesSince(s.seen, now, price), now).shown?.list ?? []).filter((c) => c.kind !== "up");
+}
+
 /** /account: what changed (kept for a day once shown), how many products are being compared, and when their prices were read. */
 export async function collectChanges(tracked: readonly Omit<Seen, "c" | "t">[], now = Date.now()): Promise<{ list: Change[]; following: number; checkedAt: string | null }> {
   const s = readSince();

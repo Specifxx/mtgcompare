@@ -49,7 +49,7 @@ export default function Privacy() {
           We use Vercel Web Analytics to count page views, and clicks on outbound buy links. A page view is recorded by its path only: what you
           type into the search box is stripped from the address before it is counted. Each click records the retailer the link goes
           to (for example &ldquo;Pokebox (AU)&rdquo;, &ldquo;TCGplayer&rdquo; or &ldquo;eBay (ebay.com.au)&rdquo;) and where on the page it
-          was (for example the best-price button or the price table), together with the page it happened on and the anonymous context
+          was (for example the best-price button or the price table), whether an account was signed in (yes or no, never whose), together with the page it happened on and the anonymous context
           Vercel Web Analytics attaches to every page view: the referring page, your approximate location (country, region, city) and
           your browser, operating system and device type. It uses no cookies, collects no personal data and doesn&rsquo;t identify you,
           on this site or across others. When a search finds nothing, or only after we put a typo right, the words searched for (up to 40

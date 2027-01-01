@@ -1,4 +1,5 @@
 import { track as vercelTrack } from "@vercel/analytics";
+import { memberClick } from "./has-account";
 
 // Custom click events to Vercel Web Analytics: ONLY "buy_click" (owner, 2026-10-25: "I just want to see the visitors, the page
 // numbers, and the buy click events"). Every other name is dropped here, so a new call site can never add billed events by accident.
@@ -29,7 +30,7 @@ const SENT: ReadonlySet<string> = new Set([
   "weekly_signup",
   "after_buy_alert", // retired 2026-12-07 (0 alerts from 189 shows); kept so old events still type-check
   "giveaway_watch", // one-tap watch picks after a giveaway entry (components/giveaway/GiveawayWatchPicks.tsx, weekly usage, 16 Dec 2026): {k: shown|set|error}
-  "since_visit", // "Since you last looked" and "You were looking at these" on /account (components/account, 2026-12-28): {k: shown|click|watch|own|error}
+  "since_visit", // "Since you last looked" and "You were looking at these" on /account (components/account, 2026-12-28): {k: shown|click|watch|own|start|home_shown|home_click|error}
   "push_optin", // browser notifications (components/WebPushButton.tsx, 2026-12-22): {topic: restock|preorders}, one per press
   "push_optout",
   "restock_signup", // back in stock, free for everyone (components/premium/RestockAlert.tsx, 2026-11-18)
@@ -82,6 +83,8 @@ export function track(name: string, props?: Record<string, string | number | boo
       props = { ...props, w: IMPRESSION_SAMPLE };
     }
     vercelTrack(name, props);
+    // Beside every buy click: signed in or not, never who (lib/has-account.ts, 2027-01-01). Here, so no way of buying is missed.
+    if (name === "buy_click") vercelTrack(...memberClick(String(props?.placement ?? "")));
   } catch {
     /* analytics must never get in the way of the page */
   }

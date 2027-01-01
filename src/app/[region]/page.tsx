@@ -1,3 +1,4 @@
+import { SinceHome } from "@/components/account/SinceHome";
 import { DayBar } from "@/components/plans/DayBar";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { CompareTag } from "@/components/home/CompareTag";
@@ -347,6 +348,8 @@ export default async function RegionHome({ params }: { params: { region: string 
       <div className="home-flow page">
         {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}
         <DayBar place="home" className="pl-daily-home pl-daily-gap" />
+        {/* What got cheaper or came back since a member's last visit (owner, 2027-01-01; components/account/SinceHome.tsx): browser only. */}
+        <SinceHome className="mb-7" />
         {/* The one section of moving prices (owner, 2026-12-28: "have all of that inside the see what's moving before you buy"), in the place
             of the boxes shelf, the Premium block and "What changed this week". */}
         <HomeMoving region={r.region} data={{ [r.region]: { cases, deals: deals.length >= 2 ? deals : allDeals, drops: moves?.enough ? moves.down : [], backs: back?.enough ? back.items : [] } }} className="mt-8 sm:mt-10" />

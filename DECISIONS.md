@@ -6742,3 +6742,21 @@ crawlers read: everything but the single-card pages, which cost money to draw.
 Guides and posts end with a plain "Add MTG Compare to your Google favorites" link (`GoogleFavorite`): Google shows a favorite site more
 often in Top Stories, Discover, AI Overviews and AI Mode. No script, no pop-up, no reward. Clicks are `share {kind: "google_favorite"}`.
 Under 20 clicks by 1 March 2027: take it out.
+
+## 2027-01-01: Members: one tap after sign-up, what changed on the home page, a member mark on buy clicks (owner)
+
+Owner: "we need a better strategy for our users now that we have 1300 accounts", then "Go with all of this" to the plan. Of 1,302 shared accounts 58% were only
+ever active on one day and 21% have anything saved; of those with something saved 58% were back a week or more after joining, against 26%
+of the rest (a link, not proof). MTG Compare's part:
+
+- **After sign-up:** an account with nothing saved opens `/account` on the products it was just looking at, each with "Watch price" and "I own this"
+  (`JustLooked first`). Those sent back to the giveaway or to an empty `/watches` get the same: their own two newest products lead the three
+  picks (`ownFirst`). Inline, never a pop-up.
+- **Home:** "Better since you last looked" (`account/SinceHome.tsx`), up to three products that fell in price or came back, for signed-in members only. It was on
+  `/account` alone, and returning members land on the home page. Drawn only while its place is below the screen, so nothing moves; seen only once on
+  screen. Rises stay on `/account`.
+- **Buy clicks:** `buy_member` {k: member | visitor, placement} beside each `buy_click`. Yes or no, never who. Until now nobody could say whether members buy more.
+- **Regulars:** after today's check-in, someone on a 5-day streak or with 50 points sees "What should we build next?" in the row's small line, until they
+  open it. Their notes arrive as `/feedback/regular`.
+- Not done on purpose: no email to the quiet accounts, no reward for pressing a shop link.
+- Read at the end of January and February: half of new accounts with something saved, and 250 active a week (162 on 1 January). `tests/member-plan.test.ts`.

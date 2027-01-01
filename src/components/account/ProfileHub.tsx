@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { startShown } from "@/lib/giveaway";
 import { ACCOUNT_SITE as S } from "@/lib/account-site";
 import { ProfileCard, type ProfileData } from "@/components/account/ProfileCard";
@@ -186,11 +186,18 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
       : []),
   ];
   const left = steps.filter((x) => !x.done).length;
+  // Decided once: saving the first thing must not move the block from under the finger.
+  const startRef = useRef<boolean | null>(null);
+  if (startRef.current === null && watches.s === "ok") startRef.current = watches.v.length === 0 && readVault().length === 0;
+  const start = startRef.current;
+  const picks = watches.s === "ok" ? <JustLooked token={info.t} items={items} watches={alerts} onWatch={refresh} first={!!start} /> : null;
 
   return (
     <div className="mx-auto max-w-3xl">
       {/* First on the page: it answers the number they tapped in the header. */}
       {watches.s !== "loading" ? <SinceLastVisit items={items} watches={alerts} /> : null}
+      {/* An account with nothing saved opens on one tap to save something (owner, 2027-01-01); everyone else has it under the tiles. */}
+      {start ? <div className="mb-4">{picks}</div> : null}
       <ProfileCard info={info} onProfile={setProfile} editSignal={editSignal} />
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -227,7 +234,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
         />
       </div>
 
-      {watches.s === "ok" ? <JustLooked token={info.t} items={items} watches={alerts} onWatch={refresh} /> : null}
+      {start === false ? picks : null}
 
       {giveawayOpen && me && (
         <section className="card mt-4 p-5 sm:p-6" aria-labelledby="gw-h">
