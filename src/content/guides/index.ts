@@ -770,10 +770,10 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: "mtg-standard-rotation-2027",
     title: "MTG Standard rotation 2027: sets leaving, box prices",
-    description: "Seven Magic sets leave Standard when Nauctis arrives in early 2027. Which ones, the dates from Wizards, and today's cheapest box of each.",
+    description: "Standard rotates on 29 January 2027, and seven Magic sets leave. Which ones, the dates from Wizards, and today's cheapest box of each.",
     kicker: "Standard rotation",
     published: "2026-12-27",
-    updated: "2026-12-27",
+    updated: "2027-01-01",
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: SEALED_EBAY,
