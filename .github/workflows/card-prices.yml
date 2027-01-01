@@ -45,6 +45,11 @@ jobs:
       - name: Read the launch galleries' cards
         continue-on-error: true
         run: npx tsx scripts/launch-cards.ts
+      # What the cards in each Commander deck come to at these prices (lib/precons.ts). No network. Never stops the card commit: pages
+      # hide the values once they are 96 hours old, and freshness.yml goes red at 72.
+      - name: Value the Commander decks
+        continue-on-error: true
+        run: npx tsx scripts/precon-values.ts
       - name: Commit to the branch it ran on
         env:
           BRANCH: ${{ github.ref_name }}
@@ -57,6 +62,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/buylist" && mkdir -p data/buylist && cp -r data/buylist "$RUNNER_TEMP/buylist"
           rm -rf "$RUNNER_TEMP/ref-prices" && mkdir -p data/ref-prices && cp -r data/ref-prices "$RUNNER_TEMP/ref-prices"
           rm -rf "$RUNNER_TEMP/launch" && mkdir -p data/launch && cp -r data/launch "$RUNNER_TEMP/launch"
+          cp data/precons/values.json "$RUNNER_TEMP/precon-values.json" || true
           for attempt in 1 2 3 4 5; do
             git fetch -q origin "$BRANCH"
             git reset -q --hard "origin/$BRANCH"
@@ -65,7 +71,8 @@ jobs:
             rm -rf data/buylist && cp -r "$RUNNER_TEMP/buylist" data/buylist
             rm -rf data/ref-prices && cp -r "$RUNNER_TEMP/ref-prices" data/ref-prices
             rm -rf data/launch && cp -r "$RUNNER_TEMP/launch" data/launch
-            git add -A data/cards data/card-history data/buylist data/ref-prices data/launch
+            if [ -s "$RUNNER_TEMP/precon-values.json" ]; then mkdir -p data/precons && cp "$RUNNER_TEMP/precon-values.json" data/precons/values.json; fi
+            git add -A data/cards data/card-history data/buylist data/ref-prices data/launch data/precons
             if git diff --cached --quiet; then echo "Unchanged."; exit 0; fi
             git commit -q -m "MTG Compare card prices: $(date -u +%Y-%m-%dT%H:%MZ) (card-prices.yml run ${{ github.run_id }})"
             if git push -q origin "HEAD:$BRANCH"; then echo "Pushed on attempt $attempt."; exit 0; fi

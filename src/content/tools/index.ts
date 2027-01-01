@@ -8,7 +8,7 @@
 import type { Region } from "../../lib/regions";
 import { REGION_LIST } from "../../lib/regions";
 
-export type ToolSlug = "is-this-a-good-price" | "value-checker" | "selling-fee-calculator";
+export type ToolSlug = "is-this-a-good-price" | "value-checker" | "selling-fee-calculator" | "deck-price-checker" | "commander-deck-value";
 
 export interface ToolFaq {
   q: string;
@@ -37,6 +37,57 @@ export interface Tool {
 }
 
 export const TOOLS: readonly Tool[] = [
+  {
+    slug: "deck-price-checker",
+    title: "MTG deck price checker",
+    description: "Paste a Magic decklist and see what the whole deck costs with the cheapest printing of every card, plus the cards that cost the most.",
+    kicker: "Deck prices",
+    lede: "Paste a decklist from Moxfield, Archidekt, Arena or MTGO. You get the cheapest printing of every card, the deck’s total and the cards that cost the most.",
+    about: [
+      "Most Magic cards have been printed many times, and the copies can differ by several dollars while playing exactly the same. The checker looks up every printing of each card on your list and prices the cheapest one, so the total is what the deck costs to play, not what its fanciest copies cost.",
+      "If your list names its printings, as exports with a set code and number do, switch to “The versions on my list” to see what those exact cards sell for. The gap between the two totals is what the special versions add.",
+      "Prices are TCGplayer’s market price in US dollars: what copies sold for recently, read once a day. Postage is not included, and a deck bought from many sellers can cost several parcels. Gold-bordered, oversized, playtest and foreign printings are left out, because they are not what most people want in an English deck.",
+    ],
+    steps: [
+      "Copy your decklist as text. In Moxfield, Archidekt and Arena that is the export button.",
+      "Paste it into the box and press Price this deck.",
+      "Look at the dearest cards first: swapping one or two often saves the most.",
+      "Open the whole list on TCGplayer, or press a card to see all its printings.",
+    ],
+    faq: [
+      { q: "Which decklist formats work?", a: "One card a line, with or without a number: “1 Sol Ring”, “4x Lightning Bolt” or “1 Sol Ring (C21) 263”. Exports from Moxfield, Archidekt, Arena and MTGO all work. Maybeboards and tokens are skipped; the sideboard is counted." },
+      { q: "Why is a card marked as not found?", a: "The name has to match the printed English name. A spelling slip or a nickname won’t match, and the checker says so instead of guessing at another card." },
+      { q: "Is the sideboard part of the total?", a: "Yes. Every card in the main deck, sideboard and command zone counts. Delete lines from the box to leave them out." },
+      { q: "Do you keep my decklist?", a: "No. The list is priced and forgotten. Your own browser remembers the last one so you can come back to it." },
+    ],
+    guides: ["commander-precon-price-guide", "where-to-buy-magic-sealed-online"],
+    updated: "2027-01-01",
+  },
+  {
+    slug: "commander-deck-value",
+    title: "Commander precon value: the cards inside vs the price",
+    description: "Every Magic Commander precon ranked by what the cards inside sell for against the sealed deck's US price, with each deck's most valuable card.",
+    kicker: "Commander decks",
+    lede: "What the 100 cards in each Commander precon sell for one by one, beside the cheapest US price for the sealed deck. Cards under US$1 count as nothing.",
+    about: [
+      "A Commander precon is a fixed list of 100 cards, so unlike a booster box there is no luck in it: you can add up what is inside before you buy. We take each deck’s published list, price the exact printing and finish that comes in the box, and compare the total with what US stores ask for the sealed deck today.",
+      "Over 100% means the cards sell for more than the sealed deck costs. That makes the deck a cheap way to get cards you already want. It is not the same as profit: selling 100 cards one at a time takes fees, postage and weeks, and prices often fall once many people open the same deck.",
+      "Card prices are TCGplayer’s market price, what copies sold for recently. The cards worth less than US$1 are left out of the total because they rarely sell alone. A deck is missing when its list has not been published yet or when too many of its cards have no recent sale.",
+    ],
+    steps: [
+      "Search a deck or a set, or sort by the value of the cards.",
+      "Compare the cards’ value with the sealed price beside it.",
+      "Open the deck to see its ten most valuable cards and every store’s price.",
+    ],
+    faq: [
+      { q: "Is it cheaper to buy the precon or the single cards?", a: "If you want most of the deck, the precon wins whenever it shows over 100%. If you want three or four cards from it, add those up first: buying them alone is often cheaper." },
+      { q: "Where do the decklists come from?", a: "From MTGJSON, a free public record of every Magic product. Each card is matched by its TCGplayer number, so the price is for the same printing and finish that comes in the box." },
+      { q: "Why are cards under US$1 left out?", a: "Most of a precon is basic lands and common cards that cost more to post than they sell for. Counting them would make every deck look better than it is." },
+      { q: "How often does this change?", a: "Card prices are read once a day, and sealed prices several times a day. New decks are added once their lists are published." },
+    ],
+    guides: ["commander-precon-price-guide", "where-to-buy-magic-sealed-online"],
+    updated: "2027-01-01",
+  },
   {
     slug: "is-this-a-good-price",
     title: "Is this a good price? MTG sealed link checker",
@@ -73,7 +124,7 @@ export const TOOLS: readonly Tool[] = [
     about: [
       "The value checker reads the same data as the rest of MTG Compare: every independent store we track in your region, read about every six hours, with each store's own listed price and whether it has the product in stock. Search a Play Booster box, Collector Booster box, bundle or Commander deck, and it shows the cheapest in-stock price, the median of the stores that have it in stock, how many stores have it, and, where the pack count is certain, what a single booster works out to inside it.",
       "Type a price into the box under the result and the checker tells you where that price sits: under the cheapest store, between the cheapest and the median, or above what most stores ask. That makes it useful when a local game store quotes a price, a friend offers you a box, or a marketplace listing looks cheap: you can see in a few seconds what the same product costs from a store right now.",
-      "Sealed product only. For a single card, check recent sold listings on eBay or a card marketplace instead. The checker never guesses what a product will be worth later: it reports what stores ask today, and says when they were last checked.",
+      "Sealed product only. For single cards, use the deck price checker. The checker never guesses what a product will be worth later: it reports what stores ask today, and says when they were last checked.",
     ],
     steps: [
       "Pick your region at the top of the site: prices are in its currency.",
@@ -84,7 +135,7 @@ export const TOOLS: readonly Tool[] = [
     faq: [
       { q: "Where do the prices come from?", a: "From the independent online stores MTG Compare reads in your region, about every six hours. Each price is the store's own listed price, excluding shipping, and the result says when the stores were last checked." },
       { q: "What does the median mean here?", a: "The middle price of the stores that have the product in stock today. Half of those stores ask less and half ask more. It needs at least two stores in stock; with fewer, the checker shows the cheapest price alone." },
-      { q: "Can it value a single card?", a: "No. MTG Compare compares sealed product: booster boxes, Collector boxes, bundles, Commander decks and other sealed Magic. For a single card, look at recent sold listings for the same card in the same condition." },
+      { q: "Can it value a single card?", a: "No. MTG Compare compares sealed product: booster boxes, Collector boxes, bundles, Commander decks and other sealed Magic. For single cards, paste their names into the deck price checker." },
       { q: "Does a price under the median mean it is a good buy?", a: "It means it is cheaper than most stores ask today. Check the seller, the shipping cost and the shrink-wrap before you pay, especially when a price is far below every store's." },
       { q: "Why is a product missing?", a: "The checker lists products that at least one store in your region has in stock or that two or more stores list. A product no store we track sells in your region won't appear." },
     ],

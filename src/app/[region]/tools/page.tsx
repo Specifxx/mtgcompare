@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
 export function generateMetadata({ params }: { params: { region: string } }): Metadata {
   const r = regionOrNotFound(params.region);
   return pageMeta({
-    title: titleIn("MTG tools: good price checker, value checker, eBay fees", r),
-    description: `Free Magic: The Gathering tools for ${r.inName}: check if a store link is a good price, a sealed value checker and an eBay selling-fee calculator.`,
+    title: titleIn("MTG tools: deck prices, precon values, price checker", r),
+    description: `Free Magic: The Gathering tools for ${r.inName}: price a decklist, see what the cards in a Commander precon are worth, check a sealed price, work out eBay fees.`,
     path: `/${r.region}/tools`,
     alternates: regionAlternates(r.region, "/tools"),
   });
@@ -37,8 +37,8 @@ export default function ToolsIndex({ params }: { params: { region: string } }) {
         <div className="eyebrow">Tools</div>
         <h1 className="mt-2 page-title">MTG tools</h1>
         <p className="page-lead mt-3">
-          Free calculators for buying and selling sealed Magic in {r.inName}. The value checker reads today’s prices at the stores we compare; the fee calculator works
-          from the numbers you enter, in {r.currency}, and keep them in your own browser.
+          Price a whole decklist, see what the cards in a Commander precon are worth, check whether a sealed price in {r.inName} is a good one, and work out
+          what eBay leaves you after fees. Free, and we keep nothing you type.
         </p>
         <TitleAds />
       </header>

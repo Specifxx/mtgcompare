@@ -1,7 +1,8 @@
 // The deck price checker's rules (owner, 2027-01-01: "Same with MTG"; DECISIONS.md "Deck prices and opened Commander decks"): a pasted
 // list (Moxfield, Archidekt, Arena, MTGO or typed) read into lines, each card found by its full name, never by a guess. Prices are
-// TCGplayer's market prices. Pure: the card rows are passed in, so the route and the tests share it.
-import { baseNameSlug, slugify, type Prices } from "./cards";
+// TCGplayer's market prices. Pure: the card rows are passed in, so the route, the browser and the tests share it
+// (never import a value from ./cards here: it reads files).
+import type { Prices } from "./cards";
 import { cheapestFinish } from "./card-read";
 
 export const MAX_LINES = 400;
@@ -79,12 +80,12 @@ export type DeckIndex = ReadonlyMap<string, readonly DeckPrinting[]>;
 
 /** "Fire//Ice", "Fire / Ice" and "Fire // Ice" are one name; accents and apostrophes don't matter. */
 export function nameKey(name: string): string {
-  return slugify(name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/æ/gi, "ae").replace(/\s*\/{1,2}\s*/g, " "));
+  return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/æ/gi, "ae").replace(/['’]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 /** A catalogue name without its bracketed treatments: "Sol Ring (0057) (Foil Etched)" → "Sol Ring". */
 export function plainName(name: string): string {
   let n = name;
-  while (baseNameSlug(n) && /\s*\([^)]*\)\s*$/.test(n)) n = n.replace(/\s*\([^)]*\)\s*$/, "");
+  while (/\S\s*\([^)]*\)\s*$/.test(n)) n = n.replace(/\s*\([^)]*\)\s*$/, "");
   return n;
 }
 

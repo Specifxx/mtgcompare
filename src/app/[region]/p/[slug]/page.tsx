@@ -34,6 +34,8 @@ import { OfferTable } from "@/components/OfferTable";
 import { XpSeen, XpShow } from "@/components/Xp";
 import { BoxSplit } from "@/components/BoxSplit";
 import { ChaseCards } from "@/components/ChaseCards";
+import { PreconCards } from "@/components/PreconCards";
+import { preconOf } from "@/lib/precons-data";
 import { CARDS_HUB, readTop } from "@/lib/cards";
 import { QuietAbout, QuietLink, type QuietTarget } from "@/components/QuietLinks";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -275,6 +277,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const tcgplayer = p.offers.find((o) => o.marketplace) ?? p.usMarketplace;
   // TCGplayer's id and barcode for this product (lib/barcodes.ts): Quick facts and the Product markup.
   const tcgId = tcgplayerIdOf(tcgplayer?.url);
+  const precon = p.productType === "Commander Deck" ? preconOf(tcgId) : null;
   const barcode = barcodeOf(tcgId);
   // The same-set read, all of it (take 40): the value check reads every format.
   const related = p.setCode ? await getRelated(r.market, p.setCode, p.slug) : [];
@@ -906,8 +909,11 @@ export default async function ProductPage({ params }: { params: { region: string
       <XpSeen id="s1" />
       <XpSeen id="q1" />
 
+      {/* A sealed Commander deck opened: its dearest cards and what they come to (owner, 2027-01-01; lib/precons.ts). */}
+      {precon && <PreconCards deck={precon.deck} region={r.region} usPrice={r.market === "US" ? (best?.priceCents ?? null) : null} pricesAt={precon.pricesAt} />}
+
       {/* The set's chase cards (owner, 2026-12-19: singles back; components/ChaseCards.tsx): five dearest, paid links, graded for US$20+. */}
-      {set && chaseCards.length > 0 && (
+      {set && !precon && chaseCards.length > 0 && (
         <ChaseCards setName={set.name} region={r.region} cards={chaseCards} setHref={`${CARDS_HUB}/${chaseCards[0].set}`} />
       )}
 

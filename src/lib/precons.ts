@@ -57,3 +57,74 @@ export function deckFromJson(file: string, d: JsonDeck, boxes: ReadonlyMap<strin
   }
   return box.length && copies === 100 ? { file, name: d.name, released: d.releaseDate ?? null, box, cards: [...sum.values()], miss } : null;
 }
+
+/** Cards under US$1 count as nothing in the headline: a shop rarely buys them (the same floor as the box worth pages). */
+export const BULK_CENTS = 100;
+export const TOP_CARDS = 10;
+
+export interface PreconTop {
+  id: number;
+  n: string;
+  set: string;
+  s: string;
+  q: number;
+  f: 0 | 1 | 2;
+  /** One copy, US cents. */
+  c: number;
+}
+export interface PreconValue {
+  file: string;
+  name: string;
+  released: string | null;
+  box: number[];
+  /** US cents: cards of BULK_CENTS or more, and how many of them. */
+  value: number;
+  cards: number;
+  /** US cents: every card that had a recent sale. */
+  all: number;
+  /** Copies with no recent sale (or no id). */
+  unpriced: number;
+  top: PreconTop[];
+}
+export interface PreconValuesFile {
+  pricesAt: string;
+  decks: PreconValue[];
+}
+
+export interface PreconCardRow {
+  n: string;
+  set: string;
+  s: string;
+  p: Prices;
+}
+
+/** A deck at the day's prices of exactly the printings in the box. Null when more than five copies have no price: too little to total. */
+export function preconValue(d: Precon, cardOf: (id: number) => PreconCardRow | undefined): PreconValue | null {
+  const priced: PreconTop[] = [];
+  let all = 0, unpriced = d.miss;
+  for (const [id, q, f] of d.cards) {
+    const c = cardOf(id);
+    const cents = c?.p[f] ?? null;
+    if (!c || !cents) {
+      unpriced += q;
+      continue;
+    }
+    all += cents * q;
+    priced.push({ id, n: c.n, set: c.set, s: c.s, q, f, c: cents });
+  }
+  if (unpriced > 5) return null;
+  const worth = priced.filter((x) => x.c >= BULK_CENTS);
+  return {
+    file: d.file, name: d.name, released: d.released, box: d.box, all, unpriced,
+    value: worth.reduce((n, x) => n + x.c * x.q, 0),
+    cards: worth.reduce((n, x) => n + x.q, 0),
+    top: [...priced].sort((a, b) => b.c - a.c || a.id - b.id).slice(0, TOP_CARDS),
+  };
+}
+
+/** How old the card prices may be before a page stops showing deck values. */
+export const PRECON_MAX_AGE_HOURS = 96;
+export const preconsFresh = (pricesAt: string, now: number): boolean => {
+  const t = Date.parse(pricesAt);
+  return Number.isFinite(t) && now - t < PRECON_MAX_AGE_HOURS * 3_600_000;
+};

@@ -64,6 +64,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
               <>Check the deck’s name: a release usually has several decks, each with its own commander and price.</>,
               <>A Collector’s Edition of a deck costs more than the regular one; make sure the listing is the one you want.</>,
               <>Compare the same deck across stores: the cheapest is often not the store you know.</>,
+              <>See <Link href={`/${r.region}/tools/commander-deck-value`} prefetch={false}>what the 100 cards inside sell for</Link> beside the sealed price: some decks hold more than they cost.</>,
               <>Check the wrap when it arrives. See <a href={guideHref(r, "how-to-avoid-resealed-magic-products")}>how to avoid resealed product</a>.</>,
             ]}
           />
