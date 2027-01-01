@@ -6645,3 +6645,16 @@ Owner: "On mobile phone we should include the region switcher on the home page t
   table of the ten cheapest booster boxes by the price of the box (`cheapestBoxes`, from the same capped read), then per pack as before.
 - The guide says MTG, as people type it, leads with the Play Booster box, and gains the Jumpstart box and a table of cards a pack and cards a box
   (`CARDS_PER_PACK`), from Wizards' own pages. Read both again in Search Console about 1 February.
+
+## 2027-01-01: One pop-up per new visitor, "Shop on TCGplayer", against none (owner)
+
+Owner, offered this in place of a click anywhere opening TCGplayer: "Sure, let's just do that", then "give them incentive to click a link and
+open a tab ... like shop on TCG Player. If they click that, it closes the ads". Test nv1, MTG Compare only, 2 to 15 January, half of new visitors.
+
+- A tab nobody asked for stays ruled out, tagged or not: networks treat it as forced clicks and browsers as abuse. Only a press on a link opens one.
+- The card (`components/WelcomeTcg.tsx`, rules in `lib/welcome-tcg.ts`): three sealed products of different sets, cases first, at TCGplayer's own price, one button, a plain ✕. Once
+  ever per browser, on its first day here. A computer meets it after most of a screen of scrolling; a phone never on the visit's first page. No
+  timer, lock or backdrop; never on a product page, over a buy button, while typing, beside another prompt, or for Premium.
+- Both arms are counted at the moment the card would open. Judged on paid clicks per visitor and estimated earnings, with all buy clicks as the
+  guard: clicks it only takes from the rows are no gain. Placement `welcome-tcg`; event `welcome` {k: shown|click|close|left}.
+- Up with buy clicks holding: it stays and is offered to the sister sites. Otherwise it goes (`XP_TESTS` nv1, end date).

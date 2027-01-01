@@ -159,6 +159,7 @@ export const PLACEMENTS = [
   "home-hero-tcg",
   "home-hero-tcg-single",
   "home-hero-ebay",
+  "welcome-tcg", // nv1 (lib/welcome-tcg.ts, owner 2027-01-01): the new-visitor pop-up's "Shop on TCGplayer" button and its three products
   "looked-tcg", // the "last looked at" bar (lib/last-looked.ts, owner 2027-01-01): TCGplayer's button, and the cheaper finds' TCGplayer links
   "looked-ebay", // the same bar's eBay button when it is a search; a held listing keeps the import's own tag
   "ebay-bubble", // the deals bubble's eBay half (owner, 2026-12-21: 50/50 eBay and TCGplayer; lib/deals-bubble.ts bubbleStore)

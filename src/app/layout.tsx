@@ -39,6 +39,7 @@ import { ImageFallback } from "@/components/ImageFallback";
 import { EbayPopArm } from "@/components/EbayPopArm";
 import { EbayTakeover } from "@/components/EbayTakeover";
 import { LastLookedBar } from "@/components/LastLookedBar";
+import { WelcomeTcg } from "@/components/WelcomeTcg";
 import { NavBoost } from "@/components/NavBoost";
 import { PartnerRef } from "@/components/PartnerRef";
 
@@ -145,6 +146,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EbayTakeover />
         {/* The product just opened, with its eBay and TCGplayer price (owner, 2027-01-01): browser only, never Premium (lib/last-looked.ts). */}
         <LastLookedBar />
+        {/* nv1: one pop-up per new visitor, "Shop on TCGplayer", for half of them (owner, 2027-01-01; lib/welcome-tcg.ts). */}
+        <WelcomeTcg />
       </body>
     </html>
   );

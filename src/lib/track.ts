@@ -11,6 +11,7 @@ const SENT: ReadonlySet<string> = new Set([
   "return_visit", // the retention programme's return beacon (lib/return-visit.ts, 2026-11-18): one per returning visitor a day
   "buy_click",
   "bubble", // pb1, the phone deals bubble (components/DealsBubble.tsx, 20 Dec 2026-2 Jan 2027): {k: shown|open|click|close|dismiss|empty, v}
+  "welcome", // nv1, the new-visitor pop-up (components/WelcomeTcg.tsx, 2-16 Jan 2027): {k: shown|click|close|left, v: phone|desk}
   "looked", // the "last looked at" bar (components/LastLooked.tsx): {k: shown|open|close|click, v}
   "bx", // the boxes and cases programme holdout (lib/bx.ts, 22 Dec 2026-16 Jan 2027): {k: "<arm>:seen|sealed|buy|paid|case"}, once a visit each
   "ad_seen", // placement impressions (lib/ad-seen.ts, from 18 Dec): {k: placement, w: 5}, one page view in five, once per placement
