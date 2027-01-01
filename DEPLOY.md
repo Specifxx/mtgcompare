@@ -267,6 +267,7 @@ compact "search" CTA and the in-feed tile report under the strip's own placement
 | `listings-set` | set page: the set's chase cards (cascade: generic chase cards), on a row of its own after the first four products; on every RELEASED set its top line carries the "Shop <set> sealed on eBay" button (`set-sealed`; `hot-set` for a hot set) |
 | `listings-type` | type page: the type's listings (cascade: generic sealed), on a row of its own after the first four products |
 | `listings-browse` | `/<region>/sealed`, page 1 only (unfiltered list): the sealed strip on a row of its own after the first four products |
+| `deck-prices`, `precon-cards` | `/<region>/tools/deck-price-checker` (each card and the whole list on TCGplayer) and a sealed Commander deck's page (the cards inside it), 2027-01-01 |
 | `card-ebay`, `card-tcgplayer` | a card price page (`/card-prices/<set>/<card>`, DECISIONS.md 2026-11-17 "Card prices"): the "Check on eBay" search row (first) and the TCGplayer row with its market price |
 | `card-fetch` | a card price page, Australian and New Zealand visitors only: the Fetch TCG row (Ad) under TCGplayer, Fetch's own A$ or NZ$ listing price, link tagged with our referral code BCOMPARE (`lib/fetchtcg.ts`, owner 2026-12-17). Its buy_click retailer is `fetchtcg` |
 | `card-ref` | a card price page: the "link" column of the marketplace price table (TCGplayer tagged; Card Kingdom and Cardmarket plain, 2026-12-25) |

@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Icon } from "@/components/Icon";
+import { CommanderValues } from "@/components/tools/CommanderValues";
+import { DeckPrices } from "@/components/tools/DeckPrices";
 import { FeeCalculator } from "@/components/tools/FeeCalculator";
 import { LinkChecker } from "@/components/tools/LinkChecker";
 import { ValueChecker } from "@/components/tools/ValueChecker";
@@ -15,6 +17,7 @@ import { guideHref, typeHref } from "@/content/guides/kit";
 import { TOOL_BY_SLUG, TOOLS, toolHref, toolMetaTitle, toolRegions, type Tool } from "@/content/tools";
 import { FEES_CHECKED, schedulesFor, scheduleText } from "@/lib/fees";
 import { money } from "@/lib/format";
+import { preconRanking } from "@/lib/precons-data";
 import { regionOrNotFound, type RegionInfo } from "@/lib/regions";
 import { jsonLd, ORG_ID, pageMeta, regionAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -57,8 +60,9 @@ export function generateMetadata({ params }: { params: { region: string; tool: s
   return { ...meta, title: toolMetaTitle(titleIn(t.title, r)) };
 }
 
-export default function ToolPage({ params }: { params: { region: string; tool: string } }) {
+export default async function ToolPage({ params }: { params: { region: string; tool: string } }) {
   const { r, t } = load(params);
+  const precons = t.slug === "commander-deck-value" ? await preconRanking() : null;
   const path = toolHref(r.region, t.slug);
   const today = new Date().toISOString().slice(0, 10);
   const sets = SETS.filter((s) => s.releaseDate <= today && s.series === "Standard").slice(0, 4);
@@ -77,6 +81,8 @@ export default function ToolPage({ params }: { params: { region: string; tool: s
         <TitleAds />
       </header>
 
+      {t.slug === "deck-price-checker" && <DeckPrices region={r.region} />}
+      {t.slug === "commander-deck-value" && <CommanderValues rows={precons?.rows ?? []} region={r.region} pricesAt={precons?.pricesAt ?? ""} />}
       {t.slug === "is-this-a-good-price" && <LinkChecker region={r.region} />}
       {t.slug === "value-checker" && (
         <ValueChecker region={r.region} market={r.market} place={r.inName} examples={sets.slice(0, 3).flatMap((s, i) => (i === 0 ? [`${s.name} play booster box`, `${s.name} collector booster box`] : [`${s.name} bundle`]))} />

@@ -1,0 +1,49 @@
+name: MTG Compare Commander decklists
+
+# What is inside each Commander precon, as TCGplayer ids (scripts/precon-decks.ts, lib/precons.ts): MTGJSON's public files, no key, once a
+# week. Commits data/precons/ to the branch it ran on with no deploy marker: it rides the evening release.
+on:
+  schedule:
+    - cron: "41 15 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: mtgcompare-precon-decks
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  decks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Read the decklists
+        run: npx tsx scripts/precon-decks.ts
+      - name: Commit to the branch it ran on
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "mtgcompare-data[bot]"
+          git config user.email "mtgcompare-data@users.noreply.github.com"
+          cp data/precons/decks.json "$RUNNER_TEMP/decks.json"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin "$BRANCH"
+            git reset -q --hard "origin/$BRANCH"
+            mkdir -p data/precons && cp "$RUNNER_TEMP/decks.json" data/precons/decks.json
+            git add data/precons/decks.json
+            if git diff --cached --quiet; then echo "Unchanged."; exit 0; fi
+            git commit -q -m "MTG Compare Commander decklists: $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q origin "HEAD:$BRANCH"; then echo "Pushed."; exit 0; fi
+            sleep $((attempt * 5))
+          done
+          echo "Could not push after 5 attempts." >&2
+          exit 1

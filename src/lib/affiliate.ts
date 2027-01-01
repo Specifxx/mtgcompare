@@ -55,6 +55,8 @@ export const PLACEMENTS = [
   "card-ebay", // a card page: the "Check on eBay" search row, first
   "card-ebay-graded", // a card page worth US$20+: "Graded copies on eBay" (eBay's own Graded = Yes filter, 2026-12-17)
   "card-ref", // a card page: the reference price table's "link" column (TCGplayer, Card Kingdom, Cardmarket; 2026-12-25)
+  "deck-prices", // the deck price checker: each card's TCGplayer link and the whole list on TCGplayer (components/tools/DeckPrices.tsx)
+  "precon-cards", // a Commander deck's page: the cards inside it on TCGplayer (components/PreconCards.tsx)
   "card-tcgplayer", // a card page: the TCGplayer row with its market price
   "product-chase-tcgplayer", // product page: "The cards worth pulling from <set>" (components/ChaseCards.tsx, owner 2026-12-19), TCGplayer
   "product-chase-ebay", // the same table: the card's eBay search

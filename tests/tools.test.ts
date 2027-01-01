@@ -16,12 +16,15 @@ import ToolPage from "../src/app/[region]/tools/[tool]/page";
 import ToolsIndex from "../src/app/[region]/tools/page";
 
 (globalThis as unknown as { React: typeof React }).React = React;
+// The Commander deck page lists real products: read the committed files, as the site does, never a database.
+process.env.PUBLIC_DATA_MODE = "files";
+process.env.DATABASE_URL = "postgresql://nobody:nothing@127.0.0.1:1/none";
 const text = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
-test("every tool page, in every region: one H1, the steps, the FAQ in the HTML and in FAQPage JSON-LD, links inside the region, no banned copy", () => {
+test("every tool page, in every region: one H1, the steps, the FAQ in the HTML and in FAQPage JSON-LD, links inside the region, no banned copy", async () => {
   for (const r of REGION_LIST) {
     for (const t of TOOLS) {
-      const html = renderToStaticMarkup(React.createElement(ToolPage, { params: { region: r.region, tool: t.slug } }));
+      const html = renderToStaticMarkup(await ToolPage({ params: { region: r.region, tool: t.slug } }));
       assert.equal((html.match(/<h1/g) ?? []).length, 1, `${t.slug}/${r.region}`);
       for (const f of t.faq) assert.ok(html.includes(f.q.replace(/'/g, "&#x27;")) || html.includes(f.q), `${t.slug}: FAQ "${f.q}"`);
       assert.match(html, /"@type":"FAQPage"/);
@@ -29,7 +32,7 @@ test("every tool page, in every region: one H1, the steps, the FAQ in the HTML a
       assert.match(html, /data-tool=""/, "the tool itself renders on the server");
       assert.equal(findBannedCopy(text(html)), null, `${t.slug}/${r.region}`);
       const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-      for (const h of hrefs) if (h.startsWith("/")) assert.ok(h.startsWith(`/${r.region}/`) || h === `/${r.region}`, `${t.slug}/${r.region}: ${h}`);
+      for (const h of hrefs) if (h.startsWith("/") && !h.startsWith("/card-prices")) assert.ok(h.startsWith(`/${r.region}/`) || h === `/${r.region}`, `${t.slug}/${r.region}: ${h}`);
       assert.ok(hrefs.filter((h) => h.startsWith(`/${r.region}/guides/`)).length >= 1, `${t.slug}/${r.region}: links a guide`);
     }
     const index = renderToStaticMarkup(React.createElement(ToolsIndex, { params: { region: r.region } }));
@@ -37,13 +40,13 @@ test("every tool page, in every region: one H1, the steps, the FAQ in the HTML a
   }
 });
 
-test("the fee calculator's page prints eBay's published rates where we keep them (AU, US), and says to use Custom elsewhere", () => {
-  const au = text(renderToStaticMarkup(React.createElement(ToolPage, { params: { region: "au", tool: "selling-fee-calculator" } })));
+test("the fee calculator's page prints eBay's published rates where we keep them (AU, US), and says to use Custom elsewhere", async () => {
+  const au = text(renderToStaticMarkup(await ToolPage({ params: { region: "au", tool: "selling-fee-calculator" } })));
   assert.match(au, /13\.4% of the total up to A\$4,000, then 2\.5% above it, plus A\$0\.30 an order/);
   assert.match(au, /2026-10-21/);
-  const us = text(renderToStaticMarkup(React.createElement(ToolPage, { params: { region: "us", tool: "selling-fee-calculator" } })));
+  const us = text(renderToStaticMarkup(await ToolPage({ params: { region: "us", tool: "selling-fee-calculator" } })));
   assert.match(us, /13\.25% of the total up to \$7,500, then 2\.35% above it/);
-  const uk = text(renderToStaticMarkup(React.createElement(ToolPage, { params: { region: "uk", tool: "selling-fee-calculator" } })));
+  const uk = text(renderToStaticMarkup(await ToolPage({ params: { region: "uk", tool: "selling-fee-calculator" } })));
   assert.match(uk, /choose Custom/);
   assert.deepEqual(schedulesFor("UK"), []);
 });

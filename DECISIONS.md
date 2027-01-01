@@ -6773,3 +6773,19 @@ Search Console, 28 days to 30 December. No new page; four we have were answering
 - The two chase-card posts (1,640 views, places 8.5 and 11) show the dearest cards before the long mythic grid, and the titles say prices.
 - `/guides/best-mtg-booster-boxes-to-buy` (place 8.6 in its first days) answers "best MTG Collector Booster box" in words.
 - Read all five in Search Console about 1 February: clicks, and whether the sets guide has taken over its own search. `tests/best-sets-guide.test.ts`.
+
+## 2027-01-01: Deck prices and opened Commander decks (owner: "we need to be offering more valuable resources for Pokemon", "Same with MTG")
+
+Two tools a Magic player comes back to, from card prices we already read. No new page type: two entries in `src/content/tools`, and one block on
+the sealed Commander deck pages we already have.
+
+- **Deck price checker** (`/<region>/tools/deck-price-checker`, `lib/deck.ts`): a pasted list, the cheapest printing of every card, and the named
+  printings where the list has set codes. A card is found by its full English name or not at all. Gold-bordered, oversized, playtest and foreign
+  printings never count as the cheapest. POST `/api/cards/deck` answers from the committed files; nothing pasted is stored.
+- **Commander deck value** (`/<region>/tools/commander-deck-value`, `lib/precons.ts`): MTGJSON's decklists (free, weekly, `precon-decks.yml`) as
+  TCGplayer ids; a deck joins our product by its sealed box's id and a card its price by its own id and finish, never by name.
+  `scripts/precon-values.ts` prices them daily after the card import. Cards under US$1 count as nothing; a deck with more than five unpriced
+  copies is left out. The ratio is US against US only; other regions see the value, never a converted price.
+- On a Commander deck's page the block replaces "The cards worth pulling", which spoke of the set's booster cards: a precon has no pulls.
+- Market prices only (TCGplayer, owner 25 Dec). It says plainly that selling one by one costs fees and postage, and names no store.
+- Read in Search Console about 1 February: both tools, and the Commander deck product pages. `tests/deck.test.ts`, `tests/precons.test.ts`.

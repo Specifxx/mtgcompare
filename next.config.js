@@ -52,6 +52,8 @@ const nextConfig = {
         "./data/cards/**/*.json",
         // The launch card galleries (lib/launch-data.ts): one small file per upcoming set.
         "./data/launch/*.json",
+        // What the cards in each Commander deck come to (lib/precons-data.ts): one small file.
+        "./data/precons/values.json",
         // What Card Kingdom pays per card (scripts/buylist.ts, lib/buylist-data.ts): small per-set files, card pages only read them.
         "./data/buylist/**/*.json",
         // What Card Kingdom and Cardmarket ask per card (lib/ref-prices-data.ts), each in its own currency: card pages only.
@@ -118,7 +120,7 @@ const nextConfig = {
       { source: "/:region(au|us|uk|ca|nz|eu|sg)/:type(play-booster-boxes|collector-booster-boxes|draft-booster-boxes|set-booster-boxes|jumpstart-booster-boxes|bundles|gift-bundles|special-bundles|commander-decks|commander-deck-sets|prerelease-packs|draft-night|scene-boxes|starter-kits|secret-lair|play-booster-packs|collector-booster-packs|draft-booster-packs|set-booster-packs|jumpstart-booster-packs|decks|collections|play-booster-box-cases|collector-booster-box-cases|bundle-cases)", destination: "/:region/type/:type", permanent: true },
       // The old singles site's tools, but never today's /<region>/tools pages (src/content/tools): until 2026-11-08 this rule also
       // sent /au/tools and every tool page outside the US and NZ to the sealed list.
-      { source: "/:region(au|uk|ca|eu|sg)/tools/:rest((?!value-checker$|selling-fee-calculator$|is-this-a-good-price$).+)", destination: "/:region/sealed", permanent: true },
+      { source: "/:region(au|uk|ca|eu|sg)/tools/:rest((?!value-checker$|selling-fee-calculator$|is-this-a-good-price$|deck-price-checker$|commander-deck-value$).+)", destination: "/:region/sealed", permanent: true },
       // /premium and /account are live again (accounts, 2026-11-18): the old singles site's deeper URLs under them still 301, to the new page.
       // /methodology and /feedback are pages again (methodology: AEO 2026-12-18; feedback: 2026-11-18), so they are not in the two
       // rules below: until 2026-12-21 the rules shadowed both pages, and the footer link on every page and the sitemap entry 308'd to /about.

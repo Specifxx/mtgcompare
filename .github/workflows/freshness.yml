@@ -88,6 +88,15 @@ jobs:
             done
           fi
 
+          # What the cards in each Commander deck come to (scripts/precon-values.ts, same daily job): the pages hide it at 96 hours.
+          if [ -f data/precons/values.json ]; then
+            pre_h=$(hours_since "$(node -e 'console.log(require("./data/precons/values.json").pricesAt)')")
+            echo "Commander deck values: priced ${pre_h}h ago" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$pre_h" -ge 72 ] && { echo "::error::MTG Compare's Commander deck values are ${pre_h} hours old (card-prices.yml, step 'Value the Commander decks')."; bad=1; }
+            dk_h=$(hours_since "$(node -e 'console.log(require("./data/precons/decks.json").readAt)')")
+            [ "$dk_h" -ge 480 ] && { echo "::error::MTG Compare's Commander decklists were last read ${dk_h} hours ago (precon-decks.yml, weekly)."; bad=1; }
+          fi
+
           # What the live site serves (src/lib/public-data/live.ts): prices reach it without a release since 2026-12-03, so
           # the answer comes from the site itself, not from production's commit.
           status=$(curl -fsSL -m 60 "${SITE_URL}/api/live-data" || true)
