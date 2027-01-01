@@ -3,6 +3,9 @@
 import { Fragment } from "react";
 import { money } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
+import { MSRP_BY_SET, RRP_NOTE } from "@/lib/rrp";
+import type { TypeKey } from "@/lib/sealed-title";
+import { SETS } from "@/lib/sets";
 import { longDate, STAR_TREK_CHECKED, STAR_TREK_PRODUCTS, starTrekLine, WIZARDS_COLLECTING_STAR_TREK } from "../star-trek";
 import { NAUCTIS_CHECKED, NAUCTIS_MSRP, WIZARDS_COLLECTING_NAUCTIS } from "../nauctis";
 import type { GuideData } from "./data";
@@ -13,6 +16,15 @@ import { GuideBody, guideHref, Lede, LiveBlock, OnDay, Prose, StackTable, whereT
 const GUIDE = GUIDE_BY_SLUG.get("magic-msrp")!;
 
 export const MSRP_NOTE = `MSRP is Wizards of the Coast's US list price, from ${WIZARDS_COLLECTING_STAR_TREK.label} (read ${longDate(STAR_TREK_CHECKED)}); stores set their own.`;
+
+const LINES: readonly [TypeKey, string][] = [
+  ["play-booster", "Play Booster"],
+  ["collector-booster", "Collector Booster"],
+  ["bundle", "Bundle"],
+  ["commander-deck", "Commander deck"],
+];
+/** Every set Wizards has priced (lib/rrp.ts), newest first. */
+const PRICED_SETS = SETS.filter((s) => MSRP_BY_SET[s.code]?.["play-booster"] != null);
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   const priced = STAR_TREK_PRODUCTS.filter((p) => p.msrpUsCents != null);
@@ -97,25 +109,46 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         ),
       },
       {
+        id: "every-set",
+        title: "MSRP of every set since Foundations",
+        body: (
+          <>
+            <StackTable
+              caption="US MSRP by set: one Play Booster, one Collector Booster, the Bundle and a Commander deck"
+              head={["Set", ...LINES.map(([, label]) => label)]}
+              rows={PRICED_SETS.map((s) => ({
+                key: s.code,
+                th: (
+                  <a href={`/${r.region}/sets/${s.slug}`} className="font-semibold text-ink underline decoration-line underline-offset-2">
+                    {s.name}
+                  </a>
+                ),
+                cells: LINES.map(([key]) => (MSRP_BY_SET[s.code]?.[key] != null ? money(MSRP_BY_SET[s.code]![key]!, "US") : "—")),
+              }))}
+            />
+            <p className="mt-3 text-xs leading-5 text-muted">
+              {RRP_NOTE} From Wizards’ own “Collecting” article for each set, and{" "}
+              <a href="https://magic.wizards.com/en/news/announcements/magic-returns-to-listing-msrp-with-foundations" rel="noopener" className="font-medium text-brand underline underline-offset-2">
+                its announcement that MSRPs were back
+              </a>
+              . A dash means Wizards gave no price, or its decks in that set have different ones.
+            </p>
+            <Prose>
+              <p>
+                Sets before Foundations (November 2024) have no MSRP here: Wizards had stopped publishing them. For those, compare stores against each other: see{" "}
+                <a href={guideHref(r, "cheapest-way-to-buy-magic-packs")}>the cheapest way to buy packs</a> and <a href={`/${r.region}/deals`}>today’s deals</a>.
+              </p>
+            </Prose>
+          </>
+        ),
+      },
+      {
         id: "why-different",
         title: "Why prices differ from MSRP",
         body: (
           <Prose>
             <p>
               MSRP is a suggestion: each store prices its own stock. A box of boosters has no MSRP of its own, so a store’s box price is not compared with a pack’s MSRP here.
-            </p>
-          </Prose>
-        ),
-      },
-      {
-        id: "other-sets",
-        title: "Other sets",
-        body: (
-          <Prose>
-            <p>
-              Wizards does not publish an MSRP for most sets, so MTG Compare shows one only where Wizards published it, with its source. For every other set, compare
-              stores against each other: see <a href={guideHref(r, "cheapest-way-to-buy-magic-packs")}>the cheapest way to buy packs</a> and{" "}
-              <a href={`/${r.region}/deals`}>today’s deals</a>.
             </p>
           </Prose>
         ),

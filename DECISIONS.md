@@ -6669,3 +6669,15 @@ open a tab ... like shop on TCG Player. If they click that, it closes the ads". 
 - Both arms are counted at the moment the card would open. Judged on paid clicks per visitor and estimated earnings, with all buy clicks as the
   guard: clicks it only takes from the rows are no gain. Placement `welcome-tcg`; event `welcome` {k: shown|click|close|left}.
 - Up with buy clicks holding: it stays and is offered to the sister sites. Otherwise it goes (`XP_TESTS` nv1, end date).
+
+## 2027-01-01: Product pages answer "MSRP", and the MSRP table covers every set since Foundations (owner: "I want like the individual card pages and the individual product pages to rank in the highest positions as well on Google")
+
+28 days of Search Console: 349 product pages sat at places 4 to 10 and 178 at 11 to 20, and "<product> msrp" searches landed on them at 8 to 23 with no answer
+on the page. `lib/rrp.ts` held two sets and the MSRP guide said Wizards publishes none for most sets. It has published them again since Foundations
+(November 2024), in US dollars.
+
+- `BY_SET` gains the other sets, each read from Wizards' own article on 1 January 2027. A line whose products differ in price is left out.
+- US product pages gain one question, "What is the MSRP of ...?" (`productFaq`), only where Wizards gave a price. Wizards prices no booster box: a box page says
+  so, gives the single booster's price and today's price a pack. Never multiply a pack's price into a box's.
+- The "under MSRP" marks and the deals list now cover these sets too. The guide gains one table of them all.
+- No title changed (the titles of 26 December are read on 19 January) and no page was added. Read again about 1 February.

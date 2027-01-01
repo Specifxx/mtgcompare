@@ -177,6 +177,18 @@ test("product FAQ: the buyer's next questions (good time to buy, best value), fa
   for (const f of faq) assert.equal(findBannedCopy(`${f.q} ${f.a}`), null, f.a);
 });
 
+test("product FAQ: the MSRP question, only where Wizards published a price, and never a price for a box", () => {
+  const us = { ...base, market: "US", inName: "the United States" } as FaqInput;
+  const q = (f: { q: string }) => /MSRP/.test(f.q);
+  assert.equal(productFaq(us).some(q), false, "no published price, no question");
+  const box = productFaq({ ...us, msrp: { booster: "Play Booster", cents: 699 } }).find(q)!;
+  assert.match(box.a, /sets no MSRP for the box, only for a single Play Booster: \$6\.99\. Today's cheapest in-stock box in the United States, \$79\.95, works out to \$8\.88 a pack\./);
+  const bundle = productFaq({ ...us, msrp: { cents: 6999 } }).find(q)!;
+  assert.match(bundle.a, /^\$69\.99, Wizards of the Coast's US list price\. Today's cheapest in-stock price in the United States is \$79\.95\./);
+  assert.doesNotMatch(productFaq({ ...us, cheapest: null, msrp: { cents: 6999 } }).find(q)!.a, /Today/);
+  for (const f of [box, bundle]) assert.equal(findBannedCopy(`${f.q} ${f.a}`), null, f.a);
+});
+
 test("internal links: every listed set from the region home, set-less strong products from their type page", () => {
   const home = src("app/[region]/page.tsx");
   assert.match(home, /<SetIndex r=\{r\} counts=\{setCounts\} types=\{listedTypes\} \/>/);

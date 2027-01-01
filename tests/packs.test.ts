@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { packsFor, packsForLabel, perPackCents } from "../src/lib/packs";
 import { compactCard, expandCard } from "../src/lib/compact";
 import { medianSaving, pctOf, relativeDay } from "../src/lib/format";
-import { usMsrpCents, usMsrpForCard } from "../src/lib/rrp";
+import { boosterMsrpOfBox, usMsrpCents, usMsrpForCard } from "../src/lib/rrp";
 import type { ProductCardData } from "../src/lib/data";
 
 test("Play Booster Boxes: 36 packs until Innistrad Remastered, 30 from Aetherdrift (February 2025) on", () => {
@@ -53,7 +53,7 @@ test("perPackCents rounds and refuses nonsense", () => {
   assert.equal(perPackCents(0, 30), null);
 });
 
-test("US MSRP: only Wizards' announced Star Trek prices, US only; never a display, never another set", () => {
+test("US MSRP: only the prices Wizards published, US only; never a display, never a set without one", () => {
   assert.equal(usMsrpCents("play-booster", "trk"), 699);
   assert.equal(usMsrpCents("collector-booster", "trk"), 3799);
   assert.equal(usMsrpCents("bundle", "trk"), 6999);
@@ -62,6 +62,11 @@ test("US MSRP: only Wizards' announced Star Trek prices, US only; never a displa
   assert.equal(usMsrpCents("commander-deck", "trk"), null, "the deck and its Collector's Edition share a type");
   assert.equal(usMsrpCents("play-booster", "blb"), null);
   assert.equal(usMsrpCents("play-booster", null), null);
+  assert.equal(usMsrpCents("play-booster", "fdn"), 525);
+  assert.equal(usMsrpCents("commander-deck", "fin"), null, "the decks and their Collector's Editions differ");
+  assert.deepEqual(boosterMsrpOfBox("collector-booster-box", "fin"), { label: "Collector Booster", cents: 3799 });
+  assert.equal(boosterMsrpOfBox("collector-booster-box", "blb"), null);
+  assert.equal(boosterMsrpOfBox("bundle", "fin"), null);
   assert.equal(usMsrpForCard("US", "Bundle", "trk"), 6999);
   assert.equal(usMsrpForCard("AU", "Bundle", "trk"), null);
 });

@@ -329,10 +329,10 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: "magic-msrp",
     title: "Magic: The Gathering MSRP: US list prices for sealed product",
-    description: "The US MSRP Wizards of the Coast set for the newest Magic set's boosters, Bundles and Commander decks, against what US stores charge today.",
+    description: "US MSRP for every Magic set since Foundations: Play and Collector Booster, Bundle and Commander deck list prices from Wizards, and what stores charge today.",
     kicker: "US list prices",
     published: D,
-    updated: "2026-12-25",
+    updated: "2027-01-01",
     regions: ["us"],
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
     ebay: SEALED_EBAY,

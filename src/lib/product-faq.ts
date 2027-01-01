@@ -31,6 +31,8 @@ export interface FaqInput {
    *  today. Optional: without them the value question is left out. */
   setName?: string | null;
   value?: { text: string; href?: string } | null;
+  /** US only (lib/rrp.ts): Wizards' list price for this product, or for ONE booster of a booster box (Wizards prices no box). */
+  msrp?: { cents: number } | { booster: string; cents: number } | null;
 }
 
 /** The window the history answer covers (the chart may show up to 90 days). */
@@ -61,6 +63,24 @@ export function productFaq(o: FaqInput): FaqItem[] {
       a = listed ? `Not at our latest check: all ${store(listed)} that list it are sold out. The price table keeps each store's last price.` : `No store we track has it right now.`;
     }
     out.push({ q: `Is ${o.heading} ${o.preorder ? "available to pre-order" : "in stock"} in ${o.inName}?`, a: `${a} Stores are read about every six hours.` });
+  }
+
+  // "<product> msrp" is how people search these pages (Search Console, December 2026: places 8 to 13, and no page answered it).
+  if (o.msrp) {
+    const today = o.cheapest ? m(o.cheapest.cents) : null;
+    const when = o.preorder ? "pre-order" : "in-stock";
+    if ("booster" in o.msrp) {
+      const each = o.cheapest && o.packs ? m(Math.round(o.cheapest.cents / o.packs)) : null;
+      out.push({
+        q: `What is the MSRP of ${o.heading}?`,
+        a: `Wizards of the Coast sets no MSRP for the box, only for a single ${o.msrp.booster}: ${m(o.msrp.cents)}.${today && each ? ` Today's cheapest ${when} box in ${o.inName}, ${today}, works out to ${each} a pack.` : ""} Stores set their own prices.`,
+      });
+    } else {
+      out.push({
+        q: `What is the MSRP of ${o.heading}?`,
+        a: `${m(o.msrp.cents)}, Wizards of the Coast's US list price.${today ? ` Today's cheapest ${when} price in ${o.inName} is ${today}.` : ""} Stores set their own prices.`,
+      });
+    }
   }
 
   // The next question a buyer has (owner, 2026-11-30: "answer the next question someone has"): is today's price a good one? Answered

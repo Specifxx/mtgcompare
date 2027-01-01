@@ -27,7 +27,7 @@ test("MSRP exists only where Wizards published one (rrp.ts): Star Trek's lines, 
   assert.equal(usMsrpForCard("US", "Play Booster Pack", "trk"), 699);
   assert.equal(usMsrpForCard("AU", "Bundle", "trk"), null, "no Australian list price: no badge");
   assert.equal(usMsrpForCard("US", "Play Booster Box", "trk"), null, "a box is never derived from its packs");
-  assert.equal(usMsrpForCard("US", "Bundle", "fdn"), null, "no published MSRP we trust: no badge");
+  assert.equal(usMsrpForCard("US", "Bundle", "blb"), null, "no published MSRP we trust: no badge");
 });
 
 const props = (over: Partial<BestPriceCardProps> = {}): BestPriceCardProps => ({
