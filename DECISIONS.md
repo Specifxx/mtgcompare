@@ -6645,3 +6645,15 @@ Owner: "On mobile phone we should include the region switcher on the home page t
   table of the ten cheapest booster boxes by the price of the box (`cheapestBoxes`, from the same capped read), then per pack as before.
 - The guide says MTG, as people type it, leads with the Play Booster box, and gains the Jumpstart box and a table of cards a pack and cards a box
   (`CARDS_PER_PACK`), from Wizards' own pages. Read both again in Search Console about 1 February.
+
+## 2027-01-01: Product pages answer "MSRP", and the MSRP table covers every set since Foundations (owner: "I want like the individual card pages and the individual product pages to rank in the highest positions as well on Google")
+
+28 days of Search Console: 349 product pages sat at places 4 to 10 and 178 at 11 to 20, and "<product> msrp" searches landed on them at 8 to 23 with no answer
+on the page. `lib/rrp.ts` held two sets and the MSRP guide said Wizards publishes none for most sets. It has published them again since Foundations
+(November 2024), in US dollars.
+
+- `BY_SET` gains the other sets, each read from Wizards' own article on 1 January 2027. A line whose products differ in price is left out.
+- US product pages gain one question, "What is the MSRP of ...?" (`productFaq`), only where Wizards gave a price. Wizards prices no booster box: a box page says
+  so, gives the single booster's price and today's price a pack. Never multiply a pack's price into a box's.
+- The "under MSRP" marks and the deals list now cover these sets too. The guide gains one table of them all.
+- No title changed (the titles of 26 December are read on 19 January) and no page was added. Read again about 1 February.

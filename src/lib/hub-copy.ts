@@ -299,7 +299,9 @@ export function typeMsrpFact(key: TypeKey, market: string): string | null {
     if (cents != null) (bySet.get(cents) ?? bySet.set(cents, []).get(cents)!).push(set.name);
   }
   if (!bySet.size) return null;
-  return [...bySet].map(([cents, names]) => `${money(cents, "US")} for ${names.join(" and ")}`).join("; ");
+  // Newest sets first (SETS' order); past three, the rest are counted: the MSRP guide lists every one.
+  const say = (names: string[]) => (names.length > 3 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.length === 3 ? `${names[0]}, ${names[1]} and ${names[2]}` : names.join(" and "));
+  return [...bySet].map(([cents, names]) => `${money(cents, "US")} for ${say(names)}`).join("; ");
 }
 
 // ─── Sets index and release calendar ──────────────────────────────────────────

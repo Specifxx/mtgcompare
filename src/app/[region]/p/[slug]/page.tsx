@@ -82,7 +82,7 @@ import { detailIndexed, productNoindex } from "@/lib/index-tiers";
 import { productFaq } from "@/lib/product-faq";
 import { isPreorderSet } from "@/lib/release";
 import { regionOrNotFound, REGION_LIST, type Market, type RegionInfo } from "@/lib/regions";
-import { RRP_NOTE, usMsrpCents } from "@/lib/rrp";
+import { boosterMsrpOfBox, RRP_NOTE, usMsrpCents } from "@/lib/rrp";
 import { RIFT_REL, riftHistoryHref } from "@/lib/riftcompare";
 import { offerStock } from "@/lib/sealed-offers";
 import { TYPE_BY_LABEL } from "@/lib/sealed-title";
@@ -354,6 +354,7 @@ export default async function ProductPage({ params }: { params: { region: string
   const packs = type ? packsFor(type.key, p.setCode, p.name) : null;
   const median = here?.medianOpenCents ?? null;
   const msrp = r.market === "US" && type ? usMsrpCents(type.key, p.setCode) : null;
+  const boosterMsrp = r.market === "US" && type ? boosterMsrpOfBox(type.key, p.setCode) : null;
   // The table's eBay pick, for every other place that may show the same listing (the panel, the sold-out box, the buy bar): the same
   // arguments, so the same single request.
   const ebayPick = ebayBest ? { slug: p.slug, floor: ebayFloor, packs: rowPacks(type?.key, packs) } : null;
@@ -416,7 +417,7 @@ export default async function ProductPage({ params }: { params: { region: string
       ? "Prices exclude shipping (each row shows the store’s measured shipping where we have it). TCGplayer’s is one seller’s listing when we last checked; check it, or the store, before you buy."
       : "Store prices exclude shipping (each row shows the store’s measured shipping where we have it); check the store before you buy.",
     ...(packs != null ? ["Per-pack prices are the listed price divided by the packs the product holds."] : []),
-    ...(msrp != null ? [RRP_NOTE] : []),
+    ...(msrp != null || boosterMsrp ? [RRP_NOTE] : []),
   ];
 
   const ld = open.length
@@ -476,6 +477,7 @@ export default async function ProductPage({ params }: { params: { region: string
     elsewhere: elsewhere.map(({ x, s }) => ({ name: x.name, market: x.market, inStockStores: s!.inStockStores, marketplaceOpen: s!.marketplaceOpen, lowestPriceCents: s!.lowestPriceCents })),
     setName: set?.name ?? null,
     value,
+    msrp: msrp != null ? { cents: msrp } : boosterMsrp ? { booster: boosterMsrp.label, cents: boosterMsrp.cents } : null,
   });
   const riftHref = riftHistoryHref({ imageUrl: p.imageUrl, setReleaseDate: set?.releaseDate, productType: p.productType, name: p.name });
   const typeLink = type ? { href: `/${r.region}/type/${type.slug}`, label: `See ${type.plural} in stock in ${r.inName}` } : { href: `/${r.region}/sealed`, label: `See sealed products in stock in ${r.inName}` };
