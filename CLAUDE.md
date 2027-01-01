@@ -125,13 +125,13 @@ you have all the price rows, and we still just have eBay and TCG Play at the ver
 names ONE store as the cheapest or the place to buy. Say "From $X · N stores" and link to the rows. Only the rows name stores, with their small tag; a list
 of deals on several products may name each row's store. `tests/no-price-spotlight.test.ts`.
 
-## TCGplayer's listings lead every page (owner, 2026-12-30)
+## TCGplayer's and eBay's listings lead every page, under its title (owner, 2026-12-30; no side ads since 2027-01-01)
 
-"Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides"; homes "on the sides" too. Wide windows: the two
-side rails (`GutterAds`), on a home page starting under the hero and its shop ads (`lib/use-rail-top.ts`), never following the scroll. Narrower: one strip right
-UNDER the page's title (`TitleAds`), never above it, and then no block below the content. A new list or guide page gets `<TitleAds />`. `tests/phone-tcg-ads.test.ts`.
-**eBay shares both spots (owner, the same day: "get more eBay ads more attention"):** the left rail is eBay with a solid button, the right TCGplayer; the strip takes
-turns, eBay first. Never TCGplayer alone again while eBay has something to show. `tests/ebay-attention.test.ts`.
+"Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides." One strip right UNDER the page's title at every width
+(`TitleAds`), never above it, and then no block below the content. A new list or guide page gets `<TitleAds />`. `tests/phone-tcg-ads.test.ts`.
+**No side rails (owner, 2027-01-01: "are the ads on the sides doing anything? if not we can get rid of them"):** 4 of ~720 computer buy clicks on five sites.
+`GUTTER_ADS_ON` stays false. **eBay shares the strip (owner: "get more eBay ads more attention"):** the two take turns, eBay first; never TCGplayer alone while
+eBay has something to show. `tests/ebay-attention.test.ts`.
 
 ## Google reads a trimmed list (owner, 2026-12-31: "less is more")
 
