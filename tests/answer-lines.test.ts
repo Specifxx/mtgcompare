@@ -148,6 +148,13 @@ test("the cheapest packs page opens with the price of one pack, and what buying 
     partsText(packsAnswer(REGIONS.us, { card: box, packs: 30, perPack: 420 }, DAY)),
     "Cheapest per pack in stock in the US on 22 Dec 2026: Star Trek Play Booster Box, $4.20 a pack ($125.99 for 30 packs, 3 stores and TCGplayer).",
   );
+  // With the cheapest box known, the box leads: it is what people search for (2027-01-01).
+  const cheap = card("Play Booster Box", 9899, 129, false, "Marvel Super Heroes Play Booster Box");
+  assert.equal(
+    partsText(packsAnswer(REGIONS.us, { card: box, packs: 36, perPack: 320 }, DAY, { card: cheap, packs: 30 })),
+    "Cheapest MTG booster box in stock in the US on 22 Dec 2026: Marvel Super Heroes Play Booster Box, $98.99 (30 packs, 129 stores). Cheapest per pack: Star Trek Play Booster Box, $3.20 a pack.",
+  );
+  assert.match(partsText(packsAnswer(REGIONS.us, { card: cheap, packs: 30, perPack: 330 }, DAY, { card: cheap, packs: 30 })), /\$98\.99 \(\$3\.30 a pack, the cheapest per pack too; 129 stores\)\.$/);
   assert.match(partsText(packsAnswer(REGIONS.uk, { card: card("Play Booster Pack", 399, 5, false, "Star Trek Play Booster Pack"), packs: 1, perPack: 399 }, DAY)), /: Star Trek Play Booster Pack, £3\.99 a pack \(5 stores\)\.$/);
   assert.deepEqual(packsAnswer(REGIONS.sg, null, DAY), []);
   assert.deepEqual(packsAnswer(REGIONS.sg, { card: card("Bundle", 4999, 0), packs: 9, perPack: 555 }, DAY), [], "sold out is not an answer");

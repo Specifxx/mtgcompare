@@ -223,11 +223,11 @@ export const GUIDES: readonly Guide[] = [
     slug: "how-many-packs-in-magic-products",
     // Search Recovery, 2026-11-26: its searches name the products ("how many packs in a collector booster box", "how many packs
     // in a mtg booster box", both ~9.5 with 0 clicks), so the title names them too.
-    title: "How many packs in a Magic booster box, Collector box or Bundle?",
-    description: "Collector Booster boxes hold 12 packs, Play Booster boxes 30 or 36, a recent Bundle 9. Every Magic product's count, and the price per pack today.",
+    title: "How many packs in an MTG booster box, Collector box or Bundle?",
+    description: "Play Booster boxes hold 30 or 36 packs, Collector Booster boxes 12, a recent Bundle 9. Every Magic product's count, and the price per pack today.",
     kicker: "Pack counts",
     published: D,
-    updated: "2026-12-25", // what a Bundle held in each era
+    updated: "2027-01-01", // cards in a pack and a box, Jumpstart
     regions: "all",
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: { heading: "Magic booster boxes on eBay", query: "MTG booster box" },

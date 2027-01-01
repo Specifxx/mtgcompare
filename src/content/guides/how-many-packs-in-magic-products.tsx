@@ -20,8 +20,24 @@ export const PACK_ROWS: { product: string; packs: string; note: string }[] = [
   { product: "Collector Booster box", packs: String(FAMILY["collector-box"].packs), note: "Double Masters 2022 and Commander Masters came in smaller boxes." },
   { product: "Draft Booster box", packs: String(FAMILY["draft-box"].packs), note: "Most sets before Play Boosters; a few special sets had smaller boxes." },
   { product: "Set Booster box", packs: String(FAMILY["set-box"].packs), note: "Most sets before Play Boosters; 24 in March of the Machine: The Aftermath." },
+  { product: "Jumpstart Booster box", packs: "24", note: "Foundations Jumpstart, Jumpstart 2022 and the first Jumpstart (2020)." },
   { product: "Bundle", packs: "9", note: "Play Boosters, in a regular Bundle since February 2024. Older ones usually held 8 Set Boosters or 10 Draft Boosters." },
   { product: "Prerelease Pack (Star Trek)", packs: "6", note: "Play Boosters, with a foil rare or mythic rare promo." },
+];
+
+/** Wizards' own pages for the cards in each kind of booster and the packs in its box (read 2027-01-01). */
+const PLAY_BOOSTER_SOURCE = { label: "What Are Play Boosters?", url: "https://magic.wizards.com/en/news/making-magic/what-are-play-boosters" };
+const HOBBIT_SOURCE = { label: "Collecting The Hobbit", url: "https://magic.wizards.com/en/news/feature/collecting-the-hobbit" };
+const JUMPSTART_SOURCE = { label: "Collecting Foundations", url: "https://magic.wizards.com/en/news/feature/collecting-foundations" };
+export const CARD_COUNT_SOURCES = [PLAY_BOOSTER_SOURCE, HOBBIT_SOURCE, JUMPSTART_SOURCE];
+
+/** Cards you can play with in each booster (tokens and art cards not counted), and the packs in the box it is sold in. */
+export const CARDS_PER_PACK: { pack: string; cards: number; boxes: number[] }[] = [
+  { pack: "Play Booster", cards: 14, boxes: [30, 36] },
+  { pack: "Collector Booster", cards: 15, boxes: [12] },
+  { pack: "Draft Booster", cards: 15, boxes: [36] },
+  { pack: "Set Booster", cards: 12, boxes: [30] },
+  { pack: "Jumpstart Booster", cards: 20, boxes: [24] },
 ];
 
 /**
@@ -69,8 +85,8 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong> packs. A <strong>Play Booster box</strong> holds{" "}
-        <strong>30</strong> in every set from Aetherdrift (February 2025) on and <strong>36</strong> in the sets before it. A <strong>Bundle</strong> holds{" "}
+        An MTG <strong>Play Booster box</strong> holds <strong>30</strong> packs in every set from Aetherdrift (February 2025) on and <strong>36</strong> in
+        the sets before it. A <strong>Collector Booster box</strong> holds <strong>{FAMILY["collector-box"].packs}</strong>. A <strong>Bundle</strong> holds{" "}
         <strong>9</strong> Play Boosters since February 2024; older Bundles usually held 8 or 10 packs.{" "}
         {priced.length > 0 ? (
           <>
@@ -94,7 +110,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
     sections: [
       {
         id: "counts",
-        title: "Packs in each product",
+        title: "How many packs are in each MTG box?",
         body: (
           <>
             <div className="card my-6 px-4 py-2 sm:px-5 sm:py-3">
@@ -210,9 +226,33 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
       },
       {
         id: "cards-per-pack",
-        title: "Cards in each pack",
+        title: "How many cards are in a booster box?",
         body: (
           <>
+            <div className="card my-6 px-4 py-2 sm:px-5 sm:py-3">
+              <StackTable
+                caption="Cards in each Magic booster pack and in a full box of them"
+                head={["Pack", "Cards a pack", "Packs a box", "Cards a box"]}
+                rows={CARDS_PER_PACK.map((x) => ({
+                  key: x.pack,
+                  th: <span className="font-semibold text-ink">{x.pack}</span>,
+                  cells: [x.cards, x.boxes.join(" or "), x.boxes.map((n) => n * x.cards).join(" or ")],
+                }))}
+              />
+            </div>
+            <p className="text-xs leading-5 text-muted">
+              Cards to play with, without the token or art card; a box topper, where a box has one, is extra. The usual box of each kind: the exceptions are in
+              the first table. From Wizards of the Coast:{" "}
+              {CARD_COUNT_SOURCES.map((x, i) => (
+                <span key={x.url}>
+                  {i > 0 && ", "}
+                  <a href={x.url} rel="noopener" className="font-medium text-brand underline underline-offset-2">
+                    {x.label}
+                  </a>
+                </span>
+              ))}
+              .
+            </p>
             <Prose>
               <p>For the Star Trek set, Wizards lists these contents:</p>
               <ul>
@@ -230,9 +270,11 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         ),
       },
       faqSection([
-        { q: "How many packs are in a Magic booster box?", a: "A Play Booster box holds 30 packs in every set from Aetherdrift (February 2025) on, and 36 in the Play Booster sets before it, from Murders at Karlov Manor to Innistrad Remastered. Older Draft Booster boxes usually hold 36 and Set Booster boxes 30." },
+        { q: "How many packs are in an MTG booster box?", a: "A Play Booster box holds 30 packs in every set from Aetherdrift (February 2025) on, and 36 in the Play Booster sets before it, from Murders at Karlov Manor to Innistrad Remastered. Older Draft Booster boxes usually hold 36 and Set Booster boxes 30." },
         { q: "How many packs are in a Collector Booster box?", a: "12 Collector Boosters." },
         { q: "How many packs are in a Magic Bundle?", a: "9 Play Boosters in a regular Bundle since Murders at Karlov Manor (February 2024). Bundles from Innistrad: Midnight Hunt to The Lost Caverns of Ixalan held 8 Set Boosters, and those from Kaladesh to Adventures in the Forgotten Realms 10 Draft Boosters. The Bundles of Assassin's Creed and March of the Machine: The Aftermath are exceptions, and gift and special Bundles differ: check the listing." },
+        { q: "How many cards are in an MTG booster box?", a: "420 in a Play Booster box of 30 packs and 504 in one of 36, at 14 cards a pack. A Collector Booster box has 180: 12 packs of 15." },
+        { q: "How many packs are in a Jumpstart booster box?", a: "24 in Foundations Jumpstart, with 20 cards in each pack. You shuffle two packs together to make a deck." },
         { q: "Why does my Play Booster box have 30 packs, not 36?", a: "Wizards of the Coast cut the box from 36 packs to 30 with Aetherdrift in February 2025 and said 30 would be the norm for future sets." },
       ]),
       whereToBuy(r, { tcg: { query: "Magic Play Booster Box", label: "Magic booster boxes" } }),

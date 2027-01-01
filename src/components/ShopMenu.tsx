@@ -87,7 +87,7 @@ export function shopMenuColumns(region: Region, today: string = new Date().toISO
     { title: "By set", links: [...sets, s("sets", "Every set →")] },
     {
       title: "By value",
-      links: [s("perPack", "Cheapest per pack"), s("deals", "Deals"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves"), s("outOfPrint", "Older sets in stock"), s("sealed", "Browse & filter all →")],
+      links: [s("perPack", "Cheapest boxes & packs"), s("deals", "Deals"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves"), s("outOfPrint", "Older sets in stock"), s("sealed", "Browse & filter all →")],
     },
   ];
 }
@@ -108,7 +108,7 @@ export function dealsMenuColumns(region: Region, today: string = new Date().toIS
   // calendar moved to the Sets menu's "Coming soon"; the weekly digest and older sets are one click away on the deals page.
   const sale = !inSeason(today) ? [] : [{ ...(saleStrip(today)?.key === "cyberMonday" ? cm : bf), label: `★ ${saleStrip(today)?.key === "cyberMonday" ? "Cyber Monday" : "Black Friday"}` }];
   return [
-    { title: "Deals", href: sectionHref(region, "deals"), links: [...sale, s("deals", "Today's deals"), s("perPack", "Cheapest per pack"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves")] },
+    { title: "Deals", href: sectionHref(region, "deals"), links: [...sale, s("deals", "Today's deals"), s("perPack", "Cheapest boxes & packs"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves")] },
     // Single cards (owner, 2026-12-19): the card prices hub had no menu link (lib/nav.ts has the phone menu's copy).
     { title: "Card prices", href: CARDS_HUB, links: [{ href: CARDS_HUB, label: "Most valuable cards" }, { href: `${CARDS_HUB}/movers`, label: "Rising card prices" }, { href: `${CARDS_HUB}/search`, label: "Search a card" }] },
   ];
