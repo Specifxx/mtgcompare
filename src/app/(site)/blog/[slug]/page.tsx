@@ -1,3 +1,4 @@
+import { GoogleFavorite } from "@/components/GoogleFavorite";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -75,6 +76,7 @@ export default async function PostPage({ params }: Params) {
               {s.body}
             </section>
           ))}
+          <GoogleFavorite className="mt-10" />
         </article>
         <aside className="hidden lg:block">
           <div className="sticky top-[calc(var(--hdr)+2rem)] max-h-[calc(100vh-var(--hdr)-4rem)] overflow-y-auto pb-6 pt-1">

@@ -6733,3 +6733,12 @@ every quarter". This replaces the figures and the February start in the entry ab
   monthly plan). One quiet line, no countdown, no pop-up. Its figures are worked out from the prices (`RISE_HEADLINE`, `RISE_LINE`).
 - It says the price for new members goes up every three months. That must stay true: the next rises are due 1 June, 1 September and 1 December 2027, and each
   is set before the one ahead of it happens. If a rise is ever skipped, take the sentence out the same day.
+
+## 2027-01-01: Common Crawl may read the sealed pages, and a Google favorites link on guides
+
+Owner, 1 Jan: "we need to capture all of these AEO opportunities and DeepSeek". DeepSeek documents no crawler and no index of its own; the
+one source it names is Common Crawl, whose crawler (CCBot) this site alone of ours turned away. It now reads what the other training
+crawlers read: everything but the single-card pages, which cost money to draw.
+Guides and posts end with a plain "Add MTG Compare to your Google favorites" link (`GoogleFavorite`): Google shows a favorite site more
+often in Top Stories, Discover, AI Overviews and AI Mode. No script, no pop-up, no reward. Clicks are `share {kind: "google_favorite"}`.
+Under 20 clicks by 1 March 2027: take it out.
