@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { readStored, refreshPremium, trackPremium, MONEY_BACK_LINE, PREMIUM_STORE_KEY } from "@/lib/premium-member";
 import { lockedFrom } from "@/lib/feature-lock";
 import { usePremium } from "@/components/premium/usePremium";
-import { RISE_DAY, SILVER_NEXT, riseNoteOn, silverPrice, usd } from "@/lib/plans";
+import { RISE_HEADLINE, RISE_LINE, riseNoteOn, silverPrice, usd } from "@/lib/plans";
 import { MemberHome } from "./MemberHome";
 import { PlanPage } from "./PlanPage";
 import { signOut, type MemberInfo } from "./plan-adapter";
@@ -64,7 +64,7 @@ export function MemberPlans({ region, views, extra }: {
       guarantee={MONEY_BACK_LINE}
       note={note && (!member || pass) ? (
         <p className="pl-note" data-price-rise>
-          <strong>Price going up: lock in US{usd(silver.month)} a month now.</strong> Silver goes to US{usd(SILVER_NEXT.month)} a month or US{usd(SILVER_NEXT.year)} a year on {RISE_DAY}. Join before then and you keep today&rsquo;s price for as long as you stay.
+          <strong>{RISE_HEADLINE}</strong> {RISE_LINE}
         </p>
       ) : null}
       after={v.status === "out" ? <p className="pl-terms">Already a member? <a href="/account?next=%2Fpremium" className="pl-signin">Sign in</a></p> : null}
