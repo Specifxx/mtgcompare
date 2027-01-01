@@ -562,6 +562,14 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
           },
         ]
       : []),
+    ...(plan.collector.rows.length > 1
+      ? [
+          {
+            q: "What is the best MTG Collector Booster box to buy right now?",
+            a: `By price per pack: ${and(plan.collector.rows.slice(0, 3).map((x) => `${x.p.name} (${m(r, x.cents)}, ${each(r, x)} a pack)`))}. We count only boxes that ${nStores(r, plan.collector.need)} have in stock.`,
+          },
+        ]
+      : []),
     {
       q: "How many packs are in a Magic booster box?",
       a: "A Play Booster box holds 30 packs since Aetherdrift (February 2025) and 36 before that. A Collector Booster box holds 12. The older Draft Booster boxes usually hold 36.",

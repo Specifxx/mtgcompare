@@ -59,6 +59,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
               { when: <>Joining a group that plays Commander</>, then: <>A Commander precon: a ready-to-play 100-card deck for Magic’s most popular multiplayer format.</> },
               { when: <>Curious, on a small budget</>, then: <>A few Play Booster packs of a recent set, to see the cards before buying a deck.</> },
               { when: <>Already knows they love it</>, then: <>A Bundle or a Play Booster box. See <a href={guideHref(r, "play-booster-vs-collector-booster-vs-bundle")}>which to buy</a>.</> },
+              { when: <>Not sure which set to get</>, then: <>That is its own question: <a href={guideHref(r, "best-magic-sets-to-buy")}>the best Magic sets to buy right now</a> has a pick for playing, for a franchise and for the cheapest box.</> },
             ]}
           />
         ),

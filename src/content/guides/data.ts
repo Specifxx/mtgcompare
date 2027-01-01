@@ -146,6 +146,9 @@ export function calendarSets(today: string) {
   return SETS.filter((x) => x.releaseDate >= back);
 }
 
+/** Each set's dearest cards, from the committed card file. */
+const topCards = (): NonNullable<GuideData["topCards"]> => Object.fromEntries(Object.entries(readTop().bySealed).map(([code, list]) => [code, list.map(({ n, v }) => ({ n, v }))]));
+
 /**
  * The ranked guide's read (ranked.ts): the market's open Play, Collector and Draft Booster boxes (≤ 360 small rows, about 40 to 120),
  * each one's typical price and each set's dearest cards from the two committed files, and the store rows of the boxes far under their
@@ -175,8 +178,7 @@ async function rankedData(market: Market, today: string): Promise<Partial<GuideD
       if (o) cheapestAt[slug] = { store: o.storeName, cents: o.priceCents };
     }),
   );
-  const topCards = Object.fromEntries(Object.entries(readTop().bySealed).map(([code, list]) => [code, list.map(({ n, v }) => ({ n, v }))]));
-  return { cards, typical, second, topCards, cheapestAt };
+  return { cards, typical, second, topCards: topCards(), cheapestAt };
 }
 
 /** The new guides' own reads (more-data.ts), by slug: what fills byType, openByType, sets and wrap. */
@@ -295,8 +297,9 @@ async function extraFor(slug: GuideSlug, market: RegionInfo["market"], today: st
       return { byType: await types(["Draft Night", "Play Booster Box", "Play Booster Pack"], 80) };
     case "mtg-standard-rotation-2027":
       return { byType: { leaving: await openOfSets(market, ROTATING_CODES, 400) } };
-    case "magic-2026-sets-ranked-by-box-price":
     case "best-magic-sets-to-buy":
+      return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200), topCards: topCards() };
+    case "magic-2026-sets-ranked-by-box-price":
       return { byType: await types(["Play Booster Box", "Collector Booster Box", "Bundle"], 200) };
     case "best-mtg-booster-boxes-to-buy":
       return rankedData(market, today);

@@ -54,12 +54,12 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: "star-trek-mtg-chase-cards",
-    title: "Star Trek MTG chase cards: every mythic rare",
+    title: "Star Trek MTG Chase Cards: Prices and Every Mythic",
     description:
-      "Every mythic rare in Magic: The Gathering | Star Trek, the Signed Headliner cards, and which booster box carries them, with today's sealed prices.",
+      "The dearest Star Trek MTG cards and what they sell for, every mythic rare, the Signed Headliner cards, and which booster box carries them.",
     kicker: "Star Trek",
     published: "2026-10-24",
-    updated: "2026-12-26",
+    updated: "2027-01-01",
   },
   {
     slug: "star-trek-collector-booster-contents",
@@ -72,12 +72,12 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: "reality-fracture-chase-cards",
-    title: "Reality Fracture chase cards: all 26 mythics",
+    title: "Reality Fracture Chase Cards: Prices and All 26 Mythics",
     description:
-      "Every Reality Fracture mythic rare, the serialized Bloodline Recollector and the shattered mirror cards, and which box to open for them.",
+      "The dearest Reality Fracture cards and what they sell for, every mythic rare, the serialized Bloodline Recollector, and which box to open for them.",
     kicker: "Reality Fracture",
     published: "2026-10-24",
-    updated: "2026-12-26",
+    updated: "2027-01-01",
   },
   {
     slug: "reality-fracture-collector-booster-products",

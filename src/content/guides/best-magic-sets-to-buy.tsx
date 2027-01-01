@@ -2,8 +2,10 @@
 // impressions a day at position 6, answered by the beginners' guide, which is about product kinds, not sets. This answers it with
 // the recent sets side by side: each set's cheapest Play Booster box, Collector Booster box and Bundle open today, grouped by the
 // kind of set (sets.ts series). It ranks nothing by quality or value and makes no investment claim: "best" depends on what the reader
-// wants, and the guide says which kind of set fits which want, then shows today's prices.
+// wants, and the guide says which kind of set fits which want, then shows today's prices. Since 2027-01-01 it opens with a pick for each
+// want, by a rule the page states (newest Standard set, newest franchise set, cheapest box, dearest card), and lists each set's dearest card.
 import Link from "@/components/Link";
+import { setsAnswer } from "@/lib/answer-lines";
 import type { ProductCardData } from "@/lib/data";
 import { money } from "@/lib/format";
 import type { RegionInfo } from "@/lib/regions";
@@ -11,9 +13,10 @@ import { formatRelease, isPreorderSet } from "@/lib/release";
 import { SETS, type MtgSet } from "@/lib/sets";
 import type { GuideData } from "./data";
 import { GUIDE_BY_SLUG } from "./index";
-import { GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, OnDay, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline, type GuideSection } from "./kit";
+import { Decisions, GuideBody, guideHref, Lede, LiveBlock, NextLinks, NoneYet, productHref, Prose, StackTable, storesPhrase, whereToBuy, type BodyProps, type GuideOutline, type GuideSection } from "./kit";
 import { faqSection, SetLink } from "./kit-more";
 import { cheapestBySet } from "./more-data";
+import { dearest } from "./ranked";
 
 const GUIDE = GUIDE_BY_SLUG.get("best-magic-sets-to-buy")!;
 
@@ -35,6 +38,13 @@ export const GROUPS: readonly { series: string; title: string; who: string }[] =
     who: "For older formats and reprints: these sets reprint or add cards for Modern, Commander and other formats rather than Standard.",
   },
 ];
+
+/** A pick needs its box at this many stores, so that one shop's odd price is never the answer. */
+const PICK_STORES = 3;
+/** How many sets the dearest-card table lists. */
+const DEAR_ROWS = 8;
+/** A card's TCGplayer market price, in US dollars everywhere. */
+const usd = (r: RegionInfo, cents: number) => `${r.market === "US" ? "$" : "US$"}${Math.round(cents / 100).toLocaleString("en-US")}`;
 
 /** Recent sets (out, not pre-orders) of one series, newest first, at most `take`. */
 export function recentOf(series: string, now: Date, take = 4): MtgSet[] {
@@ -68,10 +78,42 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
     .sort((a, b) => a.p.lowestPriceCents! - b.p.lowestPriceCents!);
   const newestStd = groups.find((g) => g.series === "Standard")?.sets[0] ?? null;
   const stdBox = newestStd ? box.get(newestStd.code) ?? null : null;
+  // The picks, one for each thing people want from a set. Each is a rule, not an opinion.
+  const fair = cheapest.filter((x) => x.p.inStockStores >= PICK_STORES);
+  const boxOf = (series: string) => fair.filter((x) => x.s.series === series).sort((a, b) => b.s.releaseDate.localeCompare(a.s.releaseDate))[0] ?? null;
+  const play = boxOf("Standard");
+  const franchise = boxOf("Universes Beyond");
+  const value = fair[0] ?? null;
+  const dear = recent
+    .flatMap((s) => dearest({ cards: [], today: data.today, topCards: data.topCards }, s, 1).map((c) => ({ s, ...c })))
+    .sort((a, b) => b.cents - a.cents)
+    .slice(0, DEAR_ROWS);
+  const at = (x: { s: MtgSet; p: ProductCardData }) => (
+    <>
+      <SetLink r={r} slug={x.s.slug}>{x.s.name}</SetLink>, out since {formatRelease(x.s.releaseDate)}: a Play Booster box is{" "}
+      <Link href={productHref(r, x.p)} prefetch={false}>
+        {m(x.p.lowestPriceCents!)}
+      </Link>{" "}
+      today.
+    </>
+  );
+  const picks = [
+    play && { when: "To play at a local store", then: at(play) },
+    franchise && { when: "For a film, game or comic you love", then: at(franchise) },
+    value && { when: "The cheapest box to open", then: value.s.code === play?.s.code || value.s.code === franchise?.s.code ? <>{value.s.name} again: no other recent set&rsquo;s Play Booster box costs less today.</> : at(value) },
+    dear[0] && {
+      when: "The dearest single card",
+      then: (
+        <>
+          <SetLink r={r} slug={dear[0].s.slug}>{dear[0].s.name}</SetLink>: {dear[0].name} sells for about {usd(r, dear[0].cents)} on TCGplayer. No box promises it.
+        </>
+      ),
+    },
+  ].filter((x) => !!x && !!value);
   const groupSections: GuideSection[] = groups.map((g, i) => ({
     id: g.series.toLowerCase().replace(/[^a-z]+/g, "-"),
     title: g.title,
-    ...(i === 0 ? { live: true } : {}),
+    ...(i === 0 && !picks.length ? { live: true } : {}),
     body: (
       <>
         <Prose>
@@ -88,28 +130,35 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
     ),
   }));
   return {
+    answer: setsAnswer(r, { play: play && { name: play.s.name, cents: play.p.lowestPriceCents! }, franchise: franchise && { name: franchise.s.name, cents: franchise.p.lowestPriceCents! }, value: value && { name: value.s.name, cents: value.p.lowestPriceCents! } }, data.checked),
     intro: (
       <Lede>
-        {cheapest[0] ? (
-          <>
-            Among the newest Magic sets, the cheapest Play Booster box in {r.inName}
-            <OnDay iso={data.checked} /> is{" "}
-            <Link href={productHref(r, cheapest[0].p)} prefetch={false} className="font-semibold text-brand underline-offset-2 hover:underline">
-              {cheapest[0].s.name}
-            </Link>{" "}
-            at <strong>{m(cheapest[0].p.lowestPriceCents!)}</strong>
-            {newestStd && stdBox?.lowestPriceCents && newestStd.code !== cheapest[0].s.code ? (
-              <>
-                ; the newest Standard set, {newestStd.name}, is {m(stdBox.lowestPriceCents)}
-              </>
-            ) : null}
-            .{" "}
-          </>
-        ) : null}
-        There is no single best Magic set to buy: it depends on whether you want to play at a store, collect a franchise or open cards for older formats.
+        There is no single best Magic set to buy: it depends on whether you want to play at a store, collect a franchise or open cards for older formats. So there is a pick for each, then every recent set&rsquo;s prices side by side.
       </Lede>
     ),
     sections: [
+      ...(picks.length
+        ? [
+            {
+              id: "picks",
+              title: "The best set for what you want",
+              live: true,
+              body: (
+                <>
+                  <LiveBlock r={r} checked={data.checked}>
+                    <Decisions rows={picks} />
+                  </LiveBlock>
+                  <Prose>
+                    <p>
+                      How we pick: the newest set of each kind, and the lowest box price among them, counting only Play Booster boxes that {PICK_STORES} or more {r.adjective}{" "}
+                      stores have in stock. Nobody can pay for a place.
+                    </p>
+                  </Prose>
+                </>
+              ),
+            } satisfies GuideSection,
+          ]
+        : []),
       ...groupSections,
       {
         id: "cheapest",
@@ -131,6 +180,29 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
           </>
         ),
       },
+      ...(dear.length > 1
+        ? [
+            {
+              id: "dearest-cards",
+              title: "Recent sets by their dearest card",
+              body: (
+                <>
+                  <StackTable
+                    caption="Recent Magic sets by the market price of their dearest card"
+                    head={["Set", "Dearest card", "Market price"]}
+                    rows={dear.map((x) => ({ key: x.s.code, th: <SetLink r={r} slug={x.s.slug}>{x.s.name}</SetLink>, cells: [x.name, usd(r, x.cents)] }))}
+                  />
+                  <Prose>
+                    <p>
+                      These are TCGplayer&rsquo;s market prices, from recent sales, in US dollars. The dearest card is often a special version that only Collector Boosters can
+                      hold, so a set with one famous card is not a promise about your box.
+                    </p>
+                  </Prose>
+                </>
+              ),
+            } satisfies GuideSection,
+          ]
+        : []),
       {
         id: "which-product",
         title: "Box, Collector box or Bundle?",
@@ -158,6 +230,16 @@ export function outline(r: RegionInfo, data: GuideData, now: Date = new Date()):
         ),
       },
       faqSection([
+        ...(play
+          ? [
+              {
+                q: "What is the best Magic set to buy right now?",
+                a: `To play at a store, ${play.s.name}, the newest Standard set with a Play Booster box in stock at ${PICK_STORES} or more ${r.adjective} stores (${m(play.p.lowestPriceCents!)} today).${
+                  franchise ? ` For a franchise, ${franchise.s.name} (${m(franchise.p.lowestPriceCents!)}).` : ""
+                }${value ? ` The cheapest recent box is ${value.s.name} at ${m(value.p.lowestPriceCents!)}.` : ""}`,
+              },
+            ]
+          : []),
         {
           q: "What is the newest Magic set to buy?",
           a: newestStd ? `The newest Standard set out is ${newestStd.name}, released ${formatRelease(newestStd.releaseDate)}.` : "No Standard set in our list is out yet.",

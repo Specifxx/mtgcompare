@@ -182,6 +182,17 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
           certain, and for decks and kits, it is left out rather than guessed. Each price is the cheapest {r.adjective} {us ? "store or TCGplayer seller" : "store"} listing today, in {r.currency}.
         </p>
         {us && <p className="mt-2">{RRP_NOTE}</p>}
+        <p className="mt-2">
+          The cheapest is not always the one you want:{" "}
+          <Link href={`/${r.region}/guides/best-mtg-booster-boxes-to-buy`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+            the best MTG booster boxes to buy
+          </Link>{" "}
+          counts only boxes plenty of stores have, and{" "}
+          <Link href={`/${r.region}/guides/best-magic-sets-to-buy`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+            the best Magic sets to buy
+          </Link>{" "}
+          picks a set for playing, collecting or price.
+        </p>
       </aside>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
     </div>

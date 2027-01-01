@@ -267,6 +267,7 @@ export const starTrekChase = {
         </Lede>
       ),
       sections: [
+        ...dearestCards(d, "Star Trek", ST_CARDS),
         {
           id: "mythics",
           title: `All ${STAR_TREK_MYTHICS.length} Star Trek mythic rares`,
@@ -284,7 +285,6 @@ export const starTrekChase = {
             </>
           ),
         },
-        ...dearestCards(d, "Star Trek", ST_CARDS),
         {
           id: "treatments",
           title: "The rarest versions: Signed Headliners and Booster Fun",
@@ -509,6 +509,7 @@ export const fracturesChase = {
         </Lede>
       ),
       sections: [
+        ...dearestCards(d, "Reality Fracture", FRA_CARDS),
         {
           id: "mythics",
           title: `All ${REALITY_FRACTURE_MYTHICS.length} Reality Fracture mythic rares`,
@@ -529,7 +530,6 @@ export const fracturesChase = {
             </>
           ),
         },
-        ...dearestCards(d, "Reality Fracture", FRA_CARDS),
         {
           id: "treatments",
           title: "Serialized, shattered mirror and the other treatments",
@@ -577,8 +577,8 @@ export const fracturesChase = {
             a: "No. Wizards says serialized cards are mechanically identical to their non-serialized counterparts.",
           },
           {
-            q: "Can you open serialized cards in Play Boosters?",
-            a: "No: Collector Boosters only.",
+            q: "Which chase cards can you open in Reality Fracture Play Boosters?",
+            a: "The main-set mythic rares, the echoed pairs cards and, in 1 booster in 55, a Special Guests card. The serialized Bloodline Recollector, the facet foil shattered mirror cards and the Japan Showcase cards are in Collector Boosters only.",
           },
           {
             q: "How much are Reality Fracture chase cards worth?",
