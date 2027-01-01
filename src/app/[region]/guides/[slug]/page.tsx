@@ -16,6 +16,8 @@ import Link from "@/components/Link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Ago } from "@/components/Ago";
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
+import { guideLaunchSet } from "@/lib/launch";
 import { AnswerLine } from "@/components/AnswerLine";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NoPreFooter } from "@/components/Ebay";
@@ -136,6 +138,8 @@ export default async function GuidePage({ params }: { params: { region: string; 
           )}
         </p>
       </header>
+      {/* A guide about a coming set: one email when it is in stock (components/LaunchAlertRow.tsx, 2027-01-01). */}
+      <LaunchAlertRow setCode={guideLaunchSet(g.slug)} r={r} place="guide" className="mb-8 mt-6 max-w-4xl" />
       {gallery && (
         <section id="gallery" aria-label={gallery.label} className="mb-12 mt-8">
           <LaunchGallery cards={gallery.cards} colourLabel={gallery.colourLabel} swatches={gallery.swatches} altSuffix={gallery.altSuffix} />

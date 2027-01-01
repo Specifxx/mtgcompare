@@ -194,7 +194,7 @@ export default async function PreorderPage({ params }: Params) {
           setCode={set.code}
           setName={set.name}
           region={r.market}
-          regionName={r.name}
+          regionName={r.inName}
           msrpCents={launchMsrp}
           msrpLabel={launchMsrp != null ? money(launchMsrp, r.market) : null}
           released={!pre}
