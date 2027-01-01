@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2027-01-01T11:04:53.716Z",
+ "generatedAt": "2027-01-01T17:39:37.258Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -72,6 +72,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "AU",
+   "title": "Teenage Mutant Ninja Turtles - Prerelease Pack",
+   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-prerelease-pack",
+   "cents": 3000,
+   "currency": "AUD",
+   "store": "Tabernacle Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657862_in_1000x1000.jpg",
+   "refCents": 5450,
+   "refLabel": "median store price",
+   "savingPct": 45
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "AU",
    "title": "Bloomburrow Play Booster Pack",
    "url": "https://mtgcompare.app/au/p/bloomburrow-play-booster-pack",
    "cents": 794,
@@ -95,20 +109,6 @@
    "refCents": 24499,
    "refLabel": "median store price",
    "savingPct": 43
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "AU",
-   "title": "Teenage Mutant Ninja Turtles Draft Night",
-   "url": "https://mtgcompare.app/au/p/teenage-mutant-ninja-turtles-draft-night",
-   "cents": 9900,
-   "currency": "AUD",
-   "store": "Good Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/657860_in_1000x1000.jpg",
-   "refCents": 16950,
-   "refLabel": "median store price",
-   "savingPct": 42
   },
   {
    "kind": "deal",
@@ -268,15 +268,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Kaldheim Draft Booster Pack",
-   "url": "https://mtgcompare.app/us/p/kaldheim-draft-booster-pack",
-   "cents": 499,
+   "title": "Nauctis: The Sunken Realm Premium Edition Commander Deck: Blood in the Water",
+   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-premium-edition-commander-deck-blood-in-the-water",
+   "cents": 8999,
    "currency": "USD",
-   "store": "Funtime Toys and Gifts",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/228246_in_1000x1000.jpg",
-   "refCents": 899,
+   "store": "The Warp Gate",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733591_in_1000x1000.jpg",
+   "refCents": 16495,
    "refLabel": "median store price",
-   "savingPct": 44
+   "savingPct": 45
   },
   {
    "kind": "deal",
