@@ -55,7 +55,11 @@ export default async function SetsPage({ params }: { params: { region: string } 
       <h1 className="page-title">Magic: The Gathering sets in order</h1>
       <p className="page-lead mt-3">
         Every English-language set from {firstSetYear()} on, newest first, with its English release date and how much of its sealed
-        product {r.adjective} stores have in stock today. A set links to its price comparison once a store we track lists it.
+        product {r.adjective} stores have in stock today. A set links to its price comparison once a store we track lists it. Choosing one? See{" "}
+        <Link href={`/${r.region}/guides/best-magic-sets-to-buy`} prefetch={false} className="font-semibold text-brand-strong hover:underline">
+          the best Magic sets to buy right now
+        </Link>
+        .
       </p>
       <TitleAds />
       {next && (

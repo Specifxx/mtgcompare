@@ -215,6 +215,18 @@ export function bestAnswer(r: R, play: readonly BestFact[], collector: BestFact 
   ];
 }
 
+/** /<region>/guides/best-magic-sets-to-buy: the set for playing, the one for a franchise and the cheapest, each by its Play Booster box. */
+export function setsAnswer(r: R, picks: { play: SetPick | null; franchise: SetPick | null; value: SetPick | null }, checked: Day): Part[] {
+  const rows: [string, SetPick | null][] = [["to play at a store", picks.play], ["for a franchise", picks.franchise], ["cheapest box", picks.value]];
+  const have = rows.flatMap(([why, x]) => (x ? [[`${why}, ${x.name}, `, { price: money(x.cents, r.market) }] as Part[]] : []));
+  if (!have.length) return [];
+  return [`Best Magic sets to buy in ${r.inName}`, ...onDay(checked), ": ", ...have.flatMap((x, i) => (i ? ["; ", ...x] : x)), ". Prices are for a Play Booster box."];
+}
+interface SetPick {
+  name: string;
+  cents: number;
+}
+
 /** /<region>/releases: the next set, its day, and the cheapest open pre-orders of what people ask for first. */
 export function nextSetAnswer(r: R, next: { name: string; releaseDate: string } | null, products: readonly AnswerCard[], checked: Day): Part[] {
   if (!next) return [];

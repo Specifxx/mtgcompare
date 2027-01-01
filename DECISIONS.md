@@ -6760,3 +6760,16 @@ of the rest (a link, not proof). MTG Compare's part:
   open it. Their notes arrive as `/feedback/regular`.
 - Not done on purpose: no email to the quiet accounts, no reward for pressing a shop link.
 - Read at the end of January and February: half of new accounts with something saved, and 250 active a week (162 on 1 January). `tests/member-plan.test.ts`.
+
+## 2027-01-01: Searches one step from the top get the page that answers them (owner: "fix and get more visitors")
+
+Search Console, 28 days to 30 December. No new page; four we have were answering the wrong question or answering late.
+
+- "best magic sets to buy (right now)" stood at place 6 with no click, because Google showed the beginners' guide, which is about product kinds.
+  Our guide on that very question had not been shown once: only two pages linked to it, and it opened by declining to pick. It now opens with a
+  pick for each want, each by a stated rule (newest Standard set, newest franchise set, cheapest recent box, all at 3+ stores), lists recent sets by their
+  dearest card (TCGplayer's market price), and is linked from the beginners' guide, the sets list and `/cheapest-packs`.
+- The beginners' guide (1,210 views, 5 clicks, place 9.9) names what its own searches ask for: Beginner Box, Starter Kit.
+- The two chase-card posts (1,640 views, places 8.5 and 11) show the dearest cards before the long mythic grid, and the titles say prices.
+- `/guides/best-mtg-booster-boxes-to-buy` (place 8.6 in its first days) answers "best MTG Collector Booster box" in words.
+- Read all five in Search Console about 1 February: clicks, and whether the sets guide has taken over its own search. `tests/best-sets-guide.test.ts`.
