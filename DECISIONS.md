@@ -6635,3 +6635,13 @@ Owner: "On mobile phone we should include the region switcher on the home page t
   search, flag and code, every region in view, no second row and no sideways scroll.
 - `globals.css` `region-strip` is the same block on every site; the header keeps its own region menu. Nothing changes at 640px and up.
   `tests/phone-region-row.test.ts`.
+
+## 2027-01-01: Two pages just under Google's top results answer the search itself (owner: "I need to rank higher on google")
+
+28 days of Search Console: `/us/cheapest-packs` sat at place 8.5 for "cheapest mtg booster box" and its spellings, and the pack-count guide at
+9 to 12 for "how many packs in a booster box mtg" (2,941 views, 4 clicks). Both are pages we have; no new page was made.
+
+- `/cheapest-packs` ranked only by price PER PACK, so nobody could read which box costs least. It now opens with the cheapest box in stock and a
+  table of the ten cheapest booster boxes by the price of the box (`cheapestBoxes`, from the same capped read), then per pack as before.
+- The guide says MTG, as people type it, leads with the Play Booster box, and gains the Jumpstart box and a table of cards a pack and cards a box
+  (`CARDS_PER_PACK`), from Wizards' own pages. Read both again in Search Console about 1 February.

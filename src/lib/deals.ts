@@ -153,6 +153,15 @@ export interface PerPackLeaders {
   top10: PerPackRow[];
 }
 
+/** The cheapest whole booster boxes across the box types, by the price of the box (not per pack). Pure. */
+export function cheapestBoxes(leaders: PerPackLeaders, take = 10): PerPackRow[] {
+  return leaders.byType
+    .filter((g) => /\bBooster Box$/.test(g.type))
+    .flatMap((g) => g.rows)
+    .sort((a, b) => a.p.lowestPriceCents! - b.p.lowestPriceCents! || a.perPack - b.perPack || cmpC(a.p.slug, b.p.slug))
+    .slice(0, take);
+}
+
 /** Group a ranking by type (PACK_TYPES order) and take the overall top ten. Pure. */
 export function perPackLeadersOf(cards: readonly ProductCardData[], market: string): PerPackLeaders {
   const ranked = rankPerPack(cards, market);
@@ -469,10 +478,10 @@ export const dealsCopy = {
 };
 
 export const packsCopy = {
-  title: (r: R) => `Cheapest MTG booster boxes and packs in ${r.inName} — price per pack today`,
-  h1: (r: R) => `The cheapest MTG booster boxes and packs in ${r.inName}, per pack`,
+  title: (r: R) => `Cheapest MTG booster boxes and packs in ${r.inName} today`,
+  h1: (r: R) => `The cheapest MTG booster boxes and packs in ${r.inName} today`,
   lede: (r: R) => ({
-    lead: `Below: every product with a fixed number of packs, by today’s cheapest ${r.adjective} price${tcg(r) ? " (a store’s or a TCGplayer seller’s)" : ""} ÷ its packs. Prices checked`,
+    lead: `Below: the cheapest boxes, then every product with a fixed number of packs by today’s cheapest ${r.adjective} price${tcg(r) ? " (a store’s or a TCGplayer seller’s)" : ""} ÷ its packs. Prices checked`,
     tail: ".",
   }),
   description: (r: R, best: PerPackRow | null) =>

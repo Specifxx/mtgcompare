@@ -170,9 +170,15 @@ export function movesAnswer(r: R, down: { name: string; before: number; after: n
 /** Where a card is open, in words: "3 stores and TCGplayer", since the lowest price may be the marketplace's. */
 const openAt = (p: AnswerCard): string => (p.inStockStores > 0 && p.marketplaceOpen ? `${who(p.inStockStores)} and TCGplayer` : who(p.inStockStores));
 
-/** /<region>/cheapest-packs: the lowest price of one pack in stock today, and what buying it that way costs. */
-export function packsAnswer(r: R, best: { card: AnswerCard; packs: number; perPack: number } | null, checked: Day): Part[] {
+/** /<region>/cheapest-packs: the cheapest whole booster box in stock today, then the lowest price of one pack and what buying it that way costs. */
+export function packsAnswer(r: R, best: { card: AnswerCard; packs: number; perPack: number } | null, checked: Day, box: { card: AnswerCard; packs: number } | null = null): Part[] {
   if (!best || !isOpen(best.card)) return [];
+  if (box && isOpen(box.card)) {
+    const lead: Part[] = [`Cheapest MTG booster box in stock in ${r.inName}`, ...onDay(checked), `: ${box.card.name}, `, { price: money(box.card.lowestPriceCents, r.market) }];
+    // One box can win both ways: then one sentence says it all.
+    if (box.card.name === best.card.name) return [...lead, ` (${money(best.perPack, r.market)} a pack, the cheapest per pack too; ${openAt(box.card)}).`];
+    return [...lead, ` (${plural(box.packs, "pack")}, ${openAt(box.card)}). Cheapest per pack: ${best.card.name}, `, { price: money(best.perPack, r.market) }, " a pack."];
+  }
   const whole = best.packs > 1 ? `${money(best.card.lowestPriceCents, r.market)} for ${plural(best.packs, "pack")}, ` : "";
   return [`Cheapest per pack in stock in ${r.inName}`, ...onDay(checked), `: ${best.card.name}, `, { price: money(best.perPack, r.market) }, ` a pack (${whole}${openAt(best.card)}).`];
 }

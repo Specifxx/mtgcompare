@@ -15,7 +15,7 @@ import { Icon } from "@/components/Icon";
 import { Empty, Section } from "@/components/Section";
 import { packsAnswer } from "@/lib/answer-lines";
 import { lastCheckedAt } from "@/lib/data";
-import { nearestRegion, packsCopy, perPackLeaders, stockLabel, type PerPackRow } from "@/lib/deals";
+import { cheapestBoxes, nearestRegion, packsCopy, perPackLeaders, stockLabel, type PerPackRow } from "@/lib/deals";
 import { money, plural, timeAgo } from "@/lib/format";
 import { thumb } from "@/lib/images";
 import { isPreorderSet } from "@/lib/release";
@@ -27,7 +27,7 @@ import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { SET_BY_CODE } from "@/lib/sets";
 
 // /[region]/cheapest-packs: every product that holds a fixed number of booster packs, ranked by today's cheapest price ÷ its packs
-// (packs.ts), overall and per type. One capped read (lib/deals.ts perPackLeaders: the 24 cheapest open products of each pack type, at
+// (packs.ts), overall and per type, after the ten cheapest whole booster boxes ("cheapest mtg booster box" is what it is found for). One capped read (lib/deals.ts perPackLeaders: the 24 cheapest open products of each pack type, at
 // most 192 rows); cached at the CDN until the next release. In the US, TPCi's MSRP per pack beside each row (rrp.ts, with RRP_NOTE).
 // One eBay strip, after the overall table. Below sm each table row stacks into its product cell: no sideways scrolling at 320 px.
 
@@ -63,7 +63,9 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
   const lede = packsCopy.lede(r);
   // The heading's own question, answered in the first line. A pre-order is not in stock, so the best pack in stock leads.
   const stocked = leaders.top10.find(({ p }) => !isPreorderSet(p.setCode));
-  const line = packsAnswer(r, stocked ? { card: stocked.p, packs: stocked.packs, perPack: stocked.perPack } : null, checked);
+  const boxes = cheapestBoxes(leaders);
+  const box = boxes.find(({ p }) => !isPreorderSet(p.setCode)) ?? null;
+  const line = packsAnswer(r, stocked ? { card: stocked.p, packs: stocked.packs, perPack: stocked.perPack } : null, checked, box ? { card: box.p, packs: box.packs } : null);
   const other = REGIONS[nearestRegion(r.region)];
   const ranked = leaders.byType.flatMap((g) => g.rows).sort((a, b) => a.perPack - b.perPack || a.p.lowestPriceCents! - b.p.lowestPriceCents!);
   const groups = leaders.byType.map((g) => ({ ...g, info: TYPE_BY_LABEL.get(g.type), rows: g.rows.slice(0, PER_TYPE) }));
@@ -92,9 +94,9 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
   return (
     <div className="page py-8">
       {!room && <NoPreFooter />}
-      <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Cheapest per pack" }]} />
+      <Breadcrumbs items={[{ href: `/${r.region}`, label: r.name }, { label: "Cheapest boxes and packs" }]} />
       <header className="max-w-3xl">
-        <div className="eyebrow">Price per pack · {r.name}</div>
+        <div className="eyebrow">Cheapest first · {r.name}</div>
         <h1 className="mt-2 page-title">{packsCopy.h1(r)}</h1>
         <p className="page-lead mt-3" data-answer="">
           <AnswerLead parts={line} />
@@ -110,8 +112,13 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
           <PackBudget key={r.region} steps={steps} market={r.market} region={r.region} currency={r.currency} />
           <MoreRow>
             <nav aria-label="On this page" className="scroller -mx-4 mt-6 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[-webkit-mask-image:none] sm:[mask-image:none]">
+              {boxes.length > 0 && (
+                <a href="#boxes" className="chip min-h-10">
+                  Cheapest boxes
+                </a>
+              )}
               <a href="#top-10" className="chip min-h-10">
-                Top 10
+                Top 10 per pack
               </a>
               {groups.map((g) => (
                 <a key={g.type} href={`#${g.info?.slug ?? g.type}`} className="chip min-h-10">
@@ -120,7 +127,12 @@ export default async function CheapestPacksPage({ params }: { params: { region: 
               ))}
             </nav>
           </MoreRow>
-          <Section id="top-10" title="Top 10 across every product type" kicker="Cheapest per pack first">
+          {boxes.length > 0 && (
+            <Section id="boxes" title={`Cheapest Magic booster boxes in ${r.inName}`} kicker="By the price of the box">
+              <PackTable r={r} rows={boxes} showType caption={`The cheapest Magic booster boxes in ${r.inName} today, by the price of the whole box`} />
+            </Section>
+          )}
+          <Section id="top-10" title="Cheapest per pack: the top 10" kicker="Every product type">
             <PackTable r={r} rows={leaders.top10} showType caption={`The ten cheapest Magic products per booster pack in ${r.inName} today`} />
             {us && <p className="mt-3 text-xs text-muted">{RRP_NOTE}</p>}
           </Section>

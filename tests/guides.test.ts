@@ -198,6 +198,14 @@ test("the pack-count guide states the box size of every Play Booster set that is
   assert.match(text(html), /Packs in a booster box, set by set/);
 });
 
+test("the pack-count guide gives the cards in a pack and in a full box, from Wizards' own pages", () => {
+  const t = text(renderGuide("how-many-packs-in-magic-products", "us"));
+  assert.match(t, /How many cards are in a booster box\?/);
+  assert.match(t, /420 or 504/);
+  assert.match(t, /Jumpstart Booster .{0,60}20 .{0,40}24 .{0,40}480/);
+  assert.match(t, /Collector Booster .{0,60}15 .{0,40}12 .{0,40}180/);
+});
+
 test("the strip goes after the first live section", () => {
   for (const g of GUIDES) {
     const s = GUIDE_MODULES[g.slug].outline(REGIONS.us, guideFixture()).sections;
@@ -281,7 +289,7 @@ test("a guide opens with today's answer: a price and its day inside the 200 char
 
 test("the pack count guide gives the counts first, then what a pack costs by the box and the way to every set's price (2026-12-26)", () => {
   const intro = drawn(GUIDE_MODULES["how-many-packs-in-magic-products"].outline(REGIONS.us, stockedFixture("how-many-packs-in-magic-products")).intro);
-  assert.match(intro.slice(0, 60), /^A Collector Booster box holds 12 packs/);
+  assert.match(intro.slice(0, 60), /^An MTG Play Booster box holds 30 packs/);
   assert.match(intro, /on 21 Oct 2026 ?, the cheapest Play Booster box( in stock)? is \$149\.99 \( ?\$5\.00 a pack/);
   assert.match(intro, /Compare every set by price per pack/);
 });

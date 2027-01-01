@@ -167,7 +167,7 @@ export const seoCopy = {
   // "cheapest mtg booster box" is the page's rising query (pos 9-11, Dec 2026) and the page ranks booster boxes too: name them.
   packsTitle: (r: R) =>
     fitFirst(
-      `Cheapest MTG booster boxes and packs in ${r.inName}, per pack`,
+      `Cheapest MTG booster boxes and packs in ${r.inName} today`,
       `Cheapest MTG booster boxes and packs in ${r.inName}`,
       `Cheapest MTG booster packs in ${r.inName}`,
     ),
