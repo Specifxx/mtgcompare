@@ -264,6 +264,8 @@ export function Body({ r, data }: BodyProps) {
       <GuideBody guide={GUIDE} r={r} outline={outline(r, data)} />
       <NextLinks
         links={[
+          { href: guideHref(r, "nauctis-commander-decks"), label: "The four Nauctis Commander decks compared", icon: "search" },
+          { href: guideHref(r, "nauctis-mechanics-explained"), label: "Nauctis mechanics explained", icon: "search" },
           { href: guideHref(r, "nauctis-mtg-which-product-to-buy"), label: "Which Nauctis product should you buy?", icon: "tag" },
           { href: guideHref(r, "mtg-standard-rotation-2027"), label: "The sets that leave Standard with Nauctis", icon: "calendar" },
         ]}

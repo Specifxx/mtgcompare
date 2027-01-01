@@ -6602,6 +6602,20 @@ Owner: "are the ads on the sides doing anything? if not we can get rid of them".
   turns, now shows at every width, where wide windows used to hide it. Home pages keep their hero and browse ads.
 - The rail's code stays, unused, so the switch can go back. `tests/phone-tcg-ads.test.ts` pins it off.
 
+## 2027-01-01 · Two reveal-season guides for Nauctis, and the routine for the next set (owner)
+
+Owner: "every time a new set comes out, we can create guides and blog posts that can give us a lot more like traffic ... can we fix the other ones".
+Search Console, 1 June to 31 December: RiftCompare's Radiance pages took 2,202 clicks, most of them on what people ask BEFORE a set is out (its
+new mechanics 719, its special cards 566, its spoilers 436). Ours answered "which product" and "what does it cost", and Nauctis had 5 clicks.
+Two of its Commander deck pages already stood at place 6 with no guide behind them.
+
+- `/guides/nauctis-commander-decks` (the four decks compared) and `/guides/nauctis-mechanics-explained`. Linked from the pre-order page
+  (`SET_REVEAL_GUIDES`), the card gallery and each other. Two, not more: each answers a question nothing of ours answered.
+- Commander names, Dive, schooling, flow and Reefs are REPORTED, not Wizards': labelled, linked to the reporter, no decklist, no value. When
+  Wizards publishes its mechanics article and the decklists (due in January), rewrite those parts from them the same day.
+- For each coming set, eight weeks out: card gallery, mechanics, the special cards, the decks; then "which product to buy". Full routine:
+  the project's SEO playbook.
+
 ## 2027-01-01: Standard rotates on 29 January, and TCGplayer's shipping to Canada and the UK
 
 Both from the daily ideas, picked by the owner ("All").

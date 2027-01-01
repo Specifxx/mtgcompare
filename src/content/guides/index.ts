@@ -73,7 +73,9 @@ export type GuideSlug =
   | "magic-bundle-vs-gift-bundle"
   | "magic-draft-night-vs-play-booster-box"
   | "best-mtg-booster-boxes-to-buy"
-  | "nauctis-card-gallery";
+  | "nauctis-card-gallery"
+  | "nauctis-commander-decks"
+  | "nauctis-mechanics-explained";
 
 export interface Guide {
   slug: GuideSlug;
@@ -687,6 +689,28 @@ export const GUIDES: readonly Guide[] = [
     ebay: { heading: "Nauctis MTG sealed on eBay", query: "MTG Nauctis sealed" },
   },
   {
+    slug: "nauctis-mechanics-explained",
+    title: "Nauctis mechanics explained: Dive, schooling and flow",
+    description: "What every Nauctis: The Sunken Realm mechanic does in plain words: Dive, schooling, flow, Reefs, descend, sea monsters and Blood tokens.",
+    kicker: "Nauctis",
+    published: "2027-01-01",
+    updated: "2027-01-01",
+    regions: "all",
+    topic: { types: ["play-booster-box"] },
+    ebay: { heading: "Nauctis booster boxes on eBay", query: "MTG Nauctis booster box" },
+  },
+  {
+    slug: "nauctis-commander-decks",
+    title: "Nauctis Commander decks: all 4 precons compared",
+    description: "The four Nauctis Commander decks side by side: colors, how each plays, the reported commanders, Premium Edition and today's prices.",
+    kicker: "Nauctis",
+    published: "2027-01-01",
+    updated: "2027-01-01",
+    regions: "all",
+    topic: { types: ["commander-deck"] },
+    ebay: { heading: "Nauctis Commander decks on eBay", query: "MTG Nauctis Commander deck" },
+  },
+  {
     slug: "marvel-darkhold-destiny-mtg-which-product-to-buy",
     title: "Marvel Darkhold Destiny MTG: which product to buy?",
     titleIn: "Darkhold Destiny MTG: which product to buy in {in}",
@@ -776,6 +800,14 @@ export const SET_BUYING_GUIDES: Readonly<Record<string, GuideSlug>> = {
 
 /** Upcoming sets with a card gallery guide (lib/launch-cards.ts), by set code: linked from the pre-order page. */
 export const SET_GALLERIES: Readonly<Record<string, GuideSlug>> = { nau: "nauctis-card-gallery" };
+
+/** The other reveal-season guides of an upcoming set (its decks, its mechanics), by set code: linked from the pre-order page. */
+export const SET_REVEAL_GUIDES: Readonly<Record<string, readonly { slug: GuideSlug; label: string }[]>> = {
+  nau: [
+    { slug: "nauctis-commander-decks", label: "The four Nauctis Commander decks compared" },
+    { slug: "nauctis-mechanics-explained", label: "Nauctis mechanics explained" },
+  ],
+};
 
 export const GUIDE_BY_SLUG: ReadonlyMap<string, Guide> = new Map(GUIDES.map((g) => [g.slug, g]));
 

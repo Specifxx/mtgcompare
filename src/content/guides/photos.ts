@@ -58,6 +58,8 @@ export const GUIDE_PHOTOS: Record<string, number[]> = {
   "how-many-packs-in-magic-products": set(562118, 562122, 562125),
   "secret-lair-drops-explained": set(599975, 454314, 733602),
   "nauctis-card-gallery": set(733519, 733541, 733526), // Salinae, Abyssal Lotus and Tecton: the cards themselves
+  "nauctis-commander-decks": set(733583, 733585, 733587),
+  "nauctis-mechanics-explained": set(733541, 733526, 733551),
   "nauctis-mtg-which-product-to-buy": set(733551, 733554, 733559),
   "how-to-identify-rare-magic-cards": set(619696, 733553, 221322),
   "magic-the-gathering-set-timeline": set(733551, 619674, 541235),

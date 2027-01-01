@@ -20,7 +20,7 @@ import { cardOpen } from "@/lib/compact";
 import { preorderAnswer } from "@/lib/answer-lines";
 import { money, plural, relativeDay, timeAgo } from "@/lib/format";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
-import { SET_BUYING_GUIDES, SET_GALLERIES } from "@/content/guides";
+import { SET_BUYING_GUIDES, SET_GALLERIES, SET_REVEAL_GUIDES } from "@/content/guides";
 import { titleText } from "@/lib/hub-copy";
 import {
   cheapestStoreByType,
@@ -414,6 +414,11 @@ export default async function PreorderPage({ params }: Params) {
             Which {set.name} product should you buy?
           </Link>
         ) : null}
+        {(SET_REVEAL_GUIDES[set.code] ?? []).map((g) => (
+          <Link key={g.slug} href={`/${r.region}/guides/${g.slug}`} prefetch={false} className="chip py-2">
+            {g.label}
+          </Link>
+        ))}
         <Link href={`/${r.region}/sets/${set.slug}`} prefetch={false} className="chip py-2">
           All {set.name} products
         </Link>

@@ -217,6 +217,7 @@ test("empty data renders an empty state, never a crash or an invented number", (
 /** Guides whose answer is words, not a price: what a product holds, how to check one, what a symbol means, when sets come out. */
 const ANSWER_IN_WORDS: ReadonlySet<GuideSlug> = new Set<GuideSlug>([
   "nauctis-card-gallery",
+  "nauctis-mechanics-explained",
   "how-many-packs-in-magic-products",
   "how-to-avoid-resealed-magic-products",
   "how-to-identify-rare-magic-cards",
@@ -242,7 +243,7 @@ const KINDS: readonly [string, number][] = [
 ];
 /** Every kind of product open at nine stores: of the guide's own set, or of two that are out. A guide's opening has all it asks for. */
 function stockedFixture(slug: GuideSlug): GuideData {
-  const own = guideSet(slug);
+  const own = guideSet(slug) ?? (slug.startsWith("nauctis-") ? guideSet("nauctis-mtg-which-product-to-buy") : null);
   const of = (code: string, name: string) => KINDS.map(([type, cents]) => ({ ...typed(`${name} ${type}`, type, cents, code), inStockStores: 9 }));
   const all = [...of("fra", "Reality Fracture"), ...of("hob", "The Hobbit")];
   const [down, up] = all;
