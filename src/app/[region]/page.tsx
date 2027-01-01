@@ -310,8 +310,9 @@ export default async function RegionHome({ params }: { params: { region: string 
           <SearchTries words={tries} />
         </div>
         {/* Phones get the title, the search and the ways in only (owner, 2026-12-21: "a search bar and 21 things I could click" before
-            any product): the gift line, Penny and the region flags are md and up; the header keeps the region switcher. */}
-        <div className="max-md:hidden">
+            any product): the gift line and Penny stay md and up. The region row is
+            back on phones as one line (owner, 2027-01-01), globals.css `region-strip`. */}
+        <div className="region-strip">
           <RegionChips region={r.region} className="hero-markets rise mt-6 justify-center" style={riseAt(3)} />
         </div>
         {/* One quiet line of facts (it was three chips). A live <time>: the page is cached for a day, so a fixed "3 hours ago" would freeze. */}
