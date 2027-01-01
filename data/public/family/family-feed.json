@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2027-01-01T02:17:48.622Z",
+ "generatedAt": "2027-01-01T11:04:53.716Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -366,13 +366,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Challenger Deck 2019: United Assault",
-   "url": "https://mtgcompare.app/ca/p/challenger-deck-2019-united-assault",
-   "cents": 1498,
+   "title": "Marvel Super Heroes - Scene Box [Villains Unleashed] - Marvel Super Heroes",
+   "url": "https://mtgcompare.app/ca/p/marvel-super-heroes-scene-box-villains-unleashed-marvel-super-heroes",
+   "cents": 2500,
    "currency": "CAD",
-   "store": "Cardboard Classics",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/186432_in_1000x1000.jpg",
-   "refCents": 2995,
+   "store": "Game Breakers",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675620_in_1000x1000.jpg",
+   "refCents": 4999,
    "refLabel": "median store price",
    "savingPct": 50
   },
@@ -408,15 +408,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Pioneer Challenger Deck 2021: Orzhov Auras",
-   "url": "https://mtgcompare.app/ca/p/pioneer-challenger-deck-2021-orzhov-auras",
-   "cents": 2696,
+   "title": "The Hobbit Scene Box - Treasures of Smaug",
+   "url": "https://mtgcompare.app/ca/p/the-hobbit-scene-box-treasures-of-smaug",
+   "cents": 5995,
    "currency": "CAD",
-   "store": "Cardboard Classics",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/247369_in_1000x1000.jpg",
-   "refCents": 4995,
+   "store": "Shopverse",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692969_in_1000x1000.jpg",
+   "refCents": 11499,
    "refLabel": "median store price",
-   "savingPct": 46
+   "savingPct": 48
   },
   {
    "kind": "deal",
@@ -436,15 +436,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "CA",
-   "title": "Phyrexia: All Will Be One Set Booster Pack",
-   "url": "https://mtgcompare.app/ca/p/phyrexia-all-will-be-one-set-booster-pack",
-   "cents": 999,
+   "title": "Final Fantasy Commander Deck - Revival Trance",
+   "url": "https://mtgcompare.app/ca/p/final-fantasy-commander-deck-revival-trance",
+   "cents": 4501,
    "currency": "CAD",
-   "store": "TCG and Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/451871_in_1000x1000.jpg",
-   "refCents": 1747,
+   "store": "L'Atelier TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/618903_in_1000x1000.jpg",
+   "refCents": 7999,
    "refLabel": "median store price",
-   "savingPct": 43
+   "savingPct": 44
   },
   {
    "kind": "deal",
@@ -578,7 +578,7 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13550,
+   "cents": 13650,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
