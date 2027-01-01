@@ -6720,3 +6720,12 @@ March 2027 please?" He set the month; the figures and the day are ours, and the 
   for a member.
 - `premium_press` in Vercel counts a press on any Premium link, with where it was. Google's count misses visitors who refuse its cookies.
 - Read two weeks after it goes live: presses, visits to /premium, checkouts. No presses on the line, and it goes. `tests/premium-item-line.test.ts`.
+
+## 2027-01-01: Common Crawl may read the sealed pages, and a Google favorites link on guides
+
+Owner, 1 Jan: "we need to capture all of these AEO opportunities and DeepSeek". DeepSeek documents no crawler and no index of its own; the
+one source it names is Common Crawl, whose crawler (CCBot) this site alone of ours turned away. It now reads what the other training
+crawlers read: everything but the single-card pages, which cost money to draw.
+Guides and posts end with a plain "Add MTG Compare to your Google favorites" link (`GoogleFavorite`): Google shows a favorite site more
+often in Top Stories, Discover, AI Overviews and AI Mode. No script, no pop-up, no reward. Clicks are `share {kind: "google_favorite"}`.
+Under 20 clicks by 1 March 2027: take it out.
