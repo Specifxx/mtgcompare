@@ -8,7 +8,7 @@
 // checks it against this site's public client id) or an emailed link (/account/verify#c=…). Either way RiftCompare's API answers with
 // the token, kept in this browser. Checkout and billing open Stripe straight from here. Browser-only: no page here reads a cookie,
 // header or the session.
-import type { PlanLevel } from "./plans";
+import { silverPrice, usd, type PlanLevel } from "./plans";
 import { popupUpsellFunnel } from "./popup-upsell";
 import { track as vercelTrack } from "@vercel/analytics";
 
@@ -19,9 +19,9 @@ export const PREMIUM_SIGN_IN = "/account";
 export const PREMIUM_STORE_KEY = "mtg_premium_v1";
 /** How long a cached "is a member" answer is trusted before the browser asks again. */
 export const PREMIUM_RECHECK_MS = 60 * 60 * 1000;
-/** What new members pay from 1 January 2027, 00:00 in Sydney (owner, 8 Dec 2026). */
-const RISEN = Date.now() >= Date.UTC(2026, 11, 31, 13, 0, 0);
-export const PREMIUM_PRICE_LINE = `7 days free, then ${RISEN ? "US$5.99 a month or US$49.99" : "US$4.99 a month or US$39.99"} a year, cancel any time`;
+/** What new members pay today (lib/plans.ts holds the prices and the day of the next rise). */
+const SILVER = silverPrice();
+export const PREMIUM_PRICE_LINE = `7 days free, then US${usd(SILVER.month)} a month or US${usd(SILVER.year)} a year, cancel any time`;
 // 30-day money-back guarantee (owner, 2026-12-16; RiftCompare DECISIONS.md "30-day money-back guarantee instead of a trial"):
 // the first monthly or yearly payment of the shared account, refunded on request by email, once per account; passes not covered.
 export const MONEY_BACK_LINE = "30-day money-back guarantee";
