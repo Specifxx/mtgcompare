@@ -258,9 +258,19 @@ export async function signInWithGoogle(credential: string): Promise<SignInResult
   return keep(j);
 }
 
+/** The page this visitor was going to when asked to sign in (?next=): the emailed link brings them back to it, in any tab or browser. */
+export function nextFromUrl(): string | undefined {
+  try {
+    const n = new URLSearchParams(location.search).get("next") || "";
+    return /^\/(?!\/)[\w\-/?=&.]*$/.test(n) ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Email a 20-minute sign-in link (from our alert sender) that lands on /account/verify. */
 export async function emailSignInLink(email: string): Promise<{ ok: boolean; message: string }> {
-  const { j } = await premiumApi("sign-in", { method: "email", email });
+  const { j } = await premiumApi("sign-in", { method: "email", email, next: nextFromUrl() });
   return j.ok && j.sent ? { ok: true, message: `Check ${email} for your sign-in link (it works for 20 minutes).` } : { ok: false, message: j.error || "Couldn't send the email. Try again." };
 }
 
