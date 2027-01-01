@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { readStored, refreshPremium, trackPremium, MONEY_BACK_LINE, PREMIUM_STORE_KEY } from "@/lib/premium-member";
 import { lockedFrom } from "@/lib/feature-lock";
 import { usePremium } from "@/components/premium/usePremium";
-import { SILVER_NEXT, SILVER_NOW } from "@/lib/plans";
+import { RISE_DAY, SILVER_NEXT, riseNoteOn, silverPrice, usd } from "@/lib/plans";
 import { MemberHome } from "./MemberHome";
 import { PlanPage } from "./PlanPage";
 import { signOut, type MemberInfo } from "./plan-adapter";
@@ -12,9 +12,8 @@ import { signOut, type MemberInfo } from "./plan-adapter";
 // THE PLAN PAGE ON A SISTER SITE (owner, 2026-12-25): the plans, or for a member their dashboard (MemberHome), with the plans one
 // press away inside it. Never a second checkout: PlanPage offers a member an in-place change or billing only.
 
-// Premium's price rise (owner, 8 Dec 2026): 1 January 2027, 00:00 in Sydney, for new subscribers. The page is cached, so the
-// visitor's own clock decides after the first paint, and the prices change with the note.
-export const PREMIUM_RISE_CUTOVER_MS = Date.UTC(2026, 11, 31, 13, 0, 0);
+// Silver's next price rise is in lib/plans.ts. The page is cached, so the visitor's own clock says what Silver costs and whether the note
+// shows; the note waits for the browser, so a stored page never carries one past its day.
 
 export function MemberPlans({ region, views, extra }: {
   region?: string;
@@ -24,9 +23,10 @@ export function MemberPlans({ region, views, extra }: {
   extra?: (member: boolean) => ReactNode;
 }) {
   const v = usePremium();
-  const [risen, setRisen] = useState(false);
+  const [silver] = useState(() => silverPrice());
+  const [note, setNote] = useState(false);
   const [welcome, setWelcome] = useState(false);
-  useEffect(() => setRisen(Date.now() >= PREMIUM_RISE_CUTOVER_MS), []);
+  useEffect(() => setNote(riseNoteOn()), []);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -59,12 +59,12 @@ export function MemberPlans({ region, views, extra }: {
     <PlanPage
       embedded={!!m}
       member={m}
-      silver={risen ? SILVER_NEXT : SILVER_NOW}
+      silver={silver}
       region={region}
       guarantee={MONEY_BACK_LINE}
-      note={!risen && (!member || pass) ? (
+      note={note && (!member || pass) ? (
         <p className="pl-note" data-price-rise>
-          <strong>Price going up: lock in US$4.99 a month now.</strong> Silver goes to US$5.99 a month or US$49.99 a year on 1 January 2027. Join before then and you keep today&rsquo;s price for as long as you stay.
+          <strong>Price going up: lock in US{usd(silver.month)} a month now.</strong> Silver goes to US{usd(SILVER_NEXT.month)} a month or US{usd(SILVER_NEXT.year)} a year on {RISE_DAY}. Join before then and you keep today&rsquo;s price for as long as you stay.
         </p>
       ) : null}
       after={v.status === "out" ? <p className="pl-terms">Already a member? <a href="/account?next=%2Fpremium" className="pl-signin">Sign in</a></p> : null}

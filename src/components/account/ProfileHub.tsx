@@ -7,6 +7,7 @@ import { ProfileCard, type ProfileData } from "@/components/account/ProfileCard"
 import { writeAvatarCache } from "@/components/account/avatars";
 import { MemberRewards } from "@/components/account/MemberRewards";
 import { loadWatches, readStored, untilLine, writeStored, PREMIUM_PRICE_LINE, trackPremium, type StoredPremium, type Watch } from "@/lib/premium-member";
+import { silverPrice, usd } from "@/lib/plans";
 import { startVaultSync } from "@/lib/vault-sync";
 import { formatMoney, onVaultChange, readVault, totalsByMarket, valueItems, type PriceFile, type VaultItem } from "@/lib/vault";
 import { giveawayCall } from "@/components/giveaway/GiveawayEnter";
@@ -222,7 +223,7 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
           label="Premium"
           tone={member ? "gold" : "plain"}
           value={member ? "Active" : "Free plan"}
-          sub={member ? "Billing and perks" : "Plans from US$4.99 a month"}
+          sub={member ? "Billing and perks" : `Plans from US${usd(silverPrice().month)} a month`}
         />
       </div>
 

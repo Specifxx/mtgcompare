@@ -3,6 +3,7 @@
 // How the plan page and the Gold tools reach THIS site's accounts and checkout. Every other file in components/plans is the same
 // on every site; this one is the sister sites' (RiftCompare has its own): the shared Premium account, asked from the browser
 // through lib/premium-member.ts. The visitor never leaves this site except for Stripe.
+import { track as vercelTrack } from "@vercel/analytics";
 import { useEffect, useState } from "react";
 import { usePremium } from "@/components/premium/usePremium";
 import {
@@ -113,6 +114,12 @@ export function track(event: string, props: Record<string, string | number | boo
 /** A press on something that leads to the plans, with the surface it came from. */
 export function planClick(surface: string): void {
   trackPremium("premium_nav_click", { surface });
+  // Also in Vercel, which counts visitors who refused Google's cookies (2027-01-01): which Premium link people press.
+  try {
+    vercelTrack("premium_press", { surface });
+  } catch {
+    /* analytics is best-effort */
+  }
 }
 
 const signIn = (next: string): null => {

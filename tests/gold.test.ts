@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DIAMOND_PRICE, GOLD_PRICE, GOLD_TOOLS, SILVER_NEXT, SILVER_NOW, has, perMonth, savingPct, usd, yearSaving } from "../src/lib/plans";
+import { DIAMOND_PRICE, GOLD_PRICE, GOLD_TOOLS, SILVER_NEXT, SILVER_NOW, has, perMonth, savingPct, usd, yearSaving, RISE_AT, RISE_DAY, RISE_NOTE_FROM, passLine, riseNoteOn, silverPrice } from "../src/lib/plans";
 import { PREVIEW_ROWS, previewOf, viewOf, type GoldFile, type GoldRow } from "../src/lib/gold-tools";
 import { buildGold, readGold } from "../src/lib/gold-file";
 import { NOT_A_STORE, storeRows } from "../src/lib/store-history";
@@ -12,12 +12,20 @@ import { STORES } from "../src/lib/stores";
 const read = (p: string) => readFileSync(p, "utf8");
 
 test("the page shows what the shared service bills", () => {
-  assert.deepEqual([SILVER_NOW, SILVER_NEXT, GOLD_PRICE, DIAMOND_PRICE].map((p) => [usd(p.month), usd(p.year)]), [["$4.99", "$39.99"], ["$5.99", "$49.99"], ["$9.99", "$79.99"], ["$79.99", "$799.99"]]);
+  assert.deepEqual([SILVER_NOW, SILVER_NEXT, GOLD_PRICE, DIAMOND_PRICE].map((p) => [usd(p.month), usd(p.year)]), [["$5.99", "$49.99"], ["$6.99", "$59.99"], ["$9.99", "$79.99"], ["$79.99", "$799.99"]]);
   for (const p of [SILVER_NOW, SILVER_NEXT, GOLD_PRICE, DIAMOND_PRICE]) {
     assert.ok(Math.abs(perMonth(p) * 12 - p.year) < 0.13, "a yearly price never reads cheaper than it is");
     assert.ok(yearSaving(p) > 0 && savingPct(p) < 40);
   }
   assert.ok(has("diamond", "gold") && !has("silver", "gold") && !has(null, "silver"));
+});
+
+test("Silver's next rise (owner, 2027-01-01): $6.99 and $59.99 from 1 March 2027 in Sydney, said on the page through February only", () => {
+  assert.equal(RISE_AT, Date.parse("2027-03-01T00:00:00+11:00"));
+  assert.equal(RISE_DAY, "1 March 2027");
+  assert.deepEqual([silverPrice(RISE_AT - 1), silverPrice(RISE_AT)], [SILVER_NOW, SILVER_NEXT]);
+  assert.deepEqual([RISE_NOTE_FROM - 1, RISE_NOTE_FROM, RISE_AT - 1, RISE_AT].map(riseNoteOn), [false, true, true, false]);
+  assert.deepEqual([RISE_AT - 1, RISE_AT].map((t) => passLine(t).find((p) => p.id === "month")?.price), [6.99, 7.99], "a month's pass always costs more than a month of the plan");
 });
 
 const row = (i: number, o: Partial<GoldRow> = {}): GoldRow => ({

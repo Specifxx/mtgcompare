@@ -24,7 +24,7 @@ test("a member who cannot check out never gets a checkout button: their plan, an
   assert.match(s, /const passesOn = passes && canBuy && checkoutLive && \(!level \|\| !!member\?\.canCheckout\)/);
   assert.match(read("src/components/plans/plan-adapter.ts"), /canCheckout: source === "pass"/, "only a pass holder may check out");
   // Nobody already paying is re-priced, so only someone who can buy sees the lock-in note.
-  assert.match(read(MEMBER), /note=\{!risen && \(!member \|\| pass\) \?/);
+  assert.match(read(MEMBER), /note=\{note && \(!member \|\| pass\) \?/);
 });
 
 test("the plan read, the yearly switch and the Gold upgrade go to the shared service's plan route, never to checkout", () => {

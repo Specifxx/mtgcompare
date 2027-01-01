@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import { AmazonAccessories } from "@/components/AmazonAccessories";
 import { FREE_WINDOW } from "@/lib/history-access";
 import { storeDaysRecorded } from "@/lib/store-history";
@@ -825,6 +826,7 @@ export default async function ProductPage({ params }: { params: { region: string
                 Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline decoration-line underline-offset-2 hover:text-ink">How we compare</Link>
               </p>
             )}
+            <PremiumLine at="item" region={r.region} />
             {/* gw1 (lib/xp.ts, owner 2026-12-21): "Goes with this", this set's case, box or bundle on TCGplayer, for half of the visitors.
                 Exposure only where the row has something to show (2+ picks), in both arms. */}
             {set && goesWith.length > 0 && (
