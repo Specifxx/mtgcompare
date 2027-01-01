@@ -16,6 +16,9 @@ import ToolPage from "../src/app/[region]/tools/[tool]/page";
 import ToolsIndex from "../src/app/[region]/tools/page";
 
 (globalThis as unknown as { React: typeof React }).React = React;
+// The Commander deck page lists real products: read the committed files, as the site does, never a database.
+process.env.PUBLIC_DATA_MODE = "files";
+process.env.DATABASE_URL = "postgresql://nobody:nothing@127.0.0.1:1/none";
 const text = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
 test("every tool page, in every region: one H1, the steps, the FAQ in the HTML and in FAQPage JSON-LD, links inside the region, no banned copy", async () => {

@@ -181,7 +181,7 @@ export function DeckPrices({ region }: { region: Region }) {
                 return (
                   <li key={`${r.name}-${i}`} className="flex min-w-0 items-center gap-3 py-2.5">
                     <Link href={`/card-prices/${c.set}/${c.s}`} prefetch={false} className="flex min-w-0 flex-1 items-center gap-3 hover:underline">
-                      <img src={cardImage(c.id)} alt="" width={40} height={56} loading="lazy" decoding="async" className="h-14 w-10 shrink-0 rounded bg-raised object-contain" />
+                      <img src={cardImage(c.id)} alt={r.name} width={40} height={56} loading="lazy" decoding="async" className="h-14 w-10 shrink-0 rounded bg-raised object-contain" />
                       <span className="min-w-0">
                         <span className="block font-semibold leading-snug text-ink">
                           {r.qty > 1 && `${r.qty} × `}
