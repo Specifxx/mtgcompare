@@ -159,8 +159,8 @@ export const PLACEMENTS = [
   "home-hero-tcg",
   "home-hero-tcg-single",
   "home-hero-ebay",
-  "tcgplayer-suggest", // sg1 (lib/suggest-panel.ts, owner 2026-12-27): the "Suggested for you" panel, US visitors
-  "ebay-suggest", // the same panel outside the US: a search of the visitor's own eBay
+  "looked-tcg", // the "last looked at" bar (lib/last-looked.ts, owner 2027-01-01): TCGplayer's button, and the cheaper finds' TCGplayer links
+  "looked-ebay", // the same bar's eBay button when it is a search; a held listing keeps the import's own tag
   "ebay-bubble", // the deals bubble's eBay half (owner, 2026-12-21: 50/50 eBay and TCGplayer; lib/deals-bubble.ts bubbleStore)
   "tcgplayer-bubble", // pb1 (lib/deals-bubble.ts, owner 2026-12-19): the phone deals bubble's sheet, tested against the takeover
   "tcgplayer-takeover", // the takeover test's TCGplayer arm (lib/ebay-takeover.ts TAKEOVER_NETWORK, version 4, owner 2026-12-15)
@@ -176,7 +176,6 @@ export const PLACEMENTS = [
   "tcgplayer-strip-quickview-single",
   "tcgplayer-takeover-single",
   "tcgplayer-bubble-single",
-  "tcgplayer-suggest-single",
 ] as const;
 export type Placement = (typeof PLACEMENTS)[number];
 

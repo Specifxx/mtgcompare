@@ -93,6 +93,8 @@ export async function GET(_req: Request, { params }: { params: { region: string;
         ],
         tcgSearch: tcgplayerSearchUrl(p.name, region, "tcgplayer-strip-quickview"),
       },
+      // This very product on TCGplayer, for the "last looked at" bar (components/LastLookedBar.tsx): its own placement.
+      look: tcgplayer && offerStock(tcgplayer) === "open" ? { cents: tcgplayer.priceCents, href: tcgplayerAffiliateUrl(tcgplayer.url, region, "looked-tcg") } : null,
       preorder: pre,
       // The price alert button under the rows (2026-11-13): the product page's own alert, with the same id and lowest in-stock store price.
       alert: { site: ALERT_SITE_KEY, id: p.id, cents: here?.lowestPriceCents ?? null, market: r.market },
