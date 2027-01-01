@@ -33,3 +33,15 @@ export function withSharedId(href: string, sharedId: string): string {
     return href;
   }
 }
+
+// Canada and the UK (1 January 2027): the same fact for the other two markets TCGplayer Direct ships to, as a plain line for everyone there,
+// no test. Flat rates per order from TCGplayer's help page "Buying Internationally from TCGplayer Direct" (34345149616407, read 31 December
+// 2026): Canada US$7.99, UK US$9.99, singles of Magic, Pokémon and Yu-Gi-Oh! only, import duties paid by the buyer. Never on sealed.
+export interface DirectNote {
+  note: string;
+  sharedId: string;
+}
+export const DIRECT_ABROAD: Partial<Record<Region, DirectNote>> = {
+  ca: { note: "Ships to Canada: TCGplayer Direct, US$7.99 flat, duties extra", sharedId: "mtg-ca-card-tcgplayer-direct" },
+  uk: { note: "Ships to the UK: TCGplayer Direct, US$9.99 flat, duties extra", sharedId: "mtg-uk-card-tcgplayer-direct" },
+};

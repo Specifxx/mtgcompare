@@ -6601,3 +6601,14 @@ Owner: "are the ads on the sides doing anything? if not we can get rid of them".
 - `GUTTER_ADS_ON` is false on every card site (`components/GutterAds.tsx`). The strip under a page's title (`TitleAds`), eBay and TCGplayer taking
   turns, now shows at every width, where wide windows used to hide it. Home pages keep their hero and browse ads.
 - The rail's code stays, unused, so the switch can go back. `tests/phone-tcg-ads.test.ts` pins it off.
+
+## 2027-01-01: Standard rotates on 29 January, and TCGplayer's shipping to Canada and the UK
+
+Both from the daily ideas, picked by the owner ("All").
+
+- The rotation guide said that Wizards gave rotation no day of its own. It does: "Collecting Nauctis" lists "Standard Rotation: January 29".
+  The guide, its search description and the 2026 sets ranking now say so, and the guide turns to the past tense on that day (`ROTATION_DAY`),
+  not on 5 February.
+- Single-card pages tell visitors in Canada (US$7.99 flat) and the UK (US$9.99 flat) that TCGplayer Direct ships there, duties extra
+  (`DIRECT_ABROAD`, `lib/au-direct.ts`). A plain line, not a test, with its own shared id per country; the Australian 50/50 test is unchanged.
+  Singles only: Direct does not ship sealed product abroad.

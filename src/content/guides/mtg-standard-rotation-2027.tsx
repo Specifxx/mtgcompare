@@ -4,8 +4,8 @@
 // Facts, all Wizards of the Coast's, read 27 December 2026:
 //   • "Banned and Restricted Announcement – October 12, 2026": the seven sets that leave (named there one by one), that the release of
 //     Nauctis: The Sunken Realm triggers it, and that it was held back half a year so rotation lines up with the calendar year.
-//   • "Collecting Nauctis: The Sunken Realm": prerelease events 29 January to 4 February, MTG Arena 2 February, tabletop 5 February 2027.
-// Neither gives rotation one day of its own, so the page gives the set's dates and says so.
+//   • "Collecting Nauctis: The Sunken Realm", its release dates: "Standard Rotation: January 29", prerelease events 29 January to 4 February,
+//     MTG Arena 2 February, tabletop 5 February 2027. (Until 1 January 2027 this page wrongly said that Wizards gave rotation no day.)
 import Link from "@/components/Link";
 import type { ProductCardData } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -21,7 +21,8 @@ import { ROTATING_CODES } from "./rotation";
 
 const GUIDE = GUIDE_BY_SLUG.get("mtg-standard-rotation-2027")!;
 
-export const NAUCTIS_TABLETOP = "2027-02-05";
+/** The day Standard rotates: a week before Nauctis is in stores. */
+export const ROTATION_DAY = "2027-01-29";
 const WIZARDS_ROTATION = {
   label: "Wizards of the Coast’s 12 October 2026 announcement",
   url: "https://magic.wizards.com/en/news/announcements/banned-and-restricted-october-12-2026",
@@ -36,7 +37,7 @@ const cheapestOf = (rows: readonly ProductCardData[], code: string, types: reado
     .sort((a, b) => a.lowestPriceCents! - b.lowestPriceCents!)[0] ?? null;
 
 export function outline(r: RegionInfo, data: GuideData): GuideOutline {
-  const done = data.today >= NAUCTIS_TABLETOP;
+  const done = data.today >= ROTATION_DAY;
   const rows = data.byType?.leaving ?? [];
   const sets = ROTATING_CODES.map((c) => SET_BY_CODE.get(c)!);
   const m = (p: ProductCardData) => money(p.lowestPriceCents!, r.market);
@@ -59,7 +60,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
   return {
     intro: (
       <Lede>
-        Seven sets {done ? "left" : "leave"} Standard with Nauctis, out <strong>5 February 2027</strong>.{" "}
+        Seven sets {done ? "left" : "leave"} Standard on <strong>29 January 2027</strong>.{" "}
         {low ? (
           <>
             The cheapest box of one in {r.inName}
@@ -112,13 +113,13 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         body: (
           <Prose>
             <p>
-              With the first Standard set of 2027, Nauctis: The Sunken Realm. <a href={WIZARDS_ROTATION.url}>{WIZARDS_ROTATION.label}</a> says that its release triggers the
-              rotation. It moved rotation back half a year so that it lines up with the calendar year, which is why seven sets go at once.
+              On <strong>29 January 2027</strong>. Wizards of the Coast gives that day for Standard rotation in{" "}
+              <a href={WIZARDS_COLLECTING_NAUCTIS.url}>{WIZARDS_COLLECTING_NAUCTIS.label}</a>. It is the day prerelease events for Nauctis: The Sunken Realm begin; they run to 4
+              February. The set reaches MTG Arena on 2 February and stores on 5 February.
             </p>
             <p>
-              The set’s own dates, from <a href={WIZARDS_COLLECTING_NAUCTIS.url}>{WIZARDS_COLLECTING_NAUCTIS.label}</a>: prerelease events run from 29 January to 4 February
-              2027, it reaches MTG Arena on 2 February, and it is out in stores on 5 February. Neither article gives rotation a single day of its own, so if you have a
-              Standard event in that week, ask the organiser which sets it allows.
+              <a href={WIZARDS_ROTATION.url}>{WIZARDS_ROTATION.label}</a> says that the Nauctis release triggers the rotation. It moved rotation back half a year so that it lines up
+              with the calendar year, which is why seven sets go at once.
             </p>
           </Prose>
         ),
@@ -172,7 +173,7 @@ export function outline(r: RegionInfo, data: GuideData): GuideOutline {
         { q: "Does Foundations rotate out?", a: "No. Foundations is not one of the seven sets Wizards of the Coast named for this rotation." },
         {
           q: "What is the date of the 2027 Standard rotation?",
-          a: "It comes with Nauctis: The Sunken Realm. Its prerelease events start on 29 January 2027, it is on MTG Arena from 2 February and in stores on 5 February.",
+          a: "29 January 2027, the day prerelease events for Nauctis: The Sunken Realm begin. Nauctis is on MTG Arena from 2 February and in stores on 5 February.",
         },
         { q: "Can I still play the cards in Commander?", a: "Yes. Rotation only changes Standard. The cards stay legal in Commander, Pioneer and Modern unless one is banned there." },
       ]),
