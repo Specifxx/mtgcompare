@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2027-01-01T19:24:43.109Z",
+ "generatedAt": "2027-01-01T22:03:33.606Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -156,20 +156,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "NZ",
-   "title": "Avatar: The Last Airbender Play Booster Box",
-   "url": "https://mtgcompare.app/nz/p/avatar-the-last-airbender-play-booster-box",
-   "cents": 26000,
-   "currency": "NZD",
-   "store": "Nova Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/648643_in_1000x1000.jpg",
-   "refCents": 38450,
-   "refLabel": "median store price",
-   "savingPct": 32
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "NZ",
    "title": "Marvel's Spider-Man Bundle",
    "url": "https://mtgcompare.app/nz/p/marvels-spider-man-bundle",
    "cents": 9000,
@@ -190,6 +176,20 @@
    "currency": "NZD",
    "store": "Goblin Games NZ",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675634_in_1000x1000.jpg",
+   "refCents": 14499,
+   "refLabel": "median store price",
+   "savingPct": 31
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "NZ",
+   "title": "Marvel Super Heroes Commander Deck - Wakanda Forever",
+   "url": "https://mtgcompare.app/nz/p/marvel-super-heroes-commander-deck-wakanda-forever",
+   "cents": 9999,
+   "currency": "NZD",
+   "store": "Goblin Games NZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675633_in_1000x1000.jpg",
    "refCents": 14499,
    "refLabel": "median store price",
    "savingPct": 31
@@ -578,13 +578,13 @@
    "region": "SG",
    "title": "Marvel Super Heroes Play Booster Box",
    "url": "https://mtgcompare.app/sg/p/marvel-super-heroes-play-booster-box",
-   "cents": 13650,
+   "cents": 13900,
    "currency": "SGD",
    "store": "Tefuda Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675603_in_1000x1000.jpg",
    "refCents": 21000,
    "refLabel": "median store price",
-   "savingPct": 35
+   "savingPct": 34
   },
   {
    "kind": "deal",
