@@ -144,7 +144,7 @@ test("no table has row groups: a short one and an all-sold-out one show every ro
 
 // ─── The sold-out callout ─────────────────────────────────────────────────────
 
-test("sold out: the callout's eBay box is the server's search (soldout-ebay, Ad, sponsored, eBay blue), TCGplayer second, no eBay price", () => {
+test("sold out: TCGplayer's button first (owner, 2027-01-02), then the server's eBay search (soldout-ebay, Ad, sponsored), no eBay price", () => {
   const tcgplayer = { title: "Aetherdrift Collector Booster Box", url: "https://www.tcgplayer.com/product/222", priceCents: 13653, inStock: true, lastSeen: new Date(NOW - 3_600_000).toISOString() };
   const html = render(
     React.createElement(SoldOutCallout, {
@@ -163,7 +163,7 @@ test("sold out: the callout's eBay box is the server's search (soldout-ebay, Ad,
   const box = html.slice(html.indexOf('data-ad="soldout-ebay"'));
   assert.ok(box.length < html.length, "a labelled unit: data-ad=soldout-ebay");
   assert.match(box, /class="ad-pill[^"]*">Ad</);
-  assert.match(box, /aria-label="eBay"/);
+  assert.ok(box.indexOf("tcgplayer.com") > 0 && box.indexOf("tcgplayer.com") < box.indexOf("Find it on ebay"), "TCGplayer first");
   const ebay = links(html).filter((l) => new URL(l.href, "https://mtgcompare.app").hostname.endsWith("ebay.co.uk"));
   assert.equal(ebay.length, 1, "ONE eBay link in the server HTML: the search (the listing is browser-only)");
   const u = new URL(ebay[0].href);
@@ -173,7 +173,7 @@ test("sold out: the callout's eBay box is the server's search (soldout-ebay, Ad,
   assert.match(ebay[0].cls, /^btn-ghost .*w-full/, "a full-width store-style button, no eBay blue (owner, 2026-12-05)");
   assert.equal(ebay[0].text, "Find it on ebay.co.uk ↗");
   const tcg = links(html).find((l) => l.href.includes("tcgplayer"))!;
-  assert.match(tcg.cls, /^btn-ghost/, "TCGplayer is the secondary button");
+  assert.match(tcg.cls, /^btn-soft/);
   assert.equal(tcg.rel, REL_SPONSORED);
   assert.match(tcg.text, /US\$136\.53 on TCGplayer \(US\)/);
   assert.match(html, /Affiliate links — we may earn a commission, at no cost to you\./);

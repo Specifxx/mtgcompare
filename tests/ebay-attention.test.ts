@@ -11,19 +11,19 @@ test("every eBay tile in the quick view and on the product page has a solid View
   assert.match(read("src/components/EbayStrip.tsx"), /bg-\[#0064d2\][\s\S]*View on eBay/);
 });
 
-test("eBay comes first in the home page's ads and in the last looked at bar", () => {
+test("TCGplayer comes first in the home page's ads and in the last looked at bar", () => {
   const home = read("src/components/HomeAdsKit.tsx");
-  before(home, '["ebay", ebay]', '["tcg", tcg]');
-  before(home, '<Case shop="ebay"', '<Case shop="tcg"');
+  before(home, '["tcg", tcg]', '["ebay", ebay]');
+  before(home, '<Case shop="tcg"', '<Case shop="ebay"');
   const link = { href: "x", price: "$1" };
-  assert.deepEqual(lookedLinks({ key: "k", name: "n", image: "i", page: "/", ebay: link, tcgplayer: link }).map((l) => l.shop), ["ebay", "tcgplayer"]);
+  assert.deepEqual(lookedLinks({ key: "k", name: "n", image: "i", page: "/", ebay: link, tcgplayer: link }).map((l) => l.shop), ["tcgplayer", "ebay"]);
 });
 
 test("TCGplayer's row no longer glows for half the visitors (tg1 ended)", () => {
   assert.match(read("src/lib/xp.ts"), /id: "tg1"[^\n]*end: "2026-12-30/);
 });
 
-test("side rails: eBay on the left with a solid button, TCGplayer on the right; the strip under the title takes turns, eBay first", async () => {
+test("side rails: eBay on the left with a solid button, TCGplayer on the right; the strip under the title takes turns, TCGplayer first", async () => {
   const rails = read("src/components/GutterAds.tsx");
   before(rails, 'side="left" shop="ebay"', 'side="right" shop="tcg"');
   assert.match(rails, /View on eBay/);

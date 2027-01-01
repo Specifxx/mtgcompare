@@ -43,9 +43,9 @@ export function layoutInlineAdsAllowed(path: string): boolean {
   return !OWN.some((r) => r.test(path));
 }
 
-/** eBay's and TCGplayer's tiles taking turns, eBay first, at most INLINE_MAX; one side short hands its turns to the other. Pure, for the tests. */
+/** eBay's and TCGplayer's tiles taking turns, TCGplayer first, at most INLINE_MAX; one side short hands its turns to the other. Pure, for the tests. */
 export function inlineOrder<E, T>(ebay: E[], tcg: T[], max = INLINE_MAX): Array<E | T> {
-  return interleave<E | T>([{ items: ebay }, { items: tcg }]).slice(0, max);
+  return interleave<E | T>([{ items: tcg }, { items: ebay }]).slice(0, max);
 }
 
 /** Whether the page leads with TitleAds (owner, 2026-12-30: "higher up"): it then has no second block below its content. */

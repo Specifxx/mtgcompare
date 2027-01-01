@@ -18,7 +18,7 @@ test("a box's page and quick view carry the set's sealed case above the price ro
   const block = read("src/components/CaseBuy.tsx");
   assert.match(block, /rel=\{REL_SPONSORED\}/);
   assert.match(block, /Ad · Buying several\?/);
-  assert.ok(block.indexOf("<span>eBay</span>") < block.indexOf("<span>TCGplayer</span>"));
+  assert.ok(block.indexOf("<span>TCGplayer</span>") < block.indexOf("<span>eBay</span>"));
   assert.doesNotMatch(block.replace(/\/\/.*$/gm, ""), /cheapest|best price|amazon/i);
   assert.match(read("src/lib/case-buy.ts"), /perBox: maths\?\.count && maths\.perBoxCents/);
 });
