@@ -38,7 +38,7 @@ export async function cheaperFor(region: Region, slug: string): Promise<CheaperF
     fetchedAt: own ? ebay.fetchedAt : null,
     floor,
     packs: rowPacks(type?.key, type ? packsFor(type.key, p.setCode, p.name) : null),
-    tcgHref: tcg ? tcgplayerAffiliateUrl(tcg.url, region, "tcgplayer-suggest") : null,
+    tcgHref: tcg ? tcgplayerAffiliateUrl(tcg.url, region, "looked-tcg") : null,
   });
 }
 

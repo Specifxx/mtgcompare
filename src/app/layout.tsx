@@ -38,7 +38,7 @@ import { BxTracker } from "@/components/BxTracker";
 import { ImageFallback } from "@/components/ImageFallback";
 import { EbayPopArm } from "@/components/EbayPopArm";
 import { EbayTakeover } from "@/components/EbayTakeover";
-import { SuggestedForYou } from "@/components/SuggestedForYou";
+import { LastLookedBar } from "@/components/LastLookedBar";
 import { NavBoost } from "@/components/NavBoost";
 import { PartnerRef } from "@/components/PartnerRef";
 
@@ -143,8 +143,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EbayPopArm />
         {/* The eBay takeover test (owner, 2026-12-11; lib/ebay-takeover.ts): 11-25 Dec, every visitor once a visit, off switches there. */}
         <EbayTakeover />
-        {/* "Suggested for you" (owner, 2026-12-27): browser only, never on the landing page, never Premium (lib/suggest-panel.ts). */}
-        <SuggestedForYou />
+        {/* The product just opened, with its eBay and TCGplayer price (owner, 2027-01-01): browser only, never Premium (lib/last-looked.ts). */}
+        <LastLookedBar />
       </body>
     </html>
   );

@@ -4,6 +4,7 @@
 // price rows from /api/quick/<region>/<slug> (CDN-cached for a day), drawn by the table's own OfferRowsWithEbay: eBay first, then
 // TCGplayer and Amazon, then the stores, as on the page. The card stays a real link: crawlers, new tabs and modified clicks go to the
 // product page, whose server HTML keeps every price.
+import { lookAt } from "./LastLookedBar";
 import type { CaseBuyData } from "@/lib/case-buy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
@@ -132,6 +133,7 @@ export function QuickView() {
       setHead(h);
       if (!h) return;
       setData("loading");
+      void lookAt(h.region, decodeURIComponent(h.api.split("/").pop()!), load(h.api));
       load(h.api).then((d) => setData((cur) => (cur === "loading" ? d : cur)));
     }
     // Back closes the pop-up, Forward reopens it.

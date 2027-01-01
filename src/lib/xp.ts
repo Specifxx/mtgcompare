@@ -173,7 +173,7 @@ export const XP_TESTS: readonly XpTest[] = [
   { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
   { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
   // sg1p / sg1d CLOSED 28 Dec 2026 by the owner, the day before they started ("bring back the pop-up ads for non-premium users"): the
-  //    "Suggested for you" panel (lib/suggest-panel.ts) shows to every visitor who isn't Premium. Its `suggest` events still count it.
+  //    "Suggested for you" panel showed to every visitor who wasn't Premium until the "last looked at" bar took its place (2027-01-01).
   // gw1 REVENUE (owner, 2026-12-21, idea 4 of the 21 Dec growth ideas, "Ok go"): under the product page's price table, "Goes with
   //    this": this set's case, booster box or bundle in stock on TCGplayer (cases first, 2 to 4 of them), each with TCGplayer's price as
   //    its button, labelled Ad (on), against none (off, the holdout). An extra product offered, not a click moved: the table, its order
