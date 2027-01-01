@@ -1,5 +1,6 @@
 "use client";
 
+import { TrialNote } from "@/components/plans/TrialNote";
 import { useEffect, useState } from "react";
 import { GOOGLE_CLIENT_ID, emailSignInLink, readStored, rememberSignInSource, signInWithGoogle, trackSignedIn } from "@/lib/premium-member";
 import { ProfileHub } from "@/components/account/ProfileHub";
@@ -73,6 +74,7 @@ function SignInForm() {
     <div className="mx-auto grid max-w-lg gap-4 lg:max-w-5xl lg:grid-cols-[1.05fr_1fr] lg:gap-6">
       <SignInSlides surface="signin" variant="panel" className="order-2 lg:order-1" />
     <div className="card order-1 p-6 sm:p-8 lg:order-2">
+      <TrialNote />
       <h1 className="page-title">Sign in or create a free account</h1>
       <p className="mt-1 text-sm text-muted">It&rsquo;s free and there&rsquo;s no password. One tap with Google or Discord, or an email link.</p>
       {signedIn && (
