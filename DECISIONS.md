@@ -6646,6 +6646,17 @@ Owner: "On mobile phone we should include the region switcher on the home page t
 - The guide says MTG, as people type it, leads with the Play Booster box, and gains the Jumpstart box and a table of cards a pack and cards a box
   (`CARDS_PER_PACK`), from Wizards' own pages. Read both again in Search Console about 1 February.
 
+## 2027-01-01: 20% off the first year of Premium until 10 January (owner)
+
+Owner: "lets give a new year discount for premium".
+
+- 20% off the first 12 months of a new Silver or Gold plan, monthly or yearly, after the free trial. Silver US$4.79 a month or US$39.99 a
+  year, Gold US$7.99 or US$63.99, then the normal price. Not Diamond, not passes, not a member's change of plan.
+- It ends at midnight US Pacific after 10 January 2027 and switches itself off (`lib/premium-sale.ts`, the same file on every site). Pages
+  are stored for hours, so the browser reads the clock (`components/plans/sale.tsx`).
+- Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
+- RiftCompare's checkout takes it off for this site, so this must not go live before RiftCompare's. `tests/premium-sale.test.ts`.
+
 ## 2027-01-01: One pop-up per new visitor, "Shop on TCGplayer", against none (owner)
 
 Owner, offered this in place of a click anywhere opening TCGplayer: "Sure, let's just do that", then "give them incentive to click a link and
