@@ -1,3 +1,4 @@
+import { AppStoreBadge } from "@/components/AppStoreBadge";
 import { SinceHome } from "@/components/account/SinceHome";
 import { DayBar } from "@/components/plans/DayBar";
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
@@ -332,6 +333,7 @@ export default async function RegionHome({ params }: { params: { region: string 
           </span>
           <span className="max-[479px]:basis-full">checked {overview.lastChecked ? <><Ago iso={overview.lastChecked.toISOString()} initial={timeAgo(overview.lastChecked)} /> (<span data-checked-date="">{dayMonthYear(overview.lastChecked)}</span>)</> : "every six hours"}</span>
         </p>
+        <AppStoreBadge place="hero" className="mt-4 text-center" />
       </Hero>
       {/* The ads right under the hero, the page's full width (owner, 2026-12-28: "the very, very top … right under the hero"). */}
       <BrowseAds region={r.region} tiles={adTiles} />

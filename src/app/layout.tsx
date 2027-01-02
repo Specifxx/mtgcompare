@@ -1,3 +1,4 @@
+import { APP_STORE_ID } from "@/lib/app-store";
 import type { Metadata, Viewport } from "next";
 import { CLICK_BAR_SCRIPT } from "@/lib/click-bar";
 import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
@@ -57,6 +58,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — Magic: The Gathering sealed prices & stock`, template: `%s | ${SITE_NAME}` },
   description: SITE_TAGLINE,
   applicationName: SITE_NAME,
+  // Safari's own "open in the App Store" banner on an iPhone, once the scanner app is live (lib/app-store.ts).
+  itunes: APP_STORE_ID ? { appId: APP_STORE_ID } : undefined,
   // Large image previews and full snippets in Google (Search, Discover, Images), as RiftCompare does.
   // A page that sets its own `robots` (noindex) replaces this whole object.
   robots: { googleBot: { "max-image-preview": "large", "max-snippet": -1 } },

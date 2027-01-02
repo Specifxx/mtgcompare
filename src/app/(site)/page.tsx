@@ -1,3 +1,4 @@
+import { AppStoreBadge } from "@/components/AppStoreBadge";
 import { SinceHome } from "@/components/account/SinceHome";
 import { DayBar } from "@/components/plans/DayBar";
 import type { Metadata } from "next";
@@ -140,6 +141,7 @@ export default async function Landing() {
         <div className="region-strip">
           <RegionChips className="hero-regions rise mt-6 justify-center" style={riseAt(3)} />
         </div>
+        <AppStoreBadge place="hero" className="mt-4 text-center" />
       </Hero>
       {/* The ads right under the hero, the page's full width (owner, 2026-12-28: "the very, very top … right under the hero"). */}
       <SoftBrowseAds tiles={adTiles} />
