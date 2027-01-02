@@ -110,7 +110,7 @@ export function dealsMenuColumns(region: Region, today: string = new Date().toIS
   return [
     { title: "Deals", href: sectionHref(region, "deals"), links: [...sale, s("deals", "Today's deals"), s("perPack", "Cheapest boxes & packs"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves")] },
     // Single cards (owner, 2026-12-19): the card prices hub had no menu link (lib/nav.ts has the phone menu's copy).
-    { title: "Card prices", href: CARDS_HUB, links: [{ href: CARDS_HUB, label: "Most valuable cards" }, { href: `${CARDS_HUB}/movers`, label: "Rising card prices" }, { href: `${CARDS_HUB}/search`, label: "Search a card" }] },
+    { title: "Card prices", href: CARDS_HUB, links: [{ href: CARDS_HUB, label: "Most valuable cards" }, { href: `${CARDS_HUB}/compare`, label: "Compare one card" }, { href: `${CARDS_HUB}/movers`, label: "Rising card prices" }, { href: `${CARDS_HUB}/search`, label: "Search a card" }] },
   ];
 }
 

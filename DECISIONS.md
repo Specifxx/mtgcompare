@@ -6853,3 +6853,15 @@ Owner, on mydextcg.com's search bar: "if you like search a set or a card number,
 - `lib/card-find.ts` (set names, codes, mistyped words) is the same file on DexCompare, MTG Compare and the sealed card sites; change all of them.
 - The words typed go to this site's own card search only (one CDN copy per query), never anywhere else.
 - `tests/card-find.test.ts`, `tests/card-suggest.test.ts`.
+
+## 2027-01-02: A page that compares one card (`/card-prices/compare`)
+
+Owner, on Google's results for "compare mtg card prices": "have a look at the top 10 websites that like perform well ... and kind of like copy them what they're doing for MTG compare."
+
+- **What those pages share:** one job, done on the page itself. Type a card, see every printing at more than one shop, with a few plain questions answered under it. Our answer
+  to that search was a page about sealed boxes. The prices were already here (TCGplayer, Card Kingdom, Cardmarket, `data/ref-prices/`), but only on single-card pages Google is not shown.
+- **The page:** every printing and finish of the card typed (name, mistyped name, or "FDN 101"), lowest TCGplayer market price first, each figure in its marketplace's own currency. No marketplace
+  is called the cheapest and nothing is converted. Without a card it prices 28 staples daily and says how far Card Kingdom's shelf prices sit from TCGplayer's sale prices, counted from our own data each day.
+- **One address for Google.** `/card-prices/compare` is in the sitemap; `?card=` pages are noindex, so no page per card is added to the index.
+- It went live between the SEO reads of 10 and 24 January: count it in when reading them.
+- `lib/card-compare.ts` (rules), `lib/card-compare-data.ts` (reader), placements `card-compare` and `card-compare-ebay`. `tests/card-compare.test.ts`.

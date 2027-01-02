@@ -8,13 +8,19 @@ function* rows(): Generator<DeckPrinting & { n: string }> {
   for (const set of readSets().sets) for (const c of readSet(set.slug)) yield { set: set.slug, s: c.s, no: c.no, id: c.id, p: c.p, n: c.n };
 }
 
-export function deckPrices(lines: readonly DeckLine[]): { rows: PricedLine[]; sets: Record<string, string>; pricesAt: string } {
+/** The index, the sets' codes and their names, built on first use. */
+export function deckIndex() {
   const file = readSets();
-  built ??= {
+  return (built ??= {
     index: buildDeckIndex(rows()),
     abbr: new Map(file.sets.flatMap((s) => (s.abbr ? [[s.slug, s.abbr.toLowerCase()] as const] : []))),
     names: new Map(file.sets.map((s) => [s.slug, s.name])),
-  };
+  });
+}
+
+export function deckPrices(lines: readonly DeckLine[]): { rows: PricedLine[]; sets: Record<string, string>; pricesAt: string } {
+  const file = readSets();
+  const built = deckIndex();
   const priced = priceDeck(lines, built.index, built.abbr);
   const sets: Record<string, string> = {};
   for (const r of priced) for (const c of [r.low, r.own]) if (c) sets[c.set] = built.names.get(c.set) ?? c.set;

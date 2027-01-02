@@ -25,3 +25,9 @@ export function refFor(setSlug: string, tcgId: number, now: number = Date.now())
   if (!r) return {};
   return { ...(r.ck && refFresh(meta.ck, now) ? { ck: r.ck } : {}), ...(r.cm && refFresh(meta.cm, now) ? { cm: r.cm } : {}) };
 }
+
+/** When Card Kingdom's and Cardmarket's prices were last read, for a page that says so; "" when they are too old to show. */
+export function refReadAt(now: number = Date.now()): { ck: string; cm: string } {
+  const meta = read<RefMeta | null>("meta.json", null);
+  return { ck: meta && refFresh(meta.ck, now) ? meta.ck : "", cm: meta && refFresh(meta.cm, now) ? meta.cm : "" };
+}

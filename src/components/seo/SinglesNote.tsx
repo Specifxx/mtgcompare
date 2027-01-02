@@ -22,8 +22,8 @@ export function SinglesNote({ r, className = "page mt-14" }: { r: RegionInfo; cl
             card price list
           </Link>{" "}
           has TCGplayer’s market price for Magic cards, set by set, and you can{" "}
-          <Link href="/card-prices/search" prefetch={false} className={A}>
-            search for one card
+          <Link href="/card-prices/compare" prefetch={false} className={A}>
+            compare one card at TCGplayer, Card Kingdom and Cardmarket
           </Link>
           . What we compare from store to store, in {r.inName} and six other regions, is <strong className="text-ink">sealed product</strong>:{" "}
           <Link href={guideHref(r, "mtg-booster-box-prices")} prefetch={false} className={A}>

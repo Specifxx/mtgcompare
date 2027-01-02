@@ -46,7 +46,10 @@ export default function CardPricesHub() {
         TCGplayer, in US dollars, normal and foil.{generatedAt ? ` Updated ${shortDate(generatedAt.slice(0, 10))}.` : ""}
       </p>
       <CardSearchForm className="mt-5 max-w-xl" />
-      <p className="mt-3 text-sm">
+      <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <Link href={`${CARDS_HUB}/compare`} prefetch={false} className="font-semibold text-brand hover:underline">
+          Compare one card at TCGplayer, Card Kingdom and Cardmarket →
+        </Link>
         <Link href={`${CARDS_HUB}/movers`} prefetch={false} className="font-semibold text-brand hover:underline">
           Rising and falling cards this week →
         </Link>

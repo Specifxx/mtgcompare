@@ -54,6 +54,7 @@ export function navGroups(region: Region, today: string = new Date().toISOString
       title: "Card prices",
       links: [
         { href: CARDS_HUB, label: "Most valuable cards" },
+        { href: `${CARDS_HUB}/compare`, label: "Compare one card" },
         { href: `${CARDS_HUB}/movers`, label: "Rising card prices" },
         { href: `${CARDS_HUB}/search`, label: "Search a card" },
       ],

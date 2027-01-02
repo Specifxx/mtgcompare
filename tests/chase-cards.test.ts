@@ -30,7 +30,7 @@ test("the graded search is eBay US's graded CCG cards", () => {
 test("card prices are in the phone menu and the Deals menu, region-less", () => {
   const g = navGroups("us", "2026-12-19").find((x) => x.title === "Card prices");
   assert.ok(g);
-  assert.deepEqual(g!.links.map((l) => l.href), ["/card-prices", "/card-prices/movers", "/card-prices/search"]);
+  assert.deepEqual(g!.links.map((l) => l.href), ["/card-prices", "/card-prices/compare", "/card-prices/movers", "/card-prices/search"]);
   const col = dealsMenuColumns("au", "2026-12-19").find((c) => c.title === "Card prices");
   assert.ok(col && col.links.every((l) => l.href.startsWith("/card-prices")));
 });
