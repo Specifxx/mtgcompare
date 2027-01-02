@@ -6834,3 +6834,12 @@ Owner: "don't make fetch TCG like a priority price row. It shouldn't be at the v
 - Single-card pages are the only place Fetch TCG shows here (Australia and New Zealand). Its row is now last in "where to buy", under TCGplayer, eBay and
   graded copies. There are no shop rows on those pages to sort it among, and the other prices there are US$ estimates.
 - It keeps its small Ad tag, its referral link and its click count.
+
+## 2027-01-02: TikTok's tracking code, for visitors from our TikTok ad only (owner)
+
+Owner, 2 January: one TikTok ad each for DexCompare, RiftCompare and MTG Compare instead of three for Dex ("Yes, all three, same budget").
+
+- `lib/tiktok-pixel.ts` and `TikTokPixel.tsx` are DexCompare's: TikTok's script loads only in a tab that landed from a paid TikTok link. Nobody else's page
+  changes, and it is off under Global Privacy Control and in European time zones. The privacy page says so while it is on.
+- A buy button is sent as `InitiateCheckout`, an opened product as `ViewContent`. No price, name or search words. The same pixel as Dex: one ad account.
+- Undo: empty `TIKTOK_PIXEL_ID`. `tests/tiktok-pixel.test.ts`.
