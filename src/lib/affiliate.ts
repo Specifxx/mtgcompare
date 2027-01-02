@@ -57,6 +57,8 @@ export const PLACEMENTS = [
   "card-ref", // a card page: the reference price table's "link" column (TCGplayer, Card Kingdom, Cardmarket; 2026-12-25)
   "deck-prices", // the deck price checker: each card's TCGplayer link and the whole list on TCGplayer (components/tools/DeckPrices.tsx)
   "precon-cards", // a Commander deck's page: the cards inside it on TCGplayer (components/PreconCards.tsx)
+  "card-compare", // /card-prices/compare: the table's TCGplayer links and the card's TCGplayer button (2027-01-02)
+  "card-compare-ebay", // the same page: the card's eBay search
   "card-tcgplayer", // a card page: the TCGplayer row with its market price
   "product-chase-tcgplayer", // product page: "The cards worth pulling from <set>" (components/ChaseCards.tsx, owner 2026-12-19), TCGplayer
   "product-chase-ebay", // the same table: the card's eBay search

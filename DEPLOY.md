@@ -271,6 +271,7 @@ compact "search" CTA and the in-feed tile report under the strip's own placement
 | `card-ebay`, `card-tcgplayer` | a card price page (`/card-prices/<set>/<card>`, DECISIONS.md 2026-11-17 "Card prices"): the "Check on eBay" search row (first) and the TCGplayer row with its market price |
 | `card-fetch` | a card price page, Australian and New Zealand visitors only: the Fetch TCG row (Ad) under TCGplayer, Fetch's own A$ or NZ$ listing price, link tagged with our referral code BCOMPARE (`lib/fetchtcg.ts`, owner 2026-12-17). Its buy_click retailer is `fetchtcg` |
 | `card-ref` | a card price page: the "link" column of the marketplace price table (TCGplayer tagged; Card Kingdom and Cardmarket plain, 2026-12-25) |
+| `card-compare`, `card-compare-ebay` | `/card-prices/compare` (2027-01-02, one card at three marketplaces): the TCGplayer links and button, and the eBay search button |
 | `card-ebay-graded` | a card price page of a card worth US$20+: "Graded copies" row, eBay US CCG Individual Cards with eBay's own Graded = Yes filter (2026-12-17) |
 | `product-chase-tcgplayer` | product page: "The cards worth pulling from <set>", the card's TCGplayer link (2026-12-19) |
 | `product-chase-ebay` | the same table: the card's eBay search (2026-12-19) |

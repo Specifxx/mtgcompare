@@ -59,7 +59,7 @@ export function cardsSitemap(id: number, sets: readonly { slug: string; indexed:
   const listed = sets.filter((s) => s.indexed > 0);
   if (id === CARDS_SITEMAP_ID) {
     if (!listed.length) return [];
-    return [url("/card-prices", day, "daily", 0.6), ...listed.map((s) => url(`/card-prices/${s.slug}`, day, "daily", 0.5))];
+    return [url("/card-prices", day, "daily", 0.6), url("/card-prices/compare", day, "daily", 0.6), ...listed.map((s) => url(`/card-prices/${s.slug}`, day, "daily", 0.5))];
   }
   const n = id - CARDS_SITEMAP_ID - 1;
   if (n < 0 || n >= CARD_SITEMAP_FILES) return [];
