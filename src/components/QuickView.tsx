@@ -25,6 +25,7 @@ import { FREE_WINDOW } from "@/lib/history-access";
 import { expandPoints } from "@/lib/price-history-days";
 import { AbContext, abSeen, abVisit } from "@/lib/ab-client";
 import { visitStep } from "@/lib/visit-signals";
+import { RegionSelect } from "./RegionLine";
 
 interface Head {
   api: string;
@@ -116,6 +117,28 @@ export function QuickView() {
   }, []);
   const hide = useCallback(() => setHead(null), []);
 
+  /** The API address the panel waits for: a slow answer for a region since left is dropped. */
+  const wanted = useRef("");
+  /** The region picked inside the panel, where the product may have no prices. */
+  const [moved, setMoved] = useState<Region | null>(null);
+  const show = useCallback((h: Head | null) => {
+    wanted.current = h?.api ?? "";
+    setHead(h);
+    if (!h) return;
+    setData("loading");
+    void lookAt(h.region, decodeURIComponent(h.api.split("/").pop()!), load(h.api));
+    load(h.api).then((d) => wanted.current === h.api && setData(d));
+  }, []);
+  // Another region's prices for the same product, in place: the list behind it stays as it is.
+  const move = (to: Region) => {
+    if (!head) return;
+    const slug = head.api.split("/").pop()!;
+    const h: Head = { ...head, api: `/api/quick/${to}/${slug}`, href: `/${to}/p/${slug}`, region: to };
+    show(h);
+    openQuickViewUrl(h.href, h);
+    setMoved(to);
+  };
+
   useEffect(() => {
     // Capture phase on the document: runs before Next's Link, which then sees the click already handled and does not navigate.
     function onClick(e: MouseEvent) {
@@ -124,17 +147,11 @@ export function QuickView() {
       if (!t) return;
       e.preventDefault();
       const h: Head = { api: apiOf(t), href: t.href, region: t.region, name: t.name, sub: t.sub, img: t.img };
+      setMoved(null);
       show(h);
       // The product's own link in the address bar while it is open (owner, 2026-11-03), so it can be copied, shared or bookmarked.
       openQuickViewUrl(t.href, h);
       visitStep("qv");
-    }
-    function show(h: Head | null) {
-      setHead(h);
-      if (!h) return;
-      setData("loading");
-      void lookAt(h.region, decodeURIComponent(h.api.split("/").pop()!), load(h.api));
-      load(h.api).then((d) => setData((cur) => (cur === "loading" ? d : cur)));
     }
     // Back closes the pop-up, Forward reopens it.
     const offHistory = onQuickViewHistory<Head>(show);
@@ -150,7 +167,7 @@ export function QuickView() {
       document.removeEventListener("pointerover", onOver);
       offHistory();
     };
-  }, []);
+  }, [show]);
 
   // The tab's title and description follow the product while its quick view is open (Fiverr review F8, 2026-11-17: the tab still said
   // "All Pokémon sealed products"); both go back on close. Only the browser's document is touched, never the server's HTML.
@@ -279,7 +296,10 @@ export function QuickView() {
             )}
             <div className="order-4 flex shrink-0 flex-col px-4 pb-4 pt-1 lg:p-0">
               {got?.kase && <CaseBuy data={got.kase} region={head.region} page="quickview" className="mb-3" />}
-              <h3 className="mb-1.5 text-sm font-semibold max-sm:sr-only lg:mb-3 lg:text-base">Every store&rsquo;s price</h3>
+              <div className="mb-1.5 lg:mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold max-sm:sr-only lg:text-base">Every store&rsquo;s price</h3>
+                <RegionSelect region={head.region} place="quickview" onPick={move} />
+              </div>
               {data === "loading" ? (
                 <Skeleton />
               ) : data ? (
@@ -287,7 +307,7 @@ export function QuickView() {
                   <OfferRowsWithEbay rows={data.rows} tcg={data.tcg} amazon={data.amazon} region={head.region} slug={data.ebay.slug} query={data.ebay.query} floor={data.ebay.floor} packs={data.ebay.packs} allowBest={!data.preorder} preorder={data.preorder} maxRows={10} />
                 </div>
               ) : (
-                <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every store&rsquo;s price.</p>
+                <p className="rounded-xl border border-line p-4 text-sm text-muted">{moved ? `No prices in ${REGIONS[moved].inName} for this yet. Pick another region.` : <>Prices did not load. The full page has every store&rsquo;s price.</>}</p>
               )}
               {got && <p className="mt-2 text-xs leading-tight text-muted">Affiliate links: as an eBay Partner Network and TCGplayer affiliate, {SITE_NAME} earns from qualifying purchases, at no extra cost to you.</p>}
             </div>

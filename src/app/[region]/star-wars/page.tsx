@@ -10,6 +10,7 @@ import { regionOrNotFound } from "@/lib/regions";
 import { faqJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 import { ANNOUNCED, STAR_WARS_FAQ, STAR_WARS_INDEXED, STAR_WARS_PATH, starWarsIndexed, UB_TABLE_TYPES } from "@/lib/star-wars";
 import { starWarsHubData } from "@/lib/star-wars-data";
+import { RegionLine } from "@/components/RegionLine";
 
 // /<region>/star-wars: the MTG x Star Wars hub (lib/star-wars.ts has the rules and why). Rendered per request and kept by Vercel's
 // CDN (next.config.js CDN_PAGES), never ISR; reads no cookie or header.
@@ -42,6 +43,7 @@ export default async function StarWarsHub({ params }: { params: { region: string
           Lucasfilm and Wizards of the Coast announced Star Wars for Magic on {formatRelease(ANNOUNCED.on)}, with the first set in 2027. No set name, release date, product list or price
           has been announced yet. When stores in {r.inName} open priced pre-orders, this page compares them, and we can email you the day it happens.
         </p>
+        <RegionLine />
         <TitleAds />
       </header>
 

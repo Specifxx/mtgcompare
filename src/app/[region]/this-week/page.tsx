@@ -22,6 +22,7 @@ import { regionOrNotFound, type RegionInfo } from "@/lib/regions";
 import { pageMeta, regionAlternates } from "@/lib/seo";
 import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
 import type { MtgSet } from "@/lib/sets";
+import { RegionLine } from "@/components/RegionLine";
 
 // /[region]/this-week: a digest that changes every day, built only from today's state: sets releasing in the next 45 days (with
 // their open pre-orders and cheapest box / ETB / bundle), sets out in the last 30, what is cheaper than most stores today, and what
@@ -80,6 +81,7 @@ export default async function ThisWeekPage({ params }: { params: { region: strin
           </span>
         </p>
         <p className="mt-3 leading-7 text-muted">{digestCopy.intro(r)}</p>
+        <RegionLine />
         <TitleAds />
       </header>
       <MoreRow>

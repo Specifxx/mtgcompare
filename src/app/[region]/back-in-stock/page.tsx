@@ -17,6 +17,7 @@ import { seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { BACK_DAYS, MIN_DAYS_BACK } from "@/lib/stock";
 import { backInStockData } from "@/lib/stock-data";
 import { storesInMarket } from "@/lib/stores";
+import { RegionLine } from "@/components/RegionLine";
 
 // /<region>/back-in-stock: products the daily price history (lib/price-history.ts) shows with nothing open in one snapshot and in
 // stock in a later one, within the last week, and still in stock in the latest (lib/stock.ts backInStock). Under two days of
@@ -62,6 +63,7 @@ export default async function BackInStockPage({ params }: { params: { region: st
           {data.days > 0 ? `From MTG Compare's daily snapshots: ${data.days} ${data.days === 1 ? "day" : "days"} so far${latest ? `, the latest ${latest}` : ""}.` : "MTG Compare's daily snapshots are not available right now."}
         </p>
         {r.market === "US" && <WebPushButton topic="restock" className="mt-4" />}
+        <RegionLine />
         <TitleAds />
       </header>
 

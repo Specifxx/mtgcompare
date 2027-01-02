@@ -30,6 +30,7 @@ import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
 import { preorderPath } from "@/lib/preorder-guides";
 import { SETS, type MtgSet } from "@/lib/sets";
 import { SITE_URL } from "@/lib/site";
+import { RegionLine } from "@/components/RegionLine";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -173,6 +174,7 @@ export default async function ReleasesPage({ params }: { params: { region: strin
         <AnswerLead parts={line} />
         {`Below: every set still to come or out in the last ${RECENT_DAYS} days, with what ${r.adjective} stores have today, then all of ${year} and ${year - 1}. These are the English release dates; stores may ship pre-orders a few days either side.`}
       </p>
+      <RegionLine />
       <TitleAds />
 
       <NextSetBox r={r} next={next} c={nextCount} today={today} />

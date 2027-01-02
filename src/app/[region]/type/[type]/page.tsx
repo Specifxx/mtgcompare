@@ -34,6 +34,7 @@ import { SITE_NAME } from "@/lib/site";
 import { TYPE_ABOUT } from "@/lib/type-about";
 import { ReturnCard } from "@/components/ReturnCard";
 import { rankedGuideFor } from "@/content/guides";
+import { RegionLine } from "@/components/RegionLine";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -175,6 +176,7 @@ export default async function TypePage({ params }: { params: { region: string; t
           </>
         )}
       </p>
+      <RegionLine />
       <TitleAds />
       {perPack.length >= 2 && perPack[0].p.slug !== open[0]?.slug && (
         <Link prefetch={false} href={`/${r.region}/p/${perPack[0].p.slug}`}

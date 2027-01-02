@@ -8,6 +8,7 @@ import { dailyPool } from "@/lib/daily-data";
 import { regionOrNotFound } from "@/lib/regions";
 import { pageMeta, regionAlternates } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
+import { RegionLine } from "@/components/RegionLine";
 
 // /<region>/daily: the Price Duel (lib/daily.ts), a daily "which costs more?" game on the region's own in-stock prices. The share
 // loop the card sites run (growth plan 2026-11-03), on sealed. Rendered per request and kept by Vercel's CDN for a day
@@ -37,6 +38,7 @@ export default async function DailyPage({ params }: { params: { region: string }
           Ten pairs of sealed products. Tap the one that costs more at stores in {r.inName} today. A new puzzle every day at midnight UTC, the same for everyone here, so you can compare scores with friends.
         </p>
       </header>
+      <RegionLine />
       <TitleAds className="mb-6 mt-5" />
       <div className="max-w-2xl">
         {puzzles.length ? <DailyGame puzzles={puzzles} region={r.region} market={r.market} /> : <p className="mt-6 text-muted">Today&apos;s puzzle isn&apos;t ready yet in {r.inName}. Check back soon.</p>}

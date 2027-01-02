@@ -19,6 +19,7 @@ import { formatRelease } from "@/lib/release";
 import { itemListJsonLd, jsonLd, pageMeta } from "@/lib/seo";
 import { DISCORD_INVITE, SITE_NAME } from "@/lib/site";
 import { storesInMarket } from "@/lib/stores";
+import { RegionLine } from "@/components/RegionLine";
 
 // /<region>/hot-100: the rolling weekly Hot 100 (lib/hot100.ts; owner, 2026-11-18), one stable URL a week's Reddit post links.
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js), never ISR. Its share card is /og/hot-100/<region>.
@@ -63,6 +64,7 @@ export default async function Hot100Page({ params }: { params: { region: string 
           {SITE_NAME} {n ? hotName(n) : "Hot 100"}
         </h1>
         <AnswerLine parts={movesAnswer(r, named(drops[0]), named(rows[0]), c?.through, "up")} stores={storesInMarket(r.market).length} adjective={r.adjective} />
+        <RegionLine />
         <TitleAds />
       </header>
       {rows.length > 0 && (

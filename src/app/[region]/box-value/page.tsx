@@ -11,6 +11,7 @@ import { lastCheckedAt } from "@/lib/data";
 import { detailIndexed } from "@/lib/index-tiers";
 import { regionOrNotFound, REGIONS } from "@/lib/regions";
 import { pageMeta, regionAlternates } from "@/lib/seo";
+import { RegionLine } from "@/components/RegionLine";
 
 // Which Magic box opens best: every box we can value (src/content/box-odds), its average opened value at the default floor against
 // the cheapest US box. Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES).
@@ -46,6 +47,7 @@ export default async function BoxValueIndex({ params }: { params: { region: stri
           What the cards in an average box are worth against what the box costs, best first. Wizards&rsquo; published pull rates, TCGplayer&rsquo;s US$ card prices, cards
           under {usd(RANK_FLOOR)} counted as nothing.
         </p>
+        <RegionLine />
         <TitleAds />
       </header>
 
