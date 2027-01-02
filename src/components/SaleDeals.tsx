@@ -243,7 +243,7 @@ function SaleRow({
           </span>
         </div>
         <div className="col-span-2 flex items-center gap-3 sm:col-span-1 sm:flex-col sm:items-stretch sm:gap-1">
-          <OutboundLink href={row.buyHref} rel={row.buyRel} retailer={row.retailer} placement="bf-drops" className="btn-primary min-h-11 flex-1 truncate px-3 text-center text-sm sm:flex-none" aria-label={`Buy ${row.name} at ${row.storeName}`}>
+          <OutboundLink href={row.buyHref} rel={row.buyRel} retailer={row.retailer} placement="bf-drops" className="btn-store min-h-11 flex-1 truncate px-3 text-center text-sm sm:flex-none" aria-label={`Buy ${row.name} at ${row.storeName}`}>
             View deal
           </OutboundLink>
           <OutboundLink href={row.ebayHref} rel={REL_SPONSORED} retailer={ebayRetailer} placement="bf-drops" className="min-h-11 shrink-0 content-center text-center text-xs font-semibold text-muted underline underline-offset-2 hover:text-ink sm:min-h-0" aria-label={`${row.name} on ${ebayLabel} (paid link)`}>

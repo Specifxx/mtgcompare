@@ -7,10 +7,8 @@ import { AmazonPrice, type AmazonLiveCell } from "./AmazonPrice";
 import { moreClosedLabel, moreOpenLabel, splitRows } from "@/lib/ebay-offer-row";
 import { useShipMode, setShipMode } from "@/lib/ship-mode";
 import { rankRows, type ShipMode } from "@/lib/shipping-rank";
-import { useAb } from "@/lib/ab-client";
 import type { Placement } from "@/lib/affiliate";
 import { offerStockLabel, type OfferStock } from "@/lib/sealed-offers";
-import { isCheckoutLink } from "@/lib/checkout-link";
 import { SHIP_UNKNOWN, type ShipCell } from "@/lib/shipping-quote";
 import { Ago } from "./Ago";
 import { OutboundLink } from "./OutboundLink";
@@ -24,6 +22,9 @@ import { TcgSaleChip } from "@/components/TcgSaleChip";
 
 // The row's cells are short classes from globals.css (.or-*, site review X1 2026-11-10): an 80-row table repeated the utility lists.
 export const ROW_GRID = "or-row";
+/** One button on every row (owner, 2027-01-02): green for TCGplayer, eBay and Amazon, grey for every other store, the cheapest too. */
+const buyClass = (d: StoreRowData): string => (d.kind === "tcgplayer" || d.kind === "amazon" ? "btn-buy" : "btn-store");
+
 export const ROW_BUTTON = "min-h-11 justify-self-end whitespace-nowrap [grid-area:2/2/4] sm:min-h-10 sm:[grid-area:1/4/3]";
 /** The store row's button cell: its buy button and the cart list's add button side by side (components/cart). */
 export const ROW_ACTIONS = "or-act";
@@ -216,9 +217,6 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
   const pinned = top !== undefined;
   const highlight = pinned ? top : d.best;
   const tcg = d.kind === "tcgplayer";
-  // The quick view's `cta` test (lib/ab.ts): in arm b TCGplayer's priced, open row says "Buy now" where it says "View deal". No
-  // longer than the control's words: a wider button squeezes the store's name off a phone's row (seen with "View on TCGplayer").
-  const buyNow = useAb()?.cta === "b" && tcg && d.open && !d.search;
   // A plain store that is the cheapest (no affiliate link, not eBay/TCGplayer/Amazon) gets a small neutral chip, no marked row (owner,
   // 2026-11-18, lib/best-tag.ts); a paid row keeps the full treatment. `hint` (OfferRowsWithEbay: only where an eBay or TCGplayer row exists).
   const plain = highlight && isPlainBest(d);
@@ -322,10 +320,9 @@ export function StoreRow({ d, preorder, top, hint }: { d: StoreRowData; preorder
           retailer={d.retailer}
           placement={d.placement ?? "product-table"}
           amazon={d.amazon}
-          className={`${d.best ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} ${ROW_BUTTON_LINK}`}
+          className={`${buyClass(d)} ${ROW_BUTTON_LINK}`}
         >
-          {/* BUG-01: a link that genuinely opens a checkout says so, instead of "View deal". offerLink no longer makes checkout links, so this only fires for a stored URL that already is one. */}
-          {buyNow ? "Buy now" : d.kind === "amazon" ? (d.live ? "View deal" : "Check Amazon") : isCheckoutLink(d.href) ? "Go to checkout" : d.search ? "Search" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+          {d.search && !d.live ? `Check on ${d.kind === "amazon" ? "Amazon" : "TCGplayer"}` : "View deal"} <span aria-hidden="true">↗</span>
           {tcg && <span className="sr-only"> on TCGplayer</span>}
           {d.kind === "amazon" && <span className="sr-only"> on {d.name}</span>}
         </OutboundLink>
@@ -383,9 +380,9 @@ function LeanRow({ d, preorder }: { d: StoreRowData; preorder: boolean }) {
           rel={d.rel}
           retailer={d.retailer}
           placement={d.placement ?? "product-table"}
-          className={`${d.best ? "btn-primary" : d.open ? "btn-soft" : "btn-ghost"} or-btn`}
+          className={`${buyClass(d)} or-btn`}
         >
-          {isCheckoutLink(d.href) ? "Go to checkout" : d.open ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+          View deal <span aria-hidden="true">↗</span>
         </OutboundLink>
       </div>
     </li>

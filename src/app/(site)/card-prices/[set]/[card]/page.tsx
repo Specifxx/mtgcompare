@@ -4,6 +4,7 @@ import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CardTiles } from "@/components/CardTiles";
 import { OutboundLink } from "@/components/OutboundLink";
+import { amazonUrl } from "@/lib/amazon";
 import { AuDirectRow } from "@/components/AuDirectRow";
 import { Section } from "@/components/Section";
 import { CardOwnButton } from "@/components/vault/CardOwnButton";
@@ -172,8 +173,17 @@ export default function CardPricePage({ params }: { params: { set: string; card:
                   )}
                 </span>
               </span>
-              <OutboundLink href={ebay} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay" className="btn-ghost min-h-11 shrink-0">
+              <OutboundLink href={ebay} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay" className="btn-buy min-h-11 shrink-0">
                 Check on eBay <span aria-hidden="true">↗</span>
+              </OutboundLink>
+            </li>
+            <li className="card flex items-center justify-between gap-3 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block font-semibold">Amazon</span>
+                <span className="text-xs text-muted">Search for this card</span>
+              </span>
+              <OutboundLink href={amazonUrl(`${c.n} ${set.name}`, { region: "us", placement: "amazon-table" })} rel={REL_SPONSORED} retailer="Amazon US" placement="amazon-table" className="btn-buy min-h-11 shrink-0">
+                Check on Amazon <span aria-hidden="true">↗</span>
               </OutboundLink>
             </li>
             {graded && (
@@ -182,8 +192,8 @@ export default function CardPricePage({ params }: { params: { set: string; card:
                   <span className="block font-semibold">Graded copies</span>
                   <span className="text-xs text-muted">PSA, BGS and CGC slabs on eBay</span>
                 </span>
-                <OutboundLink href={graded} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay-graded" className="btn-soft min-h-11 shrink-0">
-                  See on eBay <span aria-hidden="true">↗</span>
+                <OutboundLink href={graded} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay-graded" className="btn-buy min-h-11 shrink-0">
+                  Check on eBay <span aria-hidden="true">↗</span>
                 </OutboundLink>
               </li>
             )}

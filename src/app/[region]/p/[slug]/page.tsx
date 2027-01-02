@@ -41,7 +41,6 @@ import { QuietAbout, QuietLink, type QuietTarget } from "@/components/QuietLinks
 import { WeeklyDropsBox } from "@/components/WeeklyDropsBox";
 import { weeklyBoxLive } from "@/lib/weekly-box";
 import { amazonLiveFor } from "@/lib/amazon-live";
-import { amazonCarries } from "@/lib/amazon";
 import { ReportPrice } from "@/components/ReportForms";
 import { PriceAlert } from "@/components/premium/PriceAlert";
 import { CollectorPulse } from "@/components/CollectorPulse";
@@ -768,6 +767,7 @@ export default async function ProductPage({ params }: { params: { region: string
             tcgPlacement="tcgplayer-strip-mini"
             ebayQuery={ebayQ}
             tcgSearchHref=""
+            searches={[{ name: p.name, imageUrl: thumb(p.imageUrl, 400) ?? p.imageUrl ?? null }, ...sideTiles.map((t) => ({ name: t.name, imageUrl: t.imageUrl }))]}
             floor={ebayFloor}
             most={8}
             note={false}
@@ -811,7 +811,7 @@ export default async function ProductPage({ params }: { params: { region: string
                 preorder={pre}
                 packs={packs}
                 ebay={{ slug: p.slug, query: ebayQ, floor: ebayFloor, packs: rowPacks(type?.key, packs) }}
-                pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region), noAmazon: !amazonCarries(type?.key, !!amazonLiveFor(p.slug, r.region)) }}
+                pinned={{ productName: p.name, tcgplayer, amazon: amazonLiveFor(p.slug, r.region) }}
                 notes={notes}
               />
             ) : (

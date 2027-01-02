@@ -28,11 +28,11 @@ export function RealDrops({ r, rows, title = "Furthest under their own 30-day pr
               </Link>
               <b className="tabular font-display text-lg">{fmt(row.offer.priceCents)}</b>
               <span className="flex shrink-0 gap-2">
-                <OutboundLink href={link.href} rel={link.rel} retailer={offerRetailer(row.offer.store, row.offer.storeName, r.market)} placement="bf-drops" className="btn-primary px-3 py-1.5 text-xs" aria-label={`Buy ${row.name} at ${row.offer.storeName}`}>
+                <OutboundLink href={link.href} rel={link.rel} retailer={offerRetailer(row.offer.store, row.offer.storeName, r.market)} placement="bf-drops" className="btn-store px-3 py-1.5 text-xs" aria-label={`Buy ${row.name} at ${row.offer.storeName}`}>
                   View deal
                 </OutboundLink>
-                <OutboundLink href={ebaySearchUrl(row.name, r.region, "bf-drops")} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement="bf-drops" className="btn-ghost px-3 py-1.5 text-xs" aria-label={`${row.name} on eBay (paid link)`}>
-                  eBay
+                <OutboundLink href={ebaySearchUrl(row.name, r.region, "bf-drops")} rel={REL_SPONSORED} retailer={ebayRetailer(r.region)} placement="bf-drops" className="btn-buy px-3 py-1.5 text-xs" aria-label={`${row.name} on eBay (paid link)`}>
+                  Check on eBay
                 </OutboundLink>
               </span>
             </li>

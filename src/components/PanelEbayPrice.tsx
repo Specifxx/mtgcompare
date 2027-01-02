@@ -22,7 +22,7 @@ import { OutboundLink } from "./OutboundLink";
 
 const ROW =
   "flex items-center justify-between gap-x-4 px-5 py-3 text-sm transition-colors hover:bg-raised focus-visible:outline-offset-[-2px]";
-const BUTTON = "btn-ghost min-h-10 shrink-0 whitespace-nowrap";
+const BUTTON = "btn-buy min-h-10 shrink-0 whitespace-nowrap";
 
 export interface PanelPick {
   slug: string;
@@ -59,7 +59,7 @@ function WithListing({ region, searchHref, pick, storeCents }: { region: Region;
               bottom={`${listing.ship.text !== "Shipping on eBay" ? `${listing.ship.text} · ` : ""}updated ${age}`}
             />
             <span className={BUTTON}>
-              View on eBay <span aria-hidden="true">↗</span>
+              View deal <span aria-hidden="true">↗</span>
               <span className="sr-only"> (ad): {listing.item.title}</span>
             </span>
           </OutboundLink>
@@ -67,7 +67,7 @@ function WithListing({ region, searchHref, pick, storeCents }: { region: Region;
           // the placeholder: the listing row's shape, no link
           <div className={ROW}>
             <Lines top={<span className="tabular font-semibold">from …</span>} bottom="updated 26 h ago" />
-            <span className={BUTTON}>View on eBay ↗</span>
+            <span className={BUTTON}>View deal ↗</span>
           </div>
         )}
       </div>
@@ -81,7 +81,7 @@ function SearchRow({ region, href }: { region: Region; href: string }) {
     <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement="product-marketplace" className={ROW}>
       <Lines top={null} bottom={`Buy It Now listings on ${ebayLabel(region)}`} />
       <span className={BUTTON}>
-        Search eBay <span aria-hidden="true">↗</span>
+        Check on eBay <span aria-hidden="true">↗</span>
       </span>
     </OutboundLink>
   );

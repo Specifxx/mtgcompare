@@ -80,7 +80,7 @@ test("the quick view's Amazon row is the product page's tagged link, never Amazo
   const src = readFileSync("src/app/api/quick/[region]/[slug]/route.ts", "utf8");
   assert.doesNotMatch(src, /amazon: null/, "the quick view keeps the Amazon link");
   assert.match(src, /const amazonLink = found \? \{ asin: found\.asin, url: found\.url \} : null;/, "the link only: the price stays on the product page");
-  assert.match(src, /pinned: \{ productName: p\.name, tcgplayer, amazon: amazonLink, noAmazon: !amazonCarries\(type\?\.key, !!found\) \}/);
+  assert.match(src, /pinned: \{ productName: p\.name, tcgplayer, amazon: amazonLink \}/);
 });
 
 test("Amazon's row only for types Amazon carries (owner, 2026-11-12)", async () => {

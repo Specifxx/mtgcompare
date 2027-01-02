@@ -163,10 +163,10 @@ export default function CompareCardPage(props: Params) {
           {got.name && got.rows.length > 0 && (
             <section className="mt-8 max-w-4xl" aria-label={`Every printing of ${got.name}`}>
               <div className="mb-3 flex flex-wrap gap-2">
-                <OutboundLink href={tcgplayerAffiliateUrl(`https://www.tcgplayer.com/search/magic/product?productLineName=magic&q=${encodeURIComponent(got.name)}`, "us", "card-compare")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="card-compare" className="btn-primary min-h-11">
+                <OutboundLink href={tcgplayerAffiliateUrl(`https://www.tcgplayer.com/search/magic/product?productLineName=magic&q=${encodeURIComponent(got.name)}`, "us", "card-compare")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="card-compare" className="btn-buy min-h-11">
                   All copies on TCGplayer <span aria-hidden="true">↗</span>
                 </OutboundLink>
-                <OutboundLink href={ebayCardSearchUrl(got.name, "us", "card-compare-ebay")} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-compare-ebay" className="btn-ghost min-h-11">
+                <OutboundLink href={ebayCardSearchUrl(got.name, "us", "card-compare-ebay")} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-compare-ebay" className="btn-buy min-h-11">
                   Check on eBay <span aria-hidden="true">↗</span>
                 </OutboundLink>
               </div>

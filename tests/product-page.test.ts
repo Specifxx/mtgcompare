@@ -77,16 +77,16 @@ test("the long table (owner, 2026-12-09): eBay pinned, the cheapest ten stores i
   assert.match(html, /14 in stock · \$50\.00 to \$63\.00/);
   assert.match(html, /aria-pressed="true"[^>]*>(<svg[\s\S]*?<\/svg>)?In stock<\/button>/, "In stock is on by default");
   assert.match(html, /Show all 14 in-stock stores/);
-  // one red button, on the cheapest open row; the other shown rows btn-soft
-  assert.equal([...html.matchAll(/class="btn-primary/g)].length, 1);
+  // one grey button on every store row, the cheapest included (owner, 2027-01-02)
+  assert.equal([...html.matchAll(/class="btn-primary/g)].length, 0);
   const a = links(html);
-  assert.ok(a.find((l) => l.href === "https://open0.example/p")!.cls.startsWith("btn-primary"));
-  assert.ok(a.find((l) => l.href === "https://open5.example/p")!.cls.startsWith("btn-soft"));
+  assert.ok(a.find((l) => l.href === "https://open0.example/p")!.cls.startsWith("btn-store"));
+  assert.ok(a.find((l) => l.href === "https://open5.example/p")!.cls.startsWith("btn-store"));
   // the cheapest ten in price order are in the server HTML; the dearer and the closed ones wait behind the fold (drawn in the browser)
   for (let i = 0; i < 10; i++) assert.ok(a.some((l) => l.href === `https://open${i}.example/p`), `open${i} in the HTML`);
   for (const o of offers.slice(10)) assert.ok(!a.some((l) => l.href === o.url), `${o.store} folded`);
   for (const l of a.filter((l) => l.href.includes("ebay."))) assert.equal(l.rel, REL_SPONSORED);
-  assert.match(html, /eBay, TCGplayer and Amazon first, then the stores, cheapest first\./);
+  assert.match(html, /TCGplayer, eBay and Amazon first, then the stores, cheapest first\./);
   assert.match(html, /No store pays to rank\./);
   assert.match(html, /The eBay row is an ad\./);
   assert.match(html, /<details class="group\/how mt-3 text-xs text-muted">/);
@@ -163,21 +163,21 @@ test("sold out: TCGplayer's button first (owner, 2027-01-02), then the server's 
   const box = html.slice(html.indexOf('data-ad="soldout-ebay"'));
   assert.ok(box.length < html.length, "a labelled unit: data-ad=soldout-ebay");
   assert.match(box, /class="ad-pill[^"]*">Ad</);
-  assert.ok(box.indexOf("tcgplayer.com") > 0 && box.indexOf("tcgplayer.com") < box.indexOf("Find it on ebay"), "TCGplayer first");
+  assert.ok(box.indexOf("tcgplayer.com") > 0 && box.indexOf("tcgplayer.com") < box.search(/href="https:\/\/www\.ebay/), "TCGplayer first");
   const ebay = links(html).filter((l) => new URL(l.href, "https://mtgcompare.app").hostname.endsWith("ebay.co.uk"));
   assert.equal(ebay.length, 1, "ONE eBay link in the server HTML: the search (the listing is browser-only)");
   const u = new URL(ebay[0].href);
   assert.equal(u.searchParams.get("customid"), "mtg-uk-soldout-ebay");
   assert.equal(u.searchParams.get("campid"), EBAY_CAMPAIGN_ID);
   assert.equal(ebay[0].rel, REL_SPONSORED);
-  assert.match(ebay[0].cls, /^btn-ghost .*w-full/, "a full-width store-style button, no eBay blue (owner, 2026-12-05)");
-  assert.equal(ebay[0].text, "Find it on ebay.co.uk ↗");
+  assert.match(ebay[0].cls, /^btn-buy .*w-full/, "a full-width green button (owner, 2027-01-02)");
+  assert.equal(ebay[0].text, "Check on eBay ↗");
   const tcg = links(html).find((l) => l.href.includes("tcgplayer"))!;
-  assert.match(tcg.cls, /^btn-soft/);
+  assert.match(tcg.cls, /^btn-buy/);
   assert.equal(tcg.rel, REL_SPONSORED);
-  assert.match(tcg.text, /US\$136\.53 on TCGplayer \(US\)/);
+  assert.match(tcg.text, /US\$136\.53 on TCGplayer/);
   assert.match(html, /Affiliate links — we may earn a commission, at no cost to you\./);
-  assert.ok(html.indexOf("Affiliate links") > html.indexOf("TCGplayer (US)"), "the note under both buttons");
+  assert.ok(html.indexOf("Affiliate links") > html.indexOf("on TCGplayer"), "the note under both buttons");
   // no eBay price, no listing in the server HTML (the invisible listing cell is a placeholder with no link)
   assert.doesNotMatch(html, /£\d/);
   assert.doesNotMatch(html, /ebayimg\.com|\/itm\//);
@@ -185,16 +185,16 @@ test("sold out: TCGplayer's button first (owner, 2027-01-02), then the server's 
   for (const p of ["soldout-ebay", "listings-soldout-best", "listings-marketplace", "product-sticky"]) assert.ok((PLACEMENTS as readonly string[]).includes(p), p);
   // pre-order, NZ, SG: no pick, the search alone
   const plain = render(React.createElement(SoldOutCallout, { region: "nz", productName: "X", storesListing: 2, notChecked: 1, tcgplayer: null, ebayQuery: "X" }));
-  assert.match(plain, /Find it on ebay\.com\.au/);
+  assert.match(plain, /Check on eBay/);
   assert.doesNotMatch(plain, /invisible/, "no stacked listing cell without a pick");
 });
 
-test("the panel's eBay row in the server HTML: the search, eBay's blue button, placement product-marketplace; the listing cell holds no link", () => {
+test("the panel's eBay row in the server HTML: the search, the green button, placement product-marketplace; the listing cell holds no link", () => {
   const html = render(React.createElement(MarketplacePanel, { region: "us", productName: "Bloomburrow Bundle", preorder: false, tcgplayer: null, pick: { slug: "bloomburrow-bundle", floor: null, packs: 9 }, storeCents: 5499 }));
   const ebay = links(html).filter((l) => l.href.includes("ebay.com"));
   assert.equal(ebay.length, 1);
   assert.equal(new URL(ebay[0].href).searchParams.get("customid"), "mtg-us-product-marketplace");
-  assert.match(html, /class="btn-ghost[^"]*">Search eBay/);
+  assert.match(html, /class="btn-buy[^"]*">Check on eBay/);
   assert.match(html, /col-start-1 row-start-1 invisible" aria-hidden="true"/, "the listing's cell is reserved, invisible");
   assert.doesNotMatch(html, /\/itm\/|ebayimg/);
 });
@@ -227,7 +227,7 @@ test("the buy bar's server markup: hidden off-screen (translate-y-full, invisibl
   // sold out: the callout's eBay search, labelled Ad, placement product-sticky
   const sold = render(React.createElement(StickyBuyBar, { region: "uk", anchor: "soldout", pick: null, search: { href: "https://www.ebay.co.uk/sch/i.html?_nkw=x&customid=mtg-uk-product-sticky", line: "Sold out at UK stores" } }));
   assert.match(sold, /class="ad-pill[^"]*">Ad</);
-  assert.match(sold, /Find on eBay/);
+  assert.match(sold, /Check on eBay/);
   assert.equal(links(sold)[0].rel, REL_SPONSORED);
 });
 

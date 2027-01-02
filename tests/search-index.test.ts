@@ -369,7 +369,7 @@ test("QueryEbayBox: one labelled browse-search unit, eBay for the words typed, T
   assert.match(us, /^<div data-ad="browse-search" role="group" aria-label="Ad: marketplace searches"/);
   assert.match(us, /class="ad-pill ">Ad<\/span>/);
   assert.ok(us.includes(AFFILIATE_NOTE));
-  assert.match(us, /See “tarkir cbb” on eBay — Buy It Now/);
+  assert.match(us, /Check “tarkir cbb” on eBay/);
   const links = [...us.matchAll(/<a [^>]*href="([^"]+)"[^>]*rel="([^"]+)"/g)].map((m) => ({ href: m[1].replace(/&amp;/g, "&"), rel: m[2] }));
   assert.equal(links.length, 2);
   for (const l of links) assert.equal(l.rel, REL_SPONSORED);
@@ -378,7 +378,7 @@ test("QueryEbayBox: one labelled browse-search unit, eBay for the words typed, T
   assert.equal(ebay.searchParams.get("_nkw"), "MTG tarkir cbb sealed");
   assert.equal(ebay.searchParams.get("customid"), "mtg-us-browse-search");
   assert.match(links[1].href, /tcgplayer\.com.*sharedid=mtg-us-browse-search/);
-  assert.match(us, /Search TCGplayer/);
+  assert.match(us, /Check on TCGplayer/);
   assert.match(us, />affiliate link</);
   const au = renderToStaticMarkup(React.createElement(QueryEbayBox, { region: "au", q: "cbb" }));
   assert.doesNotMatch(au, /tcgplayer/i);

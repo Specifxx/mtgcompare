@@ -191,7 +191,7 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
           headline="Sealed Magic on TCGplayer"
           sub={us ? "In stock on TCGplayer today" : "The US marketplace · prices in US$"}
           cta={
-            <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG_P} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+            <OutboundLink href={tcgSearch} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={TCG_P} className="btn-buy shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop TCGplayer →
             </OutboundLink>
           }
@@ -212,7 +212,7 @@ function InlineAdsOn({ region, tiles, className = "", boxing = false }: { region
           headline="Sealed Magic on eBay"
           sub={`Live listings on eBay ${ebayLabel(region)}`}
           cta={
-            <OutboundLink href={ebaySearch} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={EBAY_P} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+            <OutboundLink href={ebaySearch} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={EBAY_P} className="btn-buy shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
               Shop eBay →
             </OutboundLink>
           }
@@ -304,7 +304,7 @@ function PhoneTcgAds({ region, tiles, className = "", about }: { region: Region;
         headline={phoneTcgHeadline(source, about)}
         sub={us ? "Most popular first" : "Most popular · in US$"}
         cta={
-          <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={PHONE} className="btn-ghost shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
+          <OutboundLink href={search} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={PHONE} className="btn-buy shrink-0 px-3 py-1.5 text-xs sm:px-4 sm:text-sm">
             Shop →
           </OutboundLink>
         }
