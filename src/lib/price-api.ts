@@ -8,6 +8,7 @@
 // has no price here. Our own collection page keeps valuing by the price our product pages show: /collection-prices.json.
 import fs from "node:fs";
 import path from "node:path";
+import { readPriceHistory, weekAgoCents } from "./price-history";
 import { buildAlertFeed } from "./alert-feed";
 import { publicDataDir } from "./public-data/format";
 import { REGION_LIST } from "./regions";
@@ -74,11 +75,21 @@ export const COLLECTION_PRICES_PATH = "/collection-prices.json";
  * What /collection and the profile value a member's items by: the price our own product pages show, TCGplayer's included in the US.
  * For our pages only: not offered for reuse, not open to other origins, and no document points to it.
  */
-export function buildCollectionPrices(now = new Date(), dir?: string): { products: { id: string; prices: Record<string, { cents: number }> }[] } {
+export function buildCollectionPrices(now = new Date(), dir?: string): { products: { id: string; u: string; prices: Record<string, { cents: number; w?: number }> }[] } {
+  const history = readPriceHistory(dir);
   return {
-    products: Object.entries(buildAlertFeed(dir, now).items).map(([id, it]) => ({
-      id,
-      prices: Object.fromEntries(Object.entries(it.p).map(([m, cents]) => [m, { cents }])),
-    })),
+    products: Object.entries(buildAlertFeed(dir, now).items).map(([id, it]) => {
+      const u = it.u.replace("/{r}/p/", "");
+      return {
+        id,
+        u,
+        prices: Object.fromEntries(
+          Object.entries(it.p).map(([m, cents]) => {
+            const w = history && weekAgoCents(history, m, u);
+            return [m, w ? { cents, w } : { cents }];
+          }),
+        ),
+      };
+    }),
   };
 }

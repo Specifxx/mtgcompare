@@ -10,6 +10,7 @@ import { RegionSwitcher } from "./RegionSwitcher";
 import { HeaderNavItems, SoftHeaderNavItems, SoftRegionSwitcher, SoftSearchBox, type HeaderNavItem } from "./HeaderNav";
 import { dealsMenuColumns, guidesMenuColumns, setsMenuColumns, shopMenuColumns } from "./ShopMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import { CollectionHeaderLink } from "./vault/CollectionHeaderLink";
 import { CartHeaderLink } from "./cart/CartHeaderLink";
 import { SearchBox } from "./SearchBox";
 import { AccountHeaderLink } from "./premium/AccountHeaderLink";
@@ -68,7 +69,7 @@ export function Header({ region, listed }: { region: Region | null; listed?: Rea
   const groups = navGroups(built, undefined, listed);
   return (
     <header className="hdr sticky top-0 z-40 h-[var(--hdr)] border-b border-line bg-bg/80 backdrop-blur-xl">
-      <div className="page flex h-full items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-4">
+      <div className="page flex h-full items-center gap-2 sm:gap-3 lg:gap-1 xl:gap-3">
         <Link href={home} className="flex h-11 shrink-0 items-center rounded-lg" aria-label={`MTG Compare${region ? ` ${REGIONS[region].name}` : ""} home`}>
           <Logo wordmark="hidden sm:inline lg:hidden xl:inline" />
         </Link>
@@ -81,6 +82,9 @@ export function Header({ region, listed }: { region: Region | null; listed?: Rea
         {region ? <RegionSwitcher region={region} compact /> : <SoftRegionSwitcher />}
         {/* Premium and the account (owner, 2026-11-19: sign-in and Premium visible on every site; 2026-12-15: Premium
             at every width, the gold star alone below md and at lg), Sign in at every width. Phones give the theme switch's place to it; the switch is in the menu there. */}
+        {/* My collection, one tap from every page (owner, 2027-01-02: "quickly navigate to it as well like in riftcompare"). Phones have its tab
+            in the bottom bar. */}
+        <CollectionHeaderLink />
         {/* Premium (owner, 2026-12-25: a drop-down with every feature, on every site): with its word from lg, the star alone
             below it, the same drop-down. The phone menu has the list too (MobileMenu.tsx). */}
         <HeaderPremium region={region} className="hidden lg:block" />

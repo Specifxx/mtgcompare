@@ -1,0 +1,59 @@
+/* The collection board (VaultBoard.tsx). Drawn in currentColor like vault.css, so it sits in any site's theme. The same file on every site. */
+.ce-vault, .ce-vault-empty { grid-template-columns: minmax(0, 1fr); }
+.ce-vault-empty > .ce-board-add { width: 100%; }
+.ce-board-pair { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+.ce-board-pair:empty { display: none; }
+@media (min-width: 900px) { .ce-board-pair:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ce-board-panel, .ce-board-add { display: grid; align-content: start; gap: 0.75rem; padding: 1.1rem 1.25rem; border-radius: 1rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.ce-board-panel h2, .ce-board-head h2, .ce-board-add label { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+.ce-board-panel p { margin: 0; line-height: 1.45; }
+.ce-board-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; margin: 0; }
+@media (min-width: 480px) { .ce-board-stats { grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; } }
+.ce-board-stats dt { font-size: 0.78rem; opacity: 0.7; }
+.ce-board-stats dd { margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 800; }
+.ce-board-movers { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.ce-board-movers a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; min-height: 3rem; color: inherit; text-decoration: none; }
+.ce-board-movers img, .ce-board-movers .ce-board-ph { width: 40px; height: 40px; object-fit: contain; }
+.ce-board-mname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; font-weight: 600; }
+.ce-board-movers a:hover .ce-board-mname, .ce-board-name:hover { text-decoration: underline; }
+.ce-board-movers small { font-size: 0.78rem; font-weight: 600; }
+.ce-board-ph { display: block; border-radius: 0.5rem; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ce-board-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
+.ce-board-undo { margin: 0 0 0.75rem; padding: 0.6rem 0.9rem; border-radius: 0.7rem; font-size: 0.875rem; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ce-board-undo[hidden] { display: none; }
+.ce-board-undo button { padding: 0.25rem 0.4rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.ce-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .ce-board-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+@media (min-width: 900px) { .ce-board-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ce-board-tile { display: flex; flex-direction: column; min-width: 0; padding: 0.75rem; border-radius: 1rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.ce-board-pic { position: relative; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 0.6rem; border-radius: 0.7rem; background: color-mix(in srgb, currentColor 4%, transparent); }
+.ce-board-pic img, .ce-board-pic .ce-board-ph { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.ce-board-x { position: absolute; top: 0.4rem; right: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #111827; color: #fff; font-size: 0.78rem; font-weight: 800; }
+.ce-board-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: inherit; font-size: 0.875rem; font-weight: 700; line-height: 1.3; text-decoration: none; }
+.ce-board-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-board-value { display: grid; gap: 0.1rem; margin-top: 0.4rem; }
+.ce-board-value strong { font-size: 1.05rem; }
+.ce-board-value .ce-vault-change { font-size: 0.78rem; }
+.ce-board-edit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.5rem; margin-top: auto; padding-top: 0.6rem; }
+.ce-board-edit .ce-vault-qty { flex: none; height: 2.5rem; }
+.ce-board-edit .ce-vault-qty button { width: 2.5rem; }
+.ce-board-paid { min-height: 2.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.8rem; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.ce-board-paidform input { width: 6rem; height: 2.5rem; padding: 0 0.6rem; border-radius: 0.6rem; border: 1px solid var(--cart-accent); background: transparent; color: inherit; font: inherit; font-size: 16px; /* under 16px an iPhone zooms in */ }
+.ce-board-all { width: 100%; justify-content: center; margin-top: 1rem; }
+.ce-board-add input { width: 100%; height: 3rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.ce-board-add [role="status"]:empty { display: none; }
+.ce-board-add ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.ce-board-add li + li { border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.ce-board-add li button { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.4rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ce-board-add li img, .ce-board-add li .ce-board-ph { width: 44px; height: 44px; object-fit: contain; }
+.ce-board-hit { display: grid; min-width: 0; font-size: 0.875rem; line-height: 1.35; }
+.ce-board-hit strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ce-board-hit span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; opacity: 0.7; }
+.ce-board-hitprice { font-size: 0.875rem; font-weight: 700; }
+.ce-board-plus { padding: 0.35rem 0.7rem; border-radius: 0.6rem; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.ce-board-add li button:hover .ce-board-plus { border-color: var(--cart-accent); }
+.ce-board-plus.is-in { background: var(--cart-accent); border-color: var(--cart-accent); color: var(--cart-on-accent); }
+.ce-board-paid:focus-visible, .ce-board-add input:focus-visible, .ce-board-add li button:focus-visible, .ce-board-undo button:focus-visible, .ce-board-name:focus-visible, .ce-board-movers a:focus-visible { outline: 2px solid var(--cart-accent); outline-offset: 2px; }
+.ce-board-nav { min-height: 2.5rem; color: inherit; text-decoration: none; }
+.ce-board-nav:hover, .ce-board-nav[aria-current="page"] { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ce-board-nav:focus-visible { outline: 2px solid var(--cart-accent); outline-offset: 2px; }
