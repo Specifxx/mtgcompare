@@ -108,10 +108,14 @@ export default function Privacy() {
         </p>
         <h2 id="scanner-app">The MTG Compare Card Scanner app</h2>
         <p>
-          The iPhone app reads cards on your phone. Camera pictures and photos you pick are never sent to us or anyone else, there is no account, and
-          your collection and the cards you watch are stored only on your phone: deleting the app deletes them. The app has no ads, analytics or trackers. It downloads the card
-          list and prices from GitHub and card and product pictures from TCGplayer and shops; those servers see your IP address, as any website does. Links in the app open
-          this site, where the rest of this policy applies.
+          The iPhone app reads cards on your phone. There is no account, and your collection and the cards you watch are stored only on your phone:
+          deleting the app deletes them. When the phone is not sure which card it sees, the app can ask our server for a second look. It does so only
+          if you said yes when it asked, and you can switch it off in the app under Prices, About. The picture of that one card then goes to our
+          sister site riftcompare.com, where Anthropic&rsquo;s Claude model reads the name and number. We do not keep the picture and do not link it
+          to you, and Anthropic deletes it within 30 days unless it has to keep it by law or to stop misuse; we count reads a day against a scrambled
+          form of your IP address, to stop misuse. Switched off, pictures never leave your phone. The app has no ads, analytics or trackers. It
+          downloads the card list and prices from GitHub, and card and product pictures from TCGplayer and shops; those servers see your IP address,
+          as any website does. Links in the app open this site, where the rest of this policy applies.
         </p>
         <h2>Server logs</h2>
         <p>
