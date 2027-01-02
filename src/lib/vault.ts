@@ -35,7 +35,7 @@ export interface VaultItem {
   set?: string;
 }
 
-export type PriceFile = { currency?: Record<string, string>; products?: { id: string; prices?: Record<string, { cents: number; url?: string }> }[] };
+export type PriceFile = { currency?: Record<string, string>; products?: { id: string; /** its page, after the market: what the search finds it by */ u?: string; prices?: Record<string, { cents: number; url?: string; /** the price a week ago, on the same basis */ w?: number }> }[] };
 
 export interface ValuedItem extends VaultItem {
   /** today's price per unit in its market, or null when no store has it in stock */
@@ -90,12 +90,13 @@ export function cardSets(items: VaultItem[]): string[] {
 }
 
 /** Card prices (one /api/cards/prices/<set> answer per set) folded into the price file, as US-dollar prices in the US market. */
-export function withCardPrices(file: PriceFile | null, sets: { p?: Record<string, (number | null)[]> }[]): PriceFile {
+export function withCardPrices(file: PriceFile | null, sets: { p?: Record<string, (number | null)[]>; /** the same a week ago */ w?: Record<string, (number | null)[]> }[]): PriceFile {
   const products = [...(file?.products ?? [])];
   for (const s of sets)
     for (const [id, p] of Object.entries(s.p ?? {}))
       (p ?? []).forEach((c, f) => {
-        if (typeof c === "number" && c > 0) products.push({ id: cardItemId(Number(id), f), prices: { US: { cents: c } } });
+        const w = s.w?.[id]?.[f];
+        if (typeof c === "number" && c > 0) products.push({ id: cardItemId(Number(id), f), prices: { US: w ? { cents: c, w } : { cents: c } } });
       });
   return { ...(file ?? {}), products };
 }
@@ -108,6 +109,12 @@ export function addItem(items: VaultItem[], item: Omit<VaultItem, "qty" | "added
   if (found) return items.map((i) => (itemKey(i) === key ? { ...i, qty: clampQty(i.qty + (item.qty ?? 1)) || 1 } : i));
   const next: VaultItem = { ...item, qty: clampQty(item.qty ?? 1) || 1, addedAt: item.addedAt ?? new Date().toISOString(), addedCents: item.addedCents > 0 ? Math.round(item.addedCents) : 0 };
   return [next, ...items].slice(0, VAULT_MAX_ITEMS);
+}
+
+/** What the member says they paid for one: it replaces the price when added (0 clears it back to unknown). */
+export function setItemCost(items: VaultItem[], key: string, cents: number): VaultItem[] {
+  const c = Number.isFinite(cents) && cents > 0 && cents < 1e9 ? Math.round(cents) : 0;
+  return items.map((i) => (itemKey(i) === key ? { ...i, addedCents: c } : i));
 }
 
 /** qty 0 removes the item. */

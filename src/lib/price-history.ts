@@ -130,6 +130,16 @@ export function daysOfHistory(h: PriceHistory, market: string, slug: string): nu
   return pts?.length ? h.through - pts[0][0] + 1 : 0;
 }
 
+/** The lowest in-stock price a week before the last day recorded, or null (not recorded that far back, or nothing in stock that day). */
+export function weekAgoCents(h: PriceHistory, market: string, slug: string): number | null {
+  let cents: number | null = null;
+  for (const [day, c] of h.series[market]?.[slug] ?? []) {
+    if (day > h.through - 7) break;
+    cents = c;
+  }
+  return cents;
+}
+
 /** The median of a product's daily in-stock prices over the last `days` (days with nothing in stock left out), or null under MIN_DAYS of prices. */
 export function typicalPrice(h: PriceHistory, market: string, slug: string, days = 30): number | null {
   const vals = dailySeries(h, market, slug, days)
