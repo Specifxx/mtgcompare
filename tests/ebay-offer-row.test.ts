@@ -113,7 +113,7 @@ test("the server table: the eBay row FIRST as a search (labelled Ad, sponsored, 
   assert.equal(u.searchParams.get("customid"), "mtg-us-listings-offer-row");
   assert.equal(u.searchParams.get("_nkw"), "MTG Bloomburrow Play Booster Box sealed");
   assert.equal(/rel="([^"]*)"/.exec(a[1])![1], REL_SPONSORED);
-  assert.match(a[1], /class="btn-soft /, "the store rows' soft button: paid rows blend in (owner, 2026-12-05)");
+  assert.match(a[1], /class="btn-buy /, "the green button (owner, 2027-01-02)");
   assert.match(ebay, /class="ad-pill">Ad</);
   assert.match(html, /Search Bloomburrow Play Booster Box on ebay\.com/);
   // no listing yet: the cheapest store is the best price (tint, badge, the one red button)
@@ -142,8 +142,8 @@ test("pinned TCGplayer: first, above eBay and Amazon (owner, 2027-01-02), its ow
   assert.doesNotMatch(rows[0], /or-hl/, "a paid row is never marked: no tint (owner, 2026-12-05)");
   assert.match(us, /data-best="tcg"/);
   assert.doesNotMatch(us, /Best store price/, "no store badge when eBay or TCGplayer is cheaper (owner, 2026-11-13)");
-  assert.equal([...us.matchAll(/class="btn-primary/g)].length, 1, "the cheapest store wears the filled button; eBay wears the ink ad button (Fiverr review F7, 2026-11-17)");
-  assert.equal([...us.matchAll(/class="btn-soft/g)].length, 4, "eBay, TCGplayer, the Check on Amazon row and beta wear the stores' soft button: paid rows blend in (owner, 2026-12-05)");
+  assert.equal([...us.matchAll(/class="btn-buy/g)].length, 3, "TCGplayer, eBay and Amazon are green (owner, 2027-01-02)");
+  assert.equal([...us.matchAll(/class="btn-store/g)].length, 2, "every other store is grey (owner, 2027-01-02)");
   assert.equal([...us.matchAll(/class="btn-ad/g)].length, 0, "no coloured ad button on a paid row (owner, 2026-12-05)");
   assert.equal([...us.matchAll(/class="btn-tcg/g)].length, 0, "no blue TCGplayer button on a paid row (owner, 2026-12-05)");
   assert.match(us, /View deal <span aria-hidden="true">↗<\/span><span class="sr-only"> on TCGplayer<\/span>/, "a store row's label; only the colour differs");
@@ -162,7 +162,7 @@ test("pinned TCGplayer: first, above eBay and Amazon (owner, 2027-01-02), its ow
   assert.match(uk, /data-best="store"/, "a US$ price is never compared with the stores' £");
   // no match: a TCGplayer search
   const none = render(React.createElement(OfferTable, { offers: [offer("alpha", 5000)], region: "uk", preorder: false, ebay: { slug: "x", query: "X", floor: null, packs: null }, pinned: { productName: "X", tcgplayer: null } }));
-  assert.match(none, />Search <span aria-hidden="true">↗<\/span><span class="sr-only"> on TCGplayer/);
+  assert.match(none, />Check on TCGplayer <span aria-hidden="true">↗<\/span>/);
   assert.match(none, /tcgplayer\.com%2Fsearch%2Fmagic%2Fproduct/);
 });
 
@@ -286,7 +286,7 @@ test("the product page gives the buy bar the same eBay pick as the table (same f
   assert.match(product, /const ebayPick = ebayBest \? \{ slug: p\.slug, floor: ebayFloor, packs: rowPacks\(type\?\.key, packs\) \} : null;/);
   assert.match(product, /const ebayComparable = marketplaceOf\(r\.region\)\.currency === r\.currency;/);
   assert.match(product, /const ebayBest = ebayComparable && !pre;/, "never on a pre-order");
-  assert.match(product, /pinned=\{\{ productName: p\.name, tcgplayer, amazon: amazonLiveFor\(p\.slug, r\.region\), noAmazon: [^}]*\}\}/, "TCGplayer pinned under eBay in the table, Amazon with this build's price");
+  assert.match(product, /pinned=\{\{ productName: p\.name, tcgplayer, amazon: amazonLiveFor\(p\.slug, r\.region\) \}\}/, "TCGplayer pinned above eBay in the table, Amazon with this build's price");
   const strip = readFileSync(new URL("../src/components/EbayStrip.tsx", import.meta.url), "utf8");
   assert.match(strip, /const bestable = item != null && cents != null && !conditionLabel\(item\.condition\) && !stale;/, "only a new, fresh listing can be the best price; the median floor no longer vetoes it (owner, 2026-12-02)");
   assert.match(strip, /if \(EBAY_CAN_BE_BEST && allowGiven && bestable && deliveredCents != null && deliveredCents < low\) top = "ebay";/, "the table's badge: delivered totals, in the ranking the visitor is looking at");

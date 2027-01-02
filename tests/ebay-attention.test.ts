@@ -7,8 +7,8 @@ import { lookedLinks } from "../src/lib/last-looked";
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const before = (s: string, a: string, b: string) => assert.ok(s.includes(a) && s.includes(b) && s.indexOf(a) < s.indexOf(b), `${a} comes before ${b}`);
 
-test("every eBay tile in the quick view and on the product page has a solid View on eBay button", () => {
-  assert.match(read("src/components/EbayStrip.tsx"), /bg-\[#0064d2\][\s\S]*View on eBay/);
+test("every eBay tile in the quick view and on the product page has a solid green button: View deal, or Check on eBay with no listing", () => {
+  assert.match(read("src/components/EbayStrip.tsx"), /bg-\[#15803d\][\s\S]*Check on eBay[\s\S]*View deal|bg-\[#15803d\][\s\S]*View deal[\s\S]*Check on eBay/);
 });
 
 test("TCGplayer comes first in the home page's ads and in the last looked at bar", () => {
@@ -26,7 +26,7 @@ test("TCGplayer's row no longer glows for half the visitors (tg1 ended)", () => 
 test("side rails: eBay on the left with a solid button, TCGplayer on the right; the strip under the title takes turns, TCGplayer first", async () => {
   const rails = read("src/components/GutterAds.tsx");
   before(rails, 'side="left" shop="ebay"', 'side="right" shop="tcg"');
-  assert.match(rails, /View on eBay/);
+  assert.match(rails, /View deal/);
   const strip = read("src/components/TitleAds.tsx");
   before(strip, "ebay.map(", "tcg.map(");
   assert.match(strip, /!own && live\.length >= EACH/, "a set's own page keeps to that set");

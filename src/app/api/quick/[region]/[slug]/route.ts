@@ -10,7 +10,6 @@ import { packsFor } from "@/lib/packs";
 import { REGIONS, isRegion } from "@/lib/regions";
 import { isPreorderSet } from "@/lib/release";
 import { offerStock } from "@/lib/sealed-offers";
-import { amazonCarries } from "@/lib/amazon";
 import { amazonLiveFor } from "@/lib/amazon-live";
 import { priceGap, shareText } from "@/lib/share-link";
 import { money } from "@/lib/format";
@@ -57,7 +56,7 @@ export async function GET(_req: Request, { params }: { params: { region: string;
   // the item's own page where the import found its ASIN, but never Amazon's price: that stays on the product page (24-hour licence).
   const found = amazonLiveFor(p.slug, r.region);
   const amazonLink = found ? { asin: found.asin, url: found.url } : null;
-  const { rows, tcg, amazon, storeOffers } = offerRowsData({ offers: p.offers, region, packs, placement: "quickview-table", pinned: { productName: p.name, tcgplayer, amazon: amazonLink, noAmazon: !amazonCarries(type?.key, !!found) } });
+  const { rows, tcg, amazon, storeOffers } = offerRowsData({ offers: p.offers, region, packs, placement: "quickview-table", pinned: { productName: p.name, tcgplayer, amazon: amazonLink } });
   const stores = storeOffers.filter((o) => !o.marketplace);
   // The same set's sealed case, above the rows and second among TCGplayer's listings (owner, 2026-12-31; lib/case-buy.ts).
   const kase = p.setCode ? await caseBuyFor(p, await relatedWithFormats(r.market, p.setCode, p.slug).catch(() => []), region, "quickview").catch(() => null) : null;

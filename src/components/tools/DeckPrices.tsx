@@ -166,7 +166,7 @@ export function DeckPrices({ region }: { region: Region }) {
             {carts.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {carts.map((u, i) => (
-                  <OutboundLink key={u} href={tcgplayerAffiliateUrl(u, region, "deck-prices")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="deck-prices" className="btn-ghost min-h-11">
+                  <OutboundLink key={u} href={tcgplayerAffiliateUrl(u, region, "deck-prices")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="deck-prices" className="btn-buy min-h-11">
                     {carts.length > 1 ? `Open the list on TCGplayer, part ${i + 1}` : "Open the list on TCGplayer"}
                   </OutboundLink>
                 ))}

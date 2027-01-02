@@ -85,7 +85,7 @@ export function OfferTable({
    * in the US; elsewhere `tcgplayer`, the US$ offer (usMarketplace), shown in US$ and never the best price; with neither,
    * a TCGplayer search. Null: TCGplayer, if among `offers`, ranks with the stores.
    */
-  pinned?: { productName: string; tcgplayer: TcgplayerMatch | null; amazon?: AmazonLive | null; /** The product is a type Amazon does not carry (lib/amazon.ts amazonCarries): no Amazon row. */ noAmazon?: boolean } | null;
+  pinned?: { productName: string; tcgplayer: TcgplayerMatch | null; amazon?: AmazonLive | null; } | null;
 }) {
   const r = REGIONS[region];
   const { rows, tcg, amazon, storeOffers } = offerRowsData({ offers, region, packs, placement, numbered, bestLabel, pinned: ebay ? pinned : null });
@@ -164,7 +164,7 @@ export function offerRowsData({
   numbered?: boolean;
   bestLabel?: { short: string; full: string };
   /** OfferTable passes it only with an eBay row (the product page). */
-  pinned?: { productName: string; tcgplayer: TcgplayerMatch | null; amazon?: AmazonLive | null; /** The product is a type Amazon does not carry (lib/amazon.ts amazonCarries): no Amazon row. */ noAmazon?: boolean } | null;
+  pinned?: { productName: string; tcgplayer: TcgplayerMatch | null; amazon?: AmazonLive | null; } | null;
 }) {
   const r = REGIONS[region];
   const now = Date.now();
@@ -256,7 +256,7 @@ export function offerRowsData({
     };
   });
   const tcg = pin ? tcgRow(tcgOffer, pin, region, placement, now) : null;
-  const amazon = pin && !pin.noAmazon ? amazonRow(pin.productName, region, now, pin.amazon ?? null) : null;
+  const amazon = pin ? amazonRow(pin.productName, region, now, pin.amazon ?? null) : null;
   return { rows, tcg, amazon, storeOffers };
 }
 

@@ -261,7 +261,7 @@ test("a card page: one h1, TCGplayer first then eBay, tagged and sponsored, TCGp
   assert.match(html, /US\$61\.00/);
   assert.match(html, /US\$42\.50/);
   const ebay = html.indexOf("Check on eBay");
-  const tcg = html.indexOf("View on TCGplayer");
+  const tcg = html.indexOf("data-row=\"tcgplayer\"") > 0 ? html.indexOf("data-row=\"tcgplayer\"") : html.search(/partner\.tcgplayer\.com/);
   assert.ok(tcg > 0 && ebay > tcg, "TCGplayer row first (owner, 2027-01-02)");
   assert.match(html, /campid=5339155912/);
   assert.match(html, /partner\.tcgplayer\.com\/c\/[^"]*\?u=[^"]*product%2F1001/);

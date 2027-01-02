@@ -102,7 +102,7 @@ function Strip({ source, region, named, own, box }: { source: TcgplayerTile[]; r
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px]">{t.title}</span>
               <span className="tabular block h-4 truncate text-xs font-bold leading-4">{t.price ?? "See price"}</span>
-              <span className={`mt-0.5 block h-[14px] truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${t.shop === "tcg" ? "bg-[#1f6fe5] text-white" : "bg-raised text-ink"}`}>{t.shop === "ebay" ? "eBay" : "TCGplayer"}</span>
+              <span className={`mt-0.5 block h-[14px] truncate rounded-sm text-center text-[10px] font-bold leading-[14px] bg-[#15803d] text-white`}>{t.shop === "ebay" ? "eBay" : "TCGplayer"}</span>
             </OutboundLink>
           </li>
         ))}

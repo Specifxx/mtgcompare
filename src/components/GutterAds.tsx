@@ -142,7 +142,7 @@ function Rail({ side, shop, tiles, region, note, top }: { side: "left" | "right"
               </span>
               <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.title}</span>
               {t.price && <span className="block text-xs font-semibold tabular-nums opacity-80">{t.price}</span>}
-              {shop === "ebay" && <span className="mt-1 block rounded bg-[#0064d2] py-0.5 text-center text-[10px] font-bold leading-4 text-white">View on eBay</span>}
+              {shop === "ebay" && <span className="mt-1 block rounded bg-[#15803d] py-0.5 text-center text-[10px] font-bold leading-4 text-white">View deal</span>}
             </OutboundLink>
           </li>
         ))}
