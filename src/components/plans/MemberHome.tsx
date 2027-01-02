@@ -7,7 +7,8 @@ import { isGoldFile, viewOf, type GoldFile, type ToolId } from "@/lib/gold-tools
 import { GOLD_TOOLS, TIER_NAME, has, toolById, type PlanLevel } from "@/lib/plans";
 import { PLAN_SITE } from "@/lib/plan-config";
 import { ToolRows } from "./ToolPage";
-import { keepPlan, openBilling, signOut, track, useMemberInfo, useMyWatches, type MemberInfo } from "./plan-adapter";
+import { keepPlan, openBilling, signOut, track, useCanBuy, useMemberInfo, useMyWatches, type MemberInfo } from "./plan-adapter";
+import { silverTerms, useStartSilver } from "./trial-start";
 
 // THE MEMBER'S HOME (owner, 2026-12-25: "when they click premium, they immediately enter the dashboard, and then within the
 // dashboard, they have the option to change the plan"). /premium for anyone with a plan: who they are and what they pay, today's
@@ -74,6 +75,8 @@ export function MemberHome({ member: given, region, views, welcome = false, extr
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const stay = useStartSilver("nudge:free-day");
+  const canBuy = useCanBuy();
 
   // The visitor's own clock and time zone, so it is written after the first paint.
   const [line, setLine] = useState("");
@@ -97,21 +100,26 @@ export function MemberHome({ member: given, region, views, welcome = false, extr
     setBusy(null);
   };
 
+  // An earned day or a pass simply ends, so the way to keep it comes first.
+  const keepable = canBuy && m.source === "pass" && m.canCheckout && m.level === "silver";
+
   return (
     <div className={`pl pl-home is-${m.level}`} data-member-home={m.level}>
       <section className="pl-you" aria-labelledby="pl-you-h">
         <div className="pl-you-text">
           <h1 id="pl-you-h">{m.source === "pass" ? `${TIER_NAME[m.level]} pass` : `${TIER_NAME[m.level]} member`}</h1>
           <p className="pl-you-line">{welcome ? "Welcome aboard. " : ""}{line}</p>
+          {keepable && <p data-keep-terms>Keep it: {silverTerms(!!m.trial)}.</p>}
           {m.who && <p className="pl-you-who">{m.who}</p>}
         </div>
         <div className="pl-you-act">
+          {keepable && <button type="button" className="is-main" disabled={stay.busy} onClick={stay.start}>{stay.busy ? "Opening…" : m.trial ? "Start 7 days free" : "Keep Silver"}</button>}
           {m.ending && m.canKeep && <button type="button" className="is-main" disabled={!!busy} onClick={() => run("keep", keepPlan)}>{busy === "keep" ? "Keeping…" : `Keep ${TIER_NAME[m.level]}`}</button>}
           <button type="button" aria-expanded={open} aria-controls="plans" onClick={() => { track("premium_change_plan", { level: m.level }); show(); }}>Change plan</button>
           {m.canManage && <button type="button" disabled={!!busy} onClick={() => run("billing", openBilling)}>{busy === "billing" ? "Opening…" : "Billing"}</button>}
         </div>
       </section>
-      {note && <p className="pl-error" role="alert">{note}</p>}
+      {(note ?? stay.error) && <p className="pl-error" role="alert">{note ?? stay.error}</p>}
 
       {market && <Today market={market} region={region} level={m.level} watchHref={views[0]?.href} onUpgrade={() => show()} />}
       {m.source === "pass" && <DayBar place="member" />}

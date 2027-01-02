@@ -25,6 +25,8 @@ export interface MemberInfo {
   billing: "month" | "year" | null;
   /** Checkout would accept this account (a pass holder). */
   canCheckout: boolean;
+  /** That checkout would start with the free days. */
+  trial?: boolean;
   canUpgradeGold: boolean;
   canSwitchAnnual: boolean;
   canManage: boolean;
@@ -59,10 +61,11 @@ export function useMemberInfo(given: MemberInfo | null | undefined): MemberInfo 
   const level = member ? (member.level ?? "silver") : null;
   const until = member?.until ?? null;
   const who = member?.who || null;
+  const trial = member?.trial === true;
   const known = !!given;
   useEffect(() => {
     if (known || !token || !level) return setMine(null);
-    const base: MemberInfo = { level, billing: null, canCheckout: source === "pass", canUpgradeGold: false, canSwitchAnnual: false, canManage: false, canGoSilver: false, ending: false, canKeep: false, until, source, who };
+    const base: MemberInfo = { level, billing: null, canCheckout: source === "pass", trial: source === "pass" && trial, canUpgradeGold: false, canSwitchAnnual: false, canManage: false, canGoSilver: false, ending: false, canKeep: false, until, source, who };
     setMine(base);
     if (source === "pass" || source === "lifetime") return;
     let live = true;
@@ -72,7 +75,7 @@ export function useMemberInfo(given: MemberInfo | null | undefined): MemberInfo 
     return () => {
       live = false;
     };
-  }, [known, token, source, level, until, who]);
+  }, [known, token, source, level, until, who, trial]);
   return given ?? mine;
 }
 
