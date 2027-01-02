@@ -8,6 +8,8 @@ import { memberClick } from "./has-account";
 // they were dropped and the sign-up recheck would have read zero; and the quick view's A/B tests (lib/ab.ts: ab_seen and one event a
 // visit per kind of click, 20 November to 3 December) count through their own eight names.
 const SENT: ReadonlySet<string> = new Set([
+  // Apple's badge, once the scanner app is live (2027-01-02, lib/app-store.ts).
+  "app_store_click",
   "xp", // the test kit (lib/xp.ts, from 5 Dec): {k: "<test>:<arm>:<stage>"}, each stage once a visit
   "return_visit", // the retention programme's return beacon (lib/return-visit.ts, 2026-11-18): one per returning visitor a day
   "buy_click",
