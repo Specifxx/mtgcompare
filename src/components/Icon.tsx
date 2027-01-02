@@ -49,6 +49,7 @@ const PATHS = {
     </>
   ),
   "chevron-down": () => <path d="m6 9 6 6 6-6" />,
+  grid: () => <path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" />,
   "arrow-right": () => <path d="M5 12h14M13 6l6 6-6 6" />,
   check: () => <path d="m5 12.5 4.5 4.5L19 7.5" />,
   info: () => (

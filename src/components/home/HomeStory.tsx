@@ -53,13 +53,13 @@ export function HomeStory({ stories, only, className }: { stories: Partial<Recor
   if (!first || (only && !stories[only])) return null;
   return (
     <div className={className}>
-      <PriceStory stories={stories} only={only} first={first} site={SITE_NAME} hint="Type a set, a box or a deck. Today's cheapest price shows before you press Enter." />
+      <PriceStory stories={stories} only={only} first={first} site={SITE_NAME} hint="Type a set, a card number or a box. Today's cheapest price shows before you press Enter." />
     </div>
   );
 }
 
-/** The searches to try under the hero's box: the two sets most shoppers here want, then two kinds of product. */
+/** The searches to try under the hero's box: the two sets most shoppers here want, a card by set code and number, then a kind of product. */
 export async function heroTries(region: Region): Promise<string[]> {
   const names = (await wanted(REGIONS[region]).catch(() => [])).map((p) => (p.setCode ? SET_BY_CODE.get(p.setCode)?.name : null));
-  return tryWords([...tryWords(names, 2), "Collector box", "Commander deck"]);
+  return tryWords([...tryWords(names, 2), "FDN 101", "Collector box"]);
 }

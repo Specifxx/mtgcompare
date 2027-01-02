@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import type { ProductCardData } from "@/lib/data";
 import { money, plural } from "@/lib/format";
 import { thumb } from "@/lib/images";
-import { BROWSE_QUERY_EVENT, cardSearchHref, isBrowsePath, loadIndex, peekIndex, searchHref, searchOptions, type CardHit, type LoadedIndex, type SearchOption } from "@/lib/index-client";
+import { BROWSE_QUERY_EVENT, cardSearchHref, isBrowsePath, loadIndex, peekIndex, searchHref, searchOptions, type CardHit, type CardSetHit, type LoadedIndex, type SearchOption } from "@/lib/index-client";
 import { REGIONS, type Region } from "@/lib/regions";
 import { ABROAD, useAbroad } from "@/lib/use-abroad";
 import { Icon } from "./Icon";
@@ -39,6 +39,15 @@ import { missWords } from "@/lib/visit-signals";
 // Analytics: one search_select { kind } per choice, and the words of a search that found nothing or only with a typo put right, once
 // they have stood still (search_zero, search_fixed; /privacy says so).
 
+/** What the card search answered for the words `q`: single cards, how many there are, the sets the words name and a typo put right. */
+interface CardsFound {
+  q: string;
+  hits: CardHit[];
+  total: number;
+  sets: CardSetHit[];
+  fixed: string | null;
+}
+const NO_CARDS: CardsFound = { q: "", hits: [], total: 0, sets: [], fixed: null };
 const LIMIT = 8;
 /** How many of the closest products a search without a match lists. */
 const CLOSEST = 5;
@@ -157,12 +166,12 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
   // Single cards (DECISIONS.md "Card prices: every card"): asked from three characters, 300 ms after the last keystroke, from the
   // CDN-cached /api/cards/search; up to four, under the products. A stale answer (the words changed since) is dropped, and a failed
   // one counts as none.
-  const [cardHits, setCardHits] = useState<{ q: string; hits: CardHit[] }>({ q: "", hits: [] });
+  const [cardHits, setCardHits] = useState<CardsFound>(NO_CARDS);
   useEffect(() => {
     if (!open || term.length < 3) return;
     const ctl = new AbortController();
-    const answer = (j: { hits?: CardHit[] } | null) => {
-      if (!ctl.signal.aborted) setCardHits({ q: term, hits: Array.isArray(j?.hits) ? j.hits.slice(0, 4) : [] });
+    const answer = (j: Partial<CardsFound> | null) => {
+      if (!ctl.signal.aborted) setCardHits(Array.isArray(j?.hits) ? { q: term, hits: j.hits.slice(0, 4), total: j.total ?? 0, sets: j.sets ?? [], fixed: j.fixed ?? null } : { ...NO_CARDS, q: term });
     };
     const t = setTimeout(() => {
       fetch(`/api/cards/search?q=${encodeURIComponent(term.toLowerCase())}`, { signal: ctl.signal })
@@ -174,8 +183,9 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
       ctl.abort();
     };
   }, [open, term]);
-  const cards = useMemo(() => (cardHits.q === term ? cardHits.hits : []), [cardHits, term]);
-  const productRoom = cards.length ? Math.max(MIN_FIT, fit - cards.length) : fit;
+  const found = cardHits.q === term ? cardHits : NO_CARDS;
+  const cards = found.hits;
+  const productRoom = Math.max(MIN_FIT, fit - cards.length - found.sets.length);
   // No sealed product matches. The card search is waited for before saying more: "sol ring" is four cards, not what is closest to them.
   const asking = term.length >= 3 && cardHits.q !== term;
   const miss = !!ix && !!term && ranked.total === 0 && !cards.length && !asking;
@@ -194,8 +204,10 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
         { products: (ranked.total ? ranked.products : closest ? ranked.closest.slice(0, CLOSEST) : popular).slice(0, productRoom), total: ranked.total, more: closest && ranked.closest.length > CLOSEST },
         cards,
         { region: ABROAD, total: abroad },
+        found.sets,
+        found.total,
       ),
-    [region, term, ranked, closest, popular, productRoom, cards, abroad],
+    [region, term, ranked, closest, popular, productRoom, cards, abroad, found],
   );
   // "Did you mean" (P0 5): the typo-tolerant search already ranked the corrected words; say so.
   const fixed = useMemo(() => (engine && ix && term ? engine.suggestQuery(ix.cards, term) : null), [engine, ix, term]);
@@ -420,7 +432,7 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
         )}
         {load === "ready" && ranked.total === 0 && cards.length > 0 && (
           <p className="break-words px-4 pt-3 text-sm text-muted">
-            No sealed product matches &ldquo;<b className="text-ink">{term}</b>&rdquo; in {REGIONS[region].inName}. Single cards that do:
+            Single cards for &ldquo;<b className="text-ink">{found.fixed ?? term}</b>&rdquo;
           </p>
         )}
         {load === "ready" && closest && (
@@ -482,6 +494,35 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
                     )}
                     <Icon name="arrow-right" size={16} />
                   </span>
+                </Link>
+              );
+            }
+            if (o.kind === "set") {
+              const s = o.set;
+              return (
+                <Link
+                  key={o.key}
+                  href={o.href}
+                  prefetch={false}
+                  role="option"
+                  id={optionId(i)}
+                  aria-selected={selected}
+                  tabIndex={-1}
+                  data-option="set"
+                  onClick={(e) => choose(o, "click", e)}
+                  onMouseMove={() => setActive(i)}
+                  className={`flex items-center gap-3 px-3 py-2 sm:px-4 ${selected ? "bg-raised" : ""}`}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-raised text-brand">
+                    <Icon name="grid" size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-1 text-sm font-semibold leading-snug text-ink">{s.name}</span>
+                    <span className="mt-0.5 block truncate text-xs text-muted">
+                      Set · {s.cards === 1 ? "1 card" : `all ${s.cards.toLocaleString("en")} cards`} with prices{s.released ? ` · ${s.released.slice(0, 4)}` : ""}
+                    </span>
+                  </span>
+                  <Icon name="arrow-right" size={16} className="shrink-0 text-faint" />
                 </Link>
               );
             }
@@ -573,14 +614,14 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
       action={`/${region}/sealed`}
       method="get"
       role="search"
-      aria-label={big ? "Search sealed products" : "Header search"}
+      aria-label={big ? "Search cards, sets and sealed products" : "Header search"}
       onSubmit={(e) => {
         e.preventDefault();
         if (visible && act >= 0) return choose(options[act], "key");
         if (term) trackSelect("all");
         goAll(term);
       }}
-      className={`relative flex w-full items-center gap-2 rounded-full border border-line bg-surface transition-shadow focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15 ${big ? "p-1.5 pl-5 shadow-lift" : "h-11 px-3.5 lg:h-10"}`}
+      className={`relative flex w-full items-center gap-2 rounded-full bg-surface transition-shadow focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15 ${big ? "border-2 border-brand/50 p-1.5 pl-5 shadow-lift" : "h-11 border border-line px-3.5 lg:h-10"}`}
     >
       <Icon name="search" size={big ? 20 : 16} className="text-faint" />
       <input
@@ -612,8 +653,8 @@ export function SearchBox({ region, size = "sm", autoFocus = false }: { region: 
         aria-expanded={visible}
         aria-controls={visible ? listId : undefined}
         aria-activedescendant={visible && act >= 0 ? optionId(act) : undefined}
-        placeholder={big ? "Search a set or product" : "Search"}
-        aria-label="Search sealed products"
+        placeholder={big ? "Set, card or card number" : "Search"}
+        aria-label="Search by set, card name, card number or product"
         className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint focus-visible:outline-none ${big ? "py-2 text-base" : "text-base lg:text-sm"}`}
       />
       {big && (
