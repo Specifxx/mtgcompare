@@ -6881,3 +6881,14 @@ Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want 
 - **Two chain shop guides** (US: Target, Walmart, Best Buy, GameStop; UK: HMV, Smyths, Argos), each for its own market only. Every rule in them was read on the shop's own page;
   what could not be read is left out. `content/guides/retailers.ts`.
 - All of it went live between the SEO reads of 10 and 24 January. `tests/market-timeline.test.ts`, `tests/budget.test.ts`, `tests/set-checklist.test.ts`, `tests/short-addresses.test.ts`.
+
+## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
+
+Owner: "why is the tcgplayer ad still at the bottom for some pages".
+
+Cause: on 30 December the strip went under the title page by page. A region page not given it (the sale pages, the Price Duel, the member tools) still fell back to the
+layout's block under the content.
+
+- Those pages have `TitleAds` under the title, and the layout's block is deleted. `tests/phone-tcg-ads.test.ts` fails on a region page without the strip.
+- On pages with no region (events, the compare page) the strip was an empty box: their layout hands down no products. It now asks `/api/ad-tiles` (kept six hours by the
+  CDN), so the collection, the shortlist, alerts and the price report have the strip too.

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { PLACEMENTS } from "../src/lib/affiliate";
 import { MAX_TILES, MIN_WIDTH, mergeListings } from "../src/components/SideAds";
-import { INLINE_H, INLINE_MAX, inlineOrder, layoutInlineAdsAllowed } from "../src/components/InlineAds";
+import { INLINE_H, INLINE_MAX, inlineOrder } from "../src/components/InlineAds";
 import { DOCK_ARM, dockShows, interleave, type DockState } from "../src/components/AdDock";
 
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
@@ -35,11 +35,9 @@ test("the in-page block: eBay and TCGplayer tiles taking turns, TCGplayer first,
   assert.doesNotMatch(s, /\bfixed\b|\bsticky\b/, "nothing fixed or floating");
 });
 
-test("the block is placed once a page: the layout's copy skips the pages that place it themselves; the side rails and pre-footer strips are gone", () => {
-  for (const p of ["/us", "/us/", "/au/p/some-product", "/uk/sets/pitch-black", "/us/sealed"]) assert.ok(!layoutInlineAdsAllowed(p), `${p} places its own`);
-  for (const p of ["/us/deals", "/au/type/secret-lair", "/us/sets", "/uk/stores/foo"]) assert.ok(layoutInlineAdsAllowed(p), `${p} gets the layout's block`);
+test("the block is placed once a page: the layout draws none; the side rails and pre-footer strips are gone", () => {
   const layout = src("app/[region]/layout.tsx");
-  assert.equal(layout.match(/<LayoutInlineAds /g)?.length, 1);
+  assert.doesNotMatch(layout, /InlineAds region/, "no block under the content (owner, 2027-01-02)");
   assert.doesNotMatch(layout, /PreFooterStrip|PreFooterTcgplayer/);
   for (const f of ["app/[region]/page.tsx", "app/[region]/p/[slug]/page.tsx", "app/[region]/sets/[set]/page.tsx"]) {
     const t = src(f);

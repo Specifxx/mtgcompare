@@ -57,7 +57,7 @@ test("the strip leads the page: under the title below the rails' width, compact,
   assert.equal((await import("../src/components/InlineAds")).PHONE_TCG_HIDE, "", "so the strip shows at every width");
 });
 
-test("every list, set, guide and tool page has the strip once, never above its title; the layouts' lower block then stays away", () => {
+test("every list, set, guide and tool page has the strip once, never above its title", () => {
   const found = readdirSync(new URL("../src/app/", import.meta.url), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx") && read(`src/app/${f}`).includes("<TitleAds"));
   assert.ok(found.length >= 25, `${found.length} pages`);
   for (const f of found) {
@@ -67,8 +67,6 @@ test("every list, set, guide and tool page has the strip once, never above its t
     assert.ok(h1 === -1 || h1 < at, `${f}: under the title`);
   }
   for (const f of ["src/app/[region]/page.tsx", "src/app/(site)/page.tsx", "src/app/[region]/p/[slug]/page.tsx"]) assert.doesNotMatch(read(f), /<TitleAds/, `${f} has its own places`);
-  const s = read("src/components/InlineAds.tsx");
-  assert.equal(s.match(/useTitleAds\(/g)?.length, 2, "the layout's block asks");
 });
 
 test("no ad above a title or a hero (owner, 2026-12-21: the top banner is gone for good)", () => {
@@ -96,4 +94,27 @@ test("the headline names the set only when at least three of its tiles really ar
   assert.equal(phoneTcgHeadline([own(1), own(2), own(3), tile(4)], about), "My Set");
   assert.equal(phoneTcgHeadline([own(1), own(2), tile(3), tile(4)], about), "Popular sealed and singles");
   assert.equal(phoneTcgHeadline([own(1), own(2), own(3)]), "Popular sealed and singles");
+});
+
+// 2 Jan 2027 (owner: "why is the tcgplayer ad still at the bottom for some pages"): a region page without the strip fell back to the
+// layout's block under the content. The fallback is gone, so every region page has the strip, or its own places.
+test("no layout draws an ad block under the content, and every region page has the strip", () => {
+  assert.doesNotMatch(read("src/app/[region]/layout.tsx"), /<(Layout|Soft)?InlineAds/);
+  assert.doesNotMatch(read("src/components/InlineAds.tsx"), /LayoutInlineAds/);
+  const comps = readdirSync(new URL("../src/components/", import.meta.url), { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".tsx") && read(`src/components/${f}`).includes("<TitleAds"))
+    .flatMap((f) => [f.replace(/^.*\/|\.tsx$/g, ""), `from "@/components/${f.slice(0, -4)}`]);
+  const bare = readdirSync(new URL("../src/app/[region]/", import.meta.url), { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith("page.tsx") && f !== "page.tsx" && f !== "p/[slug]/page.tsx")
+    .filter((f) => {
+      const t = read(`src/app/[region]/${f}`);
+      return !t.includes("<TitleAds") && !/redirect\(/i.test(t) && !/from "[^"]*(?:Browse|StoreListing)"/.test(t) && !comps.some((n) => t.includes(n.startsWith("from ") ? n : `<${n}`));
+    });
+  assert.deepEqual(bare, []);
+});
+
+test("the pages with no region have the strip with products in it, not an empty box", () => {
+  for (const p of ["collection", "cart", "watches", "price-report", "events"]) assert.match(read(`src/app/(site)/${p}/page.tsx`), /<TitleAds/, p);
+  assert.match(read("src/components/TitleAds.tsx"), /fetch\("\/api\/ad-tiles"\)/);
+  assert.match(read("src/app/api/ad-tiles/route.ts"), /s-maxage=21600/);
 });

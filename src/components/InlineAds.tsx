@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import { AFFILIATE_NOTE_SHORT, ebayLabel, ebayRetailerForHref, ebaySearchUrl, ebayRetailer, REL_SPONSORED, TCGPLAYER_RETAILER, tcgplayerAffiliateUrl, tcgplayerSearchUrl, tilePlacement, type Placement } from "@/lib/affiliate";
 import type { TcgplayerTile } from "@/lib/data";
 import { formatPrice } from "@/lib/ebay-context";
@@ -35,32 +34,9 @@ export const INLINE_H = 300;
 const EBAY: Placement = "listings-inline";
 const TCG: Placement = "tcgplayer-strip-inline";
 
-// Pages with their own spot for the banners (the region home, a product page, a set page): the layout's copy skips them.
-// The sealed list (search and filter results) too (Fiverr review F4, 2026-11-17: two big banners pushed the results below the fold and
-// ignored the search): its results lead, and its own listing strip / query box (BrowseGrid) follow them.
-const OWN = [/^\/[a-z]{2}\/?$/, /^\/[a-z]{2}\/p\//, /^\/[a-z]{2}\/sets\/[^/]+\/?$/, /^\/[a-z]{2}\/sealed\/?$/];
-export function layoutInlineAdsAllowed(path: string): boolean {
-  return !OWN.some((r) => r.test(path));
-}
-
 /** eBay's and TCGplayer's tiles taking turns, TCGplayer first, at most INLINE_MAX; one side short hands its turns to the other. Pure, for the tests. */
 export function inlineOrder<E, T>(ebay: E[], tcg: T[], max = INLINE_MAX): Array<E | T> {
   return interleave<E | T>([{ items: tcg }, { items: ebay }]).slice(0, max);
-}
-
-/** Whether the page leads with TitleAds (owner, 2026-12-30: "higher up"): it then has no second block below its content. */
-export function useTitleAds(path: string): boolean {
-  const [lead, setLead] = useState(false);
-  useEffect(() => setLead(!!document.querySelector("[data-title-ads]")), [path]);
-  return lead;
-}
-
-/** The banners the region layout draws at the top of every page without a spot of its own. */
-export function LayoutInlineAds({ region, tiles }: { region: Region; tiles: TcgplayerTile[] }) {
-  const path = usePathname() || "";
-  const lead = useTitleAds(path);
-  if (lead || !layoutInlineAdsAllowed(path)) return null;
-  return <InlineAds key={`${region}|${path}`} region={region} tiles={tiles} className="mb-6 mt-8" />;
 }
 
 type Tile = { key: string; href: string; img: string; title: string; price: string; /** A single card's tile reads under its own placement (lib/ad-singles.ts). */ placement?: Placement };
