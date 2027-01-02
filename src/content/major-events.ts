@@ -1,0 +1,32 @@
+// The big events, typed by hand from the page each one links to. Only published dates: an event without exact days waits.
+import type { MajorEvent } from "@/lib/events/kit";
+
+// Wizards of the Coast (Spotlight Series, MagicCon) and Star City Games (SCG CON), read 2 January 2027.
+export const MAJOR_EVENTS: MajorEvent[] = [
+  { name: "SCG CON Minneapolis and Spotlight Series", city: "Minneapolis, MN", country: "US", start: "2027-01-08", end: "2027-01-10", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Minneapolis Convention Center" },
+  { name: "Magic Spotlight Series Lille", city: "Lille", country: "FR", start: "2027-01-09", end: "2027-01-10", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "SCG CON St. Louis", city: "St. Louis, MO", country: "US", start: "2027-01-22", end: "2027-01-24", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "America's Center" },
+  { name: "SCG CON San Diego", city: "San Diego, CA", country: "US", start: "2027-02-05", end: "2027-02-07", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "San Diego Convention Center" },
+  { name: "MagicCon: Detroit", city: "Detroit, MI", country: "US", start: "2027-02-26", end: "2027-02-28", url: "https://magic.wizards.com/en/news/announcements/magiccon-heads-to-japan-europe-and-the-us-in-2027" },
+  { name: "Magic Spotlight Series Zagreb", city: "Zagreb", country: "HR", start: "2027-03-13", end: "2027-03-14", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "Magic Spotlight Series Toronto", city: "Toronto, ON", country: "CA", start: "2027-03-20", end: "2027-03-21", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "SCG CON Louisville", city: "Louisville, KY", country: "US", start: "2027-04-16", end: "2027-04-18", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Kentucky International Convention Center" },
+  { name: "SCG CON Seattle and Spotlight Series", city: "Seattle, WA", country: "US", start: "2027-04-23", end: "2027-04-25", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Seattle Convention Center Arch" },
+  { name: "MagicCon: Tokyo", city: "Tokyo", country: "JP", start: "2027-05-14", end: "2027-05-16", url: "https://magic.wizards.com/en/news/announcements/magiccon-heads-to-japan-europe-and-the-us-in-2027" },
+  { name: "SCG CON Richmond", city: "Richmond, VA", country: "US", start: "2027-05-21", end: "2027-05-23", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Greater Richmond Convention Center" },
+  { name: "Magic Spotlight Series Beijing", city: "Beijing", country: "CN", start: "2027-05-22", end: "2027-05-23", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "SCG CON Hartford and Spotlight Series", city: "Hartford, CT", country: "US", start: "2027-06-11", end: "2027-06-13", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Connecticut Convention Center" },
+  { name: "Magic Spotlight Series Shizuoka", city: "Shizuoka", country: "JP", start: "2027-07-24", end: "2027-07-25", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "Magic Spotlight Series Montreal", city: "Montreal, QC", country: "CA", start: "2027-07-24", end: "2027-07-25", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "SCG CON Washington DC and Spotlight Series", city: "Washington, DC", country: "US", start: "2027-08-13", end: "2027-08-15", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Walter E. Washington Convention Center" },
+  { name: "MagicCon: Las Vegas", city: "Las Vegas, NV", country: "US", start: "2027-08-27", end: "2027-08-29", url: "https://magic.wizards.com/en/news/announcements/magiccon-heads-to-japan-europe-and-the-us-in-2027" },
+  { name: "Magic Spotlight Series Utrecht", city: "Utrecht", country: "NL", start: "2027-09-04", end: "2027-09-05", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "Magic Spotlight Series Sydney", city: "Sydney, NSW", country: "AU", start: "2027-09-04", end: "2027-09-05", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "SCG CON Atlanta", city: "Atlanta, GA", country: "US", start: "2027-09-10", end: "2027-09-12", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Georgia World Congress Center" },
+  { name: "SCG CON Milwaukee", city: "Milwaukee, WI", country: "US", start: "2027-10-01", end: "2027-10-03", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Baird Center" },
+  { name: "Magic Spotlight Series Valencia", city: "Valencia", country: "ES", start: "2027-10-16", end: "2027-10-17", url: "https://magic.wizards.com/en/news/announcements/everything-new-for-competitive-play-in-2027" },
+  { name: "SCG CON Dallas-Fort Worth and Spotlight Series", city: "Fort Worth, TX", country: "US", start: "2027-10-22", end: "2027-10-24", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Fort Worth Convention Center" },
+  { name: "SCG CON Pittsburgh", city: "Pittsburgh, PA", country: "US", start: "2027-11-19", end: "2027-11-21", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "David L. Lawrence Convention Center" },
+  { name: "MagicCon: Amsterdam", city: "Amsterdam", country: "NL", start: "2027-12-03", end: "2027-12-05", url: "https://magic.wizards.com/en/news/announcements/magiccon-heads-to-japan-europe-and-the-us-in-2027" },
+  { name: "SCG CON Portland", city: "Portland, OR", country: "US", start: "2027-12-17", end: "2027-12-19", url: "https://articles.starcitygames.com/magic-the-gathering/full-scg-con-2027-schedule-announced/", venue: "Oregon Convention Center" },
+];
