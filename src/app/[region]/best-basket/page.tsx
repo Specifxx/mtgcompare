@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BestBasketView } from "@/components/basket/BestBasketView";
 import { regionOrNotFound } from "@/lib/regions";
 import { pageMeta } from "@/lib/seo";
+import { RegionLine } from "@/components/RegionLine";
 
 // BEST BASKET (owner, 2026-11-25; lib/basket-server.ts). A static shell like /cart: the list lives in the visitor's browser and the
 // plan comes from /api/basket/<region>, so the page reads no cookie or header and is the same for everyone (CDN-cached with the rest
@@ -29,6 +30,7 @@ export default function BestBasketPage({ params }: { params: { region: string } 
       <p className="page-lead">
         Search for sealed products or start from your shortlist. Compare one checkout with split orders including shipping. Totals are free. Premium shows which stores to buy from.
       </p>
+      <RegionLine />
       <TitleAds />
       <BestBasketView region={r.region} market={r.market} />
     </div>

@@ -22,6 +22,7 @@ import { SET_BY_CODE } from "@/lib/sets";
 import { MIN_DAYS_MOVES, MOVE_DAYS, MOVE_MIN_CENTS, MOVE_MIN_PCT, type PriceMove } from "@/lib/stock";
 import { priceMovesData } from "@/lib/stock-data";
 import { storesInMarket } from "@/lib/stores";
+import { RegionLine } from "@/components/RegionLine";
 
 // /<region>/price-moves: the week's biggest changes in the cheapest in-stock price, from the daily price history, for popular sets'
 // headline products only (lib/stock.ts popularSetCodes, MOVE_TYPES): creators talk about select products of popular sets, not every
@@ -74,6 +75,7 @@ export default async function PriceMovesPage({ params }: { params: { region: str
           stores={storesInMarket(r.market).length}
           adjective={r.adjective}
         />
+        <RegionLine />
         <TitleAds />
       </header>
 

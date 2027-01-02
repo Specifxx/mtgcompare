@@ -8,6 +8,7 @@ import { marketProducts } from "@/lib/data";
 import { BUDGET_STYLES, SAVING_FULL_AT, SAVING_POINTS, SPEND_AT_LEAST, STORES_FULL_AT, STORES_POINTS, STYLE_LABEL, type BudgetItem } from "@/lib/budget";
 import { regionOrNotFound, type Market } from "@/lib/regions";
 import { pageMeta, regionAlternates } from "@/lib/seo";
+import { RegionLine } from "@/components/RegionLine";
 
 // /[region]/budget: the budget shopper (lib/budget.ts). Pick a budget, a style and a type, get up to five products to look at, each with
 // a Deal Score whose formula is printed below. Reads the market's products once (the same loader the browse page uses), keeps the
@@ -50,6 +51,7 @@ export default async function BudgetPage({ params }: { params: { region: string 
           Pick what you want to spend and how much price evidence you want behind it. We show up to five sealed products in stock at stores in {r.inName} at or
           under that budget, leaving out anything under {Math.round(SPEND_AT_LEAST * 100)}% of it when something closer fits. It is a place to start looking, not a checkout: each product page has the stores&apos; own prices and links.
         </p>
+        <RegionLine />
         <TitleAds />
       </header>
       {items.length === 0 ? (

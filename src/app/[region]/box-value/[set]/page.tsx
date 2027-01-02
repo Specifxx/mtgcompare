@@ -13,6 +13,7 @@ import { regionOrNotFound, REGIONS } from "@/lib/regions";
 import { jsonLd, pageMeta, regionAlternates, withMtg } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { cache } from "react";
+import { RegionLine } from "@/components/RegionLine";
 
 // Box worth (DECISIONS.md 2026-11-26 "Box worth: published odds only"): is a box of this set worth opening? Wizards' published
 // odds (src/content/box-odds) against TCGplayer's US$ card prices (lib/cards.ts), worked out in lib/box-ev. Rendered per request
@@ -82,6 +83,7 @@ export default async function BoxValueSetPage({ params }: { params: { region: st
         <div className="eyebrow">Box worth · {set.name}</div>
         <h1 className="page-title mt-2">Is a {withMtg(set.name)} box worth opening?</h1>
         <p className="page-lead mt-3">What the cards in a box are worth on average, how often a box beats its price, and the pulls that make it. From Wizards&rsquo; own pull rates.</p>
+        <RegionLine />
         <TitleAds />
       </header>
 

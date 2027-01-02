@@ -21,6 +21,7 @@ import { marketThin } from "@/lib/section-thin";
 import { backInStockData } from "@/lib/stock-data";
 import { seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { storesInMarket } from "@/lib/stores";
+import { RegionLine } from "@/components/RegionLine";
 
 // /<region>/market (owner, 2027-01-02, after CardWatch's market page): the week in one page. How many products cost less and more than
 // a week ago, every current set's boxes and bundle with its change, the week's biggest moves, what is in stock again and what is next.
@@ -67,6 +68,7 @@ export default async function MarketPage({ params }: { params: { region: string 
         <div className="eyebrow">Market · {r.name}</div>
         <h1 className="mt-2 page-title">Magic sealed market in {r.inName} this week</h1>
         <AnswerLine parts={marketAnswer(r, tally, rows[0]?.cells[0] ? { name: `${rows[0].set.name} Play Booster box`, cents: rows[0].cells[0].week.cents } : null, checked)} stores={storesInMarket(r.market).length} adjective={r.adjective} />
+        <RegionLine />
         <TitleAds />
       </div>
 

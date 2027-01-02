@@ -17,6 +17,7 @@ import { pageMeta, regionAlternates } from "@/lib/seo";
 import { fitDescription, seoCopy, seoTitleText } from "@/lib/seo-titles";
 import { SETS, type MtgSet } from "@/lib/sets";
 import { slugify } from "@/lib/sealed-title";
+import { RegionLine } from "@/components/RegionLine";
 
 // Rendered per request and kept by Vercel's CDN for a day (next.config.js, CDN_PAGES), never ISR: an ISR write
 // costs about twenty renders, and the data only changes with a release, which empties the CDN anyway.
@@ -61,6 +62,7 @@ export default async function SetsPage({ params }: { params: { region: string } 
         </Link>
         .
       </p>
+      <RegionLine />
       <TitleAds />
       {next && (
         <p className="mt-4">

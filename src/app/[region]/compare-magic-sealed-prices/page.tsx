@@ -12,6 +12,7 @@ import { homeLine } from "@/lib/home-line";
 import { regionOrNotFound } from "@/lib/regions";
 import { faqJsonLd, itemListJsonLd, jsonLd, pageMeta, regionAlternates } from "@/lib/seo";
 import { seoCopy, seoTitleText } from "@/lib/seo-titles";
+import { RegionLine } from "@/components/RegionLine";
 
 // The "Compare Magic sealed prices" landing page: the search intent the home
 // page's H1 already names, as its own page. One route per region, the US copy
@@ -96,6 +97,7 @@ export default async function CompareMagicSealedPricesPage({ params }: { params:
             </>
           )}
         </p>
+        <RegionLine />
         <TitleAds />
       </header>
 
