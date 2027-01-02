@@ -219,6 +219,10 @@ jobs:
         if: steps.db.outputs.found == 'true'
         continue-on-error: true
         run: npx tsx scripts/new-set-release.ts
+      # tcgcompare's daily read of shops' own event tickets, for /events; never fatal, a bad file keeps the last one.
+      - name: Local events
+        continue-on-error: true
+        run: npx tsx scripts/events-sync.ts magic
       - name: Publish it to main
         if: steps.db.outputs.found == 'true'
         # ONE RELEASE A DAY (owner, 2026-10-17: "reduce the cost"). The 20:47 UTC run (early morning in Australia,

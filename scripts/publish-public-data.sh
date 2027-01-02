@@ -22,7 +22,9 @@ SETS_DIR="data/sets"
 AMAZON_DIR="data/amazon"
 # data/barcodes/ (scripts/tcg-barcodes.ts: TCGplayer's barcodes for sealed product) rides the same commit.
 BARCODE_DIR="data/barcodes"
-if git diff --quiet -- "$DIR" "$SETS_DIR" "$AMAZON_DIR" "$BARCODE_DIR" && [ -z "$(git ls-files --others --exclude-standard -- "$DIR" "$SETS_DIR" "$AMAZON_DIR" "$BARCODE_DIR")" ]; then
+# The shops' own event tickets for /events (scripts/events-sync.ts, 2027-01-02): one file, same commit.
+EVENTS="data/events.json"
+if git diff --quiet -- "$DIR" "$SETS_DIR" "$AMAZON_DIR" "$BARCODE_DIR" "$EVENTS" && [ -z "$(git ls-files --others --exclude-standard -- "$DIR" "$SETS_DIR" "$AMAZON_DIR" "$BARCODE_DIR" "$EVENTS")" ]; then
   echo "[publish] data/public and data/sets unchanged — nothing to commit."
   exit 0
 fi
@@ -35,6 +37,8 @@ TMP_AMAZON="$(mktemp -d)"
 [ -d "$AMAZON_DIR" ] && cp -r "$AMAZON_DIR/." "$TMP_AMAZON/"
 TMP_BARCODE="$(mktemp -d)"
 [ -d "$BARCODE_DIR" ] && cp -r "$BARCODE_DIR/." "$TMP_BARCODE/"
+TMP_EVENTS="$(mktemp)"
+cp "$EVENTS" "$TMP_EVENTS"
 for attempt in 1 2 3 4 5; do
   git fetch -q origin main
   git reset -q --hard origin/main
@@ -44,7 +48,8 @@ for attempt in 1 2 3 4 5; do
   if [ -n "$(ls -A "$TMP_SETS")" ]; then mkdir -p "$SETS_DIR"; cp -r "$TMP_SETS/." "$SETS_DIR/"; fi
   if [ -n "$(ls -A "$TMP_AMAZON")" ]; then mkdir -p "$AMAZON_DIR"; cp -r "$TMP_AMAZON/." "$AMAZON_DIR/"; fi
   if [ -n "$(ls -A "$TMP_BARCODE")" ]; then mkdir -p "$BARCODE_DIR"; cp -r "$TMP_BARCODE/." "$BARCODE_DIR/"; fi
-  git add -A -- "$DIR" "$SETS_DIR" "$AMAZON_DIR" "$BARCODE_DIR"
+  cp "$TMP_EVENTS" "$EVENTS"
+  git add -A -- "$DIR" "$SETS_DIR" "$AMAZON_DIR" "$BARCODE_DIR" "$EVENTS"
   if git diff --cached --quiet; then
     echo "[publish] main already has this snapshot."
     exit 0
