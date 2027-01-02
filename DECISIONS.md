@@ -6998,3 +6998,9 @@ loaded a page and 177 ever moved a mouse, scrolled, tapped or typed.
 - Nobody is blocked and no link, tag, price or page waits for it. A person who leaves without touching anything is no longer counted, so visitor numbers step down
   on the day this goes live; buy clicks do not. Compare rates across that day with care.
 - `tests/human-analytics.test.ts` fails a bare `<Analytics>`.
+
+## 2027-01-02: the visitor counting fix went out at once
+
+Owner, 2027-01-02: "make urgent releases just in case our other sites get flooded tomorrow". So the change that makes visitor counting
+wait for a real person was released out of turn, with `[owner-now] [urgent] [deploy]`, instead of riding the next price release. That yes
+covered this one release only.
