@@ -6918,3 +6918,15 @@ layout's block under the content.
 - Those pages have `TitleAds` under the title, and the layout's block is deleted. `tests/phone-tcg-ads.test.ts` fails on a region page without the strip.
 - On pages with no region (events, the compare page) the strip was an empty box: their layout hands down no products. It now asks `/api/ad-tiles` (kept six hours by the
   CDN), so the collection, the shortlist, alerts and the price report have the strip too.
+
+## 2027-01-02: Three collector guides and the first monthly price record
+
+The rival card sites win long collector questions (is it fake, what condition, what does the set cost) and dated posts from their own prices. MTG Compare had
+neither. Added `how-to-spot-fake-magic-cards`, `magic-card-condition-guide`, `what-a-complete-magic-set-costs` (live, `lib/set-costs.ts`) and
+`magic-sealed-prices-december-2026` (US only, a record: never refresh its figures).
+
+- "Ordinary" cards in the set cost guide are the ones TCGplayer writes without brackets; its special versions all carry them. Commander, Jumpstart and tiny
+  sets are left out. The "every version" total moves with one serialized card's price, so it is a warning there, never a headline.
+- December compares the two ends only (2 December, 2 January; three or more US shops on both days). The chart between them stays Premium.
+- A monthly record is worth a page only when the month has a finding. No card pages were added to Google: that hold stands (CLAUDE.md).
+- `tests/guide-photos.test.ts` accepts Unlimited Edition cards as photos: a guide about single cards should show one.

@@ -51,6 +51,10 @@ import * as nauDecks from "./nauctis-commander-decks";
 import * as nauMechanics from "./nauctis-mechanics-explained";
 import * as mddWhich from "./marvel-darkhold-destiny-mtg-which-product-to-buy";
 import * as identifyRare from "./how-to-identify-rare-magic-cards";
+import * as spotFakes from "./how-to-spot-fake-magic-cards";
+import * as cardCondition from "./magic-card-condition-guide";
+import * as setCost from "./what-a-complete-magic-set-costs";
+import * as december2026 from "./magic-sealed-prices-december-2026";
 import * as fdnPrices from "./foundations-mtg-sealed-prices";
 import * as timeline from "./magic-the-gathering-set-timeline";
 import { afterChristmas, boxingDay } from "./boxing-day-sales";
@@ -110,6 +114,10 @@ export const GUIDE_MODULES: Record<GuideSlug, GuideModule> = {
   "nauctis-mechanics-explained": nauMechanics,
   "marvel-darkhold-destiny-mtg-which-product-to-buy": mddWhich,
   "how-to-identify-rare-magic-cards": identifyRare,
+  "how-to-spot-fake-magic-cards": spotFakes,
+  "magic-card-condition-guide": cardCondition,
+  "what-a-complete-magic-set-costs": setCost,
+  "magic-sealed-prices-december-2026": december2026,
   "foundations-mtg-sealed-prices": fdnPrices,
   "magic-the-gathering-set-timeline": timeline,
   "best-magic-sets-to-buy": bestSets,
