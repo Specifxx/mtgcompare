@@ -1,10 +1,10 @@
 "use client";
 
 // Vercel Web Analytics that starts at the visitor's first tap, key, scroll or mouse move (lib/human-visit.ts says why: page-loading
-// robots cost US$25 on 1 January 2027). Use this in place of <Analytics>; never mount <Analytics> itself (tests/human-analytics.test.ts).
-import { useEffect, useRef, useState } from "react";
+// robots cost US$25 on 1 January 2027), and then counts buy clicks only (KEEP_EVENTS there). Use this in place of <Analytics>; never mount <Analytics> itself (tests/human-analytics.test.ts).
+import { useEffect, useState } from "react";
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
-import { HUMAN_ACTS, HUMAN_KEY, holdCalls, takeHeld, underCap, type VaWindow } from "@/lib/human-visit";
+import { COUNT_PAGE_VIEWS, HUMAN_ACTS, HUMAN_KEY, guardCalls, openGate, underCap, type VaWindow } from "@/lib/human-visit";
 
 const win = () => window as unknown as VaWindow;
 const tab = (): Storage | null => {
@@ -18,10 +18,9 @@ const tab = (): Storage | null => {
 export function HumanAnalytics({ beforeSend }: { beforeSend?: (event: BeforeSendEvent) => BeforeSendEvent | null }) {
   // In the first render, before any component's effect can call track().
   const [human, setHuman] = useState(() => {
-    if (typeof window !== "undefined") holdCalls(win());
+    if (typeof window !== "undefined") guardCalls(win());
     return false;
   });
-  const held = useRef<unknown[][]>([]);
 
   useEffect(() => {
     const start = () => {
@@ -31,7 +30,6 @@ export function HumanAnalytics({ beforeSend }: { beforeSend?: (event: BeforeSend
       } catch {
         /* storage full or blocked: the next page waits for its own first act */
       }
-      held.current.push(...takeHeld(win()));
       setHuman(true);
     };
     const onAct = (e: Event) => {
@@ -49,15 +47,16 @@ export function HumanAnalytics({ beforeSend }: { beforeSend?: (event: BeforeSend
     return stop;
   }, []);
 
-  // Runs after <Analytics>'s own effect, so Vercel's queue exists and already has beforeSend.
+  // Runs after <Analytics>'s own effect, so beforeSend is already ahead of the held events.
   useEffect(() => {
-    if (human) for (const call of held.current.splice(0)) win().va?.(...call);
+    if (human) openGate(win());
   }, [human]);
 
   if (!human) return null;
   return (
     <Analytics
       beforeSend={(event) => {
+        if (event.type === "pageview" && !COUNT_PAGE_VIEWS) return null;
         const out = beforeSend ? beforeSend(event) : event;
         return out && underCap(tab()) ? out : null;
       }}

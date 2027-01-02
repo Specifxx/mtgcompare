@@ -7004,3 +7004,14 @@ loaded a page and 177 ever moved a mouse, scrolled, tapped or typed.
 Owner, 2027-01-02: "make urgent releases just in case our other sites get flooded tomorrow". So the change that makes visitor counting
 wait for a real person was released out of turn, with `[owner-now] [urgent] [deploy]`, instead of riding the next price release. That yes
 covered this one release only.
+
+## 2027-01-02: Vercel counts buy clicks only
+
+Owner: "I only care about the buy-click events really. So can we remove all of the useless analytics across all of our websites so that it's only the
+buy-click events that are showing through Versal analytics?" Vercel bills every page view and event, and buy clicks were under 2% of them.
+
+- `lib/human-visit.ts` `KEEP_EVENTS` (`buy_click`, and `buy_product`, the same click with its product named) is the whole list. `guardCalls` stands in front
+  of Vercel's `window.va`, so every other `track()` call is dropped in the browser and costs nothing; the calls themselves were left in the code.
+  `COUNT_PAGE_VIEWS` is false: page views and visitors are no longer counted. Turning it on counts people who did something again.
+- A server-side `track()` would skip that gate, so there is none (`tests/human-analytics.test.ts`).
+- What stops: visitor and page view numbers, A/B test results (they need the "seen" event), visit steps, page speed, AI referrals, search words, ad views.
