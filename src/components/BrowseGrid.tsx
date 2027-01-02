@@ -29,7 +29,7 @@ import { usePremium } from "./premium/usePremium";
 import { TypeArt } from "./list/TypeArt";
 import { WallView } from "./list/WallView";
 import { ProductGrid } from "./ProductGrid";
-import { QueryEbayBox } from "./QueryEbayBox";
+import { QUERY_PRODUCTS, QueryEbayBox } from "./QueryEbayBox";
 import { FamilySearch } from "./FamilySearch";
 
 type Sort = "relevance" | "price-asc" | "price-desc" | "per-pack" | "saving" | "newest" | "stores";
@@ -336,8 +336,8 @@ export function BrowseGrid({ rows, total, region, base, page = 1, strip }: { row
   const pageMode = !any || waiting;
   const gridKey = pageMode ? "page" : `all:${index.status}`;
   const grid = useMemo(
-    () => <ProductGrid key={gridKey} products={shown} region={region} eager={pageMode ? 8 : 4} tiles="browse" strip={pageMode ? strip : showBox ? <QueryEbayBox region={region} q={q} /> : undefined} />,
-    [gridKey, shown, region, pageMode, strip, showBox, q],
+    () => <ProductGrid key={gridKey} products={shown} region={region} eager={pageMode ? 8 : 4} tiles="browse" strip={pageMode ? strip : showBox ? <QueryEbayBox region={region} q={q} picks={closest ? [] : shown.slice(0, QUERY_PRODUCTS).map((p) => p.slug)} /> : undefined} />,
+    [gridKey, shown, region, pageMode, strip, showBox, q, closest],
   );
 
   const typeChips = () => (

@@ -6972,3 +6972,17 @@ menu behind it, and it now stands on lists, by the price rows, in the quick view
 - The choices are the site's own `REGION_LIST`: a region added or closed changes every switch with no edit.
 - It uses the header's own way of switching, so the pick is remembered and the page reprices or moves to the same page in that region.
 - Never a pop-up, a banner or a heading, and no price is converted. 32px to the eye, 44px to a finger.
+
+## 2027-01-02: the ads nobody pressed show the visitor's own product
+
+Owner: "Find a better way to show these ads then that you think will actually get clicks"; then "big issue - we need to fix this", on falling buy clicks. Over two
+weeks the listings of the product on screen (quick view, product page) got about one click in 25 showings. Ads of other products got about one in 200 or none: the
+home hero, the two cards under it and the two bare buttons in the search results. So those three now show live listings of the product the visitor is looking for.
+
+- `components/own-listings.ts`: TCGplayer's price and eBay's held listings of one product, from `/api/quick` and its own eBay feed, picked as its price table picks
+  them. No eBay call, no estimate, never Amazon, never a stale row. The "last looked at" bar reads through it too.
+- Home hero: the newest product this browser opened, TCGplayer's price on one side and eBay's on the other. The two cards open with its other listings and the other
+  products opened. Nothing opened: the case and the box as before (cases first, 2026-12-31). The boxes keep their height while the prices are read.
+- Search results: the first two results' own listings in place of the two search buttons, which stay for a search whose products neither shop sells.
+- "Goes with this" (gw1) ends by itself on 4 January with no click and is not replaced: the product's own listings already lead its page.
+- Same placement ids, so before and after compare. Read 16 January: under one click in 100 showings on a surface and it goes. `tests/own-listings.test.ts`.
