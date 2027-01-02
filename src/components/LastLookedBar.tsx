@@ -6,42 +6,24 @@ import { usePathname } from "next/navigation";
 import { REL_SPONSORED, TCGPLAYER_RETAILER, ebayRetailerForHref, ebaySearchUrl } from "@/lib/affiliate";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { findIsFresh, findLine, loadFinds, orderFinds, type CheaperFind } from "@/lib/cheaper-find";
-import { acceptResponse, conditionLabel, formatMoney, formatPrice, listingsUrl, parseRegion } from "@/lib/ebay-context";
-import { ebayMayBeBest, listingCents, pickListing, type PriceFloor } from "@/lib/ebay-offer-row";
+import { formatMoney, formatPrice, parseRegion } from "@/lib/ebay-context";
 import { thumb } from "@/lib/images";
 import { dropLooked, noteLooked, type LookedItem } from "@/lib/last-looked";
-import { REGIONS, isRegion, type Region } from "@/lib/regions";
+import { isRegion, type Region } from "@/lib/regions";
 import { noteSeen, readSeen } from "@/lib/suggest-panel";
 import { track } from "@/lib/track";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { LastLooked } from "./LastLooked";
 import { savedRegion } from "./EbayTakeover";
 import { OutboundLink } from "./OutboundLink";
-
-/** What the bar reads of /api/quick/<region>/<slug>. */
-export interface LookData {
-  name: string;
-  img: string | null;
-  ebay: { slug: string; query: string; floor: PriceFloor | null; packs: number | null };
-  /** TCGplayer's own listing of this very product, in US cents; null or absent: none open. */
-  look?: { cents: number; href: string } | null;
-}
+import { ebayListingsOf, localPrice as local, type LookData } from "./own-listings";
 
 const PRODUCT = /^\/([a-z]{2})\/p\/([^/?#]+)\/?$/;
-// On the US site "$" is US$ already.
-const local = (price: string, region: Region) => (region === "us" ? price.replace(/^US\$/, "$") : price);
 
 /** This product's own new listing on the visitor's eBay, as the price table picks it; null where there is none to trust. */
 async function ebayPrice(region: Region, d: LookData): Promise<{ href: string; price: string } | null> {
-  const body = await fetch(listingsUrl(region, `item:${d.ebay.slug}`), { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null));
-  const a = acceptResponse(body, Date.now(), 1);
-  if (!a || a.feed !== "item" || a.stale) return null;
-  const item = pickListing(a.items.filter((i) => !conditionLabel(i.condition)), d.ebay.floor, d.ebay.packs);
-  if (!item) return null;
-  // Far under what the shops ask is another product more often than a bargain.
-  const cents = item.price.currency === REGIONS[region].currency ? listingCents(item.price.value) : null;
-  if (cents != null && !ebayMayBeBest(cents, d.ebay.floor)) return null;
-  return { href: item.href, price: local(formatPrice(item.price), region) };
+  const [item] = await ebayListingsOf(region, d, 1);
+  return item ? { href: item.href, price: local(formatPrice(item.price), region) } : null;
 }
 
 /** A real listing clearly under the cheapest shop (lib/cheaper-find.ts) takes its shop's button, and the bar says so. */
