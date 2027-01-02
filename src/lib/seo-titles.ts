@@ -190,6 +190,12 @@ export const seoCopy = {
         ? `${plural(n, "Magic sealed product")} that ${r.adjective} stores had none of in one daily check and have in stock again in the next: booster boxes, bundles, Commander decks.`
         : `Magic sealed product that ${r.adjective} stores had none of in one daily check and have in stock again in the next, from MTG Compare's daily snapshots.`,
     ),
+  marketTitle: (r: R) => fitFirst(`MTG sealed market in ${r.inName}: prices this week`, `MTG sealed prices this week: ${r.inName}`),
+  marketDescription: (r: R) =>
+    fitDescription(
+      `How many Magic sealed products cost less or more than a week ago at ${r.adjective} stores, each current set's prices, and what is in stock again.`,
+      `Magic sealed prices at ${r.adjective} stores this week, set by set, with what is in stock again.`,
+    ),
   movesTitle: (r: R) => fitFirst(`MTG booster box price moves this week in ${r.inName}`, `MTG price moves this week: ${r.inName}`),
   movesDescription: (r: R) =>
     fitDescription(

@@ -55,3 +55,8 @@ test("a product or a set under the name another shop would use leads to ours", a
 test("the guessed search address opens the product list in every market (the question mark part rides along)", async () => {
   for (const r of REGION_LIST) assert.equal(await target(`/${r.region}/search`), `/${r.region}/sealed`);
 });
+
+test("the market and budget pages answer in every market; the old singles site's deeper market addresses still lead to sealed", async () => {
+  for (const r of REGION_LIST) for (const p of ["market", "budget"]) assert.equal(await target(`/${r.region}/${p}`), null, `/${r.region}/${p}`);
+  assert.equal(await target("/uk/market/modern"), "/uk/sealed");
+});

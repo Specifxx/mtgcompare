@@ -75,7 +75,9 @@ export type GuideSlug =
   | "best-mtg-booster-boxes-to-buy"
   | "nauctis-card-gallery"
   | "nauctis-commander-decks"
-  | "nauctis-mechanics-explained";
+  | "nauctis-mechanics-explained"
+  | "magic-cards-at-target-walmart-best-buy-gamestop"
+  | "magic-cards-at-hmv-smyths-argos";
 
 export interface Guide {
   slug: GuideSlug;
@@ -335,6 +337,28 @@ export const GUIDES: readonly Guide[] = [
     updated: "2027-01-01",
     regions: ["us"],
     topic: { types: ["play-booster-box", "collector-booster-box", "bundle", "commander-deck"] },
+    ebay: SEALED_EBAY,
+  },
+  {
+    slug: "magic-cards-at-target-walmart-best-buy-gamestop",
+    title: "Magic cards at Target, Walmart, Best Buy and GameStop",
+    description: "Which US chains sell Magic: The Gathering, what each has in stock, Walmart's limit, GameStop's returns rule, and today's prices at other stores.",
+    kicker: "Chain stores",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    regions: ["us"],
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
+    ebay: SEALED_EBAY,
+  },
+  {
+    slug: "magic-cards-at-hmv-smyths-argos",
+    title: "Magic cards at HMV, Smyths and Argos",
+    description: "Which UK high street shops sell Magic: The Gathering, what a pack costs at HMV, how Smyths charges a pre-order, and today's prices at card shops.",
+    kicker: "High street shops",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    regions: ["uk"],
+    topic: { types: ["play-booster-box", "collector-booster-box", "bundle"] },
     ebay: SEALED_EBAY,
   },
   {

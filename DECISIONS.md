@@ -6865,3 +6865,19 @@ Owner, on Google's results for "compare mtg card prices": "have a look at the to
 - **One address for Google.** `/card-prices/compare` is in the sitemap; `?card=` pages are noindex, so no page per card is added to the index.
 - It went live between the SEO reads of 10 and 24 January: count it in when reading them.
 - `lib/card-compare.ts` (rules), `lib/card-compare-data.ts` (reader), placements `card-compare` and `card-compare-ebay`. `tests/card-compare.test.ts`.
+
+## 2027-01-02: Timeline, market page, budget shopper, checklists and chain shop guides
+
+Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want you to implement all of these features in one pass and deploy it in one go."
+
+- **Release calendar as a timeline:** what is coming, month by month, soonest first, with a countdown to the next date and links that jump to a month.
+- **`/<region>/market`:** the week in one page, counted from our own history: how many products are in stock, how many cost less or more than seven days ago, the sets and the biggest
+  moves. A week's change needs two shops on both days; a move over 40% is left out as a listing mistake. It counts and dates, and never says where a price will go. Seven days
+  only, because longer history is a member feature. No shop is named as the cheapest.
+- **`/uk/market` (and au, ca, eu, sg) used to 301 to the sealed list** for the old singles site. That address is the new page's now; only what lies under it still redirects.
+- **`/<region>/budget`** (DexCompare's): what fits a budget, scored by a formula printed on the page. Here a pick spends at least 40% of the budget, or US$100 is answered with
+  five single packs.
+- **Card set pages:** what one copy of every card adds up to, the ten dearest cards' share, and a checklist file (`checklist.csv`) with no prices in it.
+- **Two chain shop guides** (US: Target, Walmart, Best Buy, GameStop; UK: HMV, Smyths, Argos), each for its own market only. Every rule in them was read on the shop's own page;
+  what could not be read is left out. `content/guides/retailers.ts`.
+- All of it went live between the SEO reads of 10 and 24 January. `tests/market-timeline.test.ts`, `tests/budget.test.ts`, `tests/set-checklist.test.ts`, `tests/short-addresses.test.ts`.

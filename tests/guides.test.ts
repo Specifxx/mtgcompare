@@ -136,7 +136,9 @@ test("registry: unique slugs, ISO editorial dates, descriptions ≤ 160, titles 
 });
 
 const BOXING_DAY = "magic-boxing-day-sales-2026"; // Australia, the UK, Canada and New Zealand; the US reads "after-Christmas"
-const US_ONLY = ["magic-2026-sets-ranked-by-box-price", "magic-msrp", "magic-after-christmas-sales-2026"];
+const US_ONLY = ["magic-2026-sets-ranked-by-box-price", "magic-msrp", "magic-after-christmas-sales-2026", "magic-cards-at-target-walmart-best-buy-gamestop"];
+/** The chain-store guides (2027-01-02): one a country, each about that country's own chains. */
+const UK_ONLY = ["magic-cards-at-hmv-smyths-argos"];
 const AU_ONLY = ["best-commander-precons-australia", "where-to-buy-mtg-booster-boxes-australia"];
 test("the MSRP and after-Christmas guides are US-only, the two Australian guides AU-only, Boxing Day in the four countries that shop it; every other guide is in all seven regions", () => {
   assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get("magic-msrp")!), ["us"]);
@@ -147,9 +149,10 @@ test("the MSRP and after-Christmas guides are US-only, the two Australian guides
   }
   assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get("magic-after-christmas-sales-2026")!), ["us"]);
   assert.deepEqual([...guideRegions(GUIDE_BY_SLUG.get(BOXING_DAY)!)].sort(), ["au", "ca", "nz", "uk"]);
-  assert.equal(guidesFor("us").length, GUIDES.length - AU_ONLY.length - 1);
-  assert.equal(guidesFor("au").length, GUIDES.length - US_ONLY.length);
-  for (const g of GUIDES.filter((x) => !US_ONLY.includes(x.slug) && x.slug !== BOXING_DAY && !AU_ONLY.includes(x.slug))) assert.equal(guideRegions(g).length, 7, g.slug);
+  for (const u of UK_ONLY) assert.deepEqual(guideRegions(GUIDE_BY_SLUG.get(u)!), ["uk"], u);
+  assert.equal(guidesFor("us").length, GUIDES.length - AU_ONLY.length - UK_ONLY.length - 1);
+  assert.equal(guidesFor("au").length, GUIDES.length - US_ONLY.length - UK_ONLY.length);
+  for (const g of GUIDES.filter((x) => !US_ONLY.includes(x.slug) && x.slug !== BOXING_DAY && !AU_ONLY.includes(x.slug) && !UK_ONLY.includes(x.slug))) assert.equal(guideRegions(g).length, 7, g.slug);
   assert.equal(guideFor("no-such-guide", "au"), null);
 });
 

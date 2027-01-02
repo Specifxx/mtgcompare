@@ -68,6 +68,7 @@ export function navGroups(region: Region, today: string = new Date().toISOString
         s("thisWeek", "This week"),
         s("backInStock", "Back in stock"),
         s("priceMoves", "Price moves"),
+        s("market", "The market this week"),
         s("outOfPrint", "Older sets in stock"),
       ],
     },

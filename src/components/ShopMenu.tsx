@@ -87,7 +87,7 @@ export function shopMenuColumns(region: Region, today: string = new Date().toISO
     { title: "By set", links: [...sets, s("sets", "Every set →")] },
     {
       title: "By value",
-      links: [s("perPack", "Cheapest boxes & packs"), s("deals", "Deals"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves"), s("outOfPrint", "Older sets in stock"), s("sealed", "Browse & filter all →")],
+      links: [s("perPack", "Cheapest boxes & packs"), s("deals", "Deals"), s("backInStock", "Back in stock"), s("priceMoves", "Price moves"), s("market", "The market this week"), s("outOfPrint", "Older sets in stock"), s("sealed", "Browse & filter all →")],
     },
   ];
 }
@@ -121,6 +121,6 @@ export function guidesMenuColumns(region: Region): MenuColumn[] {
     { title: "Learn & play", links: [s("guides", "Buying guides"), { href: "/events", label: "Events near you" }, s("tools", "Tools"), { href: `/${region}/tools/deck-price-checker`, label: "Price a decklist" }, { href: `/${region}/tools/commander-deck-value`, label: "Commander deck values" }, s("daily", "Price Duel game"), { href: "/blog", label: "Blog" }, { href: "/creators", label: "Creators" }, { href: "/forum", label: "Community forum" }, { href: "/giveaway", label: "Giveaway" }] },
     // Stores had an entry of its own in the header's row until 2026-11-13 (four sections now, each with its menu); the booster box
     // guide was the sidebar's first link on every desktop page.
-    { title: "The data", links: [s("stores", "Stores we compare"), { href: `/${region}/guides/mtg-booster-box-prices`, label: "Booster box prices" }, s("thisWeek", "This week's digest"), s("releases", "Release calendar")] },
+    { title: "The data", links: [s("stores", "Stores we compare"), { href: `/${region}/guides/mtg-booster-box-prices`, label: "Booster box prices" }, s("thisWeek", "This week's digest"), s("market", "The market this week"), s("releases", "Release calendar")] },
   ];
 }

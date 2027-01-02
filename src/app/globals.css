@@ -3140,3 +3140,25 @@ html[data-wall="list"] .wall .pc-body .btn-primary { grid-column: 3; grid-row: 1
   .region-strip > * > :is(a, button) { flex-direction: column; gap: 4px !important; }
 }
 /* ── region-strip:end ── */
+
+/* The release timeline (/<region>/releases, 2027-01-02): one line down the side, a dot at each stop. */
+.tl {
+  display: grid;
+  gap: 0.75rem;
+  margin-left: 0.4rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid rgb(var(--line-strong, var(--line)));
+}
+.tl > li {
+  position: relative;
+}
+.tl > li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.1rem - 8px);
+  top: 1.4rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: currentColor;
+}
