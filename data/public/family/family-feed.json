@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2027-01-02T10:26:36.323Z",
+ "generatedAt": "2027-01-02T12:55:52.740Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -232,7 +232,7 @@
    "currency": "USD",
    "store": "Zulus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 2792,
+   "refCents": 2800,
    "refLabel": "median store price",
    "savingPct": 46
   },
@@ -296,6 +296,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "UK",
+   "title": "Final Fantasy Play Booster Box",
+   "url": "https://mtgcompare.app/uk/p/final-fantasy-play-booster-box",
+   "cents": 11500,
+   "currency": "GBP",
+   "store": "Asmodee UK",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/618890_in_1000x1000.jpg",
+   "refCents": 22999,
+   "refLabel": "median store price",
+   "savingPct": 50
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "UK",
    "title": "Reality Fracture Collector Booster Box",
    "url": "https://mtgcompare.app/uk/p/reality-fracture-collector-booster-box",
    "cents": 17500,
@@ -345,20 +359,6 @@
    "store": "Asmodee UK",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/618901_in_1000x1000.jpg",
    "refCents": 1995,
-   "refLabel": "median store price",
-   "savingPct": 45
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "UK",
-   "title": "Foundations - Beginner Box",
-   "url": "https://mtgcompare.app/uk/p/foundations-beginner-box",
-   "cents": 1650,
-   "currency": "GBP",
-   "store": "Asmodee UK",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/562167_in_1000x1000.jpg",
-   "refCents": 2999,
    "refLabel": "median store price",
    "savingPct": 45
   },
