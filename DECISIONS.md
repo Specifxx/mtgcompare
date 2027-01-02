@@ -6931,6 +6931,18 @@ neither. Added `how-to-spot-fake-magic-cards`, `magic-card-condition-guide`, `wh
 - A monthly record is worth a page only when the month has a finding. No card pages were added to Google: that hold stands (CLAUDE.md).
 - `tests/guide-photos.test.ts` accepts Unlimited Edition cards as photos: a guide about single cards should show one.
 
+## 2027-01-02: 149 more UK and EU shops
+
+Owner: "can we get some more eu and UK stores on our websitre please?"
+
+MTG Compare gains 60 UK and 89 EU shops (`src/data/stores.json`), from one sweep of about 1,500 shops for all the card sites. Each was asked through this site's own
+reader and had at least three products of ours in stock, in pounds or euros.
+
+- Left out: shops under three months old, under a year old with no second sign of life, with no contact details, that take crypto only, that only hand
+  over at a counter, or that are a second address of a shop we list. A shop that refused us was not asked again.
+- English product only, as before. A euro-priced shop whose unmarked titles mostly mean German, French, Spanish or Italian boxes was left out of this
+  site: our readers can't tell those from English ones. No matching rule was changed.
+
 ## 2027-01-02: The home page shows the rest of the site in moving tiles
 
 Owner: "can we also copy some of the homepage animations that https://dextcg.com/#features and put it on our card engine for all our tcg websites?"

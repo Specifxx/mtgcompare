@@ -3237,6 +3237,17 @@
     ]
   },
   {
+    "key": "1upshop",
+    "name": "1UP Shop",
+    "base": "https://www.1up-shop.com",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "adcardcollectibles",
     "name": "AdCard Collectibles",
     "base": "https://adcardcollectibles.com",
@@ -3246,6 +3257,17 @@
     "collections": [
       "bundles",
       "magic-decks"
+    ]
+  },
+  {
+    "key": "adventurecardz",
+    "name": "AdventureCardz",
+    "base": "https://adventurecardz.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -3260,6 +3282,17 @@
     ]
   },
   {
+    "key": "ajogar",
+    "name": "A Jogar É Que A Gente Se Entende",
+    "base": "https://ajogar.es",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "PT",
+    "collections": [
+      "magic-the-gathering-tcg"
+    ]
+  },
+  {
     "key": "allyoucanplay",
     "name": "All You Can Play",
     "base": "https://allyoucanplay.eu",
@@ -3268,6 +3301,61 @@
     "country": "IT",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "alphagames",
+    "name": "Alpha Games",
+    "base": "https://www.alphagames.fi",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "FI",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "anderewelten",
+    "name": "Andere Welten",
+    "base": "https://www.anderewelten.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "animerch",
+    "name": "Animerch",
+    "base": "https://animerch.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering-cards"
+    ]
+  },
+  {
+    "key": "anitokyo",
+    "name": "AniTokyo",
+    "base": "https://anitokyo.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
+    "key": "antcomics",
+    "name": "Ant Comics",
+    "base": "https://antcomics.com.cy",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "mtg"
     ]
   },
   {
@@ -3282,6 +3370,17 @@
     ]
   },
   {
+    "key": "ashtcg",
+    "name": "ASH TCG",
+    "base": "https://ash-tcg.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "FR",
+    "collections": [
+      "cartes-magic-the-gathering-boosters-decks-et-accessoires-mtg"
+    ]
+  },
+  {
     "key": "bangerpack",
     "name": "Bangerpack",
     "base": "https://bangerpack.com",
@@ -3292,6 +3391,17 @@
       "*"
     ],
     "feed": "https://cdn.bangerpack.com/shopping-en.xml"
+  },
+  {
+    "key": "bangydreams",
+    "name": "Bangy Dreams",
+    "base": "https://bangydreams.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering-tcg-parma"
+    ]
   },
   {
     "key": "baruzcard",
@@ -3342,6 +3452,17 @@
     ]
   },
   {
+    "key": "bayzing",
+    "name": "Bayzing",
+    "base": "https://bayzing.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "beamcardshop",
     "name": "Beam Card Shop",
     "base": "https://beamcardshop.com",
@@ -3386,6 +3507,17 @@
     ]
   },
   {
+    "key": "boostertcg",
+    "name": "BoosterTCG",
+    "base": "https://boostertcg.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "boutiqueludik",
     "name": "Ludik",
     "base": "https://boutique-ludik.fr",
@@ -3397,12 +3529,59 @@
     ]
   },
   {
+    "key": "braingames",
+    "name": "Brain Games Estonia",
+    "base": "https://www.brain-games.ee",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "EE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "breakthecase",
+    "name": "BreakTheCase",
+    "base": "https://www.breakthecase.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "mtg-booster",
+      "mtg-displays",
+      "mtg-bundles",
+      "mtg-commander-decks"
+    ]
+  },
+  {
+    "key": "brosbrielle",
+    "name": "Bros Brielle",
+    "base": "https://brosbrielle.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "brothersincards",
     "name": "Brothers in Cards",
     "base": "https://brothersincards.nl",
     "market": "EU",
     "platform": "shopify",
     "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "buythegame",
+    "name": "Buy the Game",
+    "base": "https://buy-the-game.fr",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
     "collections": [
       "magic-the-gathering"
     ]
@@ -3476,6 +3655,28 @@
     ]
   },
   {
+    "key": "cardgameclub",
+    "name": "CardGameClub",
+    "base": "https://cardgameclub.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "cardgamestore",
+    "name": "Card Game Store",
+    "base": "https://cardgamestore.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "cardhorizon",
     "name": "Card Horizon",
     "base": "https://cardhorizon.com",
@@ -3507,6 +3708,39 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "cardlegends",
+    "name": "CardLegends",
+    "base": "https://cardlegends.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering-sealed"
+    ]
+  },
+  {
+    "key": "cardlounge",
+    "name": "Card Lounge",
+    "base": "https://cardlounge.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "cardoreum",
+    "name": "Cardoreum",
+    "base": "https://cardoreum.eu",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering-tutti-i-prodotti"
     ]
   },
   {
@@ -3577,6 +3811,17 @@
     ]
   },
   {
+    "key": "collectandplay",
+    "name": "Collect&Play",
+    "base": "https://collectandplay.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering-trading-card-game"
+    ]
+  },
+  {
     "key": "collectorstorecards",
     "name": "Collector Store Cards",
     "base": "https://collectorstorecards.it",
@@ -3599,6 +3844,72 @@
     ]
   },
   {
+    "key": "consolestation",
+    "name": "Console Station",
+    "base": "https://www.consolestation.it",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "cosmicrealms",
+    "name": "Cosmic Realms",
+    "base": "https://www.cosmicrealms.gr",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "GR",
+    "collections": [
+      "magic-the-gathering-tcg-marvel-super-heroes"
+    ]
+  },
+  {
+    "key": "crocuscards",
+    "name": "Crocus-Cards",
+    "base": "https://crocus-cards.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "crystallotus",
+    "name": "Crystal Lotus",
+    "base": "https://crystallotus.eu",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "GR",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "daansshop",
+    "name": "Daans Shop Berkel",
+    "base": "https://daansshop.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "dadiemattoncini",
+    "name": "Dadi e Mattoncini",
+    "base": "https://www.dadiemattoncini.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "carte-magic-the-gathering"
+    ]
+  },
+  {
     "key": "dedondersteen",
     "name": "De Dondersteen",
     "base": "https://de-dondersteen.nl",
@@ -3610,6 +3921,17 @@
     ]
   },
   {
+    "key": "defconduezero",
+    "name": "Defcon 2.0",
+    "base": "https://defconduezero.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "deichcards",
     "name": "Deichcards",
     "base": "https://deichcards.de",
@@ -3618,6 +3940,28 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "deranderespieleladen",
+    "name": "Der andere Spieleladen",
+    "base": "https://der-andere-spieleladen.eu",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "dnacards",
+    "name": "DNA Cards",
+    "base": "https://dnacards.it",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic"
     ]
   },
   {
@@ -3651,6 +3995,31 @@
     "country": "IT",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "dungeonstreet",
+    "name": "Dungeon Street",
+    "base": "https://dungeonstreet.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "preordini-mtg"
+    ]
+  },
+  {
+    "key": "elduelista",
+    "name": "El Duelista",
+    "base": "https://www.elduelista.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "ES",
+    "collections": [
+      "magic-display",
+      "magic-theme-deck-display",
+      "magic-booster",
+      "commander-magic-the-gathering-final-fantasy"
     ]
   },
   {
@@ -3698,6 +4067,31 @@
     "country": "NL",
     "collections": [
       "sealed-products"
+    ]
+  },
+  {
+    "key": "fanssite",
+    "name": "Fans Geek Store",
+    "base": "https://fanssite.be",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "BE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "feenturm",
+    "name": "Feenturm",
+    "base": "https://feenturm.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering-booster",
+      "magic-the-gathering-displays",
+      "magic-the-gathering-bundles-gift-sets",
+      "magic-the-gathering-star-trek"
     ]
   },
   {
@@ -3759,6 +4153,17 @@
     ]
   },
   {
+    "key": "funside",
+    "name": "Funside",
+    "base": "https://funside.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering-1"
+    ]
+  },
+  {
     "key": "gamersacademy",
     "name": "Gamers Academy",
     "base": "https://gamers-academy.org",
@@ -3767,6 +4172,19 @@
     "country": "AT",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "gamerzparadize",
+    "name": "GamerzParadize",
+    "base": "https://gamerzparadize.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic",
+      "magic-special-editions",
+      "events-magic-the-gathering-events"
     ]
   },
   {
@@ -3779,6 +4197,20 @@
     "collections": [
       "preorder",
       "prodotti-magic-the-gathering"
+    ]
+  },
+  {
+    "key": "gamesclub",
+    "name": "GamesClub",
+    "base": "https://gamesclub.at",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "AT",
+    "collections": [
+      "magic-the-gathering-bundles-kopie",
+      "magic-the-gathering",
+      "magic-the-gathering-booster-kopie",
+      "magic-the-gathering-bundles-kopie-1"
     ]
   },
   {
@@ -3812,6 +4244,28 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "gglounge",
+    "name": "GG Lounge",
+    "base": "https://gglounge.pt",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "giaxstore",
+    "name": "GiaxStore",
+    "base": "https://www.giaxstore.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "1new-magic-card-game"
     ]
   },
   {
@@ -3860,6 +4314,17 @@
     ]
   },
   {
+    "key": "gsgameon",
+    "name": "GS-Gameon",
+    "base": "https://www.gs-gameon.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "hallofgamestcg",
     "name": "Hall of Games",
     "base": "https://hallofgamestcg.de",
@@ -3879,6 +4344,28 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "hereinneverland",
+    "name": "Here in Neverland",
+    "base": "https://here-in-neverland.at",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "AT",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "hetbeeldverhaal",
+    "name": "Het Beeldverhaal",
+    "base": "https://hetbeeldverhaal.nl",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "search:magic the gathering"
     ]
   },
   {
@@ -3926,6 +4413,17 @@
     ]
   },
   {
+    "key": "japandealstore",
+    "name": "Japan Deal Store",
+    "base": "https://japandealstore.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "jjcollection",
     "name": "JJ Collection",
     "base": "https://www.jjcollection.es",
@@ -3934,6 +4432,39 @@
     "country": "ES",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "jurageekstore",
+    "name": "Jura Geek Store",
+    "base": "https://jurageekstore.fr",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "FR",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "kaartmarkt",
+    "name": "Kaartmarkt",
+    "base": "https://kaartmarkt.be",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "BE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "kaibacards",
+    "name": "KaibaCards",
+    "base": "https://kaibacards.at",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "AT",
+    "collections": [
+      "mtg-magic-the-gathering"
     ]
   },
   {
@@ -3981,6 +4512,17 @@
     ]
   },
   {
+    "key": "keukentafelmtg",
+    "name": "Keukentafel MTG",
+    "base": "https://keukentafelmtg.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "kingcards",
     "name": "King Cards",
     "base": "https://kingcards.nl",
@@ -4014,6 +4556,31 @@
     ]
   },
   {
+    "key": "krakenloot",
+    "name": "Kraken Loot",
+    "base": "https://www.krakenloot.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering-neuheiten",
+      "magic-the-gathering",
+      "mtg-secrets-of-strixhaven",
+      "magic-the-gathering-der-hobbit™"
+    ]
+  },
+  {
+    "key": "kyojin",
+    "name": "Kyojin",
+    "base": "https://kyojin.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering-tcg"
+    ]
+  },
+  {
     "key": "laescotillajuegos",
     "name": "La Escotilla",
     "base": "https://laescotillajuegos.com",
@@ -4033,6 +4600,17 @@
     "country": "IT",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "lakabane",
+    "name": "La Kabane",
+    "base": "https://lakabane.fr",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "FR",
+    "collections": [
+      "magic"
     ]
   },
   {
@@ -4150,6 +4728,17 @@
     ]
   },
   {
+    "key": "locotcg",
+    "name": "Loco TCG",
+    "base": "https://loco-tcg.de",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "search:magic the gathering"
+    ]
+  },
+  {
     "key": "lootboxjeux",
     "name": "Lootbox",
     "base": "https://lootboxjeux.fr",
@@ -4169,6 +4758,28 @@
     "country": "IT",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "ludusbelli",
+    "name": "Ludus Belli",
+    "base": "https://ludusbelli.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "ES",
+    "collections": [
+      "marca-magic-the-gathering"
+    ]
+  },
+  {
+    "key": "luemm",
+    "name": "Luemm Store",
+    "base": "https://luemm.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering-tcg"
     ]
   },
   {
@@ -4265,6 +4876,28 @@
     ]
   },
   {
+    "key": "manuelpoke3",
+    "name": "Manuelpoke3",
+    "base": "https://manuelpoke3.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-the-gathering-carte-bustine-e-set"
+    ]
+  },
+  {
+    "key": "masterset",
+    "name": "Masterset",
+    "base": "https://masterset.store",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "FR",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "mazeek",
     "name": "Mazeek di Andrea Fiore ",
     "base": "https://mazeek.it",
@@ -4320,6 +4953,17 @@
     ]
   },
   {
+    "key": "mirabiliastore",
+    "name": "Mirabilia Store",
+    "base": "https://mirabiliastore.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-box-ita"
+    ]
+  },
+  {
     "key": "miraicards",
     "name": "Mirai Cards Portugal",
     "base": "https://miraicards.pt",
@@ -4359,6 +5003,17 @@
     "market": "EU",
     "platform": "shopify",
     "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "monsterkorting",
+    "name": "Monsterkorting",
+    "base": "https://www.monsterkorting.nl",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
     "collections": [
       "magic-the-gathering"
     ]
@@ -4408,9 +5063,44 @@
     ]
   },
   {
+    "key": "mytradingcards",
+    "name": "My Tradingcards",
+    "base": "https://my-tradingcards.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "mtg-bundles",
+      "mtg-commander-decks",
+      "mtg-booster-displays"
+    ]
+  },
+  {
+    "key": "nerdyterdygang",
+    "name": "Nerdy Terdy Gang",
+    "base": "https://nerdyterdygang.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "nextgentcg",
     "name": "NextGen TCG",
     "base": "https://nextgen-tcg.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "nikacards",
+    "name": "NiKa Cards",
+    "base": "https://nikacards.de",
     "market": "EU",
     "platform": "shopify",
     "country": "DE",
@@ -4442,6 +5132,17 @@
       "magic-display",
       "mtg-set",
       "magic-booster"
+    ]
+  },
+  {
+    "key": "noxcollectibles",
+    "name": "Nox Collectibles",
+    "base": "https://www.noxcollectibles.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic"
     ]
   },
   {
@@ -4478,6 +5179,19 @@
     ]
   },
   {
+    "key": "opshop",
+    "name": "OP Shop",
+    "base": "https://opshop.it",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "box-boosters-magic-the-gathering-espandi-la-tua-collezione",
+      "mtg-commander-mazzi-precostriuti",
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "orksendorks",
     "name": "Orks & Dorks",
     "base": "https://orksendorks.nl",
@@ -4486,6 +5200,20 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "oryx",
+    "name": "Oryx TCG",
+    "base": "https://oryx.ie",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-sealed-product",
+      "magic-booster",
+      "magic-display",
+      "commander-magic-the-gathering-final-fantasy"
     ]
   },
   {
@@ -4545,6 +5273,28 @@
     ]
   },
   {
+    "key": "pelikrypta",
+    "name": "Pelikrypta",
+    "base": "https://pelikrypta.fi",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "FI",
+    "collections": [
+      "tuoteryhma-magic-the-gathering"
+    ]
+  },
+  {
+    "key": "phoenixtcg",
+    "name": "Phoenix TCG",
+    "base": "https://phoenixtcg.eu",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "pkmwinkel",
     "name": "PKMWinkel",
     "base": "https://www.pkmwinkel.nl",
@@ -4571,6 +5321,17 @@
     ]
   },
   {
+    "key": "playix",
+    "name": "PlayIX",
+    "base": "https://playix.be",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "BE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "playmaniac",
     "name": "Play-Maniac",
     "base": "https://play-maniac.de",
@@ -4590,6 +5351,20 @@
     "country": "IE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "pokeca",
+    "name": "Pokeca.NL",
+    "base": "https://pokeca.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering-bundle-box",
+      "magic-the-gathering-play-booster",
+      "magic-the-gathering-draft-booster",
+      "magic-the-gathering-secret-lair"
     ]
   },
   {
@@ -4678,6 +5453,17 @@
     ]
   },
   {
+    "key": "queenofgames",
+    "name": "Queen of Games",
+    "base": "https://www.queenofgames.be",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "racoonrises",
     "name": "Zum Waschbaeren",
     "base": "https://racoon-rises.com",
@@ -4746,6 +5532,31 @@
     ]
   },
   {
+    "key": "rulezero",
+    "name": "Rule Zero",
+    "base": "https://rulezero.be",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering",
+      "cadeau-voor-een-magic-the-gathering-speler",
+      "cadeau-voor-een-magic-the-gathering-commander-speler",
+      "cadeau-voor-een-magic-the-gathering-verzamelaar"
+    ]
+  },
+  {
+    "key": "saleforyou",
+    "name": "Sale for You",
+    "base": "https://sale-for-you.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic"
+    ]
+  },
+  {
     "key": "sarumangames",
     "name": "Saruman Games SC",
     "base": "https://sarumangames.es",
@@ -4754,6 +5565,17 @@
     "country": "ES",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "secretwonderscollectibles",
+    "name": "Secret Wonders Collectibles",
+    "base": "https://www.secretwonderscollectibles.be",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "BE",
+    "collections": [
+      "magic-the-gathering-1"
     ]
   },
   {
@@ -4788,6 +5610,29 @@
     "country": "LU",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "shopeu4",
+    "name": "Comic Galerie Wien",
+    "base": "https://shop.comic-galerie.at",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "AT",
+    "collections": [
+      "magic-cards"
+    ]
+  },
+  {
+    "key": "shopponistore",
+    "name": "Shopponi Store",
+    "base": "https://shopponistore.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IT",
+    "collections": [
+      "magic-theme-deck-display",
+      "magic-starter-deck"
     ]
   },
   {
@@ -4848,6 +5693,17 @@
     ]
   },
   {
+    "key": "spellenjungle",
+    "name": "Spellenjungle",
+    "base": "https://spellenjungle.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "spellnexus",
     "name": "SpellNexus",
     "base": "https://spellnexus.com",
@@ -4859,9 +5715,31 @@
     ]
   },
   {
+    "key": "spieleheldtcg",
+    "name": "Spieleheld TCG",
+    "base": "https://spieleheldtcg.at",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "AT",
+    "collections": [
+      "magic-the-gathering-1"
+    ]
+  },
+  {
     "key": "spielewelt",
     "name": "Spielewelt Amberg",
     "base": "https://spielewelt.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "steelduck",
+    "name": "Steelduck TCG & Games",
+    "base": "https://www.steelduck.de",
     "market": "EU",
     "platform": "shopify",
     "country": "DE",
@@ -4889,6 +5767,17 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "tcg",
+    "name": "Otakuya TCG",
+    "base": "https://tcg.otakuya.es",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "ES",
+    "collections": [
+      "tcg-magic-the-gathering"
     ]
   },
   {
@@ -4922,6 +5811,20 @@
     "country": "SI",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "tcgstars",
+    "name": "TCG Stars",
+    "base": "https://www.tcgstars.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering-booster-boxen",
+      "magic-bundles",
+      "magic-the-gathering-booster-packs",
+      "mtg-star-trek-commander"
     ]
   },
   {
@@ -4984,6 +5887,17 @@
     ]
   },
   {
+    "key": "thelaughingjester",
+    "name": "The Laughing Jester",
+    "base": "https://www.thelaughingjester.nl",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "NL",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "threestonesgames",
     "name": "Three Stones Games",
     "base": "https://threestonesgames.com",
@@ -5034,6 +5948,17 @@
     ]
   },
   {
+    "key": "tonytoys",
+    "name": "Tony Toys",
+    "base": "https://tonytoys.it",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "topdeck",
     "name": "TopDeck",
     "base": "https://topdeck.es",
@@ -5045,6 +5970,39 @@
     ]
   },
   {
+    "key": "topdeckstore",
+    "name": "TopDeck Store",
+    "base": "https://topdeckstore.es",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "ES",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "toysdirect",
+    "name": "McGreevy's Toys Direct",
+    "base": "https://toysdirect.ie",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "IE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "toysupply",
+    "name": "Toy-Supply",
+    "base": "https://www.toy-supply.be",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "BE",
+    "collections": [
+      "mtg"
+    ]
+  },
+  {
     "key": "toytreasure",
     "name": "Toy Treasure",
     "base": "https://toy-treasure.com",
@@ -5053,6 +6011,17 @@
     "country": "DE",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "tradingcardtemple",
+    "name": "TradingCard Temple",
+    "base": "https://tradingcard-temple.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering-booster"
     ]
   },
   {
@@ -5099,6 +6068,17 @@
     "country": "DE",
     "collections": [
       "mtg-sealed-produkte"
+    ]
+  },
+  {
+    "key": "underpaidcollectibles",
+    "name": "Underpaid Collectibles",
+    "base": "https://underpaidcollectibles.com",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "mtg-magic-the-gathering"
     ]
   },
   {
@@ -5166,6 +6146,39 @@
     "country": "DE",
     "collections": [
       "magic"
+    ]
+  },
+  {
+    "key": "worldofdice",
+    "name": "World of Dice",
+    "base": "https://worldofdice.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "mtg"
+    ]
+  },
+  {
+    "key": "zaptoys",
+    "name": "Zap Toys",
+    "base": "https://zaptoys.nl",
+    "market": "EU",
+    "platform": "woocommerce",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "zauberkram",
+    "name": "Zauberkram",
+    "base": "https://zauberkram.de",
+    "market": "EU",
+    "platform": "shopify",
+    "country": "DE",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -5538,6 +6551,83 @@
     ]
   },
   {
+    "key": "accentgamingdunfermline",
+    "name": "Accent Gaming",
+    "base": "https://accentgamingdunfermline.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "acetcg",
+    "name": "ACE TCG",
+    "base": "https://acetcg.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "afkgaming",
+    "name": "AFK Gaming",
+    "base": "https://afkgaming.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "all-magic-the-gathering"
+    ]
+  },
+  {
+    "key": "ajtoys",
+    "name": "AJ Toys & Books",
+    "base": "https://www.ajtoys.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "allouthobbys",
+    "name": "All Out Hobbys",
+    "base": "https://allouthobbys.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "asmodee",
+    "name": "Asmodee UK",
+    "base": "https://www.asmodee.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "athenagames",
+    "name": "Athena Games",
+    "base": "https://athenagames.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "axionnow",
     "name": "Axion Now",
     "base": "https://axionnow.com",
@@ -5569,6 +6659,50 @@
     "country": "GB",
     "collections": [
       "new-releases",
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "battleinc",
+    "name": "Battle Inc. Gaming",
+    "base": "https://www.battleinc.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "bemoregeek",
+    "name": "Be More Geek",
+    "base": "https://www.bemoregeek.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "beyondboardgames",
+    "name": "Beyond Board Games",
+    "base": "https://www.beyondboardgames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "binderly",
+    "name": "Binderly",
+    "base": "https://www.binderly.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
       "magic-the-gathering"
     ]
   },
@@ -5630,6 +6764,30 @@
     ]
   },
   {
+    "key": "cashatmaxx",
+    "name": "Cash at Maxx",
+    "base": "https://cashatmaxx.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "castlecomicsuk",
+    "name": "Castle Comics UK",
+    "base": "https://castlecomicsuk.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "mtg-bundles-kits",
+      "mtg-booster-packs-boxes",
+      "mtg-commander-decks"
+    ]
+  },
+  {
     "key": "cgcemporium",
     "name": "Comics Games And Coffee",
     "base": "https://cgc-emporium.com",
@@ -5666,9 +6824,32 @@
     ]
   },
   {
+    "key": "collecteebles",
+    "name": "Collecteebles",
+    "base": "https://collecteebles.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "all-mtg",
+      "magic-the-gathering-final-fantasy"
+    ]
+  },
+  {
     "key": "collectorclash",
     "name": "Collector Clash",
     "base": "https://collectorclash.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "collectorone",
+    "name": "Collector One",
+    "base": "https://collectorone.co.uk",
     "market": "UK",
     "platform": "shopify",
     "country": "GB",
@@ -5725,6 +6906,17 @@
     ]
   },
   {
+    "key": "crazythumbs",
+    "name": "Crazy Thumbs",
+    "base": "https://crazythumbs.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "crypticcabin",
     "name": "Cryptic Cabin",
     "base": "https://crypticcabin.com",
@@ -5733,6 +6925,18 @@
     "country": "GB",
     "collections": [
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "dansolotcg",
+    "name": "Dan Solo TCG",
+    "base": "https://dansolotcg.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering",
+      "mtg-the-hobbit"
     ]
   },
   {
@@ -5783,6 +6987,28 @@
     ]
   },
   {
+    "key": "dungeonsanddice",
+    "name": "Dungeons & Dice",
+    "base": "https://dungeonsanddice.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "eclipsegaming",
+    "name": "Eclipse Gaming",
+    "base": "https://eclipse-gaming.co.uk",
+    "market": "UK",
+    "platform": "woocommerce",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "elemental",
     "name": "Elemental Cards",
     "base": "https://elemental.cards",
@@ -5816,6 +7042,28 @@
     "country": "GB",
     "collections": [
       "booster-packs"
+    ]
+  },
+  {
+    "key": "exit23",
+    "name": "Exit 23 Games",
+    "base": "https://exit23.games",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "fabledvaults",
+    "name": "Fabled Vaults",
+    "base": "https://fabledvaults.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -5896,6 +7144,39 @@
     ]
   },
   {
+    "key": "geekaboo",
+    "name": "Geek-Aboo",
+    "base": "https://geek-aboo.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "giftdude",
+    "name": "Giftdude",
+    "base": "https://giftdude.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "gilroyshawick",
+    "name": "Gilroys Hawick",
+    "base": "https://gilroyshawick.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "goblingaming",
     "name": "Goblin Gaming",
     "base": "https://www.goblingaming.co.uk",
@@ -5921,6 +7202,17 @@
     "key": "grimdice",
     "name": "Grim Dice Tabletop Gaming",
     "base": "https://grimdice.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "hammerheadtcg",
+    "name": "Hammerhead TCG",
+    "base": "https://www.hammerheadtcg.co.uk",
     "market": "UK",
     "platform": "shopify",
     "country": "GB",
@@ -5960,6 +7252,17 @@
     "collections": [
       "magic-the-gathering-sealed-commander",
       "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "hokeypokegames",
+    "name": "Hokey Poke Games",
+    "base": "https://hokeypokegames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "all-mtg"
     ]
   },
   {
@@ -6010,9 +7313,42 @@
     ]
   },
   {
+    "key": "jetcards",
+    "name": "JET Cards",
+    "base": "https://jetcards.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "justplaygames",
     "name": "JustPlay",
     "base": "https://justplaygames.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "katzenworld",
+    "name": "Katzenworld",
+    "base": "https://katzenworld.shop",
+    "market": "UK",
+    "platform": "woocommerce",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "kirtongames",
+    "name": "Kirton Games",
+    "base": "https://kirtongames.co.uk",
     "market": "UK",
     "platform": "shopify",
     "country": "GB",
@@ -6066,6 +7402,18 @@
     ]
   },
   {
+    "key": "loftycards",
+    "name": "LoftyCards",
+    "base": "https://loftycards.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "sealed",
+      "magic-the-gathering-sealed-products"
+    ]
+  },
+  {
     "key": "londonmagictraders",
     "name": "London Magic Traders",
     "base": "https://londonmagictraders.com",
@@ -6090,6 +7438,17 @@
     ]
   },
   {
+    "key": "manaforgegames",
+    "name": "Manaforge Games",
+    "base": "https://manaforgegames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "managaming",
     "name": "Mana Gaming UK",
     "base": "https://managaming.shop",
@@ -6098,6 +7457,17 @@
     "country": "GB",
     "collections": [
       "mtg-sealed-in-stock"
+    ]
+  },
+  {
+    "key": "meeplescorner",
+    "name": "Meeples Corner",
+    "base": "https://meeplescorner.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering-cards"
     ]
   },
   {
@@ -6112,9 +7482,34 @@
     ]
   },
   {
+    "key": "mightylancergames",
+    "name": "Mighty Lancer Games",
+    "base": "https://www.mightylancergames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "mtg-sealed-product",
+      "mtg-booster-packs",
+      "mtg-bundles",
+      "mtg-booster-boxes"
+    ]
+  },
+  {
     "key": "mintsidecards",
     "name": "Mintside Cards",
     "base": "https://mintsidecards.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "modularworlds",
+    "name": "Modular Worlds",
+    "base": "https://www.modularworlds.co.uk",
     "market": "UK",
     "platform": "shopify",
     "country": "GB",
@@ -6145,6 +7540,17 @@
     "country": "GB",
     "collections": [
       "mtg-sealed"
+    ]
+  },
+  {
+    "key": "mysteryninja",
+    "name": "Mystery Ninja",
+    "base": "https://www.mysteryninja.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -6192,6 +7598,17 @@
     ]
   },
   {
+    "key": "ontargetgames",
+    "name": "On Target Games",
+    "base": "https://ontargetgames.co.uk",
+    "market": "UK",
+    "platform": "woocommerce",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "onyxdawngames",
     "name": "Onyx Dawn Games",
     "base": "https://onyxdawngames.com",
@@ -6201,6 +7618,17 @@
     "collections": [
       "new-releases",
       "pre-orders"
+    ]
+  },
+  {
+    "key": "parabox",
+    "name": "Parabox Games",
+    "base": "https://parabox.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -6227,6 +7655,28 @@
     ]
   },
   {
+    "key": "portaltcg",
+    "name": "Portal TCG",
+    "base": "https://portaltcg.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-sealed"
+    ]
+  },
+  {
+    "key": "protechgames",
+    "name": "Pro Tech Games",
+    "base": "https://protechgames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "mtg"
+    ]
+  },
+  {
     "key": "pucapucagames",
     "name": "Puca Puca Games",
     "base": "https://www.pucapucagames.co.uk",
@@ -6241,6 +7691,17 @@
     "key": "redsuncollectables",
     "name": "Red Sun Collectables",
     "base": "https://redsuncollectables.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "retroble",
+    "name": "Retroble",
+    "base": "https://retroble.co.uk",
     "market": "UK",
     "platform": "shopify",
     "country": "GB",
@@ -6271,6 +7732,28 @@
     ]
   },
   {
+    "key": "rollthedicecornwall",
+    "name": "Roll The Dice",
+    "base": "https://rollthedicecornwall.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering-1"
+    ]
+  },
+  {
+    "key": "rulesofplay",
+    "name": "Rules of Play",
+    "base": "https://rulesofplay.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "sarahsshinies",
     "name": "Sarahs Shinies LTD",
     "base": "https://sarahs-shinies.co.uk",
@@ -6279,6 +7762,17 @@
     "country": "GB",
     "collections": [
       "mtg"
+    ]
+  },
+  {
+    "key": "savvyyes",
+    "name": "Savvy Yes!",
+    "base": "https://www.savvyyes.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -6305,6 +7799,17 @@
     ]
   },
   {
+    "key": "shop4ducks",
+    "name": "Shop4Ducks",
+    "base": "https://www.shop4ducks.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "shopmysterytavern",
     "name": "Mystery Tavern ",
     "base": "https://www.shopmysterytavern.co.uk",
@@ -6325,6 +7830,18 @@
     "country": "GB",
     "collections": [
       "magic-sealed"
+    ]
+  },
+  {
+    "key": "sincitycomicsgaming",
+    "name": "Sin City Comics & Gaming",
+    "base": "https://sincitycomicsgaming.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "trading-cards-magic-the-gathering-mtg-booster-packs",
+      "trading-cards-magic-the-gathering-mtg-bundles-and-boxed-sets"
     ]
   },
   {
@@ -6385,6 +7902,17 @@
     ]
   },
   {
+    "key": "tcggroup",
+    "name": "TCG Group",
+    "base": "https://tcggroup.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering-sealed-products"
+    ]
+  },
+  {
     "key": "tcgnerdcastle",
     "name": "TCG Nerd Castle",
     "base": "https://tcgnerdcastle.com",
@@ -6393,6 +7921,17 @@
     "country": "GB",
     "collections": [
       "sealed-products"
+    ]
+  },
+  {
+    "key": "tenrecstudios",
+    "name": "Tenrec Studios",
+    "base": "https://tenrecstudios.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering-trading-cards"
     ]
   },
   {
@@ -6422,6 +7961,52 @@
     ]
   },
   {
+    "key": "thecollectibleslounge",
+    "name": "The Collectibles Lounge",
+    "base": "https://thecollectibleslounge.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "thedicedungeon",
+    "name": "The Dice Dungeon",
+    "base": "https://thedicedungeon.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "thegameroom",
+    "name": "The Game Room",
+    "base": "https://www.thegameroom.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "thegamerslodge",
+    "name": "The Gamers Lodge",
+    "base": "https://thegamerslodge.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "booster-boxes",
+      "magic-the-gathering-bundles",
+      "new-arrivals"
+    ]
+  },
+  {
     "key": "thegrumpygoblin",
     "name": "The Grumpy Goblin",
     "base": "https://thegrumpygoblin.co.uk",
@@ -6430,6 +8015,28 @@
     "country": "GB",
     "collections": [
       "booster-packs"
+    ]
+  },
+  {
+    "key": "theludoquist",
+    "name": "The Ludoquist",
+    "base": "https://www.theludoquist.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering-events"
+    ]
+  },
+  {
+    "key": "themovieshack",
+    "name": "The Movie Shack",
+    "base": "https://themovieshack.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
     ]
   },
   {
@@ -6442,6 +8049,17 @@
     "collections": [
       "sealed-products",
       "new-arrivals"
+    ]
+  },
+  {
+    "key": "thevaulttcg",
+    "name": "The Vault",
+    "base": "https://thevaulttcg.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic"
     ]
   },
   {
@@ -6516,6 +8134,17 @@
     ]
   },
   {
+    "key": "toysngeek",
+    "name": "Toys 'N' Geek",
+    "base": "https://www.toysngeek.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "travellingman",
     "name": "Travelling Man",
     "base": "https://travellingman.com",
@@ -6524,6 +8153,17 @@
     "country": "GB",
     "collections": [
       "tcg-magic-the-gathering",
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "trianglecardgames",
+    "name": "Triangle Card Games",
+    "base": "https://trianglecardgames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
       "magic-the-gathering"
     ]
   },
@@ -6563,11 +8203,55 @@
     ]
   },
   {
+    "key": "unifiedcards",
+    "name": "Unified Cards",
+    "base": "https://unifiedcards.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "all-magic-the-gathering"
+    ]
+  },
+  {
+    "key": "unioncountygames",
+    "name": "Union County Games",
+    "base": "https://www.unioncountygames.com",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering-sealed"
+    ]
+  },
+  {
+    "key": "vapourgames",
+    "name": "Vapour Games",
+    "base": "https://vapourgames.co.uk",
+    "market": "UK",
+    "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
     "key": "viridianvault",
     "name": "The Viridian Vault",
     "base": "https://viridianvault.co.uk",
     "market": "UK",
     "platform": "shopify",
+    "country": "GB",
+    "collections": [
+      "magic-the-gathering"
+    ]
+  },
+  {
+    "key": "waterloovilletcg",
+    "name": "Waterlooville TCG",
+    "base": "https://waterloovilletcg.co.uk",
+    "market": "UK",
+    "platform": "woocommerce",
     "country": "GB",
     "collections": [
       "magic-the-gathering"
@@ -7347,6 +9031,17 @@
     "collections": [
       "magic-the-gathering",
       "mtg-the-hobbit"
+    ]
+  },
+  {
+    "key": "crggames",
+    "name": "CRG Games",
+    "base": "https://crggamesllc.com",
+    "market": "US",
+    "platform": "shopify",
+    "country": "US",
+    "collections": [
+      "booster-packs"
     ]
   },
   {
@@ -10183,17 +11878,6 @@
       "magic-gift-bundles",
       "magic-for-the-collectors",
       "magic-the-gathering"
-    ]
-  },
-  {
-    "key": "crggames",
-    "name": "CRG Games",
-    "base": "https://crggamesllc.com",
-    "market": "US",
-    "platform": "shopify",
-    "country": "US",
-    "collections": [
-      "booster-packs"
     ]
   }
 ]
