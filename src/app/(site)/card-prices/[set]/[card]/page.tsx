@@ -22,7 +22,7 @@ import { RefPrices } from "@/components/RefPrices";
 import { refFor } from "@/lib/ref-prices-data";
 
 // One card's price page (DECISIONS.md "Card prices: every card"). The headline is TCGplayer's market price (recent sales, US$), never a
-// seller's ask; the table under it sets Card Kingdom's and Cardmarket's prices beside it, unconverted (2026-12-25). Rows: "Check on eBay" first (a tagged search, no eBay API call), TCGplayer second. One page per card, not
+// seller's ask; the table under it sets Card Kingdom's and Cardmarket's prices beside it, unconverted (2026-12-25). Rows: TCGplayer first, "Check on eBay" second (a tagged search, no eBay API call). One page per card, not
 // one per region: TCGplayer is a US marketplace and its price is one figure for everyone. Indexable once the import has released it
 // to Google (lib/cards.ts); every other card is live and noindex. A card that left TCGplayer's list redirects to its set; an unknown
 // set is a 404. Rendered per request and kept by Vercel's CDN for a day.
@@ -153,8 +153,10 @@ export default function CardPricePage({ params }: { params: { set: string; card:
           {/* The same card at each marketplace, in that marketplace's own currency (lib/ref-prices.ts). */}
           <RefPrices tcg={c.p} tcgHref={tcg} refs={refFor(set.slug, c.id)} />
 
-          {/* Where to buy: eBay first (a tagged search; no price claimed), TCGplayer second, Fetch TCG third in Australia and New Zealand. */}
+          {/* Where to buy: TCGplayer first (owner, 2027-01-02), eBay second (a tagged search; no price claimed), Fetch TCG third in Australia and New Zealand. */}
           <ul className="mt-6 grid max-w-md gap-2">
+            {/* Australian visitors: the "TCGplayer Direct ships to Australia" A/B (lib/au-direct.ts). Everyone else: the plain row. */}
+            <AuDirectRow href={tcg} sub={value != null ? `${headlineFinish} market price ${usd(value)}` : "See listings"} />
             <li className="card flex items-center justify-between gap-3 px-4 py-3">
               <span className="min-w-0">
                 <span className="block font-semibold">eBay</span>
@@ -170,12 +172,10 @@ export default function CardPricePage({ params }: { params: { set: string; card:
                   )}
                 </span>
               </span>
-              <OutboundLink href={ebay} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay" className="btn-primary min-h-11 shrink-0">
+              <OutboundLink href={ebay} rel={REL_SPONSORED} retailer={ebayRetailer("us")} placement="card-ebay" className="btn-ghost min-h-11 shrink-0">
                 Check on eBay <span aria-hidden="true">↗</span>
               </OutboundLink>
             </li>
-            {/* Australian visitors: the "TCGplayer Direct ships to Australia" A/B (lib/au-direct.ts). Everyone else: the plain row. */}
-            <AuDirectRow href={tcg} sub={value != null ? `${headlineFinish} market price ${usd(value)}` : "See listings"} />
             {/* Fetch TCG (Australia and New Zealand only, the visitor's browser decides): a paid row with an Ad tag, under eBay and TCGplayer. */}
             {(fetchAu || fetchNz) && <FetchCardRow au={fetchAu} nz={fetchNz} />}
             {graded && (

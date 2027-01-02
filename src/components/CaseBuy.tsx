@@ -1,6 +1,6 @@
 "use client";
 // "Buy the case" (owner, 2026-12-31; lib/case-buy.ts): one slim band between a box's price history and its price rows, on its page and in
-// its quick view, for everyone. Its name opens our case page, where every store is listed; eBay then TCGplayer, each its own price in its
+// its quick view, for everyone. Its name opens our case page, where every store is listed; TCGplayer then eBay (owner, 2027-01-02), each its own price in its
 // own currency or "See price". Tagged ads (data-ad / data-tier); never "the cheapest", a store row, JSON-LD or the feed.
 import Link from "next/link";
 import { ebayRetailerForHref, ebaySearchUrl, REL_SPONSORED, TCGPLAYER_RETAILER } from "@/lib/affiliate";
@@ -31,16 +31,16 @@ export function CaseBuy({ data, region, page, className = "" }: { data: CaseBuyD
         {data.perBox && <p className="tabular text-xs text-muted">About {data.perBox} a box at TCGplayer</p>}
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
-        <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(href, region)} placement={placement} className={`${BTN} bg-[#0064d2] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on eBay${price ? `, ${price}` : ""}`}>
-          <span>eBay</span>
-          <b className="tabular text-sm">{price ?? "See price"}</b>
-        </OutboundLink>
         {data.tcg && (
-          <OutboundLink href={data.tcg.href} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={`${page}-case-tcg`} className={`${BTN} border border-line text-ink hover:border-[#1f6fe5]`} aria-label={`${data.name} on TCGplayer, ${data.tcg.price}`}>
+          <OutboundLink href={data.tcg.href} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={`${page}-case-tcg`} className={`${BTN} bg-[#1f6fe5] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on TCGplayer, ${data.tcg.price}`}>
             <span>TCGplayer</span>
             <b className="tabular text-sm">{data.tcg.price}</b>
           </OutboundLink>
         )}
+        <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(href, region)} placement={placement} className={`${BTN} border border-line text-ink hover:border-[#0064d2]`} aria-label={`${data.name} on eBay${price ? `, ${price}` : ""}`}>
+          <span>eBay</span>
+          <b className="tabular text-sm">{price ?? "See price"}</b>
+        </OutboundLink>
       </div>
     </div>
   );

@@ -741,8 +741,8 @@ import { CartAddButton } from "./cart/CartAddButton";
 import { CaseTag } from "./CaseTag";
 
 /**
- * A product's price table with eBay and TCGplayer PINNED at the top (the owner, 2026-10-26: "put eBay at the very top … then TCGplayer
- * second to eBay, and then all the price rows start being cheapest"): the eBay row first, the TCGplayer row (`tcg`) second, then the
+ * A product's price table with TCGplayer and eBay PINNED at the top, TCGplayer (`tcg`) first, eBay second (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay, and then number 3 would be Amazon";
+ * until then eBay led, 2026-10-26), then the
  * store rows, ranked. Every row has the store rows' layout; only the button tells them apart: eBay blue, TCGplayer ink, the cheapest
  * store red, the others soft.
  *
@@ -805,11 +805,11 @@ export function OfferRowsWithEbay({
   const hint = bestHint({ ebay: true, tcgplayer: tcg != null });
   const ebayRow = <EbayOfferRow key={EBAY_ROW_KEY} region={region} placement={placement} query={query} item={item} cents={cents} age={age} best={top === "ebay"} stale={stale} />;
   type Slot = { key: string; open: boolean; node: ReactNode };
-  // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced, or the unpriced "Check on Amazon" row), all above the
+  // Owner, 2027-01-02: TCGplayer first, then eBay, then Amazon (priced, or the unpriced "Check on Amazon" row), all above the
   // stores, in the quick view too (they are slots, so a row cap never pushes them below "more listings on the full page").
   const pinSlots: Slot[] = [
-    { key: EBAY_ROW_KEY, open: true, node: ebayRow },
     ...(tcg ? [{ key: tcg.key, open: tcg.open, node: <StoreRow key={tcg.key} d={tcg} preorder={preorder} top={top === "tcg"} hint={hint} /> }] : []),
+    { key: EBAY_ROW_KEY, open: true, node: ebayRow },
     ...(amazon ? [{ key: amazon.key, open: true, node: <StoreRow key={amazon.key} d={amazon} preorder={preorder} top={false} /> }] : []),
   ];
   // The product page's long lists (lib/row-filter.ts, owner 2026-12-09): from FOLD_FROM store rows the cheapest ten stores show under
@@ -1204,7 +1204,7 @@ export function QuickTcgListings({ region, tiles, searchHref, placement, classNa
                 <span className="line-clamp-2 text-xs leading-tight text-muted">{t.name}</span>
                 <span className="mt-0.5 block whitespace-nowrap text-sm font-extrabold tabular text-ink">{usd(t.priceCents)}</span>
               </span>
-              <span className="shrink-0 text-xs font-semibold text-[#1f6fe5]" aria-hidden>
+              <span className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-white" aria-hidden>
                 View
               </span>
               <span className="sr-only">, on TCGplayer</span>
