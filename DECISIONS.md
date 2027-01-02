@@ -6986,3 +6986,15 @@ home hero, the two cards under it and the two bare buttons in the search results
 - Search results: the first two results' own listings in place of the two search buttons, which stay for a search whose products neither shop sells.
 - "Goes with this" (gw1) ends by itself on 4 January with no click and is not replaced: the product's own listings already lead its page.
 - Same placement ids, so before and after compare. Read 16 January: under one click in 100 showings on a surface and it goes. `tests/own-listings.test.ts`.
+
+## 2027-01-02: Visitor counting starts when a person does something
+
+Bill: "whats going on today? This is a huge issue can we fix please? I cant sustain this amount of cost"; "make sure you fix the other sites too". On 1 January a fleet of
+robots running real Chrome opened some 200,000 TCG Prices card pages; each fired paid Vercel Web Analytics events, US$25 in a day. Of its sampled visits 73,000
+loaded a page and 177 ever moved a mouse, scrolled, tapped or typed.
+
+- `components/HumanAnalytics.tsx` and `lib/human-visit.ts` (the same files on every site) load Vercel's script only at the first real tap, key, scroll or mouse
+  move. What came before (the page view, its source, test exposures) is held and sent then. A tab sends at most 300 events.
+- Nobody is blocked and no link, tag, price or page waits for it. A person who leaves without touching anything is no longer counted, so visitor numbers step down
+  on the day this goes live; buy clicks do not. Compare rates across that day with care.
+- `tests/human-analytics.test.ts` fails a bare `<Analytics>`.

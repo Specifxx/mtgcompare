@@ -163,6 +163,11 @@ and today's prices only; motion follows the scroll and no words are hidden. `tes
 `/card-scanner`: `components/scanner/*` is the same on Rift, Dex and MTG, words in `scanner-site.ts`. "Coming to iPhone" until `lib/app-store.ts` has the app's number; no
 accuracy claims. `tests/scanner-page.test.ts`.
 
+## Visitor counting waits for a person (owner, 2027-01-02)
+
+Vercel bills every page view and event, and a bot flood cost US$25 in a day. `components/HumanAnalytics.tsx` (the same file on every site) sends nothing until the
+visitor's first tap, key, scroll or mouse move. Never mount `<Analytics>` itself. `tests/human-analytics.test.ts`.
+
 ## Checks
 
 ```

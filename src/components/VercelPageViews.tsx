@@ -1,6 +1,7 @@
 "use client";
 
-import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
+import type { BeforeSendEvent } from "@vercel/analytics/react";
+import { HumanAnalytics } from "@/components/HumanAnalytics";
 import { isAutomatedBrowser } from "@/lib/automated-browser";
 
 // Vercel Web Analytics, PAGE VIEWS ONLY (owner, 2026-10-25: "it says zero visitors" — it had been switched off for cost on
@@ -42,5 +43,5 @@ export function stripQuery(event: BeforeSendEvent): BeforeSendEvent | null {
 }
 
 export function VercelPageViews() {
-  return <Analytics beforeSend={stripQuery} />;
+  return <HumanAnalytics beforeSend={stripQuery} />;
 }
