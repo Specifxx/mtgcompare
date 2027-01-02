@@ -359,7 +359,7 @@ export function EbayCta({ region, placement, search, highlight, site, reserveNot
         {highlight ? (
           <HotLink region={region} highlight={highlight} placement={placement} className="w-full sm:ml-auto sm:w-auto" />
         ) : (
-          <OutboundLink href={searchHref(region, placement, search)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ghost ml-auto min-w-0 max-w-full px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
+          <OutboundLink href={searchHref(region, placement, search)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-buy ml-auto min-w-0 max-w-full px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
             <span className="truncate">{ctaLabel(search)}</span> <Arrow />
           </OutboundLink>
         )}
@@ -687,8 +687,8 @@ export function EbayFeedTile({ region, nth, placement, className = "" }: { regio
           <span className={`block h-4 truncate text-xs leading-4 ${ship.free ? "font-medium text-open" : "text-muted"}`}>{ship.text}</span>
           <span className="sr-only"> View on eBay (opens in a new tab)</span>
         </OutboundLink>
-        <span aria-hidden="true" className="btn-ghost mt-2 h-8 w-full shrink-0 whitespace-nowrap px-2 py-0 text-xs group-hover:bg-ink/85">
-          View on eBay <Arrow />
+        <span aria-hidden="true" className="btn-buy mt-2 h-8 w-full shrink-0 whitespace-nowrap px-2 py-0 text-xs group-hover:bg-ink/85">
+          View deal <Arrow />
         </span>
         <p className="mt-1.5 shrink-0 text-xs leading-[14px] text-muted">
           {AFFILIATE_NOTE_SHORT}
@@ -992,9 +992,9 @@ function EbayOfferRow({ region, placement, query, item, cents, age, best, stale 
           rel={REL_SPONSORED}
           retailer={item ? ebayRetailerForHref(item.href, region) : ebayRetailer(region)}
           placement={placement}
-          className={`${best && !stale ? "btn-primary" : stale ? "btn-ghost" : "btn-soft"} ${ROW_BUTTON_LINK}`}
+          className={`btn-buy ${ROW_BUTTON_LINK}`}
         >
-          {item ? "View on eBay" : "Search eBay"} <Arrow />
+          {item ? "View deal" : "Check on eBay"} <Arrow />
           <span className="sr-only">{item ? ` (ad): ${item.title}, opens eBay` : " (ad), opens eBay"}</span>
         </OutboundLink>
       </div>
@@ -1025,7 +1025,7 @@ const miniTile = (large: boolean) =>
 /** An eBay tile (owner, 2026-12-30: "get more eBay ads more attention"): photo, name, price, postage and a solid "View on eBay" button. The
  * placeholder has the same height, so nothing moves when the listings arrive. */
 const EBAY_TILE = `${miniTile(true)} h-[15.25rem]`;
-const EBAY_CTA = "flex items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] font-bold text-[#ffffff]";
+const EBAY_CTA = "flex items-center justify-center whitespace-nowrap rounded-md bg-[#15803d] font-bold text-[#ffffff]";
 
 function MiniRow({ brand, all, large, children }: { brand: ReactNode; all: ReactNode; large: boolean; children: ReactNode }) {
   return (
@@ -1041,6 +1041,20 @@ function MiniRow({ brand, all, large, children }: { brand: ReactNode; all: React
   );
 }
 
+/** A product an eBay search tile stands for. */
+export type SearchTile = { name: string; imageUrl: string | null };
+
+/** With no listing stored, the block is still eBay's (owner, 2027-01-02: "we should still have some ebay ads … just not using the api"):
+ * tagged searches for this product and its set's others. No price on them, and no call to eBay. */
+function searchTiles(region: Region, placement: Placement, query: string, searches: readonly SearchTile[]): (SearchTile & { href: string })[] {
+  const own = searches[0] ?? { name: query, imageUrl: null };
+  const seen = new Set<string>();
+  return [own, ...searches.slice(1)]
+    .filter((s) => s.name && !seen.has(s.name) && seen.add(s.name))
+    .slice(0, 6)
+    .map((s, i) => ({ ...s, href: ebaySearchUrl(i === 0 ? query : s.name, region, placement) }));
+}
+
 export function MiniSealedAds({
   region,
   context,
@@ -1049,6 +1063,7 @@ export function MiniSealedAds({
   tcgPlacement,
   ebayQuery,
   tcgSearchHref,
+  searches = [],
   floor = null,
   large = false,
   most = 4,
@@ -1068,6 +1083,8 @@ export function MiniSealedAds({
   tcgPlacement: Placement;
   ebayQuery: string;
   tcgSearchHref: string;
+  /** This product, then its set's others: the search tiles when eBay has no stored listing. */
+  searches?: readonly SearchTile[];
   /** The product page's full tiles (w-32, with the title). The quick view is the compact size. */
   large?: boolean;
   className?: string;
@@ -1090,7 +1107,7 @@ export function MiniSealedAds({
         brand={
           <span className="flex items-center gap-2">
             <EbayMark className="text-sm" />
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{items && !items.length ? "Ad · search eBay" : "Ad · live listings on eBay"}</span>
           </span>
         }
         all={
@@ -1109,19 +1126,23 @@ export function MiniSealedAds({
                   <span className="mt-1.5 line-clamp-2 h-8 text-xs leading-4 text-muted">{i.title}</span>
                   <span className="mt-0.5 whitespace-nowrap text-sm leading-5 font-extrabold tabular text-ink">{formatPrice(i.price)}</span>
                   <span className="h-4 truncate text-xs leading-4 text-muted">{shipFor(region, i.ship).text}</span>
-                  <span className={`mt-auto h-8 text-xs ${EBAY_CTA}`}>View on eBay</span>
+                  <span className={`mt-auto h-8 text-xs ${EBAY_CTA}`}>View deal</span>
                 </OutboundLink>
               </li>
             ))
           : state.status === "idle"
             ? Array.from({ length: 4 }, (_, n) => <li key={n} aria-hidden="true" className={`${EBAY_TILE} bg-raised`} />)
-            : (
-                <li className="flex items-center">
-                  <OutboundLink href={searchAll} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className={`${EBAY_CTA} h-11 px-4 text-sm`}>
-                    Search this on {ebayLabel(region)} <Arrow />
+            : searchTiles(region, ebayPlacement, ebayQuery, searches).map((s) => (
+                <li key={s.name}>
+                  <OutboundLink href={s.href} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={ebayPlacement} className={EBAY_TILE} title={`Check ${s.name} on eBay`}>
+                    <span className="block aspect-square w-full overflow-hidden rounded bg-white">
+                      {s.imageUrl && <img src={s.imageUrl} alt={s.name} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-contain" />}
+                    </span>
+                    <span className="mt-1.5 line-clamp-3 h-12 text-xs leading-4 text-muted">{s.name}</span>
+                    <span className={`mt-auto h-8 text-xs ${EBAY_CTA}`}>Check on eBay</span>
                   </OutboundLink>
                 </li>
-              )}
+              ))}
       </MiniRow>
       {tcg.length >= 3 && (
         <MiniRow
@@ -1204,8 +1225,8 @@ export function QuickTcgListings({ region, tiles, searchHref, placement, classNa
                 <span className="line-clamp-2 text-xs leading-tight text-muted">{t.name}</span>
                 <span className="mt-0.5 block whitespace-nowrap text-sm font-extrabold tabular text-ink">{usd(t.priceCents)}</span>
               </span>
-              <span className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-white" aria-hidden>
-                View
+              <span className="shrink-0 rounded-md bg-[#15803d] px-3 py-1.5 text-xs font-bold text-white" aria-hidden>
+                View deal
               </span>
               <span className="sr-only">, on TCGplayer</span>
             </OutboundLink>

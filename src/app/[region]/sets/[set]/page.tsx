@@ -207,7 +207,7 @@ export default async function SetPage({ params }: { params: { region: string; se
                 {pre && <AddToCalendar code={s.code} name={s.name} date={s.releaseDate} slug={s.slug} url={`${SITE_URL}${path}`} when={shortDate(s.releaseDate)} />}
                 {us && (
                   <>
-                    <OutboundLink href={tcgplayerSearchUrl(s.name, r.region, "set-tcgplayer")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="set-tcgplayer" className="btn-ghost min-h-11">
+                    <OutboundLink href={tcgplayerSearchUrl(s.name, r.region, "set-tcgplayer")} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="set-tcgplayer" className="btn-buy min-h-11">
                       {pre ? `Search TCGplayer for ${s.name}` : `Shop ${s.name} on TCGplayer`} <span aria-hidden="true">↗</span>
                     </OutboundLink>
                     <span className="text-xs text-muted sm:text-right">{AFFILIATE_NOTE_SHORT}</span>

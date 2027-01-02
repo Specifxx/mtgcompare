@@ -255,6 +255,7 @@ export function QuickView() {
                   ebayPlacement="listings-quickview-mini"
                   tcgPlacement="tcgplayer-strip-quickview"
                   ebayQuery={got.ebay.query}
+                  searches={[{ name, imageUrl: img ?? null }, ...(got.ads?.tcg ?? [])]}
                   tcgSearchHref=""
                   floor={got.ebay.floor}
                   most={8}

@@ -37,8 +37,8 @@ export function AuDirectRow({ href, sub }: { href: string; sub: string }) {
         <span className="text-xs text-muted">{sub}</span>
         {direct?.note && <span className="block text-xs text-muted">{direct.note}</span>}
       </span>
-      <OutboundLink href={link} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="card-tcgplayer" className="btn-primary min-h-11 shrink-0">
-        View on TCGplayer <span aria-hidden="true">↗</span>
+      <OutboundLink href={link} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement="card-tcgplayer" className="btn-buy min-h-11 shrink-0">
+        {/market price/.test(sub) ? "View deal" : "Check on TCGplayer"} <span aria-hidden="true">↗</span>
       </OutboundLink>
     </li>
   );

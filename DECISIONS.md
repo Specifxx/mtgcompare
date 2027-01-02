@@ -6865,3 +6865,16 @@ Owner, on Google's results for "compare mtg card prices": "have a look at the to
 - **One address for Google.** `/card-prices/compare` is in the sitemap; `?card=` pages are noindex, so no page per card is added to the index.
 - It went live between the SEO reads of 10 and 24 January: count it in when reading them.
 - `lib/card-compare.ts` (rules), `lib/card-compare-data.ts` (reader), placements `card-compare` and `card-compare-ebay`. `tests/card-compare.test.ts`.
+
+## 2027-01-02: TCGplayer, eBay and Amazon always lead, one "View deal" button
+
+Owner: "even if there isnt any ebay price there should be a link - check on ebay"; "ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE EBAY AND TCG PLAYER AND AMAZON ONES
+ARE GREEN"; "even if the price is under the ebay barrier, we should still have some ebay ads and the ebay price row - just not using the API". This site was his model for the quick view.
+
+- Every price table and quick view opens with TCGplayer, eBay, Amazon. With no price the row is a tagged search, "Check on TCGplayer / eBay / Amazon", and shows no number.
+- With no eBay listing stored, the eBay block shows tagged searches for this product and its set's others (`searchTiles`, `components/EbayStrip.tsx`). No API call was added.
+- One wording and two colours: "View deal", green (`.btn-buy`) for the three, grey (`.btn-store`) for every other store, the cheapest included. This ends the filled button on the
+  cheapest store, the "Buy now" and "Go to checkout" wordings and the rule that left Amazon's row out of some product types.
+- Card pages have the three rows too.
+- Amazon's row shows a number only when Amazon's API gives one. Singapore has no Amazon programme, so no row there.
+- `tests/ebay-offer-row.test.ts`, `tests/amazon-button.test.ts`.

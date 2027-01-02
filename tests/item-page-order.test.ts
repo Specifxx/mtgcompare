@@ -25,7 +25,7 @@ test("right: eBay's live listings, the price history, then the price rows", () =
 test("a phone keeps that order in one column", () => {
   const order = (mark: string) => Number([...page.slice(0, page.indexOf(mark)).matchAll(/order-(\d) min-w-0/g)].pop()?.[1]);
   assert.equal(order("<h1"), 1);
-  assert.match(right, /<MiniSealedAds[^>]*order-3/);
+  assert.match(right, /<MiniSealedAds[\s\S]*?order-3/);
   assert.match(left, /<QuickTcgListings[^>]*order-2/);
   assert.equal(order("<PriceHistoryTwoLine"), 4);
   assert.equal(order("<PriceAlert\n"), 5);

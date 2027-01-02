@@ -199,7 +199,7 @@ export function EbayTotalTop({ total, item, cents, deliveredCents, age, ...props
           placement={placement}
           className="inline-flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full bg-ink px-6 py-3 text-base font-semibold text-surface transition-colors hover:bg-ink/85 sm:self-auto"
         >
-          View on eBay <span aria-hidden="true">↗</span>
+          View deal <span aria-hidden="true">↗</span>
           <span className="sr-only"> (ad): {item.title}</span>
         </OutboundLink>
       </div>
@@ -307,7 +307,7 @@ export function EbayAltLine({ alt, market, region }: { alt: EbayAlt; market: str
           <span className="min-w-0 truncate text-muted">Compare listings on eBay</span>
         )}
         <span className="ml-auto shrink-0 font-semibold text-ink">
-          {alt.kind === "listing" ? "View" : "Search"} <span aria-hidden="true">↗</span>
+          {alt.kind === "listing" ? "View deal" : "Check on eBay"} <span aria-hidden="true">↗</span>
         </span>
       </OutboundLink>
     </div>
@@ -417,12 +417,12 @@ function EbayTop(props: BestPriceCardProps & { cents: number | null; href: strin
             placement={placement}
             className="inline-flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full bg-ink px-6 py-3 text-base font-semibold text-surface transition-colors hover:bg-ink/85 sm:self-auto"
           >
-            View on eBay <span aria-hidden="true">↗</span>
+            View deal <span aria-hidden="true">↗</span>
             <span className="sr-only"> (ad): {title}</span>
           </OutboundLink>
         ) : (
           <span className="inline-flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full px-6 py-3 text-base font-semibold sm:self-auto">
-            View on eBay <span aria-hidden="true">↗</span>
+            View deal <span aria-hidden="true">↗</span>
           </span>
         )}
       </div>
