@@ -27,6 +27,7 @@ import "@/components/cart/cart.css";
 import "@/components/cart/cart-drawer.css";
 import "@/components/store-vote.css";
 import "@/components/vault/vault.css";
+import "@/components/vault/board.css";
 import "@/components/site-reviews/site-reviews.css";
 import "@/components/plans/day-bar.css";
 import { ReturnBeacon } from "@/components/ReturnBeacon";

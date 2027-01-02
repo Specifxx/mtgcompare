@@ -553,6 +553,21 @@ export function readMovers(): MoversFile | null {
   const m = read<MoversFile | null>("movers.json", null);
   return m && m.d1 && m.d7 ? m : null;
 }
+let week: PriceSnapshot | null | undefined;
+/** Every card's price a week ago (five to eight days), from the import's daily snapshots; null without one. Read once per server. */
+export function weekAgoPrices(histDir = path.join(process.cwd(), HISTORY_DIR)): PriceSnapshot | null {
+  if (week !== undefined) return week;
+  week = null;
+  try {
+    const days = fs.readdirSync(histDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10)).sort();
+    const last = days[days.length - 1];
+    const d7 = last ? compareDays(days, last).d7 : "";
+    if (d7 && Date.parse(last) - Date.parse(d7) >= 5 * 864e5) week = JSON.parse(fs.readFileSync(path.join(histDir, `${d7}.json`), "utf8")) as PriceSnapshot;
+  } catch {
+    /* no snapshots: no week */
+  }
+  return week;
+}
 export function readSearch(): SearchRow[] {
   return read<SearchRow[]>("search.json", []);
 }

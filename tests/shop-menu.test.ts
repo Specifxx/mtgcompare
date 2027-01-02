@@ -89,8 +89,9 @@ test("the header's menus link everything the phone menu lists: no set or section
     const pages = new Set([...inMenus].map((h) => h.split("#")[0]));
     // The season's other sale page is the one exception (owner's UX review, 2026-11-23, P2 16: one seasonal entry in the Deals
     // menu): the strip under the header and the footer link it on every region page.
+    // My collection is a link of its own in the header (CollectionHeaderLink.tsx, 2027-01-02), not a menu's line.
     for (const g of navGroups(region, today))
-      for (const l of g.links) if (!/\/(black-friday|cyber-monday)$/.test(l.href)) assert.ok(pages.has(l.href.split("#")[0]), `${g.title}: ${l.href} is in a header menu`);
+      for (const l of g.links) if (!/\/(black-friday|cyber-monday|collection)$/.test(l.href)) assert.ok(pages.has(l.href.split("#")[0]), `${g.title}: ${l.href} is in a header menu`);
   }
 });
 

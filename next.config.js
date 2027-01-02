@@ -64,6 +64,8 @@ const nextConfig = {
       ],
       // What the link pictures open while they are drawn. The build does not find a file that shared code opens, and a picture without
       // its typeface answers with an error (DECISIONS.md, 2026-12-23; tests/picture-files.test.ts).
+      // My collection's "what moved this week" for single cards (lib/cards.ts weekAgoPrices): the import's daily snapshots, this route only.
+      "/api/cards/prices/**": ["./data/card-history/*.json"],
       "/og/**": ["./src/app/fonts/*.ttf"],
       "/**/opengraph-image": ["./src/app/fonts/*.ttf"],
     },

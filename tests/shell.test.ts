@@ -130,7 +130,7 @@ test("Header on a region page: search at every width (never in a hidden wrapper)
   const html = render(React.createElement(Header, { region: "us" }));
   // On the page's own ground, blurred; its line fades in once the page scrolls under it (globals.css .hdr).
   assert.match(html, /^<header class="hdr sticky top-0 z-40 h-\[var\(--hdr\)\] border-b border-line bg-bg\/80 backdrop-blur-xl">/);
-  assert.match(html, /^<header[^>]*><div class="page flex h-full items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-4">/, "the header's row is the page's column");
+  assert.match(html, /^<header[^>]*><div class="page flex h-full items-center gap-2 sm:gap-3 lg:gap-1 xl:gap-3">/, "the header's row is the page's column");
   const form = html.indexOf('role="search"');
   assert.ok(form > 0, "the search form is in the header");
   const wrapper = html.lastIndexOf("<div", form);
@@ -187,7 +187,7 @@ test("the menu's groups: product types, sets, deals and the rest, every link a r
   const groups = navGroups("au", "2026-10-28");
   assert.deepEqual(groups.map((g) => g.title), ["Shop by product", "Sets", "Sets by series", "Card prices", "Deals & stock", "More"]);
   // Card prices (owner, 2026-12-19: singles back) are region-less pages.
-  for (const l of groups.flatMap((g) => g.links)) assert.match(l.href, /^\/au\/|^\/blog$|^\/creators$|^\/forum$|^\/giveaway$|^\/events$|^\/card-prices(\/compare|\/movers|\/search)?$/, l.href);
+  for (const l of groups.flatMap((g) => g.links)) assert.match(l.href, /^\/au\/|^\/blog$|^\/creators$|^\/forum$|^\/giveaway$|^\/collection$|^\/events$|^\/card-prices(\/compare|\/movers|\/search)?$/, l.href);
   assert.deepEqual(groups[1].links[0], { href: "/au/preorders/star-trek", label: "Star Trek pre-orders" }, "an open pre-order hub leads the sets");
   // Every open pre-order hub leads (sets found by the import included: lib/set-discovery.ts), then the newest released set.
   const firstSet = (g: typeof groups) => g[1].links.find((l) => !l.href.includes("/preorders/"))!;
