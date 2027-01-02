@@ -74,7 +74,7 @@ export function navGroups(region: Region, today: string = new Date().toISOString
     },
     {
       title: "More",
-      links: [{ href: "/collection", label: "My collection" }, s("releases", "Release calendar"), { href: "/events", label: "Events near you" }, s("guides", "Buying guides"), s("tools", "Tools"), { href: `/${region}/tools/deck-price-checker`, label: "Price a decklist" }, { href: `/${region}/tools/commander-deck-value`, label: "Commander deck values" }, s("daily", "Price Duel game"), { href: "/giveaway", label: "Giveaway" }, s("stores", "Where to buy"), { href: "/forum", label: "Community forum" }, { href: "/blog", label: "Blog" }, { href: "/creators", label: "Creators" }],
+      links: [{ href: "/collection", label: "My collection" }, s("releases", "Release calendar"), { href: "/events", label: "Events near you" }, { href: "/card-scanner", label: "Card scanner" }, s("guides", "Buying guides"), s("tools", "Tools"), { href: `/${region}/tools/deck-price-checker`, label: "Price a decklist" }, { href: `/${region}/tools/commander-deck-value`, label: "Commander deck values" }, s("daily", "Price Duel game"), { href: "/giveaway", label: "Giveaway" }, s("stores", "Where to buy"), { href: "/forum", label: "Community forum" }, { href: "/blog", label: "Blog" }, { href: "/creators", label: "Creators" }],
     },
   ];
 }
