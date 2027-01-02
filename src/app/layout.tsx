@@ -4,6 +4,7 @@ import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { PaidVisitTagger } from "@/components/PaidVisitTagger";
+import { TikTokPixel } from "@/components/TikTokPixel";
 import { ShareArrival } from "@/components/ShareArrival";
 import { QuickView } from "@/components/QuickView";
 import { ReturnNudge } from "@/components/ReturnNudge";
@@ -130,6 +131,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {BOTTOM_NAV !== "off" && <BottomNav mode={BOTTOM_NAV} />}
         <SiteAnalytics />
         <PaidVisitTagger />
+        {/* Loads nothing unless the visit came from our own TikTok ad (lib/tiktok-pixel.ts). */}
+        <TikTokPixel />
         <ShareArrival />
         <ReturnBeacon />
         <VisitSignals products={["p"]} />
