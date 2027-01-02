@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CardTiles } from "@/components/CardTiles";
 import { CardSearchForm } from "@/components/CardSearchForm";
+import { FoundSets } from "@/components/FoundSets";
 import { CARDS_HUB } from "@/lib/cards";
 import { cardSearch } from "@/lib/card-search";
 import { SITE_NAME } from "@/lib/site";
@@ -19,12 +20,13 @@ export const metadata: Metadata = {
 
 export default function CardSearchPage({ searchParams }: { searchParams: { q?: string | string[] } }) {
   const q = (Array.isArray(searchParams.q) ? searchParams.q[0] : searchParams.q ?? "").slice(0, 80).trim();
-  const { hits, total } = q ? cardSearch(q, 60) : { hits: [], total: 0 };
+  const { hits, total, sets, fixed } = cardSearch(q, 60);
   return (
     <div className="page py-8">
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { href: CARDS_HUB, label: "Card prices" }, { label: "Search" }]} />
-      <h1 className="page-title">{q ? `Cards matching “${q}”` : "Search card prices"}</h1>
+      <h1 className="page-title">{q ? `Cards matching “${fixed ?? q}”` : "Search card prices"}</h1>
       <CardSearchForm q={q} className="mt-5 max-w-xl" />
+      <FoundSets sets={sets} />
       {q && (
         <p className="mt-4 text-sm text-muted">
           {total === 0 ? (
@@ -36,7 +38,7 @@ export default function CardSearchPage({ searchParams }: { searchParams: { q?: s
               .
             </>
           ) : (
-            `${total.toLocaleString("en-US")} ${total === 1 ? "card" : "cards"}${total > hits.length ? `, the first ${hits.length} shown` : ""}, best match first.`
+            `${total.toLocaleString("en-US")} ${total === 1 ? "card" : "cards"}${total > hits.length ? `, the first ${hits.length} shown` : ""}, best match first.${fixed ? ` Nothing is spelled “${q}”.` : ""}`
           )}
         </p>
       )}

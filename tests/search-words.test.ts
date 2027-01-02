@@ -132,7 +132,7 @@ test("the pages say what they show, and look abroad only after a miss outside th
   const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
   const box = read("components/SearchBox.tsx");
   assert.match(box, /No exact match for &ldquo;<b className="text-ink">\{term\}<\/b>&rdquo; in \{REGIONS\[region\]\.inName\}\. The closest:/);
-  assert.match(box, /Single cards that do:/);
+  assert.match(box, /Single cards for /);
   const grid = read("components/BrowseGrid.tsx");
   assert.match(grid, /The closest:/);
   assert.match(grid, /const missed = !!ready && !!search && !search\.products\.length;/, "over the region's whole list, never the page's 48 rows");

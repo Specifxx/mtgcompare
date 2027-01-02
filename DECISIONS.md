@@ -6843,3 +6843,13 @@ Owner, 2 January: one TikTok ad each for DexCompare, RiftCompare and MTG Compare
   changes, and it is off under Global Privacy Control and in European time zones. The privacy page says so while it is on.
 - A buy button is sent as `InitiateCheckout`, an opened product as `ViewContent`. No price, name or search words. The same pixel as Dex: one ad account.
 - Undo: empty `TIKTOK_PIXEL_ID`. `tests/tiktok-pixel.test.ts`.
+
+## 2027-01-02: The search box finds sets and card numbers
+
+Owner, on mydextcg.com's search bar: "if you like search a set or a card number, like the search bar should also still work as well."
+
+- The box lists the sets the words name ("obsidian flames", "blb"), then sealed products, then single cards, then "See all N cards". A printed number ("199/165", "fdn 101") finds
+  the card; a mistyped name is put right and the page says what it read. Enter goes to the card results when only cards match.
+- `lib/card-find.ts` (set names, codes, mistyped words) is the same file on DexCompare, MTG Compare and the sealed card sites; change all of them.
+- The words typed go to this site's own card search only (one CDN copy per query), never anywhere else.
+- `tests/card-find.test.ts`, `tests/card-suggest.test.ts`.

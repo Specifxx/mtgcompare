@@ -47,7 +47,7 @@ export function NotFoundSearch() {
         <input
           name="q"
           type="search"
-          placeholder="Search a set or product"
+          placeholder="Set, card or card number"
           aria-label="Search sealed products"
           className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-faint sm:text-sm"
         />

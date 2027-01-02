@@ -441,6 +441,8 @@ export function normalise(s: string): string {
     .trim();
 }
 
+const numberKey = (no: string): string => no.replace(/^#/, "").replace(/^0+(?=\d)/, "");
+
 export interface SearchHit {
   set: string;
   s: string;
@@ -470,9 +472,13 @@ function scoreCards(rows: readonly SearchRow[], sets: ReadonlyMap<string, { name
   let words = q.split(" ").filter(Boolean);
   // A number: "#101", "101/281", or a bare token with a digit that is not part of the name.
   let num: string | null = null;
-  const numIdx = words.findIndex((w) => /^#?\d+[a-z]?(?:\/\d+)?$/.test(w) || /^#\w+$/.test(w));
+  // Cards since 2023 print it with zeros in front ("0107"), the files don't.
+  const isNum = (w: string) => /^#?\d+[a-z]?(?:\/\d+)?$/.test(w) || /^#\w+$/.test(w);
+  const codes = new Set([...sets.values()].map((s) => s.abbr?.toLowerCase()));
+  const plainNum = words.findIndex((w) => isNum(w) && !codes.has(w)); // "10e 146": 10E is the set
+  const numIdx = plainNum >= 0 ? plainNum : words.findIndex(isNum);
   if (numIdx >= 0) {
-    num = words[numIdx].replace(/^#/, "").replace(/\/\d+$/, "");
+    num = numberKey(words[numIdx].replace(/\/\d+$/, ""));
     words = words.filter((_, i) => i !== numIdx);
   }
   // A set: an abbreviation token ("fdn"), or set-name words when they follow a number query.
@@ -488,7 +494,7 @@ function scoreCards(rows: readonly SearchRow[], sets: ReadonlyMap<string, { name
   const scored: { r: SearchRow; score: number }[] = [];
   for (const r of rows) {
     if (set && r[0] !== set) continue;
-    if (num && normalise(r[3]) !== num) continue;
+    if (num && numberKey(normalise(r[3])) !== num) continue;
     const n = normalise(r[2]);
     let score: number;
     if (!name) {

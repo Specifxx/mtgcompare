@@ -10,6 +10,6 @@ const CDN = "public, s-maxage=21600, stale-while-revalidate=86400";
 
 export function GET(req: Request) {
   const q = (new URL(req.url).searchParams.get("q") ?? "").slice(0, 80);
-  const { hits, total } = cardSearch(q, 6);
-  return Response.json({ q, hits, total }, { headers: { "Cache-Control": "public, max-age=3600", "CDN-Cache-Control": CDN, "Vercel-CDN-Cache-Control": CDN } });
+  const answer = cardSearch(q, 6);
+  return Response.json({ q, ...answer }, { headers: { "Cache-Control": "public, max-age=3600", "CDN-Cache-Control": CDN, "Vercel-CDN-Cache-Control": CDN } });
 }

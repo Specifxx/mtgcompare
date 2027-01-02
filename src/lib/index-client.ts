@@ -112,7 +112,17 @@ export interface CardHit {
   id: number;
 }
 
+/** A card set the query names (lib/card-find.ts): a row that opens every card of the set with its price. */
+export interface CardSetHit {
+  slug: string;
+  name: string;
+  cards: number;
+  released: string | null;
+  exact: boolean;
+}
+
 export type SearchOption =
+  | { kind: "set"; key: string; href: string; set: CardSetHit }
   | { kind: "product"; key: string; href: string; card: ProductCardData }
   | { kind: "card"; key: string; href: string; hit: CardHit }
   | { kind: "abroad"; key: string; href: string; total: number }
@@ -120,7 +130,7 @@ export type SearchOption =
   | { kind: "all"; key: string; href: string; label: string; total: number };
 
 /**
- * The typeahead's options: the ranked products (lib/search-index.ts rankSearch; none yet while it loads), the single cards the card
+ * The typeahead's options: the sets the query names, the ranked products (lib/search-index.ts rankSearch; none yet while it loads), the single cards the card
  * search found (up to four, fetched after a pause), then, when nothing here matches and `abroad` says another region has some
  * (lib/use-abroad.ts), that region's list, then always "See all results for “q”" (the browse page, filtered; `more`: it has more of
  * the closest products than the list), or every card when only single cards match. Empty for an empty query.
@@ -131,13 +141,18 @@ export function searchOptions(
   ranked: { products: ProductCardData[]; total: number; more?: boolean },
   cards: readonly CardHit[] = [],
   abroad?: { region: Region; total: number | null },
+  sets: readonly CardSetHit[] = [],
+  cardTotal: number = cards.length,
 ): SearchOption[] {
   const term = q.trim();
   if (!term) return [];
   return [
+    ...sets.map((set): SearchOption => ({ kind: "set", key: `set:${set.slug}`, href: `/card-prices/${set.slug}`, set })),
     ...ranked.products.map((card): SearchOption => ({ kind: "product", key: card.slug, href: `/${region}/p/${card.slug}`, card })),
     ...cards.map((hit): SearchOption => ({ kind: "card", key: `card:${hit.set}/${hit.s}`, href: `/card-prices/${hit.set}/${hit.s}`, hit })),
     ...(abroad?.total ? [{ kind: "abroad" as const, key: "abroad", href: searchHref(abroad.region, term), total: abroad.total }] : []),
+    // More cards than the four shown get a row of their own; with no product it is the last one.
+    ...(ranked.total && cards.length && cardTotal > cards.length ? [{ kind: "cards" as const, key: "cards", href: cardSearchHref(term), label: `See all ${cardTotal.toLocaleString("en")} cards for “${term}”` }] : []),
     !ranked.total && cards.length
       ? { kind: "cards", key: "cards", href: cardSearchHref(term), label: `See every card for “${term}”` }
       : { kind: "all", key: "all", href: searchHref(region, term), label: ranked.more ? "See more of the closest" : `See all results for “${term}”`, total: ranked.total },
