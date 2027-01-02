@@ -32,14 +32,14 @@ export function CaseBuy({ data, region, page, className = "" }: { data: CaseBuyD
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
         {data.tcg && (
-          <OutboundLink href={data.tcg.href} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={`${page}-case-tcg`} className={`${BTN} bg-[#1f6fe5] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on TCGplayer, ${data.tcg.price}`}>
+          <OutboundLink href={data.tcg.href} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={`${page}-case-tcg`} className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`} aria-label={`${data.name} on TCGplayer, ${data.tcg.price}`}>
             <span>TCGplayer</span>
             <b className="tabular text-sm">{data.tcg.price}</b>
           </OutboundLink>
         )}
-        <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(href, region)} placement={placement} className={`${BTN} border border-line text-ink hover:border-[#0064d2]`} aria-label={`${data.name} on eBay${price ? `, ${price}` : ""}`}>
-          <span>eBay</span>
-          <b className="tabular text-sm">{price ?? "See price"}</b>
+        <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(href, region)} placement={placement} className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`} aria-label={`${data.name} on eBay${price ? `, ${price}` : ""}`}>
+          <span>{price ? "eBay" : "Check on eBay"}</span>
+          {price && <b className="tabular text-sm">{price}</b>}
         </OutboundLink>
       </div>
     </div>

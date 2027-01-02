@@ -26,7 +26,7 @@ export interface SoldOutPick {
 }
 
 const LINE = "line-clamp-2 min-h-10 text-sm leading-5 text-muted sm:line-clamp-1 sm:min-h-5";
-const BUTTON = "btn-ghost mt-2 min-h-11 w-full px-4 py-2.5 text-sm";
+const BUTTON = "btn-buy mt-2 min-h-11 w-full px-4 py-2.5 text-sm";
 
 export function SoldOutEbay({ region, searchHref, pick }: { region: Region; searchHref: string; pick: SoldOutPick | null }) {
   if (!pick) return <Search region={region} href={searchHref} />;
@@ -51,14 +51,14 @@ function WithListing({ region, searchHref, pick }: { region: Region; searchHref:
               {ship} · updated {age}
             </p>
             <OutboundLink href={listing.item.href} rel={REL_SPONSORED} retailer={ebayRetailerForHref(listing.item.href, region)} placement={placement} className={BUTTON}>
-              View on eBay <span aria-hidden="true">↗</span>
+              View deal <span aria-hidden="true">↗</span>
               <span className="sr-only"> (ad): {listing.item.title}</span>
             </OutboundLink>
           </>
         ) : (
           <>
             <p className={LINE}>On eBay from … · updated 26 h ago</p>
-            <span className={BUTTON}>View on eBay ↗</span>
+            <span className={BUTTON}>View deal ↗</span>
           </>
         )}
       </div>
@@ -72,7 +72,7 @@ function Search({ region, href }: { region: Region; href: string }) {
     <>
       <p className={LINE}>Sealed Buy It Now listings from eBay sellers.</p>
       <OutboundLink href={href} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement="soldout-ebay" className={BUTTON}>
-        Find it on {ebayLabel(region)} <span aria-hidden="true">↗</span>
+        Check on eBay <span aria-hidden="true">↗</span>
       </OutboundLink>
     </>
   );

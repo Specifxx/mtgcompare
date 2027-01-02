@@ -292,7 +292,15 @@ body {
      TCGplayer rows): neutral since the calm palette (2026-11-12), so the table has ONE coloured button, the best price's
      .btn-primary. Ink on the raised ground is 13:1 or more in both themes. */
   .btn-soft {
-    @apply btn border border-line bg-raised text-ink hover:border-ink/40;
+    @apply btn border border-transparent bg-ink/15 text-ink hover:bg-ink/25;
+  }
+  /* One buy button (owner, 2027-01-02): green for TCGplayer, eBay and Amazon in every price row and listing, grey for every other store.
+     White on #15803d is 5.0:1 in both themes. */
+  .btn-buy {
+    @apply btn border border-transparent bg-[#15803d] text-[#ffffff] hover:bg-[#166534];
+  }
+  .btn-store {
+    @apply btn border border-transparent bg-ink/15 text-ink hover:bg-ink/25;
   }
   /* A chip gives a little when pressed, so a tap is felt before the page answers (transform only, 150ms, off under
      prefers-reduced-motion at the end of this file). Chips are the site's own navigation and filters; the buttons (.btn-*) are left

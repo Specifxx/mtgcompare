@@ -45,10 +45,10 @@ test("a click's event comes from what the link already says", () => {
   assert.match(c, /if \(window\.sessionStorage\.getItem\(key\) === v\.k\) continue;/);
 });
 
-test("the wording arm is no wider than the control: \"Buy now\" on TCGplayer's priced, open row only", () => {
+test("every row's button says the same words (owner, 2027-01-02): View deal with a price, Check on <shop> without", () => {
   const s = src("components/OfferRows.tsx");
-  assert.match(s, /const buyNow = useAb\(\)\?\.cta === "b" && tcg && d\.open && !d\.search;/);
-  assert.match(s, /\{buyNow \? "Buy now" : d\.kind === "amazon" \?/);
+  assert.doesNotMatch(s, /Buy now|buyNow/);
+  assert.match(s, /"View deal"/);
 });
 
 test("the read-out sums keys into arms and leaves out visits a test did not apply to", () => {

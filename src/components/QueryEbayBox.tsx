@@ -39,9 +39,9 @@ export function QueryEbayBox({ region, q }: { region: Region; q: string }) {
           rel={REL_SPONSORED}
           retailer={ebayRetailer(region)}
           placement="browse-search"
-          className="btn-ghost min-h-11 max-w-full px-5 py-2.5 text-center leading-snug"
+          className="btn-buy min-h-11 max-w-full px-5 py-2.5 text-center leading-snug"
         >
-          <span className="text-balance">See &ldquo;{shown}&rdquo; on eBay — Buy It Now</span> <span aria-hidden="true">↗</span>
+          <span className="text-balance">Check &ldquo;{shown}&rdquo; on eBay</span> <span aria-hidden="true">↗</span>
         </OutboundLink>
         {us && (
           <span className="flex items-center gap-2">
@@ -50,9 +50,9 @@ export function QueryEbayBox({ region, q }: { region: Region; q: string }) {
               rel={REL_SPONSORED}
               retailer={TCGPLAYER_RETAILER}
               placement="browse-search"
-              className="btn-ghost min-h-11 flex-1 px-5"
+              className="btn-buy min-h-11 flex-1 px-5"
             >
-              Search TCGplayer <span aria-hidden="true">↗</span>
+              Check on TCGplayer <span aria-hidden="true">↗</span>
             </OutboundLink>
             <span className="shrink-0 text-[11px] font-medium text-muted">affiliate link</span>
           </span>
