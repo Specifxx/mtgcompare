@@ -167,6 +167,8 @@ accuracy claims. `tests/scanner-page.test.ts`.
 
 Vercel bills every page view and event, and a bot flood cost US$25 in a day. `components/HumanAnalytics.tsx` (the same file on every site) sends nothing until the
 visitor's first tap, key, scroll or mouse move. Never mount `<Analytics>` itself. `tests/human-analytics.test.ts`.
+**Buy clicks only (owner, 2027-01-02: "only the buy-click events"):** `KEEP_EVENTS` in `lib/human-visit.ts` is all Vercel receives, no page views; any other
+`track()` is dropped in the browser, and there is no server-side `track()`. Adding one to the list costs money: the owner's call.
 
 ## Checks
 
