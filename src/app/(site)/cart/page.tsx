@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { CartListView } from "@/components/cart/CartListView";
 
@@ -22,6 +23,7 @@ export default function CartPage() {
       <p className="mt-2 text-sm text-muted">
         The store prices you saved, with one checkout for each store. MTG Compare sells nothing. Your shortlist stays in this browser.
       </p>
+      <TitleAds />
       <CartListView />
     </div>
   );

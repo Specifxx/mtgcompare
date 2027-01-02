@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { ReleaseLists } from "@/components/premium/ReleaseWatch";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -12,6 +13,7 @@ export default function WatchesPage() {
     <div className="page max-w-3xl py-12">
       <Breadcrumbs items={[{ href: "/", label: SITE_NAME }, { label: "My price alerts" }]} />
       <h1 className="page-title mt-6">My price alerts</h1>
+      <TitleAds />
       <div className="mt-6">
         <ReleaseLists />
         <WatchesView />

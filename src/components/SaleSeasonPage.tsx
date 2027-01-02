@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "@/components/Link";
 import { readPriceHistory, underOwnTypical } from "@/lib/price-history";
 import { cache } from "react";
@@ -102,6 +103,7 @@ export async function SaleSeasonPage({ slug, params }: { slug: SaleSlug; params:
           </p>
         )}
       </header>
+      <TitleAds />
 
       {push && <BoxingDayDeals r={r} push={push} deals={deals} total={deals.length} capped={deals.length >= TAKE} tiles={tiles} grid={false} className="mt-8" />}
 

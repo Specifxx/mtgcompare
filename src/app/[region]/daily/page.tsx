@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { titleIn } from "@/lib/regional-copy";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -36,6 +37,7 @@ export default async function DailyPage({ params }: { params: { region: string }
           Ten pairs of sealed products. Tap the one that costs more at stores in {r.inName} today. A new puzzle every day at midnight UTC, the same for everyone here, so you can compare scores with friends.
         </p>
       </header>
+      <TitleAds className="mb-6 mt-5" />
       <div className="max-w-2xl">
         {puzzles.length ? <DailyGame puzzles={puzzles} region={r.region} market={r.market} /> : <p className="mt-6 text-muted">Today&apos;s puzzle isn&apos;t ready yet in {r.inName}. Check back soon.</p>}
       </div>

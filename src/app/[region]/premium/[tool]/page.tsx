@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ToolPage } from "@/components/plans/ToolPage";
@@ -32,7 +33,7 @@ export default function GoldToolPage({ params }: Props) {
   const file = readGold(r.market);
   return (
     <div className="page py-6 sm:py-8">
-      <ToolPage key={`${t.id}-${r.market}`} id={t.id} market={r.market} marketLabel={r.name} region={r.region} preview={file && previewOf(t.id, file)} through={file?.through ?? null} />
+      <ToolPage key={`${t.id}-${r.market}`} id={t.id} market={r.market} marketLabel={r.name} region={r.region} preview={file && previewOf(t.id, file)} through={file?.through ?? null} ad={<TitleAds className="mb-5" />} />
     </div>
   );
 }

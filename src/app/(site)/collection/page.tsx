@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { VaultSyncBadge } from "@/components/vault/VaultAccount";
 import { VaultView } from "@/components/vault/VaultView";
@@ -20,6 +21,7 @@ export default function CollectionPage() {
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
       <h1 className="page-title">My collection</h1>
       <p className="mt-2 text-sm text-muted">What everything you own is worth at today&apos;s prices.</p>
+      <TitleAds />
       <VaultSyncBadge />
       <VaultView />
     </div>

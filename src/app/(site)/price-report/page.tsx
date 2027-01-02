@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -100,6 +101,7 @@ export default async function PriceReportPage() {
         </p>
         {duringBlackFriday(r.through) && <p className="mt-2 text-sm text-muted">The prices of 30 days before fall in Black Friday week, when many shops ran sales.</p>}
       </header>
+      <TitleAds />
 
       <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {r.groups.map((g) => (

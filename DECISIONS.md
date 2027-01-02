@@ -6907,3 +6907,14 @@ Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want 
 - `lib/vault-board.ts`, `components/vault/VaultBoard.tsx`, `board.css` and `CollectionHeaderLink.tsx` are the same files on nine card sites
   (Dex, MTG, TCG Prices, Gundam, Lorcana, YGO, Cyberpunk, Fab, SWU): change all nine. `tests/vault-board.test.ts`.
 - A card's week-ago price comes from `data/card-history/` (`weekAgoPrices`), sent by `/api/cards/prices/<set>`.
+
+## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
+
+Owner: "why is the tcgplayer ad still at the bottom for some pages".
+
+Cause: on 30 December the strip went under the title page by page. A region page not given it (the sale pages, the Price Duel, the member tools) still fell back to the
+layout's block under the content.
+
+- Those pages have `TitleAds` under the title, and the layout's block is deleted. `tests/phone-tcg-ads.test.ts` fails on a region page without the strip.
+- On pages with no region (events, the compare page) the strip was an empty box: their layout hands down no products. It now asks `/api/ad-tiles` (kept six hours by the
+  CDN), so the collection, the shortlist, alerts and the price report have the strip too.

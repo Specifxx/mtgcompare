@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "@/components/Link";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -141,6 +142,7 @@ export async function HolidaySalePage({ event, params }: { event: SaleEvent } & 
         </p>
         <p className="mt-1 text-xs text-faint">Store, eBay and TCGplayer links may be paid links: we may earn a commission, at no cost to you. It never changes the order.</p>
       </header>
+      <TitleAds />
 
       <SaleNav
         page={event}

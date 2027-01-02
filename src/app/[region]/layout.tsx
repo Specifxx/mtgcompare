@@ -1,5 +1,4 @@
 import { SponsorAds } from "@/components/advertise/SponsorAds";
-import { LayoutInlineAds } from "@/components/InlineAds";
 import { boxFirstTiles, hotSingleTiles, listedSetCodes, railTcgplayerTiles, tcgplayerTiles, withSingles, type TcgplayerTile } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -45,15 +44,11 @@ export default async function RegionLayout({ children, params }: { children: Rea
       {/* ONE navigation since 2026-11-13 (owner: "we're making things too complicated"): the header. The sidebar that repeated its
           menus down the left of every desktop page is gone; the page is one centred column. */}
       <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
-        {/* The rails' tiles reach the phone TCGplayer strip that InlineAds draws (owner, 2026-12-08). */}
+        {/* The rails' tiles reach the strip under each page's title (TitleAds). */}
         <RailTilesProvider tiles={rail}>
         {children}
-        {/* The two ad banners sit BELOW the content of every region page without a spot of its own (owner, 2026-11-19: "all the ads
-            that can negatively impact our indexing let's remove and have more strategically placed ads"). The server HTML holds the
-            banners at their final height (components/InlineAds.tsx). The legal pages are not under [region]. */}
-        <div className="page">
-          <LayoutInlineAds region={r.region} tiles={strip} />
-        </div>
+        {/* No ad block under the content (owner, 2027-01-02: "why is the tcgplayer ad still at the bottom for some pages"): each page
+            has the strip under its own title (TitleAds; tests/phone-tcg-ads.test.ts). */}
         {/* The gutter ads (owner, 2026-11-25): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px (owner, 2026-12-06),
             most popular first at the top of both sides (owner, 2026-12-08: railTcgplayerTiles). */}
         <GutterAds region={r.region} tiles={rail} />
