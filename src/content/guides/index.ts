@@ -63,6 +63,10 @@ export type GuideSlug =
   | "nauctis-mtg-which-product-to-buy"
   | "marvel-darkhold-destiny-mtg-which-product-to-buy"
   | "how-to-identify-rare-magic-cards"
+  | "how-to-spot-fake-magic-cards"
+  | "magic-card-condition-guide"
+  | "what-a-complete-magic-set-costs"
+  | "magic-sealed-prices-december-2026"
   | "foundations-mtg-sealed-prices"
   | "magic-the-gathering-set-timeline"
   | "best-magic-sets-to-buy"
@@ -756,6 +760,50 @@ export const GUIDES: readonly Guide[] = [
     regions: "all",
     topic: {},
     ebay: { heading: "Rare Magic cards on eBay", query: "MTG mythic rare card" },
+  },
+  {
+    slug: "how-to-spot-fake-magic-cards",
+    title: "How to spot fake Magic cards: 6 checks",
+    description: "Green dot, black ink, foil stamp and card stock: how to check a Magic card with a cheap loupe, and the tests that ruin real cards.",
+    kicker: "Card basics",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    regions: "all",
+    topic: {},
+    ebay: { heading: "Magic cards on eBay", query: "MTG card near mint" },
+  },
+  {
+    slug: "magic-card-condition-guide",
+    title: "Magic card condition guide: NM, LP, MP, HP",
+    description: "What Near Mint to Damaged looks like on a Magic card, how TCGplayer, Cardmarket and eBay grades line up, and which one to buy.",
+    kicker: "Card basics",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    regions: "all",
+    topic: {},
+    ebay: { heading: "Near Mint Magic cards on eBay", query: "MTG near mint card" },
+  },
+  {
+    slug: "what-a-complete-magic-set-costs",
+    title: "What a complete Magic set costs, every set ranked",
+    description: "One of every card in each main Magic set since 2023, added up at today’s prices, and how few cards carry the cost.",
+    kicker: "Card basics",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    regions: "all",
+    topic: {},
+    ebay: { heading: "Complete Magic sets on eBay", query: "MTG complete set" },
+  },
+  {
+    slug: "magic-sealed-prices-december-2026",
+    title: "Magic box prices in December 2026: what moved",
+    description: "Our own price record, 2 December to 2 January: 15 of 22 Play Booster boxes rose in US shops, and Collector Booster boxes went nowhere.",
+    kicker: "Price record",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    regions: ["us"],
+    topic: {},
+    ebay: { heading: "Magic booster boxes on eBay", query: "MTG play booster box" },
   },
   {
     slug: "foundations-mtg-sealed-prices",

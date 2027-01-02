@@ -9,7 +9,9 @@ import { GUIDE_PHOTOS, POST_PHOTOS, guidePhotoUrls, photoOg } from "../src/conte
 
 const products = JSON.parse(readFileSync(new URL("../data/public/products.json", import.meta.url), "utf8")) as { imageUrl: string | null }[];
 // A card gallery's photos are the set's own cards (data/launch, lib/launch-cards.ts).
-const cards = new Set((JSON.parse(readFileSync(new URL("../data/launch/nauctis.json", import.meta.url), "utf8")) as { cards: { tcg: number | null }[] }).cards.map((c) => c.tcg));
+const cards = new Set<number | null>((JSON.parse(readFileSync(new URL("../data/launch/nauctis.json", import.meta.url), "utf8")) as { cards: { tcg: number | null }[] }).cards.map((c) => c.tcg));
+// The collector guides are about single cards: a photo may be a card of Unlimited Edition, from our own card files.
+for (const c of (JSON.parse(readFileSync(new URL("../data/cards/sets/unlimited-edition.json", import.meta.url), "utf8")) as { cards: { id: number }[] }).cards) cards.add(c.id);
 
 test("guide thumbnails: every photo entry is a real guide and a TCGplayer product we list", () => {
   for (const [slug, ids] of Object.entries(GUIDE_PHOTOS)) {

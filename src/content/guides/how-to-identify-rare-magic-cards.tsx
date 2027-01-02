@@ -246,6 +246,8 @@ export function outline(r: RegionInfo, _data: GuideData): GuideOutline {
             links={[
               { href: CARDS_HUB, label: "Magic card prices: search any card", icon: "search" },
               { href: `${CARDS_HUB}/${EXAMPLE_SET}`, label: `${setName} card prices`, icon: "tag" },
+              { href: guideHref(r, "how-to-spot-fake-magic-cards"), label: "How to spot a fake Magic card", icon: "arrow-right" },
+              { href: guideHref(r, "what-a-complete-magic-set-costs"), label: "What a complete set costs", icon: "arrow-right" },
               { href: guideHref(r, "how-to-avoid-resealed-magic-products"), label: "How to avoid resealed Magic product", icon: "arrow-right" },
               { href: guideHref(r, "magic-sealed-products-explained"), label: "Magic sealed products explained", icon: "arrow-right" },
             ]}

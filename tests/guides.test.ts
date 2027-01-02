@@ -136,7 +136,7 @@ test("registry: unique slugs, ISO editorial dates, descriptions ≤ 160, titles 
 });
 
 const BOXING_DAY = "magic-boxing-day-sales-2026"; // Australia, the UK, Canada and New Zealand; the US reads "after-Christmas"
-const US_ONLY = ["magic-2026-sets-ranked-by-box-price", "magic-msrp", "magic-after-christmas-sales-2026", "magic-cards-at-target-walmart-best-buy-gamestop"];
+const US_ONLY = ["magic-sealed-prices-december-2026", "magic-2026-sets-ranked-by-box-price", "magic-msrp", "magic-after-christmas-sales-2026", "magic-cards-at-target-walmart-best-buy-gamestop"];
 /** The chain-store guides (2027-01-02): one a country, each about that country's own chains. */
 const UK_ONLY = ["magic-cards-at-hmv-smyths-argos"];
 const AU_ONLY = ["best-commander-precons-australia", "where-to-buy-mtg-booster-boxes-australia"];
@@ -232,6 +232,10 @@ const ANSWER_IN_WORDS: ReadonlySet<GuideSlug> = new Set<GuideSlug>([
   "how-many-packs-in-magic-products",
   "how-to-avoid-resealed-magic-products",
   "how-to-identify-rare-magic-cards",
+  "how-to-spot-fake-magic-cards",
+  "magic-card-condition-guide",
+  "what-a-complete-magic-set-costs",
+  "magic-sealed-prices-december-2026",
   "magic-release-dates-preorder-calendar",
   "magic-the-gathering-set-timeline",
 ]);
