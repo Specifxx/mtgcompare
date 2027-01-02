@@ -1,3 +1,4 @@
+import { AppStoreBadge } from "@/components/AppStoreBadge";
 import Link from "@/components/Link";
 import { COUNTRY_GUIDE } from "@/content/guides/country-prices";
 import { REGION_LIST, REGIONS, type Region } from "@/lib/regions";
@@ -127,6 +128,7 @@ export function Footer({ region, listed }: { region: Region | null; listed?: Rea
             </a>
             : prices, releases and giveaways for every card game.
           </p>
+          <AppStoreBadge place="footer" className="-ml-3 mt-3 text-muted" />
         </div>
 
         <div className={`grid grid-cols-2 gap-x-6 gap-y-8 grid-flow-row-dense ${r ? "sm:grid-cols-4" : ""}`}>

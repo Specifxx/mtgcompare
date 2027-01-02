@@ -106,6 +106,13 @@ export default function Privacy() {
           typed are sent to MTG Compare&rsquo;s own card search. Only the words are sent, no name, email or account, and we don&rsquo;t
           keep who searched for what. The words of a search that found nothing are counted, as described under Analytics.
         </p>
+        <h2 id="scanner-app">The MTG Compare Card Scanner app</h2>
+        <p>
+          The iPhone app reads cards on your phone. Camera pictures and photos you pick are never sent to us or anyone else, there is no account, and
+          your collection and the cards you watch are stored only on your phone: deleting the app deletes them. The app has no ads, analytics or trackers. It downloads the card
+          list and prices from GitHub and card and product pictures from TCGplayer and shops; those servers see your IP address, as any website does. Links in the app open
+          this site, where the rest of this policy applies.
+        </p>
         <h2>Server logs</h2>
         <p>
           The host (Vercel) keeps ordinary request logs for a short time for security and debugging, as every web host does. We do not use
