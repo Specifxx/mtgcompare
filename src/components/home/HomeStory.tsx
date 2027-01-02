@@ -7,6 +7,7 @@ import { REGIONS, type Region, type RegionInfo } from "@/lib/regions";
 import { offerStock } from "@/lib/sealed-offers";
 import { SET_BY_CODE } from "@/lib/sets";
 import { SITE_NAME } from "@/lib/site";
+import { MovingTiles, type TilePic } from "./MovingTiles";
 import { PriceStory } from "./PriceStory";
 
 /** Products read in a region before the scene settles for one whose price line never moved. */
@@ -47,13 +48,33 @@ export async function homeStories(regions: Region[]): Promise<Partial<Record<Reg
   return Object.fromEntries(found.filter((x): x is [Region, Story] => x[1] !== null));
 }
 
-/** The scroll story under the ads (owner, 2026-12-29): what the site does, on one real product a region. */
-export function HomeStory({ stories, only, className }: { stories: Partial<Record<Region, Story>>; only?: Region; className?: string }) {
-  const first = stories.us ? "us" : Object.keys(stories)[0];
+/** The products that drift past in the tiles: what the region's shoppers want most, a few of each kind, each with a photo. */
+export async function homePics(region: Region): Promise<TilePic[]> {
+  const lists = await Promise.all(["Collector Booster Box", "Commander Deck", "Play Booster Box", "Bundle"].map((t) => wantedOfType(REGIONS[region].market, t).catch(() => [])));
+  const seen = new Set<string>();
+  return Array.from({ length: 5 }, (_, i) => lists.map((l) => l.filter((p) => p.imageUrl)[i]))
+    .flat()
+    .filter((p): p is ProductCardData => !!p && !seen.has(p.slug) && !!seen.add(p.slug))
+    .slice(0, 18)
+    .map((p) => ({ name: p.name, img: thumb(p.imageUrl, 200)! }));
+}
+
+/** The scroll story under the ads (owner, 2026-12-29): what the site does, on one real product a region; then the tiles that play as you scroll (2027-01-02). */
+export function HomeStory({ stories, pics, only, className }: { stories: Partial<Record<Region, Story>>; pics: TilePic[]; only?: Region; className?: string }) {
+  const first = stories.us ? "us" : (Object.keys(stories)[0] as Region | undefined);
   if (!first || (only && !stories[only])) return null;
   return (
     <div className={className}>
       <PriceStory stories={stories} only={only} first={first} site={SITE_NAME} hint="Type a set, a card number or a box. Today's cheapest price shows before you press Enter." />
+      <MovingTiles
+        stories={stories}
+        only={only}
+        first={first}
+        pics={pics}
+        browse={{ href: `/${only ?? first}/sealed`, label: "Browse everything" }}
+        collection={{ href: "/collection", label: "Start a collection" }}
+        scan={{ href: "/card-scanner", label: "See the scanner", img: "https://tcgplayer-cdn.tcgplayer.com/product/6853_200w.jpg", name: "Duress, Urza's Saga", note: "Point your phone at a card and see what it has been selling for. Our iPhone app is on its way." }}
+      />
     </div>
   );
 }

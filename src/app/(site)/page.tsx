@@ -13,7 +13,7 @@ import { RegionChips } from "@/components/RegionChips";
 import { homeLine } from "@/lib/home-line";
 import { regionPicks } from "@/lib/picks";
 import { REGION_LIST, REGIONS, X_DEFAULT_REGION } from "@/lib/regions";
-import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
+import { heroTries, homePics, HomeStory, homeStories } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
 import { HomeMoving } from "@/components/home/HomeMoving";
 import { homeCases } from "@/lib/home-cases";
@@ -89,7 +89,7 @@ export default async function Landing() {
   // Boxing Day (owner, 2026-12-25: "more fancy and more ads"): the same red band as the region homes, in the US.
   const us = REGIONS[X_DEFAULT_REGION];
   const cases = await Promise.all(REGION_LIST.map((x) => homeCases(x.market).catch(() => [])));
-  const [tries, stories] = await Promise.all([heroTries(X_DEFAULT_REGION), homeStories(REGION_LIST.map((x) => x.region))]);
+  const [tries, stories, pics] = await Promise.all([heroTries(X_DEFAULT_REGION), homeStories(REGION_LIST.map((x) => x.region)), homePics(X_DEFAULT_REGION)]);
   const push = boxingPush();
   // Boxing Day per region (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all
   // regions"): one band per region from its own stores; the visitor's is shown (SoftRegionSlot). The dearer deals first; when fewer
@@ -183,7 +183,7 @@ export default async function Landing() {
 
       {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
           main focus (owner, 2026-12-29). */}
-      <HomeStory stories={stories} className="page mt-16 sm:mt-24" />
+      <HomeStory stories={stories} pics={pics} className="page mt-16 sm:mt-24" />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ href: "/", label: SITE_NAME }])) }} />
       {/* The phone dock (below 1280px, after a scroll), browser-only, in the visitor's region (components/SideAds.tsx; the side rails

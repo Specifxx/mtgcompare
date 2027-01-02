@@ -123,6 +123,8 @@ export function staticSitemap(
     url("/price-report", lastmod.US, "daily", 0.8),
     // Local events (2027-01-02): a new list every day.
     url("/events", lastmod.US, "daily", 0.7),
+    // The card scanner app (2027-01-02).
+    url("/card-scanner", null, "monthly", 0.6),
     url("/methodology", null, "monthly", 0.3),
     url("/list-your-store", null, "monthly", 0.3),
     url("/advertise", null, "monthly", 0.3),
