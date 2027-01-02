@@ -26,7 +26,7 @@ import { Tabs, type Tab } from "@/components/Tabs";
 import { Folds } from "@/components/Fold";
 import { homeRails, regionOverview, homeAdTiles, tcgplayerTiles, type ProductCardData } from "@/lib/data";
 import { InlineAds } from "@/components/InlineAds";
-import { heroTries, HomeStory, homeStories } from "@/components/home/HomeStory";
+import { heroTries, homePics, HomeStory, homeStories } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
 import { LaunchAlertRow } from "@/components/LaunchAlertRow";
 import { HomeMoving } from "@/components/home/HomeMoving";
@@ -112,7 +112,7 @@ export default async function RegionHome({ params }: { params: { region: string 
   ]);
   // The hero's line: the most wanted Play Booster Box here at its cheapest store, from the shelf's own ranking.
   const line = await homeLine(r, boxes).catch(() => []);
-  const [tries, stories] = await Promise.all([heroTries(r.region), homeStories([r.region])]);
+  const [tries, stories, pics] = await Promise.all([heroTries(r.region), homeStories([r.region]), homePics(r.region)]);
   // The soonest upcoming set with a pre-order page: the hero's pill and the pre-order tab's "see all" go there.
   const preorderGuide = openPreorderGuides(undefined, r.region)[0] ?? null;
   const storeCount = storesInMarket(r.market).length;
@@ -394,7 +394,7 @@ export default async function RegionHome({ params }: { params: { region: string 
 
         {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
             main focus (owner, 2026-12-29). */}
-        <HomeStory stories={stories} only={r.region} className="mt-16 sm:mt-24" />
+        <HomeStory stories={stories} pics={pics} only={r.region} className="mt-16 sm:mt-24" />
 
         {/* The reading matter: in the HTML for a crawler and for find-in-page, one line each until opened (components/Fold.tsx). */}
         <Folds label={`More about Magic sealed prices in ${r.inName}`}>

@@ -6942,3 +6942,23 @@ reader and had at least three products of ours in stock, in pounds or euros.
   over at a counter, or that are a second address of a shop we list. A shop that refused us was not asked again.
 - English product only, as before. A euro-priced shop whose unmarked titles mostly mean German, French, Spanish or Italian boxes was left out of this
   site: our readers can't tell those from English ones. No matching rule was changed.
+
+## 2027-01-02: The home page shows the rest of the site in moving tiles
+
+Owner: "can we also copy some of the homepage animations that https://dextcg.com/#features and put it on our card engine for all our tcg websites?"
+Only the idea is taken (feature tiles whose pictures move as you scroll): no code, picture or wording of theirs.
+
+- `components/home/MovingTiles.tsx` (the same file on the eleven card sites) sits under the price story, low on the page: two drifting rows of real products, an
+  alert on a real box, a collection filling up, the same box in each country at its own price, and a card under the scanner. Every picture and price is today's data.
+- The pictures follow the scroll (CSS view timelines, transform and opacity only), so a fast scroll plays them faster and skips none. Without support for that, or
+  under reduced motion, every tile simply stands finished. No words are ever hidden. `tests/moving-tiles.test.ts`.
+
+## 2027-01-02: A card scanner page (/card-scanner)
+
+Owner: "can we have a page for our card scanners on each website and make it cool and scroll animations just like how https://dextcg.com/#pricing does it".
+It is on the three sites that have a scanner app: RiftCompare, DexCompare and MTG Compare.
+
+- `components/scanner/*` is the same on the three; the words, cards and links of each are in `scanner-site.ts`. The screens are our own app's.
+- It says "Coming to iPhone" until the app's number is in `lib/app-store.ts`; then the App Store badge takes its place. It never claims an accuracy figure.
+- The pinned phone uses the home page's stage (`use-moving-stage.ts`): a fast scroll plays the steps quicker and leaves none out. `tests/scanner-page.test.ts`.
+- The cards in the drifting rows are real ones with no price on them. When the app changes, take new screens (`public/img/scanner`).
