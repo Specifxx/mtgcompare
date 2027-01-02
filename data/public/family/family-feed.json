@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "mtg",
- "generatedAt": "2027-01-01T22:03:33.606Z",
+ "generatedAt": "2027-01-02T02:18:31.539Z",
  "links": {
   "AU": {
    "deals": "https://mtgcompare.app/au/deals"
@@ -198,15 +198,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Secrets of Strixhaven 60-Card Theme Deck - Lifegain",
-   "url": "https://mtgcompare.app/us/p/secrets-of-strixhaven-60-card-theme-deck-lifegain",
-   "cents": 1000,
+   "title": "Nauctis: The Sunken Realm Secret Lair Bundle",
+   "url": "https://mtgcompare.app/us/p/nauctis-the-sunken-realm-secret-lair-bundle",
+   "cents": 8999,
    "currency": "USD",
-   "store": "Skybox Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/675580_in_1000x1000.jpg",
-   "refCents": 1999,
+   "store": "Kollect Korner",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733602_in_1000x1000.jpg",
+   "refCents": 17247,
    "refLabel": "median store price",
-   "savingPct": 50
+   "savingPct": 48
   },
   {
    "kind": "deal",
@@ -232,7 +232,7 @@
    "currency": "USD",
    "store": "Zulus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675613_in_1000x1000.jpg",
-   "refCents": 2784,
+   "refCents": 2792,
    "refLabel": "median store price",
    "savingPct": 46
   },
