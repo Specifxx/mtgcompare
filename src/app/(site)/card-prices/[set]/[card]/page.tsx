@@ -153,7 +153,7 @@ export default function CardPricePage({ params }: { params: { set: string; card:
           {/* The same card at each marketplace, in that marketplace's own currency (lib/ref-prices.ts). */}
           <RefPrices tcg={c.p} tcgHref={tcg} refs={refFor(set.slug, c.id)} />
 
-          {/* Where to buy: TCGplayer first (owner, 2027-01-02), eBay second (a tagged search; no price claimed), Fetch TCG third in Australia and New Zealand. */}
+          {/* Where to buy: TCGplayer first (owner, 2027-01-02), eBay second (a tagged search; no price claimed), Fetch TCG last, in Australia and New Zealand. */}
           <ul className="mt-6 grid max-w-md gap-2">
             {/* Australian visitors: the "TCGplayer Direct ships to Australia" A/B (lib/au-direct.ts). Everyone else: the plain row. */}
             <AuDirectRow href={tcg} sub={value != null ? `${headlineFinish} market price ${usd(value)}` : "See listings"} />
@@ -176,8 +176,6 @@ export default function CardPricePage({ params }: { params: { set: string; card:
                 Check on eBay <span aria-hidden="true">↗</span>
               </OutboundLink>
             </li>
-            {/* Fetch TCG (Australia and New Zealand only, the visitor's browser decides): a paid row with an Ad tag, under eBay and TCGplayer. */}
-            {(fetchAu || fetchNz) && <FetchCardRow au={fetchAu} nz={fetchNz} />}
             {graded && (
               <li className="card flex items-center justify-between gap-3 px-4 py-3" data-graded-row="">
                 <span className="min-w-0">
@@ -189,6 +187,8 @@ export default function CardPricePage({ params }: { params: { set: string; card:
                 </OutboundLink>
               </li>
             )}
+            {/* Fetch TCG (Australia and New Zealand only, the visitor's browser decides): a paid row with an Ad tag, last in this list (owner, 2027-01-02: not a priority row). */}
+            {(fetchAu || fetchNz) && <FetchCardRow au={fetchAu} nz={fetchNz} />}
           </ul>
           <p className="mt-2 text-xs text-muted">{AFFILIATE_NOTE_SHORT}</p>
 

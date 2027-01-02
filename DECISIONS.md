@@ -6826,3 +6826,11 @@ Owner: "we should probably have events on our individual compare websites ... ha
 - Big events are typed by hand in `src/content/major-events.ts` with the page that says each date. A list over seven days old is hidden.
 - `lib/events/kit.ts` and `components/events/` are RiftCompare's, the same on every site but `adapter.tsx` and `look.ts`. The ops checks are on tcgcompare and TCGEmpire.
 - One address for every region (`/events`, not `/us/events`): the reader picks the region on the page, so there are not seven near-copies.
+
+## 2027-01-02: Fetch TCG is no priority row
+
+Owner: "don't make fetch TCG like a priority price row. It shouldn't be at the very top if it's not cheap."
+
+- Single-card pages are the only place Fetch TCG shows here (Australia and New Zealand). Its row is now last in "where to buy", under TCGplayer, eBay and
+  graded copies. There are no shop rows on those pages to sort it among, and the other prices there are US$ estimates.
+- It keeps its small Ad tag, its referral link and its click count.

@@ -43,6 +43,7 @@ test("the feed is never committed and is fetched in every build; the row is AU/N
   assert.match(fs.readFileSync("next.config.js", "utf8"), /"\.\/data\/fetch-live\/\*\.json"/);
   const page = fs.readFileSync("src/app/(site)/card-prices/[set]/[card]/page.tsx", "utf8");
   assert.ok(page.indexOf("<FetchCardRow") > page.indexOf("<AuDirectRow"), "Fetch sits under TCGplayer");
+  assert.ok(page.indexOf("<FetchCardRow") > page.indexOf("data-graded-row"), "and last in the list (owner, 2027-01-02: not a priority row)");
   const row = fs.readFileSync("src/components/FetchCardRow.tsx", "utf8");
   assert.match(row, /r === "au" \? au : r === "nz" \? nz : null/);
   assert.match(row, />Ad</);
