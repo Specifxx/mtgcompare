@@ -21,7 +21,7 @@ export const SCANNER: ScannerSite = {
   ],
   cardsTitle: "More than 100,000 printings",
   cardsBody: "From the newest set back to the oldest, each with its own price for normal, foil and etched.",
-  free: ["Unlimited scans", "No account and no subscription", "Your whole collection, with its value", "Deck check for any decklist", "Spreadsheet export", "Cards are read on your phone, and pictures never leave it"],
+  free: ["Unlimited scans", "No account and no subscription", "Your whole collection, with its value", "Deck check for any decklist", "Spreadsheet export", "Cards are read on your phone; a picture is sent for a second look only if you say yes"],
   faq: [
     ["When can I get it?", "The iPhone app is built and is not in the App Store yet. The download button will show on this page the day it is. It is for iPhone only for now."],
     ["Where do the prices come from?", "They are TCGplayer market prices in US dollars: what a card has been selling for lately. The app gets a fresh list from MTG Compare."],
