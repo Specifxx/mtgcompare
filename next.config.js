@@ -106,7 +106,9 @@ const nextConfig = {
       // /cards/name/<name> is the one old singles URL with a card page today: rewritten (below) to src/app/api/cards/old-name, which
       // 301s it to that card (lib/cards.ts oldCardNameTarget; page scorecard 2026-11-30). Everything else under /cards goes to sealed.
       { source: "/cards/:rest((?!name/[^/]+$).+)", destination: "/us/sealed", permanent: true },
-      { source: "/:region(au|uk|ca|eu|sg)/:path(card|cards|singles|browse|search|price-guide|movers|rising|market|commanders|decks)/:rest*", destination: "/:region/sealed", permanent: true },
+      { source: "/:region(au|uk|ca|eu|sg)/:path(card|cards|singles|browse|search|price-guide|movers|rising|commanders|decks)/:rest*", destination: "/:region/sealed", permanent: true },
+      // /<region>/market is a page again (the week's sealed market, 2027-01-02); only the old site's deeper addresses still go to sealed.
+      { source: "/:region(au|uk|ca|eu|sg)/market/:rest+", destination: "/:region/sealed", permanent: true },
       // The short addresses people and assistants try first, each to the page that has the answer (2026-12-23: ChatGPT opened
       // /us/preorders and /uk/preorders for a shopper and got a 404 twice in an hour). tests/short-addresses.test.ts.
       { source: "/:region(au|us|uk|ca|nz|eu|sg)/:word(preorders|pre-orders|preorder|pre-order)", destination: "/:region/releases", permanent: true },

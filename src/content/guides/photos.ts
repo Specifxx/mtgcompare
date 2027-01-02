@@ -50,6 +50,8 @@ export const GUIDE_PHOTOS: Record<string, number[]> = {
   "where-to-buy-magic-sealed-online": CBB,
   "magic-sealed-products-explained": set(656312, 656340, 693140),
   "magic-msrp": set(656312, 656340, 723266),
+  "magic-cards-at-target-walmart-best-buy-gamestop": set(706150, 692983, 675634),
+  "magic-cards-at-hmv-smyths-argos": set(733551, 733554, 706167),
   "how-to-preorder-magic-sets": CBB,
   "magic-release-dates-preorder-calendar": CBB,
   "magic-sealed-market-wrap": CBB,

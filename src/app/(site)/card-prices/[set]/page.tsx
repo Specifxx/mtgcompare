@@ -8,6 +8,7 @@ import { CARDS_HUB, cardIndexable, cardPath, cardValue, rarityName, readSet, rea
 import { shortDate } from "@/lib/hub-copy";
 import { itemListJsonLd, jsonLd, pageMeta, withMtg } from "@/lib/seo";
 import { SET_BY_CODE } from "@/lib/sets";
+import { setSum } from "@/lib/set-checklist";
 import { SITE_NAME } from "@/lib/site";
 
 // One set's cards (DECISIONS.md "Card prices: every card"): the most valuable as tiles, then every card in collector-number order.
@@ -65,6 +66,8 @@ export default function SetCardPrices({ params, searchParams }: Props) {
     .filter((c) => (cardValue(c.p) ?? 0) > 0)
     .sort((a, b) => (cardValue(b.p) ?? 0) - (cardValue(a.p) ?? 0) || a.id - b.id)
     .slice(0, 10);
+  // One copy of every card, each in its cheapest finish.
+  const sum = setSum(cards.map((c) => c.p.reduce<number | null>((m, v) => (v && v > 0 && (m == null || v < m) ? v : m), null)));
   const crumbs = [{ href: "/", label: SITE_NAME }, { href: CARDS_HUB, label: "Card prices" }, { label: set.name }];
   return (
     <div className="page py-8">
@@ -84,6 +87,18 @@ export default function SetCardPrices({ params, searchParams }: Props) {
             across stores.
           </>
         )}
+      </p>
+      {sum && (
+        <p className="mt-3 max-w-3xl text-muted">
+          One copy of each of the {sum.priced} cards with a price adds up to <strong className="font-semibold text-ink">{usd(sum.cents)}</strong>, buying
+          the cheaper of normal and foil. The ten dearest are {sum.topShare}% of that.
+        </p>
+      )}
+      <p className="mt-3">
+        {/* A file, so a plain link: no client-side navigation. */}
+        <a href={`${path}/checklist.csv`} download className="chip min-h-11">
+          Download the {set.name} checklist
+        </a>
       </p>
       {top.length > 0 && (
         <Section id="top" title={`Most valuable ${set.name} cards`} className="mt-8">
