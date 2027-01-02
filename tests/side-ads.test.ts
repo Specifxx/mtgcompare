@@ -11,10 +11,10 @@ import { DOCK_ARM, dockShows, interleave, type DockState } from "../src/componen
 
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
 
-test("the in-page block: eBay and TCGplayer tiles taking turns, eBay first, six at most, drawn in the browser, labelled Ad, no Amazon", () => {
+test("the in-page block: eBay and TCGplayer tiles taking turns, TCGplayer first, six at most, drawn in the browser, labelled Ad, no Amazon", () => {
   assert.equal(INLINE_MAX, 6);
-  assert.deepEqual(inlineOrder(["e1", "e2", "e3", "e4"], ["t1", "t2", "t3", "t4"]), ["e1", "t1", "e2", "t2", "e3", "t3"]);
-  assert.deepEqual(inlineOrder(["e1"], ["t1", "t2", "t3", "t4", "t5"]), ["e1", "t1", "t2", "t3", "t4", "t5"], "a short side hands its turns over");
+  assert.deepEqual(inlineOrder(["e1", "e2", "e3", "e4"], ["t1", "t2", "t3", "t4"]), ["t1", "e1", "t2", "e2", "t3", "e3"]);
+  assert.deepEqual(inlineOrder(["e1"], ["t1", "t2", "t3", "t4", "t5"]), ["t1", "e1", "t2", "t3", "t4", "t5"], "a short side hands its turns over");
   assert.deepEqual(inlineOrder([], ["t1", "t2"]), ["t1", "t2"]);
   for (const p of ["listings-inline", "tcgplayer-strip-inline"]) assert.ok((PLACEMENTS as readonly string[]).includes(p), `${p} is a placement`);
   const s = src("components/InlineAds.tsx");

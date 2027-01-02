@@ -1,5 +1,5 @@
 "use client";
-// eBay's and TCGplayer's listings, taking turns with eBay first (owner, 2026-12-30: "get more eBay ads more attention"), right under a
+// TCGplayer's and eBay's listings, taking turns with TCGplayer first (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay"), right under a
 // page's title (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They
 // should be higher up or on the sides"). From GUTTER_MIN up they stand down both sides (GutterAds); at every narrower width, phones,
 // tablets and small laptops, this one compact strip leads the page, and the page has no second block below its content
@@ -59,16 +59,16 @@ function Strip({ source, region, named, own, box }: { source: TcgplayerTile[]; r
   const twice = new Set(ebay.map((t) => t.key));
   const tcg = phoneTcgTiles(source.filter((t) => !twice.has(`s${t.slug}`)), region, TOP).slice(0, PHONE_TCG_MAX - ebay.length);
   const items = takeTurns(
-    ebay.map((t) => ({ shop: "ebay" as const, key: t.key, href: t.href, img: t.img, title: t.name, price: t.price, placement: EBAY })),
     tcg.map((t) => ({ shop: "tcg" as const, key: t.key, href: t.href, img: t.img, title: t.title, price: t.price as string | null, placement: t.placement ?? TOP })),
+    ebay.map((t) => ({ shop: "ebay" as const, key: t.key, href: t.href, img: t.img, title: t.name, price: t.price, placement: EBAY })),
   );
   if (items.length < 2) return null;
   return (
-    <section role="group" aria-label="Ad: popular sealed and singles on eBay and TCGplayer" data-title-ads data-inline-ad data-ad={TOP} className={`promo-box flex min-w-0 flex-col p-2 ${box}`} style={{ height: TITLE_ADS_H }}>
+    <section role="group" aria-label="Ad: popular sealed and singles on TCGplayer and eBay" data-title-ads data-inline-ad data-ad={TOP} className={`promo-box flex min-w-0 flex-col p-2 ${box}`} style={{ height: TITLE_ADS_H }}>
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="ad-pill">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold leading-tight text-ink">
-          {named} · eBay and TCGplayer{region === "us" ? "" : "; TCGplayer in US$"}
+          {named} · TCGplayer and eBay{region === "us" ? "" : "; TCGplayer in US$"}
         </span>
       </div>
       <ul role="list" className="scroller mt-1.5 h-[120px] gap-2">
@@ -82,7 +82,7 @@ function Strip({ source, region, named, own, box }: { source: TcgplayerTile[]; r
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px]">{t.title}</span>
               <span className="tabular block h-4 truncate text-xs font-bold leading-4">{t.price ?? "See price"}</span>
-              <span className={`mt-0.5 block h-[14px] truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${t.shop === "ebay" ? "bg-[#0064d2] text-white" : "bg-raised text-ink"}`}>{t.shop === "ebay" ? "eBay" : "TCGplayer"}</span>
+              <span className={`mt-0.5 block h-[14px] truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${t.shop === "tcg" ? "bg-[#1f6fe5] text-white" : "bg-raised text-ink"}`}>{t.shop === "ebay" ? "eBay" : "TCGplayer"}</span>
             </OutboundLink>
           </li>
         ))}

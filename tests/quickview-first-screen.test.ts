@@ -30,8 +30,8 @@ test("on the left: the photo, the name, the cheapest price, then TCGplayer's lis
 
 test("a phone keeps that order in one column", () => {
   const order = (mark: string) => Number([...qv.slice(0, qv.indexOf(mark)).matchAll(/order-(\d)/g)].pop()?.[1]);
-  assert.equal(order("<MiniSealedAds"), 1);
-  assert.match(left, /<QuickTcgListings[^>]*order-2/);
+  assert.equal(order("<MiniSealedAds"), 2);
+  assert.match(left, /<QuickTcgListings[^>]*order-1/);
   assert.equal(order("<PriceHistoryTwoLine"), 3);
   assert.equal(order("<OfferRowsWithEbay"), 4);
   assert.equal(order("<CompareButton"), 5);

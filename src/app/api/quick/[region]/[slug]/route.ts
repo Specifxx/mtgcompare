@@ -24,7 +24,7 @@ import { caseBuyFor } from "@/lib/case-buy";
 import { relatedWithFormats } from "@/lib/product-data";
 
 // GET /api/quick/<region>/<slug>: a product card's quick view (components/QuickView.tsx), the product page's price table as data: the same
-// rows (OfferTable.tsx offerRowsData), the same eBay pick arguments, so the same rows in the same order (eBay first, then TCGplayer and
+// rows (OfferTable.tsx offerRowsData), the same eBay pick arguments, so the same rows in the same order (TCGplayer first, then eBay and
 // Amazon, then the stores; Amazon's row without its price). Rendered per request and kept by Vercel's CDN for a day, like the pages (the data only changes with a
 // release, which empties the CDN), never ISR. /api/ is disallowed in robots.txt.
 export const dynamic = "force-dynamic";

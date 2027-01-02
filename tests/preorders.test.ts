@@ -277,7 +277,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "
 const anchors = (html: string) =>
   [...html.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({ href: (/href="([^"]*)"/.exec(m[1])?.[1] ?? "").replace(/&amp;/g, "&"), rel: /rel="([^"]*)"/.exec(m[1])?.[1] ?? "", text: text(m[2]).trim() }));
 
-test("marketplace rows: eBay first (the region's search, eBay blue, Ad, not a price), then TCGplayer; both sponsored, neither numbered nor 'best'", () => {
+test("marketplace rows: TCGplayer first (owner, 2027-01-02), then eBay (the region's search, Ad, not a price); both sponsored, neither numbered nor 'best'", () => {
   assert.ok((PLACEMENTS as readonly string[]).includes("preorders-ebay") && (PLACEMENTS as readonly string[]).includes("preorders-tcgplayer"));
   const cases = [
     { region: "us" as const, tcg: tcgOffer(19990), host: "www.ebay.com", price: "$199.90" },
@@ -289,7 +289,7 @@ test("marketplace rows: eBay first (the region's search, eBay blue, Ad, not a pr
     const html = quiet(React.createElement(PreorderMarketplaces, { region: c.region, productName: "Delta Reign Booster Box", tcgplayer: c.tcg }));
     const t = text(html);
     assert.match(html, /^<div data-ad="preorders-ebay"/);
-    const [ebay, tcg] = anchors(html);
+    const [tcg, ebay] = anchors(html);
     assert.equal(new URL(ebay.href).hostname, c.host, `${c.region}: the region's eBay`);
     assert.equal(new URL(ebay.href).searchParams.get("customid"), `mtg-${c.region}-preorders-ebay`);
     assert.equal(new URL(ebay.href).searchParams.get("LH_BIN"), "1");
@@ -301,7 +301,7 @@ test("marketplace rows: eBay first (the region's search, eBay blue, Ad, not a pr
     assert.match(tcg.href, /^https:\/\/partner\.tcgplayer\.com\/c\/.*\?u=/);
     assert.match(decodeURIComponent(tcg.href), new RegExp(`sharedid=mtg-${c.region}-preorders-tcgplayer`));
     for (const a of [ebay, tcg]) assert.match(a.rel, /^sponsored /, "a paid link");
-    assert.ok(html.indexOf("ebay.") < html.indexOf("tcgplayer.com"), "eBay first");
+    assert.ok(html.indexOf("tcgplayer.com") < html.indexOf("ebay."), "TCGplayer first");
     if (c.price) assert.ok(t.includes(c.price), `${c.region}: TCGplayer's price`);
     else assert.match(tcg.text, /Search on TCGplayer/);
     if (c.region === "us") assert.doesNotMatch(t, /US\$|prices in US\$/);
@@ -317,7 +317,7 @@ test("on a phone a marketplace is one line, its button beside its words: the fir
   assert.ok(rows.length >= 2);
   for (const c of rows) assert.doesNotMatch(c, /flex-wrap/, "the button never drops under the words");
   // What a phone leaves out of a button, a screen reader still hears.
-  for (const a of anchors(html).slice(1)) assert.match(a.text, /^View on TCGplayer /);
+  assert.match(anchors(html)[0].text, /^View on TCGplayer /);
 });
 
 test("a pre-order price list: marketplaces pinned on top, then the stores numbered 1, 2, 3 by price, 'Cheapest store' on #1, closed rows unnumbered", () => {

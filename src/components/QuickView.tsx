@@ -1,7 +1,7 @@
 "use client";
 // The quick view (owner, 2026-10-30: "I really like the kaeyoung quick view pop ups", ported from K Young). A click on any product
 // card (a[data-qv]) opens this panel at once with what the card already knows (photo, name, type), then fills in the product page's own
-// price rows from /api/quick/<region>/<slug> (CDN-cached for a day), drawn by the table's own OfferRowsWithEbay: eBay first, then
+// price rows from /api/quick/<region>/<slug> (CDN-cached for a day), drawn by the table's own OfferRowsWithEbay: TCGplayer first, then eBay, then
 // TCGplayer and Amazon, then the stores, as on the page. The card stays a real link: crawlers, new tabs and modified clicks go to the
 // product page, whose server HTML keeps every price.
 import { lookAt } from "./LastLookedBar";
@@ -237,7 +237,7 @@ export function QuickView() {
                 </div>
               )}
             </div>
-            {got && <QuickTcgListings region={head.region} tiles={got.ads?.tcg ?? []} searchHref={got.ads?.tcgSearch ?? ""} placement="tcgplayer-strip-quickview" className="order-2 shrink-0 px-4 pb-3 lg:px-5 lg:pb-4" />}
+            {got && <QuickTcgListings region={head.region} tiles={got.ads?.tcg ?? []} searchHref={got.ads?.tcgSearch ?? ""} placement="tcgplayer-strip-quickview" className="order-1 shrink-0 px-4 pb-3 pt-3 lg:px-5 lg:pt-0 lg:pb-4" />}
             {got && (
               <div className="order-5 shrink-0 px-4 pb-4 empty:hidden lg:px-5">
                 <CompareButton item={{ api: head.api, href: head.href, region: head.region, name, img }} />
@@ -247,7 +247,7 @@ export function QuickView() {
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:p-5">
             {/* eBay's live listings first, across the whole column (owner, 2026-12-28): the product's own feed, no Amazon in a pop-up. */}
             {got ? (
-              <div className="qv-ebay order-1 min-w-0 shrink-0 px-4 pb-3 pt-3 lg:mb-4 lg:p-0">
+              <div className="qv-ebay order-2 min-w-0 shrink-0 px-4 pb-3 pt-3 lg:mb-4 lg:p-0">
                 <MiniSealedAds
                   region={head.region}
                   context={got.ebay.context ?? `item:${got.ebay.slug}`}
@@ -262,7 +262,7 @@ export function QuickView() {
                 />
               </div>
             ) : (
-              data === "loading" && <div className="qv-shimmer order-1 mx-4 my-3 h-40 shrink-0 rounded-xl lg:mx-0 lg:mb-4 lg:mt-0" aria-hidden="true" />
+              data === "loading" && <div className="qv-shimmer order-2 mx-4 my-3 h-40 shrink-0 rounded-xl lg:mx-0 lg:mb-4 lg:mt-0" aria-hidden="true" />
             )}
             {(got?.history || got?.tcgHistory) && (
               <div className="order-3 shrink-0 max-lg:mx-4 max-lg:mb-3 lg:mb-4">

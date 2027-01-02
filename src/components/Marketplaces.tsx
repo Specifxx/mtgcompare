@@ -199,7 +199,7 @@ export function SoldOutCallout({
   const tcg = tcgplayerLink(region, productName, tcgplayer, "product-soldout");
   const tcgOpen = !us && tcgplayer && offerStock(tcgplayer) === "open";
   const tcgBtn = (
-    <OutboundLink href={tcg.href} rel={tcg.rel} retailer={TCGPLAYER_RETAILER} placement="product-soldout" className="btn-ghost mt-2 min-h-11 w-full px-4 py-2.5 text-center">
+    <OutboundLink href={tcg.href} rel={tcg.rel} retailer={TCGPLAYER_RETAILER} placement="product-soldout" className="btn-soft mt-2 min-h-11 w-full px-4 py-2.5 text-center">
       <span className="tabular">
         {tcgOpen ? `${usd(tcgplayer!.priceCents)} on TCGplayer (US)` : `${tcgplayer ? "Check" : "Search"} TCGplayer${us ? "" : " (US)"}`} <span aria-hidden="true">↗</span>
       </span>
@@ -220,16 +220,15 @@ export function SoldOutCallout({
         )}
         Marketplaces may still have it.
       </p>
-      <div data-ad="soldout-ebay" role="group" aria-label="Ad: eBay and TCGplayer" className="mt-4 rounded-xl border border-line p-3 sm:p-4">
+      <div data-ad="soldout-ebay" role="group" aria-label="Ad: TCGplayer and eBay" className="mt-4 rounded-xl border border-line p-3 sm:p-4">
         <div className="flex items-center gap-2">
-          <EbayMark className="text-lg" />
           <AdPill />
           <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted">Marketplaces</span>
         </div>
+        {tcgBtn}
         <div className="mt-2">
           <SoldOutEbay region={region} searchHref={ebaySearchUrl(query, region, "soldout-ebay")} pick={pick} />
         </div>
-        {tcgBtn}
         <p className={`mt-2.5 ${NOTE}`}>
           {AFFILIATE_NOTE}
           {!us && ` TCGplayer sells in US$ from the US; check it ships to ${r.name} before you buy.`}
@@ -248,9 +247,9 @@ export function SoldOutCallout({
  * The pre-order page's marketplace rows (the owner, 2026-10-16: "make sure the eBay links stay at the very top, alongside the TCG ones,
  * and everything else is priced in order"): pinned at the top of each product's price list, above the numbered stores, labelled, never
  * numbered, never "Best price", never counted as a store.
- *   • eBay first: the region's eBay SEARCH for the product (preorders-ebay). The importer refuses eBay pre-sales of an unreleased set, so
+ *   • eBay second: the region's eBay SEARCH for the product (preorders-ebay). The importer refuses eBay pre-sales of an unreleased set, so
  *     there is no listing to price: the row says it is a search, not a price we checked. eBay blue, "Ad".
- *   • TCGplayer second (preorders-tcgplayer). In the US its own offer (price and stock, a pre-order like any row); elsewhere its US$ offer
+ *   • TCGplayer first (owner, 2027-01-02: TCGplayer, then eBay, then Amazon; preorders-tcgplayer). In the US its own offer (price and stock, a pre-order like any row); elsewhere its US$ offer
  *     (usMarketplace, labelled US$ and never compared with the region's prices) or, with none, a search.
  * Server-rendered links only: nothing here fetches.
  */
@@ -265,30 +264,12 @@ export function PreorderMarketplaces({ region, productName, tcgplayer, preorder 
   const ROW_M = "flex items-center justify-between gap-x-4 px-4 py-2.5 sm:px-5 sm:py-3";
   const WORDS_M = "basis-full text-[13px] leading-5 text-muted first-letter:uppercase sm:basis-auto sm:text-sm";
   return (
-    <div data-ad="preorders-ebay" role="group" aria-label="Marketplaces: eBay and TCGplayer (affiliate links, not ranked with the stores)" className="border-b border-line">
+    <div data-ad="preorders-ebay" role="group" aria-label="Marketplaces: TCGplayer and eBay (affiliate links, not ranked with the stores)" className="border-b border-line">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 bg-raised px-4 py-2 sm:px-5">
         <span className="eyebrow">Marketplaces</span>
         <span className="text-[11px] text-muted">Not ranked with the stores · affiliate links</span>
       </div>
       <ul className="divide-y divide-line">
-        <li className={`${ROW_M}`}>
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <EbayMark className="text-lg" />
-            <AdPill />
-            <span className={WORDS_M}>
-              <span className="hidden sm:inline">Search on {ebayLabel(region)}, </span>not a price we checked
-            </span>
-          </span>
-          <OutboundLink
-            href={ebaySearchUrl(ebayQuery(productName, tcgplayer), region, "preorders-ebay")}
-            rel={REL_SPONSORED}
-            retailer={ebayRetailer(region)}
-            placement="preorders-ebay"
-            className="btn-ghost min-h-11 shrink-0 whitespace-nowrap px-4 sm:min-h-10"
-          >
-            Search eBay <span aria-hidden="true">↗</span>
-          </OutboundLink>
-        </li>
         <li className={ROW_M}>
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
             <b className="font-semibold">TCGplayer</b>
@@ -312,6 +293,24 @@ export function PreorderMarketplaces({ region, productName, tcgplayer, preorder 
             <span aria-hidden="true">↗</span>
           </OutboundLink>
         </li>
+        <li className={`${ROW_M}`}>
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+            <EbayMark className="text-lg" />
+            <AdPill />
+            <span className={WORDS_M}>
+              <span className="hidden sm:inline">Search on {ebayLabel(region)}, </span>not a price we checked
+            </span>
+          </span>
+          <OutboundLink
+            href={ebaySearchUrl(ebayQuery(productName, tcgplayer), region, "preorders-ebay")}
+            rel={REL_SPONSORED}
+            retailer={ebayRetailer(region)}
+            placement="preorders-ebay"
+            className="btn-ghost min-h-11 shrink-0 whitespace-nowrap px-4 sm:min-h-10"
+          >
+            Search eBay <span aria-hidden="true">↗</span>
+          </OutboundLink>
+        </li>
       </ul>
       <p className={`px-4 pb-2.5 pt-1 sm:px-5 ${NOTE}`}>
         {AFFILIATE_NOTE}
@@ -329,17 +328,17 @@ export function PreorderMarketplaces({ region, productName, tcgplayer, preorder 
 export function MarketplaceSearch({ region, query, placement }: { region: Region; query: string; placement: Placement }) {
   const us = REGIONS[region].market === "US";
   return (
-    <div data-ad={placement} role="group" aria-label="Ad: eBay and TCGplayer searches" className="mx-auto mt-6 max-w-xl rounded-xl border border-line p-5">
+    <div data-ad={placement} role="group" aria-label="Ad: TCGplayer and eBay searches" className="mx-auto mt-6 max-w-xl rounded-xl border border-line p-5">
       <div className="flex items-center justify-center gap-2 text-xs font-medium text-muted">
-        <AdPill /> <span>eBay · sponsored link</span>
+        <AdPill /> <span>TCGplayer and eBay · sponsored links</span>
       </div>
-      <p className="mt-2 font-display text-lg font-bold leading-snug text-ink">No store we track matches. Search for it on eBay?</p>
+      <p className="mt-2 font-display text-lg font-bold leading-snug text-ink">No store we track matches. Search for it on TCGplayer or eBay?</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <OutboundLink href={ebaySearchUrl(query, region, placement)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ghost max-w-full px-6 py-3 text-base">
-          <span className="truncate">Search eBay for &ldquo;{query}&rdquo;</span> <span aria-hidden="true">↗</span>
-        </OutboundLink>
         <OutboundLink href={tcgplayerSearchUrl(query, region, placement)} rel={REL_SPONSORED} retailer={TCGPLAYER_RETAILER} placement={placement} className="btn-ghost px-5 py-3 text-base">
           Search TCGplayer{us ? "" : " (US)"} <span aria-hidden="true">↗</span>
+        </OutboundLink>
+        <OutboundLink href={ebaySearchUrl(query, region, placement)} rel={REL_SPONSORED} retailer={ebayRetailer(region)} placement={placement} className="btn-ghost max-w-full px-6 py-3 text-base">
+          <span className="truncate">Search eBay for &ldquo;{query}&rdquo;</span> <span aria-hidden="true">↗</span>
         </OutboundLink>
       </div>
       <p className={`mt-3 ${NOTE}`}>{AFFILIATE_NOTE}</p>
