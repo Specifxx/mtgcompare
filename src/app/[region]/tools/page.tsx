@@ -57,7 +57,8 @@ export default function ToolsIndex({ params }: { params: { region: string } }) {
         ))}
       </ul>
       <p className="mt-8 max-w-3xl text-sm leading-6 text-muted">
-        Looking for a price? <Link href={`/${r.region}/deals`} className="font-semibold text-brand hover:underline">Today’s deals</Link> list sealed products under the median
+        Setting a budget? The <Link href={`/${r.region}/budget`} className="font-semibold text-brand hover:underline">budget shopper</Link> picks five sealed
+        products in stock for what you want to spend. Looking for a price? <Link href={`/${r.region}/deals`} className="font-semibold text-brand hover:underline">Today’s deals</Link> list sealed products under the median
         store price, and <Link href={`/${r.region}/guides`} className="font-semibold text-brand hover:underline">the guides</Link> explain what each product holds.
       </p>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />

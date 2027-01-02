@@ -4,6 +4,7 @@
 // The rules are pure (tests/index-tiers.test.ts); the counts come from the pages' own loaders.
 import { dealsBySection, perPackLeaders } from "./deals";
 import type { Market } from "./regions";
+import { marketSets } from "./market-data";
 import { priceMovesData } from "./stock-data";
 
 /** Deals: fewer than this many deals AND fewer per-pack leaders (the page then leads with the per-pack ranking). */
@@ -12,17 +13,21 @@ export const DEALS_THIN = 6;
 export const PACKS_THIN = 3;
 /** Price moves: fewer moves (up and down together) than this: one or two rows under a long explanation. */
 export const MOVES_THIN = 3;
+/** The market page: fewer current sets with a shop price than this. */
+export const MARKET_THIN = 3;
 
 export const dealsThin = (deals: number, leaders: number): boolean => deals < DEALS_THIN && leaders < DEALS_THIN;
 export const packsThin = (leaders: number): boolean => leaders < PACKS_THIN;
 export const movesThin = (moves: number): boolean => moves < MOVES_THIN;
+export const marketThin = (sets: number): boolean => sets < MARKET_THIN;
 
-/** The region's section paths ("/deals", "/cheapest-packs", "/price-moves") that are thin today: noindex, and out of the sitemap. */
+/** The region's section paths ("/deals", "/cheapest-packs", "/price-moves", "/market") that are thin today: noindex, and out of the sitemap. */
 export async function thinSections(market: Market): Promise<string[]> {
-  const [sections, leaders, moves] = await Promise.all([dealsBySection(market), perPackLeaders(market), priceMovesData(market)]);
+  const [sections, leaders, moves, board] = await Promise.all([dealsBySection(market), perPackLeaders(market), priceMovesData(market), marketSets(market)]);
   const out: string[] = [];
   if (dealsThin(sections.reduce((n, s) => n + s.deals.length, 0), leaders.top10.length)) out.push("/deals");
   if (packsThin(leaders.top10.length)) out.push("/cheapest-packs");
   if (movesThin(moves.up.length + moves.down.length)) out.push("/price-moves");
+  if (marketThin(board.rows.length)) out.push("/market");
   return out;
 }

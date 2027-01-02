@@ -89,6 +89,8 @@ const READS: Record<GuideSlug, readonly [FamilyKey, number][]> = {
   "how-to-avoid-resealed-magic-products": [["play-box", 3], ["collector-box", 3]],
   "where-to-buy-magic-sealed-online": [["play-box", 1]],
   "magic-msrp": [],
+  "magic-cards-at-target-walmart-best-buy-gamestop": [["play-box", 3], ["collector-box", 2], ["bundle", 2]],
+  "magic-cards-at-hmv-smyths-argos": [["play-box", 3], ["collector-box", 2], ["bundle", 2]],
   "magic-boxing-day-sales-2026": [],
   "magic-after-christmas-sales-2026": [],
   "cheapest-way-to-buy-magic-packs": [],

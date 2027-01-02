@@ -150,6 +150,8 @@ export function staticSitemap(
     // stock; all change with each import.
     out.push(url(`/${r.region}/back-in-stock`, m, "daily", 0.6));
     if (!skip.has("/price-moves")) out.push(url(`/${r.region}/price-moves`, m, "daily", 0.5));
+    if (detailIndexed(r.region) && !skip.has("/market")) out.push(url(`/${r.region}/market`, m, "daily", 0.6));
+    if (detailIndexed(r.region)) out.push(url(`/${r.region}/budget`, m, "daily", 0.5));
     out.push(url(`/${r.region}/out-of-print`, m, "daily", 0.6));
     // The MTG x Star Wars hub (lib/star-wars.ts): the US copy only; the other regions are noindex.
     if (starWarsIndexed(r.region)) out.push(url(`/${r.region}${STAR_WARS_PATH}`, m, "daily", 0.6));

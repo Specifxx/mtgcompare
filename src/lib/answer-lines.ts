@@ -170,6 +170,14 @@ export function movesAnswer(r: R, down: { name: string; before: number; after: n
 /** Where a card is open, in words: "3 stores and TCGplayer", since the lowest price may be the marketplace's. */
 const openAt = (p: AnswerCard): string => (p.inStockStores > 0 && p.marketplaceOpen ? `${who(p.inStockStores)} and TCGplayer` : who(p.inStockStores));
 
+/** /<region>/market: the newest box's price at the shops, and how many products cost less and more than a week ago. */
+export function marketAnswer(r: R, tally: { compared: number; cheaper: number; dearer: number } | null, box: { name: string; cents: number } | null, checked: Day): Part[] {
+  const on: Part[] = checked ? [" on ", { date: dayMonthYear(checked) }] : [" today"];
+  const price: Part[] = box ? [`${box.name}: from `, { price: money(box.cents, r.market) }, ` in ${r.inName}`, ...on, "."] : [];
+  const week = tally ? `${price.length ? " " : ""}Of ${plural(tally.compared, "sealed product")} compared, ${tally.cheaper} cost less than a week ago and ${tally.dearer} cost more.` : "";
+  return week ? [...price, week] : price;
+}
+
 /** /<region>/cheapest-packs: the cheapest whole booster box in stock today, then the lowest price of one pack and what buying it that way costs. */
 export function packsAnswer(r: R, best: { card: AnswerCard; packs: number; perPack: number } | null, checked: Day, box: { card: AnswerCard; packs: number } | null = null): Part[] {
   if (!best || !isOpen(best.card)) return [];
